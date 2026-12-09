@@ -1,7 +1,8 @@
 // app.js: the UI. Rules math lives in rules.js.
 import * as R from './rules.js';
+import * as Share from './share.js';
 
-const APP_VERSION = '0.5.0';
+const APP_VERSION = '0.6.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -742,6 +743,12 @@ function viewMenu() {
   </section>
 
   <section class="card">
+    <h2>Share</h2>
+    <p class="hint" style="margin-top:0">Send a character to another phone, or from a PC to your phone, as a link or a QR code. Nothing is uploaded: the whole character rides inside the link.</p>
+    <div class="btn-row gap-top"><button class="btn primary" data-act="share">Share ${esc(char().name || 'this character')}</button></div>
+  </section>
+
+  <section class="card">
     <h2>Backup</h2>
     ${backupDue() ? `<p class="hint warn-text" style="margin-top:0">▲ ${store.settings.lastBackup ? `Your last backup was ${daysAgo(store.settings.lastBackup)}, and your characters have changed since.` : 'You haven\u2019t made a backup yet.'} Export one now: clearing Chrome\u2019s data or losing the phone would erase your characters.</p>`
       : `<p class="hint" style="margin-top:0">${store.settings.lastBackup ? `Last backup ${daysAgo(store.settings.lastBackup)}.` : 'No backup yet.'} Characters live on this device only. Export a backup file now and then, and import it to move a character to another device.</p>`}
@@ -936,6 +943,7 @@ function renderDrawer() {
     return;
   }
   if (drawerState.type === 'levelup') { dr.innerHTML = levelUpDrawer(); return; }
+  if (drawerState.type === 'share') { dr.innerHTML = shareDrawer(); return; }
   if (drawerState.type === 'hp') {
     const hp = D.hp;
     dr.innerHTML = `<div class="grab"></div><h3>Hit points</h3>
@@ -1012,6 +1020,8 @@ $('#drawer').addEventListener('click', (e) => {
   if (pk) { drawerState.pick = pk.dataset.lvPick; drawerState.hp = undefined; renderDrawer(); return; }
   const go = e.target.closest('[data-lv-go]');
   if (go) { addLevel(go.dataset.lvGo); return; }
+  const sh = e.target.closest('[data-share]');
+  if (sh) { shareAction(sh.dataset.share); return; }
   const b = e.target.closest('[data-hp]');
   if (!b) return;
   const hp = char().hp;
@@ -1152,6 +1162,7 @@ view.addEventListener('click', (e) => {
     case 'export-one': exportJson([c], (c.name || 'character').replace(/[^\w-]+/g, '_')); return;
     case 'export-all': exportJson(store.characters, 'all-characters'); return;
     case 'import': $('#import-file').click(); return;
+    case 'share': openShare(); return;
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
     case 'check-update': checkUpdate(); return;
     case 'text-size': store.settings.textSize = b.dataset.size; applyTextSize(); save(); render(); return;
@@ -1306,12 +1317,15 @@ async function importFile(f) {
   try { data = JSON.parse(await f.text()); } catch { toast('That file isn’t a readable backup.'); return; }
   const list = Array.isArray(data?.characters) ? data.characters : data?.abilities ? [data] : null;
   if (!list || !list.length) { toast('No characters found in that file.'); return; }
+  importCharacters(list);
+}
+async function importCharacters(list) {
   let added = 0, replaced = 0, firstId = null;
   for (const raw of list) {
     const c = R.normalize(raw);
     const i = store.characters.findIndex((x) => x.id === c.id);
     if (i >= 0) {
-      const replace = await ask({ title: `${c.name || 'This character'} is already here`, body: 'Replace the copy on this phone with the one from the file, or keep both?',
+      const replace = await ask({ title: `${c.name || 'This character'} is already here`, body: 'Replace the copy on this phone with the new one, or keep both?',
         buttons: [{ label: 'Replace', value: true, cls: 'primary' }, { label: 'Keep both', value: false }] });
       if (replace) {
         store.characters[i] = c; replaced++; firstId ??= c.id; continue;
@@ -1322,8 +1336,64 @@ async function importFile(f) {
   }
   store.activeId = firstId;
   recalc(); saveNow(); render();
-  toast(`Imported: ${added} added, ${replaced} replaced.`);
+  toast(added + replaced === 1 ? `${store.characters.find((x) => x.id === firstId).name || 'The character'} is ${replaced ? 'updated' : 'added'}.` : `Imported: ${added} added, ${replaced} replaced.`);
 }
+
+// ---------- Sharing by link and QR code ----------
+async function openShare() {
+  const c = char();
+  openDrawer({ type: 'share' });
+  try {
+    const link = await Share.shareLink(c, location.origin + location.pathname);
+    if (drawerState?.type === 'share') { drawerState.link = link; drawerState.name = c.name || 'this character'; renderDrawer(); }
+  } catch (e) { closeDrawer(); toast('Couldn’t make a link: ' + e.message); }
+}
+function shareDrawer() {
+  const st = drawerState, head = `<div class="grab"></div><h3>Share ${esc(char().name || 'this character')}</h3>`;
+  if (!st.link) return head + '<p class="hint">Packing…</p>';
+  const L = st.link, dense = L.modules > 77;
+  const code = L.svg
+    ? `<button class="qr-box" data-share="big" aria-label="Show the code full screen">${L.svg}</button>
+       <p class="hint">${dense ? 'This character has a lot in it, so the code is dense. Scan it from a PC screen, or tap it to fill the screen. If it won’t scan, send the link instead.'
+         : 'On the other phone, point the camera at this code and open the link. Tap the code to fill the screen.'}</p>`
+    : '<p class="hint">This character is too big for a QR code. Send the link instead.</p>';
+  return head + code + `<div class="btn-row gap-top">${navigator.share ? '<button class="btn primary" data-share="send">Send link</button>' : ''}
+      <button class="btn ${navigator.share ? '' : 'primary'}" data-share="copy">Copy link</button><button class="btn ghost" data-act="close">Close</button></div>
+    <p class="hint">The link holds the whole character, so nothing is stored online. Opening it in Chrome adds a copy to Hero Ledger on that device. If the character is already there, it asks before replacing it.</p>`;
+}
+async function shareAction(what) {
+  const L = drawerState?.link;
+  if (!L) return;
+  if (what === 'big') {
+    const d = document.createElement('div');
+    d.className = 'qr-full'; d.innerHTML = L.svg + '<p>Tap to close</p>';
+    d.addEventListener('click', () => d.remove());
+    document.body.append(d);
+    return;
+  }
+  if (what === 'send') {
+    try { await navigator.share({ title: `${drawerState.name} (Hero Ledger)`, url: L.url }); }
+    catch (e) { if (e.name !== 'AbortError') toast('Couldn’t open sharing. Use Copy link instead.'); }
+    return;
+  }
+  try { await navigator.clipboard.writeText(L.url); toast('Link copied. Paste it into a message or email.'); }
+  catch { toast('Couldn’t copy here. Use Send link instead.'); }
+}
+// Opened from a shared link: offer to add the character, and take it out of the address bar.
+async function receiveLink() {
+  const payload = Share.payloadFrom(location.hash);
+  if (!payload) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  let c;
+  try { c = await Share.unpack(payload); }
+  catch { toast('That link is cut off or damaged. Ask for it to be sent again.'); return; }
+  const d = R.compute(c);
+  const yes = await ask({ title: `Add ${c.name || 'this character'}?`,
+    body: `${esc(classLine(c))} · HP ${d.hp.max}. This came from a shared link.`,
+    buttons: [{ label: 'Add', value: true, cls: 'primary' }, { label: 'Cancel', value: false }] });
+  if (yes) importCharacters([c]);
+}
+addEventListener('hashchange', receiveLink);
 
 // ---------- Theme, toast, updates ----------
 function applyTheme() {
@@ -1372,3 +1442,4 @@ applyTextSize();
 applyWake();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 render();
+receiveLink();

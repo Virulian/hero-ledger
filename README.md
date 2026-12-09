@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.5)
+## What it does (v0.6)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -26,9 +26,12 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   theme, text size, and a keep-the-screen-on switch that dims the app after a while.
 - Deletes happen at once with Undo instead of pop-ups; swipe left or right to change tabs.
 - Several characters, saved on the device, with JSON backup export and import.
+- Share a character as a link or QR code (menu → Share). The whole character is packed into the part of
+  the link after `#`, which browsers never send to the server; opening the link offers to add it.
 
 ## Files
 - `rules.js`: rules math only (no UI). `tests.html` checks it; open it in a browser.
+- `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
 - `app.js`, `index.html`, `style.css`: the app.
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline and install support.
 - `tools/make_icons.py`: redraws the icons (needs Pillow).
@@ -44,6 +47,13 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 3. ~~Inventory: weight and load, worn armor feeding AC / max Dex / armor check penalty, money, ammo~~
 4. ~~Spells and slots, daily-use counters, rest button, XP~~
 5. ~~Polish~~
+6. ~~Share characters by link and QR code~~
+7. Worn-gear slot view on the Gear tab
+8. Round tracker: song and buff durations count down
+9. Feats and abilities as their own list, with switches for their bonuses
+10. Spell details: range, duration, save and your own notes
+
+Later, maybe: an opt-in dice roller for players who want one.
 
 ## Licensing
 Code and design are original. Game mechanics are Open Game Content under the OGL v1.0a; see `OGL.txt`, which holds the

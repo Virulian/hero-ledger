@@ -332,6 +332,38 @@ eq('Fast track level 3 at 3300', R.xpInfo(3300, 'fast', 2).earned, 3);
 eq('Level 20 has no next', R.xpInfo(4000000, 'medium', 20).next, null);
 eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[], [], 0, 'medium']);
 
+// Sharing: packing a character into a link, and the QR code maker
+{
+  const S = await import('./share.js'), Q = await import('./qr.js');
+  const bytes = new Uint8Array([0, 1, 255, 254, 128, 7, 42]);
+  eq('Base-43 round trip', [...S.fromB43(S.toB43(bytes))], [...bytes]);
+  eq('Base-43 uses link-safe capitals only', /^[0-9A-Z$*+\-./:]+$/.test(S.toB43(bytes)), true);
+  eq('Base-43 rejects a cut-off text', (() => { try { S.fromB43('AB1C'); return 'ok'; } catch { return 'error'; } })(), 'error');
+  const h = R.newCharacter('Sharer');
+  h.classes = [R.newClass('bard')]; h.classes[0].level = 3;
+  h.trackers.push(R.newTracker(h, 'performance'));
+  h.gear.push({ ...R.newGear(), name: 'Arrows', kind: 'ammo', qty: 20 });
+  h.attacks.push({ id: R.uid(), name: 'Bow', kind: 'ranged', ammoId: h.gear[0].id, dice: '1d6' });
+  h.skills.find((s) => s.key === 'perform').ranks = 3;
+  const packed = await S.pack(h), back = await S.unpack(packed);
+  eq('Shared character keeps its id', back.id, h.id);
+  eq('Shared character keeps its numbers', R.compute(back).saves, R.compute(h).saves);
+  eq('Shared character keeps skill ranks', R.compute(back).skills.find((s) => s.key === 'perform').total, R.compute(h).skills.find((s) => s.key === 'perform').total);
+  eq('Tracker still points at its class', back.trackers[0].classId, back.classes[0].id);
+  eq('Attack still points at its ammo', back.attacks[0].ammoId, back.gear[0].id);
+  eq('Inner ids are made fresh', back.gear[0].id !== h.gear[0].id && back.gear[0].id.length > 4, true);
+  eq('Link text found after the tag', S.payloadFrom('https://x.test/app/#c1=' + packed), packed);
+  eq('No tag, no link', S.payloadFrom('https://x.test/app/#other'), null);
+  const L = await S.shareLink(h, 'https://x.test/app/');
+  eq('Link is base + tag + payload', L.url, 'https://x.test/app/#c1=' + packed);
+  eq('Small character gets a QR code', !!L.svg && L.modules >= 21, true);
+  eq('QR fits Hello world in version 1', Q.fitVersion([Q.byteSeg(new TextEncoder().encode('Hello, world!'))]), { ver: 1, ecl: 'M' });
+  eq('QR mixed segments pick version 4', Q.qrMatrix([Q.byteSeg(new TextEncoder().encode('https://virulian.github.io/hero-ledger/#c1=')), Q.alnumSeg('ABC$*+-./:XYZ09')]).length, 33);
+  eq('QR too much data gives null', Q.qrMatrix([Q.alnumSeg('A'.repeat(4400))]), null);
+  eq('QR largest alphanumeric fits version 40', Q.qrMatrix([Q.alnumSeg('A'.repeat(4296))]).length, 177);
+  eq('Damaged link is refused', await S.unpack(packed.slice(0, -9)).then(() => 'ok', () => 'error'), 'error');
+}
+
 document.getElementById('sum').textContent = `${pass} passed, ${fail} failed`;
 document.getElementById('sum').className = fail ? 'fail' : 'pass';
 window.testResult = { pass, fail };
