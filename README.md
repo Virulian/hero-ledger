@@ -34,7 +34,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   spend their daily rounds each round; one-round options (charge, fighting defensively, total defense) switch off on the
   next round; conditions can last a set number of rounds. Ending a fight switches timed effects off or keeps them paused.
 - Actions tab: what you can do this turn, sorted into standard, move, full-round, swift and free, one action to a row,
-  simplest first (your own actions come last in their section). Attacks come from the
+  your own actions first, then the built-in ones simplest first. Attacks come from the
   weapons in your hands; Draw or swap picks another from your gear or improvises one (−4). Taps do the thing (spend a
   wand charge, cast from your spell list, start a song, charge) and, during a fight, grey out that action type until
   Next round, with Undo. Trading a standard action for a second move is handled. Add your own actions that show a skill,

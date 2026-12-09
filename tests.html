@@ -448,7 +448,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Wands and songs get actions', [keys.includes('wand:' + wand.id), keys.includes('start:' + h.buffs[0].id), keys.includes('end:' + h.buffs[0].id)], [true, true, false]);
   eq('Stand up only when prone', keys.includes('stand'), false);
   const order = (type) => R.bySimplicity([{ key: 'own:x', type: 'free' }, ...R.builtinActions(h, R.compute(h))].filter((a) => a.type === type)).map((a) => a.key.split(':')[0]);
-  eq('Free actions run simplest first, your own last', order('free'), ['speak', 'drop', 'prone', 'step', 'own']);
+  eq('Your own actions first, then free actions simplest first', order('free'), ['own', 'speak', 'drop', 'prone', 'step']);
   eq('Full-round actions run simplest first', order('full'), ['run', 'fullAttack', 'withdraw', 'charge']);
   knuck.slot = '';
   const bare = R.builtinActions(h, R.compute(h));

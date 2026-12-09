@@ -572,8 +572,9 @@ export function builtinActions(c, D) {
   return A;
 }
 // How simple each action is to take, fewest rules first. Keyed by the part of the key before ':'.
-// A player's own actions ('own') come after the built-in ones: we can't tell how simple they are.
+// A player's own actions ('own') come first, ahead of the built-in ones, in the order they were added.
 const ACTION_RANK = {
+  own: 0,
   attack: 1, totalDefense: 2, aid: 3, wand: 4, start: 5, cast: 6, maneuver: 7,          // standard
   move: 1, stand: 2, draw: 3, item: 4,                                                  // move
   run: 1, fullAttack: 2, withdraw: 3, charge: 4,                                        // full-round

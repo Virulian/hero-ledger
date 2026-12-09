@@ -1,6 +1,6 @@
 // Service worker: keeps the app working offline. Bump VERSION on every release
 // (bump.py does it) so phones notice there's something new.
-const VERSION = '0.9.1';
+const VERSION = '0.9.2';
 const CACHE = 'hero-ledger-' + VERSION;
 const ASSETS = [
   './', './index.html', './style.css', './app.js', './rules.js', './share.js', './qr.js', './manifest.webmanifest', './OGL.txt',
