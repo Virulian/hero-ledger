@@ -2,7 +2,7 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.7.1';
+const APP_VERSION = '0.8.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -639,6 +639,11 @@ function buffEditor(b) {
   return `<div class="sub-card fx-editor">
     <div class="grid">${textIn(p('name'), 'Name')}</div>
     <div class="gap-top">${lines}</div>
+    ${R.PRESETS[b.preset]?.dur ? `<p class="calc">Lasts ${R.durationText(R.PRESETS[b.preset].dur)}. Switching it on asks for the caster level and starts the countdown.</p>`
+      : R.isOneRound(b) ? '<p class="calc">Lasts until your next turn: switches off at the next round.</p>'
+      : `<div class="grid g2 gap-top">${numIn(p('durRounds'), 'Lasts (rounds)', { optional: true, placeholder: 'no timer' })}<span></span></div>`}
+    ${char().trackers.length ? `<div class="grid gap-top">${selectIn(p('trackerId'), 'Each round, use 1 from', { list: [['', 'Nothing (doesn’t cost rounds)'], ...char().trackers.map((t) => [t.id, t.name])] })}</div>
+      <p class="hint" style="margin-top:4px">For songs and rage: it uses 1 when you switch it on and 1 every round, and switches off when none are left.</p>` : ''}
     <div class="grid gap-top">${textIn(p('notes'), 'Notes', 'caster level, duration, reminders')}</div>
     <p class="hint">Bonuses of the same type don't add up (only the biggest counts), except dodge, circumstance and untyped. Use a minus number for a penalty.</p>
     <div class="btn-row gap-top"><button class="btn small primary" data-act="fx-edit" data-id="${b.id}">Done</button>
@@ -661,7 +666,7 @@ function viewEffects() {
 
   const rows = c.buffs.map((b) => {
     const name = b.name || 'Effect';
-    const sum = R.describeEffects(buffEffects(b)) || 'no number changes yet';
+    const sum = [R.describeEffects(buffEffects(b)) || 'no number changes yet', b.active ? buffTimer(b) : ''].filter(Boolean).join(' · ');
     return `<div class="fx-row">
       <button class="fx-toggle" data-act="fx-toggle" data-id="${b.id}" aria-pressed="${!!b.active}">
         <span class="sw" aria-hidden="true"></span>
@@ -697,9 +702,9 @@ function viewEffects() {
     <h2>Conditions</h2>
     <div class="cond-grid">
       ${Object.entries(R.CONDITIONS).map(([k, d]) => `<button class="cond" data-act="cond" data-k="${k}" aria-pressed="${!!conds[k]}"
-        title="${esc(R.describeEffects(d.effects) || d.note)}">${conds[k] ? '<span aria-hidden="true">✓ </span>' : ''}${esc(d.name)}</button>`).join('')}
+        title="${esc(R.describeEffects(d.effects) || d.note)}">${conds[k] ? '<span aria-hidden="true">✓ </span>' : ''}${esc(d.name)}${conds[k] && c.condRounds[k] ? ` <small>· ${c.condRounds[k]} rd</small>` : ''}</button>`).join('')}
     </div>
-    <p class="hint">Switched-on conditions show what they change under Active now. Worse fear levels replace milder ones (frightened covers shaken), and exhausted covers fatigued.</p>
+    <p class="hint">During a fight, switching on a condition asks how many rounds it lasts. Switched-on conditions show what they change under Active now. Worse fear levels replace milder ones (frightened covers shaken), and exhausted covers fatigued.</p>
   </section>`;
 }
 
@@ -951,7 +956,9 @@ const VIEWS = { sheet: viewSheet, effects: viewEffects, gear: viewGear, daily: v
 function render() {
   const tab = VIEWS[store.settings.tab] ? store.settings.tab : 'sheet';
   renderTop();
-  $('#view').innerHTML = VIEWS[tab]();
+  $('#view').innerHTML = (['sheet', 'effects'].includes(tab) && !char().combat.on
+    ? '<button class="btn combat-start" data-act="combat-start">⚔ Start combat</button>' : '') + VIEWS[tab]();
+  renderCombat();
   document.querySelectorAll('#tabs button').forEach((b) => {
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
@@ -1029,6 +1036,8 @@ function renderDrawer() {
   if (drawerState.type === 'levelup') { dr.innerHTML = levelUpDrawer(); return; }
   if (drawerState.type === 'share') { dr.innerHTML = shareDrawer(); return; }
   if (drawerState.type === 'slot') { dr.innerHTML = slotDrawer(); return; }
+  if (drawerState.type === 'dur') { dr.innerHTML = durDrawer(); return; }
+  if (drawerState.type === 'cdur') { dr.innerHTML = condDrawer(); return; }
   if (drawerState.type === 'hp') {
     const hp = D.hp;
     dr.innerHTML = `<div class="grab"></div><h3>Hit points</h3>
@@ -1090,6 +1099,12 @@ $('#scrim').addEventListener('click', closeDrawer);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawerState) closeDrawer(); });
 
 $('#drawer').addEventListener('input', (e) => {
+  if (drawerState?.type === 'dur' && e.target.id === 'dur-cl') {
+    drawerState.cl = e.target.value;
+    const b = char().buffs.find((x) => x.id === drawerState.buffId);
+    $('#dur-total').textContent = roundsText(R.durationRounds(R.buffDuration(b), drawerState.cl));
+    return;
+  }
   if (drawerState?.type !== 'levelup') return;
   if (e.target.id === 'lv-hp') drawerState.hp = e.target.value;
   if (e.target.id === 'lv-fcb') drawerState.fcb = e.target.checked;
@@ -1108,6 +1123,20 @@ $('#drawer').addEventListener('click', (e) => {
   const sh = e.target.closest('[data-share]');
   if (sh) { shareAction(sh.dataset.share); return; }
   if (drawerState?.type === 'slot') { slotClick(e); return; }
+  const du = e.target.closest('[data-dur]');
+  if (du && drawerState?.type === 'dur') {
+    const c = char(), b = c.buffs.find((x) => x.id === drawerState.buffId), dur = R.buffDuration(b);
+    const cl = drawerState.cl ?? (b.cl || defaultCl(c));
+    if (dur.perLevel) b.cl = R.num(cl);
+    closeDrawer(); activateBuff(c, b, du.dataset.dur === 'start' ? R.durationRounds(dur, cl) : ''); return;
+  }
+  const cd = e.target.closest('[data-cdur]');
+  if (cd && drawerState?.type === 'cdur') {
+    const c = char(), k = drawerState.k, n = cd.dataset.cdur === 'custom' ? R.num($('#cdur-n').value) : R.num(cd.dataset.cdur);
+    c.conditions[k] = true;
+    if (n > 0) c.condRounds[k] = n; else delete c.condRounds[k];
+    closeDrawer(); touched(); render(); return;
+  }
   const b = e.target.closest('[data-hp]');
   if (!b) return;
   const hp = char().hp;
@@ -1363,7 +1392,8 @@ view.addEventListener('click', (e) => {
       toast(`${act === 'coin-gain' ? 'Gained' : 'Spent'} ${amt} ${coin}.`, 'Undo', () => { c.money = before; touched(); render(); });
       return;
     }
-    case 'fx-toggle': { const x = c.buffs.find((y) => y.id === b.dataset.id); x.active = !x.active; break; }
+    case 'fx-toggle': toggleBuff(c, c.buffs.find((y) => y.id === b.dataset.id)); return;
+    case 'combat-start': combatAct('combat-start'); return;
     case 'fx-edit': ui.fxEdit = ui.fxEdit === b.dataset.id ? null : b.dataset.id; render(); return;
     case 'fx-del': { const x = c.buffs.find((y) => y.id === b.dataset.id); ui.fxEdit = null; removeWithUndo(c.buffs, x, x.name || 'the effect'); return; }
     case 'fx-line-add': c.buffs.find((y) => y.id === b.dataset.id).effects.push({ target: 'attack', type: 'untyped', value: 1 }); break;
@@ -1371,22 +1401,22 @@ view.addEventListener('click', (e) => {
     case 'fx-library': ui.library = !ui.library; render(); return;
     case 'fx-add': {
       const x = R.buffFromPreset(b.dataset.key);
-      c.buffs.push(x); ui.library = false; touched(); render(); toast(`${x.name} added and switched on.`); return;
+      x.active = false; x.trackerId = R.presetTracker(c, b.dataset.key)?.id || '';
+      c.buffs.push(x); ui.library = false; touched(); render(); toggleBuff(c, x); return;
     }
     case 'fx-custom': { const x = R.buffFromPreset('custom'); c.buffs.push(x); ui.fxEdit = x.id; ui.library = false; break; }
     case 'cond': {
       c.conditions = c.conditions || {};
-      if (c.conditions[b.dataset.k]) delete c.conditions[b.dataset.k]; else c.conditions[b.dataset.k] = true;
-      break;
+      const k = b.dataset.k;
+      if (c.conditions[k]) { delete c.conditions[k]; delete c.condRounds[k]; break; }
+      if (c.combat.on) { openDrawer({ type: 'cdur', k }); return; }
+      c.conditions[k] = true; break;
     }
     case 'fx-clear': {
-      const before = { conditions: { ...c.conditions }, on: c.buffs.filter((y) => y.active).map((y) => y.id) };
-      c.conditions = {}; c.buffs.forEach((y) => { y.active = false; });
+      const before = JSON.parse(JSON.stringify(c));
+      c.conditions = {}; c.condRounds = {}; c.buffs.forEach((y) => { y.active = false; y.rounds = ''; });
       touched(); render();
-      toast('Everything switched off.', 'Undo', () => {
-        c.conditions = before.conditions; c.buffs.forEach((y) => { y.active = before.on.includes(y.id); });
-        touched(); render();
-      });
+      toast('Everything switched off.', 'Undo', () => restoreChar(before));
       return;
     }
     default: return;
@@ -1463,6 +1493,99 @@ function slotClick(e) {
     putInSlot(g, k, { onCancel: () => { c.gear.splice(c.gear.indexOf(g), 1); ui.gearEdit = null; } });
   }
 }
+
+// ---------- Combat rounds ----------
+const roundsText = (n) => `${n} round${n === 1 ? '' : 's'}${n >= 10 ? ` (${n % 600 === 0 ? `${n / 600} hour${n === 600 ? '' : 's'}` : `${+(n / 10).toFixed(1)} min`})` : ''}`;
+function defaultCl(c) {
+  const k = c.casters[0];
+  return k ? R.casterStats(k, c, D).cl : Math.max(1, D.level);
+}
+function buffTimer(b) {
+  const c = char(), t = b.trackerId && c.trackers.find((x) => x.id === b.trackerId);
+  if (t) return `${t.name}: ${R.trackerLeft(t, c)} left`;
+  if (b.rounds !== '' && b.rounds != null) return `⏱ ${b.rounds} round${R.num(b.rounds) === 1 ? '' : 's'} left`;
+  if (R.isOneRound(b)) return 'until your next turn';
+  return '';
+}
+function restoreChar(before) {
+  store.characters[store.characters.findIndex((x) => x.id === before.id)] = before; touched(); render();
+}
+function toggleBuff(c, b) {
+  if (b.active) { b.active = false; b.rounds = ''; touched(); render(); return; }
+  if (R.buffDuration(b)) { openDrawer({ type: 'dur', buffId: b.id }); return; }
+  activateBuff(c, b, '');
+}
+async function activateBuff(c, b, rounds) {
+  const t = b.trackerId && c.trackers.find((x) => x.id === b.trackerId);
+  if (t && R.trackerLeft(t, c) <= 0) {
+    const go = await ask({ title: `No ${t.name} left today`, body: `${esc(b.name)} uses 1 every round. Switch it on anyway?`,
+      buttons: [{ label: 'Switch on', value: true }, { label: 'Cancel', value: false, cls: 'primary' }] });
+    if (!go) return;
+  }
+  const before = JSON.parse(JSON.stringify(c));
+  b.active = true; b.rounds = rounds;
+  if (t && R.trackerLeft(t, c) > 0) t.used = R.num(t.used) + 1;
+  touched(); render();
+  const what = t ? `${t.name}: ${R.trackerLeft(t, c)} left` : rounds !== '' ? roundsText(rounds) : '';
+  toast(`${b.name || 'Effect'} on${what ? '. ' + what : ''}.`, 'Undo', () => restoreChar(before));
+}
+function durDrawer() {
+  const c = char(), b = c.buffs.find((x) => x.id === drawerState.buffId), dur = R.buffDuration(b);
+  const cl = drawerState.cl ?? (b.cl || defaultCl(c));
+  return `<div class="grab"></div><h3>${esc(b.name || 'Effect')}</h3>
+    <p class="hint">Lasts ${R.durationText(dur)}.${dur.perLevel ? ' Use the caster\u2019s level: yours if you cast it, theirs if someone cast it on you.' : ''}</p>
+    ${dur.perLevel ? `<label class="field gap-top"><span>Caster level</span><input id="dur-cl" type="number" inputmode="numeric" min="1" value="${esc(cl)}"></label>` : ''}
+    <div class="total" id="dur-total">${roundsText(R.durationRounds(dur, cl))}</div>
+    <div class="btn-row gap-top"><button class="btn primary" data-dur="start">Start the countdown</button><button class="btn" data-dur="none">No timer</button>
+      <button class="btn ghost" data-act="close">Cancel</button></div>
+    <p class="hint">It counts down each time you tap Next round, and switches off at 0.</p>`;
+}
+function condDrawer() {
+  const k = drawerState.k, name = R.CONDITIONS[k].name;
+  return `<div class="grab"></div><h3>${esc(name)}: how long?</h3>
+    <div class="btn-row gap-top">${[1, 2, 3, 4, 5].map((n) => `<button class="btn" data-cdur="${n}">${n} round${n > 1 ? 's' : ''}</button>`).join('')}</div>
+    <div class="cdur-row gap-top"><input id="cdur-n" type="number" inputmode="numeric" min="1" placeholder="Rounds" aria-label="Rounds">
+      <button class="btn" data-cdur="custom">Set</button></div>
+    <div class="btn-row gap-top"><button class="btn primary" data-cdur="0">Until I switch it off</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
+}
+function renderCombat() {
+  const c = char(), el = $('#combat');
+  if (!c.combat.on) { el.hidden = true; el.innerHTML = ''; return; }
+  const timers = [...c.buffs.filter((b) => b.active && buffTimer(b)).map((b) => {
+      const t = b.trackerId && c.trackers.find((x) => x.id === b.trackerId);
+      return `${b.name} · ${t ? R.trackerLeft(t, c) + ' left' : R.isOneRound(b) ? 'this round' : b.rounds + (R.num(b.rounds) === 1 ? ' rd' : ' rds')}`; }),
+    ...Object.entries(c.condRounds).filter(([k]) => c.conditions[k]).map(([k, n]) => `${R.CONDITIONS[k].name} · ${n} ${n === 1 ? 'rd' : 'rds'}`)];
+  el.hidden = false;
+  el.innerHTML = `<div class="row"><span class="round">⚔ Round <b>${c.combat.round}</b></span>
+      <button class="btn small primary" data-act="next-round">Next round ▶</button>
+      <button class="btn small ghost" data-act="combat-end">End</button></div>
+    ${timers.length ? `<div class="timers">${timers.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}`;
+}
+async function combatAct(act) {
+  const c = char();
+  if (act === 'combat-start') {
+    R.startCombat(c); touched(); render();
+    toast('Round 1. Tap Next round at the start of each of your turns.'); return;
+  }
+  if (act === 'next-round') {
+    const before = JSON.parse(JSON.stringify(c)), said = R.nextRound(c);
+    touched(); render();
+    toast(`Round ${c.combat.round}${said.length ? ': ' + said.join(', ') : ''}.`, 'Undo', () => restoreChar(before)); return;
+  }
+  if (act === 'combat-end') {
+    let keep = false;
+    if (R.timedEffects(c).length) {
+      keep = await ask({ title: 'End the fight?', body: 'Some effects are still counting down. Time between fights isn\u2019t tracked, so you choose.',
+        buttons: [{ label: 'Switch them off', value: 'off', cls: 'primary' }, { label: 'Keep them, paused', value: 'keep' }, { label: 'Cancel', value: null, cls: 'ghost' }] });
+      if (!keep) return;
+      keep = keep === 'keep';
+    }
+    const before = JSON.parse(JSON.stringify(c)), off = R.endCombat(c, keep);
+    touched(); render();
+    toast(`Fight over${off.length ? `. Switched off: ${off.join(', ')}` : ''}.`, 'Undo', () => restoreChar(before));
+  }
+}
+$('#combat').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) combatAct(b.dataset.act); });
 
 // ---------- Sharing by link and QR code ----------
 async function openShare() {

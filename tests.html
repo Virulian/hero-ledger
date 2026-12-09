@@ -391,6 +391,49 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Saved tags survive a reload', R.normalize(JSON.parse(JSON.stringify({ ...h, gear: [{ ...h.gear[0], fits: ['body'] }] }))).gear[0].fits, ['body']);
 }
 
+// Combat rounds
+{
+  const h = R.normalize({ ...R.newCharacter('Rounds'), classes: [{ ...R.newClass('bard'), level: 4 }] });
+  h.abilities.cha.base = 18;
+  const song = R.newTracker(h, 'performance'); h.trackers.push(song);          // 2 + 4 + 8 = 14 rounds
+  eq('Durations in words', [R.durationText(R.PRESETS.bless.dur), R.durationText(R.PRESETS.haste.dur), R.durationText(R.PRESETS.mageArmor.dur), R.durationText(R.PRESETS.resistance.dur)],
+    ['1 minute per caster level', '1 round per caster level', '1 hour per caster level', '1 minute']);
+  eq('Bless at caster level 4 lasts 40 rounds', R.durationRounds(R.PRESETS.bless.dur, 4), 40);
+  eq('Custom buffs time out only with a set duration', [R.buffDuration({ preset: 'custom' }), R.buffDuration({ preset: 'custom', durRounds: 3 })], [null, { fixed: 3 }]);
+  eq('Inspire Courage finds the performance counter', R.presetTracker(h, 'inspireCourage')?.id, song.id);
+  const haste = { ...R.buffFromPreset('haste'), rounds: 2 };
+  const ic = { ...R.buffFromPreset('inspireCourage'), trackerId: song.id };
+  const fd = R.buffFromPreset('fightingDefensively'), flank = R.buffFromPreset('flanking');
+  h.buffs = [haste, ic, fd, flank];
+  song.used = 1;                                                              // starting the song spent round 1
+  h.conditions = { stunned: true, shaken: true }; h.condRounds = { stunned: 1, shaken: 2 };
+  R.startCombat(h);
+  eq('Combat starts at round 1', h.combat, { on: true, round: 1 });
+  let said = R.nextRound(h);
+  eq('Round 2', h.combat.round, 2);
+  eq('One-round options end, flanking stays', [fd.active, flank.active], [false, true]);
+  eq('Timers count down', [haste.rounds, haste.active], [1, true]);
+  eq('The song spends a round', song.used, 2);
+  eq('A 1-round condition ends, a longer one counts down', [h.conditions, h.condRounds], [{ shaken: true }, { shaken: 1 }]);
+  eq('What changed, in words', said, ['Fighting defensively ended', 'no longer stunned']);
+  said = R.nextRound(h);
+  eq('Haste runs out at 0', [haste.active, haste.rounds, said.includes('Haste ran out')], [false, '', true]);
+  song.used = R.trackerMax(song, h);
+  said = R.nextRound(h);
+  eq('The song stops when the rounds run out', [ic.active, said[0]], [false, 'Inspire Courage ended: no Bardic performance (rounds) left']);
+  const bless = { ...R.buffFromPreset('bless'), rounds: 30 }; h.buffs.push(bless);
+  h.conditions.sickened = true; h.condRounds.sickened = 5;
+  eq('Timed effects are listed', R.timedEffects(h).map((x) => x.name || x), ['Bless', 'sickened']);
+  const kept = JSON.parse(JSON.stringify(h));
+  eq('End and keep: still on, paused', [R.endCombat(kept, true), kept.buffs.at(-1).active, kept.buffs.at(-1).rounds, kept.combat.on], [[], true, 30, false]);
+  eq('End and switch off', [R.endCombat(h, false), bless.active, h.conditions.sickened, h.combat], [['Bless', 'Sickened'], false, undefined, { on: false, round: 0 }]);
+  eq('Untimed buffs survive the end of a fight', flank.active, true);
+  h.combat = { on: true, round: 5 }; bless.active = true; bless.rounds = 9;
+  R.rest(h);
+  eq('Rest ends the fight and clears timers', [h.combat.on, bless.rounds, h.condRounds], [false, '', {}]);
+  eq('Old saves get combat fields', [R.normalize(R.newCharacter()).combat, R.normalize(R.newCharacter()).condRounds], [{ on: false, round: 0 }, {}]);
+}
+
 // Sharing: packing a character into a link, and the QR code maker
 {
   const S = await import('./share.js'), Q = await import('./qr.js');

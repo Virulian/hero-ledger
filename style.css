@@ -413,3 +413,14 @@ textarea { min-height: 90px; resize: vertical; }
 .tag-chips { margin: 4px 0 0; flex-wrap: wrap; }
 .tag-chips .chip { padding: 4px 10px; font-size: 13px; }
 .sort-chips .chip { padding: 3px 10px; font-size: 13px; }
+
+/* Combat rounds */
+.combat-bar { flex: none; padding: 6px 14px 8px; background: var(--surface); border-bottom: 2px solid var(--blue); }
+.combat-bar .row { display: flex; align-items: center; gap: 8px; max-width: 760px; margin: 0 auto; }
+.combat-bar .round { flex: 1; font-size: 15px; }
+.combat-bar .round b { font-size: 20px; color: var(--blue); }
+.combat-bar .timers { display: flex; flex-wrap: wrap; gap: 6px; max-width: 760px; margin: 6px auto 0; }
+.combat-bar .timers span { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--text); }
+.combat-start { display: block; width: 100%; margin: 0 0 12px; }
+.cond small { font-weight: 600; opacity: .85; }
+.cdur-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }

@@ -426,6 +426,75 @@ export function newTracker(c, key = '') {
   return { id: uid(), name: p.name, base: p.base, ability: p.ability, perLevel: p.perLevel, classId: cls ? cls.id : '',
     used: 0, reset: p.reset || 'day', notes: p.note || '' };
 }
+// ---------- Combat rounds ----------
+// A buff's duration: { perLevel } or { fixed } rounds, from its preset or the "lasts" field; null if untimed.
+export function buffDuration(b) {
+  const p = PRESETS[b.preset];
+  if (p?.dur) return p.dur;
+  return num(b.durRounds) > 0 ? { fixed: num(b.durRounds) } : null;
+}
+export const durationRounds = (dur, cl) => (dur.fixed ? dur.fixed : dur.perLevel * Math.max(1, num(cl)));
+// Plain words for a duration.
+export function durationText(dur) {
+  const unit = (n) => (n % 600 === 0 ? `${n / 600} hour` : n % 10 === 0 ? `${n / 10} minute` : `${n} round`);
+  const plural = (s) => s.replace(/^(\d+) (\w+)$/, (m, n, u) => `${n} ${u}${n === '1' ? '' : 's'}`);
+  return dur.fixed ? plural(unit(dur.fixed)) : `${plural(unit(dur.perLevel))} per caster level`;
+}
+export const trackerLeft = (t, c) => Math.max(0, trackerMax(t, c) - num(t.used));
+export const isOneRound = (b) => !!PRESETS[b.preset]?.oneRound;
+// The daily-use counter a preset spends from, if the character has one.
+export function presetTracker(c, key) {
+  const want = PRESETS[key]?.tracker && TRACKER_PRESETS[PRESETS[key].tracker]?.name;
+  return want ? (c.trackers || []).find((t) => t.name === want) || null : null;
+}
+export function startCombat(c) { c.combat = { on: true, round: 1 }; }
+// Move to the next round: timers count down, songs and rage spend their counter, one-round options end.
+// Returns what changed, in words.
+export function nextRound(c) {
+  const out = [];
+  c.combat = { on: true, round: num(c.combat?.round) + 1 };
+  for (const b of c.buffs || []) {
+    if (!b.active) continue;
+    const name = b.name || 'Effect';
+    if (isOneRound(b)) { b.active = false; b.rounds = ''; out.push(`${name} ended`); continue; }
+    const t = b.trackerId && (c.trackers || []).find((x) => x.id === b.trackerId);
+    if (t) {
+      if (trackerLeft(t, c) > 0) t.used = num(t.used) + 1;
+      else { b.active = false; b.rounds = ''; out.push(`${name} ended: no ${t.name} left`); continue; }
+    }
+    if (b.rounds !== '' && b.rounds != null) {
+      b.rounds = num(b.rounds) - 1;
+      if (b.rounds <= 0) { b.active = false; b.rounds = ''; out.push(`${name} ran out`); }
+    }
+  }
+  const conds = c.conditions || (c.conditions = {});
+  for (const [k, n] of Object.entries(c.condRounds || {})) {
+    if (!conds[k]) { delete c.condRounds[k]; continue; }
+    if (num(n) - 1 <= 0) { delete conds[k]; delete c.condRounds[k]; out.push(`no longer ${CONDITIONS[k]?.name.toLowerCase() || k}`); }
+    else c.condRounds[k] = num(n) - 1;
+  }
+  return out;
+}
+// Is anything counting rounds right now?
+export function timedEffects(c) {
+  return [...(c.buffs || []).filter((b) => b.active && ((b.rounds !== '' && b.rounds != null) || b.trackerId || isOneRound(b))),
+    ...Object.keys(c.condRounds || {}).filter((k) => (c.conditions || {})[k])];
+}
+// End the fight. keep = leave timed effects on (paused) for the next fight.
+export function endCombat(c, keep) {
+  const out = [];
+  if (!keep) {
+    for (const b of c.buffs || []) {
+      if (b.active && ((b.rounds !== '' && b.rounds != null) || b.trackerId || isOneRound(b))) { b.active = false; out.push(b.name || 'Effect'); }
+      if (!b.active) b.rounds = '';
+    }
+    for (const k of Object.keys(c.condRounds || {})) { if ((c.conditions || {})[k]) { delete c.conditions[k]; out.push(CONDITIONS[k]?.name || k); } }
+    c.condRounds = {};
+  }
+  c.combat = { on: false, round: 0 };
+  return out;
+}
+
 export function trackerMax(t, c) {
   const cls = (c.classes || []).find((x) => x.id === t.classId);
   const lvl = cls ? num(cls.level) : (c.classes || []).reduce((s, x) => s + num(x.level), 0);
@@ -456,6 +525,9 @@ export function rest(c) {
   if (slots) out.push('spell slots refilled');
   const on = (c.buffs || []).filter((b) => b.active);
   on.forEach((b) => { b.active = false; });
+  (c.buffs || []).forEach((b) => { b.rounds = ''; });
+  c.condRounds = {};
+  c.combat = { on: false, round: 0 };
   if (on.length) out.push(`${on.length} ${on.length === 1 ? 'buff' : 'buffs'} ended`);
   const cond = c.conditions || {};
   if (cond.exhausted) { delete cond.exhausted; cond.fatigued = true; out.push('exhausted is now fatigued'); }
@@ -576,6 +648,19 @@ export const PRESETS = {
   flanking: { group: 'Combat options', name: 'Flanking', effects: [fx('attack.melee', 2)], note: 'Only against the flanked foe.' },
   higherGround: { group: 'Combat options', name: 'Higher ground', effects: [fx('attack.melee', 1)] },
 };
+// How long the spell presets last, in rounds per caster level (or a fixed number of rounds).
+const DURATIONS = { bless: 10, prayer: 1, haste: 1, heroism: 100, greaterHeroism: 10, bullsStrength: 10, catsGrace: 10,
+  bearsEndurance: 10, foxsCunning: 10, owlsWisdom: 10, eaglesSplendor: 10, mageArmor: 600, shield: 10, shieldOfFaith: 10,
+  barkskin: 100, aid: 10, enlarge: 10, reduce: 10 };
+for (const [k, n] of Object.entries(DURATIONS)) PRESETS[k].dur = { perLevel: n };
+PRESETS.divineFavor.dur = { fixed: 10 };
+PRESETS.resistance.dur = { fixed: 10 };
+// These last only until your next turn, so they switch off on the next round.
+for (const k of ['fightingDefensively', 'totalDefense', 'charge']) PRESETS[k].oneRound = true;
+// These spend a daily-use counter each round they're on.
+PRESETS.rage.tracker = 'rage';
+PRESETS.inspireCourage.tracker = 'performance';
+
 // Effects of the dynamic presets for this character right now.
 export function dynamicEffects(key, ctx) {
   const step = 1 + Math.floor(Math.max(0, ctx.bab) / 4);
@@ -860,8 +945,8 @@ export function effectDeltas(c, D = compute(c)) {
 // A buff copied from the library, ready to store on a character.
 export function buffFromPreset(key) {
   const p = PRESETS[key];
-  if (!p) return { id: uid(), preset: 'custom', name: 'New effect', active: true, effects: [{ target: 'attack', type: 'untyped', value: 1 }], notes: '' };
-  return { id: uid(), preset: key, name: p.name, active: true,
+  if (!p) return { id: uid(), preset: 'custom', name: 'New effect', active: true, rounds: '', trackerId: '', cl: '', durRounds: '', effects: [{ target: 'attack', type: 'untyped', value: 1 }], notes: '' };
+  return { id: uid(), preset: key, name: p.name, active: true, rounds: '', trackerId: '', cl: '', durRounds: '',
     effects: p.dynamic ? [] : p.effects.map((e) => ({ ...e })), notes: '' };
 }
 
@@ -920,7 +1005,10 @@ export function normalize(c) {
   for (const def of SKILLS) if (!out.skills.some((s) => s.key === def.key)) out.skills.push({ id: uid(), key: def.key, sub: '', ranks: 0, cs: false, misc: 0 });
   out.attacks = Array.isArray(c.attacks) ? c.attacks.map((w) => ({ id: uid(), proficient: true, slot: '', ...w })) : [];
   for (const w of out.attacks) if (!HAND_SLOTS.includes(w.slot)) w.slot = '';
-  out.buffs = Array.isArray(c.buffs) ? c.buffs.map((b) => ({ id: uid(), preset: 'custom', name: 'Effect', active: false, effects: [], notes: '', ...b })) : [];
+  out.buffs = Array.isArray(c.buffs) ? c.buffs.map((b) => ({ id: uid(), preset: 'custom', name: 'Effect', active: false, effects: [], notes: '',
+    rounds: '', trackerId: '', cl: '', durRounds: '', ...b })) : [];
+  out.condRounds = c.condRounds && typeof c.condRounds === 'object' ? { ...c.condRounds } : {};
+  out.combat = { on: !!c.combat?.on, round: num(c.combat?.round) };
   out.conditions = c.conditions && typeof c.conditions === 'object' ? { ...c.conditions } : {};
   out.gear = Array.isArray(c.gear) ? c.gear.map((g) => ({ ...newGear(), ...g, id: g.id || uid() })) : [];
   // Before slots, armor and shields were just "worn": give them their natural slot.
