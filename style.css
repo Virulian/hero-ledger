@@ -353,6 +353,21 @@ textarea { min-height: 90px; resize: vertical; }
 .spell-edit.spont { grid-template-columns: 60px minmax(0, 1fr) 42px; }
 .btn-row select { flex: 0 0 auto; min-height: 34px; border-radius: 10px; }
 
+/* Polish: menu dot, dimming, text size, swipe, level up */
+.icon-btn { position: relative; }
+.icon-btn .dot { position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); border: 2px solid var(--surface); }
+.dim { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .88); display: grid; place-items: center; touch-action: none; }
+.dim span { color: #777; font-size: 14px; letter-spacing: .05em; }
+#view, #drawer { zoom: var(--zoom, 1); }
+#view.slide-l { animation: slide-l .18s ease-out; }
+#view.slide-r { animation: slide-r .18s ease-out; }
+@keyframes slide-l { from { transform: translateX(28px); opacity: .4; } }
+@keyframes slide-r { from { transform: translateX(-28px); opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { #view.slide-l, #view.slide-r { animation: none; } }
+.lib-item.picked { background: var(--blue-soft); border-radius: 10px; padding-left: 8px; }
+.lib-item.picked .plus { color: var(--blue); font-weight: 800; }
+.more-classes { margin-top: 10px; }
+
 /* Toast */
 .toast {
   position: fixed; left: 16px; right: 16px; bottom: 76px; z-index: 30;

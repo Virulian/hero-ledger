@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.4)
+## What it does (v0.5)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -20,7 +20,11 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Daily tab: a Rest button (heals, refills uses and slots, ends buffs, eases fatigue, with Undo), daily-use
   counters worked out from level and ability (rage, channel energy, ki, bombs, wand charges, your own), and
   spell lists for prepared or spontaneous casters with bonus spells, save DCs and concentration.
-- XP with slow/medium/fast tracks and a level-up notice. The Menu is now the ☰ button in the header.
+- XP with slow/medium/fast tracks, and an Add a level button that picks the class (yours first, then
+  multiclass options) and records the HP you rolled.
+- The ☰ button in the header opens the menu: characters, backups (with a reminder when one is overdue),
+  theme, text size, and a keep-the-screen-on switch that dims the app after a while.
+- Deletes happen at once with Undo instead of pop-ups; swipe left or right to change tabs.
 - Several characters, saved on the device, with JSON backup export and import.
 
 ## Files
@@ -39,7 +43,8 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 2. ~~Buffs, conditions and situational modifiers you can switch on and off~~
 3. ~~Inventory: weight and load, worn armor feeding AC / max Dex / armor check penalty, money, ammo~~
 4. ~~Spells and slots, daily-use counters, rest button, XP~~
-5. Polish
+5. ~~Polish~~
 
 ## Licensing
-Code and design are original. Game mechanics are Open Game Content under the OGL v1.0a; see `OGL.txt`.
+Code and design are original. Game mechanics are Open Game Content under the OGL v1.0a; see `OGL.txt`, which holds the
+license text, its Section 15 notices and the Open Game Content / Product Identity designation.

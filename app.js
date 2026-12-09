@@ -1,23 +1,25 @@
 // app.js: the UI. Rules math lives in rules.js.
 import * as R from './rules.js';
 
-const APP_VERSION = '0.4.3';
+const APP_VERSION = '0.5.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
 // ---------- Storage ----------
+const DEFAULT_SETTINGS = () => ({ theme: 'auto', tab: 'sheet', open: {}, wake: false, dimAfter: 2, textSize: 'normal',
+  firstUse: Date.now(), lastBackup: 0 });
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s && Array.isArray(s.characters) && s.characters.length) {
       s.characters = s.characters.map(R.normalize);
-      s.settings = { theme: 'auto', tab: 'sheet', open: {}, ...(s.settings || {}) };
+      s.settings = { ...DEFAULT_SETTINGS(), ...(s.settings || {}) };
       if (!s.characters.some((c) => c.id === s.activeId)) s.activeId = s.characters[0].id;
       return s;
     }
   } catch (e) { console.warn('Load failed', e); }
   const c = R.newCharacter('New hero');
-  return { schema: 1, activeId: c.id, characters: [c], settings: { theme: 'auto', tab: 'sheet', open: { identity: true, classes: true, abilities: true } } };
+  return { schema: 1, activeId: c.id, characters: [c], settings: { ...DEFAULT_SETTINGS(), open: { identity: true, classes: true, abilities: true } } };
 }
 let store = loadStore();
 queueMicrotask(() => save()); // keep any upgrade of old saves
@@ -44,6 +46,18 @@ function recalc() {
 recalc();
 const ui = { skillEdit: false, skillFilter: 'all', fxEdit: null, library: false, gearEdit: null, gearLib: false, trkEdit: null, trkLib: false, cstEdit: null };
 
+// Remove an item from a list now, with Undo on the toast instead of an "are you sure?" pop-up.
+function deleteCharacter(c) {
+  store.characters = store.characters.filter((x) => x.id !== c.id);
+  if (!store.characters.length) store.characters.push(R.newCharacter('New hero'));
+  store.activeId = store.characters[0].id; recalc(); saveNow(); render(); toast(`Deleted ${c.name || 'the character'}.`);
+}
+function removeWithUndo(list, item, label, extraUndo) {
+  const i = list.indexOf(item);
+  if (i < 0) return;
+  list.splice(i, 1); touched(); render();
+  toast(`Deleted ${label}.`, 'Undo', () => { list.splice(Math.min(i, list.length), 0, item); extraUndo?.(); touched(); render(); });
+}
 function touched() {
   char().updated = Date.now();
   save();
@@ -105,7 +119,7 @@ function renderTop() {
     <div class="who"><div class="name">${esc(c.name || 'Unnamed hero')}</div>
       <div class="line">${esc(classLine(c))}${c.classes.filter((x) => R.num(x.level) > 0).length > 1 ? ` · level ${D.level}` : ''}${D.size.key !== 'M' ? ` · ${D.size.name}` : ''}</div></div>
     <button class="icon-btn" data-act="menu" aria-label="Menu: characters, backup, settings" ${store.settings.tab === 'menu' ? 'aria-current="page"' : ''}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>${backupDue() ? '<span class="dot" title="Time for a backup"></span>' : ''}</button>
     <button class="hp-chip ${low ? 'low' : ''}" data-act="hp" aria-label="Hit points, tap to change">
       <small>HP</small>${hp.current}${hp.temp ? `<span class="muted">+${hp.temp}</span>` : ''} / ${hp.max}</button>`;
 }
@@ -219,7 +233,8 @@ function xpCard() {
     <div class="weight"><b>${X.xp.toLocaleString()}</b> XP</div>
     <div class="bar"><span class="fill" style="width:${pct}%"></span></div>
     <p class="calc">${X.next == null ? 'Top level reached.' : `Level ${X.level + 1} at <b>${X.next.toLocaleString()}</b> XP · <b>${X.toNext.toLocaleString()}</b> to go.`}</p>
-    ${X.canLevel ? `<p class="hint warn-text">▲ You have enough XP for level ${X.earned}. Raise a class level on the <button class="link" data-tab-go="build" data-open="classes">Build tab</button>.</p>` : ''}
+    ${X.canLevel ? `<p class="hint warn-text">▲ You have enough XP for level ${X.earned}.</p>
+      <button class="btn primary big-btn" data-act="level-up">▲ Add a level</button>` : ''}
     <div class="coin-row xp-row gap-top">
       <input id="xp-amt" type="number" inputmode="numeric" min="0" placeholder="XP earned" aria-label="XP earned">
       <button class="btn primary" data-act="xp-add">Add XP</button>
@@ -639,7 +654,7 @@ function viewBuild() {
           ${selectIn(`classes.#${cl.id}.ref`, 'Reflex', { list: SAVE_LIST })}${selectIn(`classes.#${cl.id}.will`, 'Will', { list: SAVE_LIST })}</div>
         <p class="hint">Tick this class's class skills yourself on the Skills tab (Edit ranks).</p>`
       : `<p class="calc">d${cl.hd} · ${BAB_LIST.find((b) => b[0] === cl.bab)[1].toLowerCase()} BAB · good saves: ${['fort', 'ref', 'will'].filter((s) => cl[s] === 'good').map((s) => ({ fort: 'Fort', ref: 'Reflex', will: 'Will' }[s])).join(', ') || 'none'} · ${cl.ranks} + Int ranks/level</p>`}
-    </div>`).join('') + `<button class="btn small" data-act="class-add">+ Add a class</button>
+    </div>`).join('') + `<div class="btn-row"><button class="btn small primary" data-act="level-up">▲ Add a level</button><button class="btn small" data-act="class-add">+ Add a class</button></div>
     <p class="calc">BAB <b>${out('bab.total', 'signed')}</b> · Fort <b>${out('saves.fort.total', 'signed')}</b> · Ref <b>${out('saves.ref.total', 'signed')}</b> · Will <b>${out('saves.will.total', 'signed')}</b></p>`;
 
   const abilities = `<div class="ab-row ab-head"><span></span><span>Score</span><span>Item bonus</span><span>Mod</span></div>` +
@@ -728,7 +743,8 @@ function viewMenu() {
 
   <section class="card">
     <h2>Backup</h2>
-    <p class="hint" style="margin-top:0">Characters live on this device only. Export a backup file now and then, and import it to move a character to another device.</p>
+    ${backupDue() ? `<p class="hint warn-text" style="margin-top:0">▲ ${store.settings.lastBackup ? `Your last backup was ${daysAgo(store.settings.lastBackup)}, and your characters have changed since.` : 'You haven\u2019t made a backup yet.'} Export one now: clearing Chrome\u2019s data or losing the phone would erase your characters.</p>`
+      : `<p class="hint" style="margin-top:0">${store.settings.lastBackup ? `Last backup ${daysAgo(store.settings.lastBackup)}.` : 'No backup yet.'} Characters live on this device only. Export a backup file now and then, and import it to move a character to another device.</p>`}
     <div class="btn-row gap-top">
       <button class="btn" data-act="export-one">Export this character</button>
       <button class="btn" data-act="export-all">Export all</button>
@@ -745,6 +761,25 @@ function viewMenu() {
       ${[['auto', 'Match phone'], ['dark', 'Dark'], ['light', 'Light']].map(([k, t]) =>
         `<button class="chip" data-act="theme" data-theme="${k}" aria-pressed="${theme === k}">${t}</button>`).join('')}
     </div>
+    <h3 class="lib-h">Text size</h3>
+    <div class="toolbar" style="margin:0">
+      ${Object.entries(TEXT_SIZES).map(([k, [t]]) =>
+        `<button class="chip" data-act="text-size" data-size="${k}" aria-pressed="${store.settings.textSize === k}">${t}</button>`).join('')}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Screen</h2>
+    <button class="fx-toggle" data-act="wake" aria-pressed="${!!store.settings.wake}">
+      <span class="grow"><b>Keep the screen on</b><small>While Hero Ledger is open, your phone won\u2019t lock.</small></span>
+      <span class="state">${store.settings.wake ? 'On' : 'Off'}</span><span class="sw" aria-hidden="true"></span></button>
+    ${store.settings.wake ? `<h3 class="lib-h">Dim the app after</h3>
+    <div class="toolbar" style="margin:0">
+      ${[[1, '1 min'], [2, '2 min'], [5, '5 min'], [10, '10 min'], [0, 'Never']].map(([m, t]) =>
+        `<button class="chip" data-act="dim-after" data-min="${m}" aria-pressed="${R.num(store.settings.dimAfter) === m}">${t}</button>`).join('')}
+    </div>
+    <p class="hint">Phones don\u2019t let web pages change the real brightness, so the app darkens itself instead; a tap brings it back without pressing anything. After 30 minutes dimmed, your phone may lock as usual to save battery.</p>` : ''}
+    ${'wakeLock' in navigator ? '' : '<p class="hint warn-text">This browser can\u2019t keep the screen on.</p>'}
   </section>
 
   <section class="card">
@@ -754,6 +789,71 @@ function viewMenu() {
     <div class="btn-row"><button class="btn small" data-act="check-update">Check for updates</button></div>
   </section>`;
 }
+
+// ---------- Backup reminder, text size ----------
+const DAY = 86400000;
+const daysAgo = (t) => { const d = Math.floor((Date.now() - t) / DAY); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`; };
+// Due when two weeks have passed since the last backup (or first use) and something changed since.
+function backupDue() {
+  const S = store.settings, since = S.lastBackup || S.firstUse || Date.now();
+  return Date.now() - since > 14 * DAY && store.characters.some((c) => (c.updated || 0) > (S.lastBackup || 0));
+}
+const TEXT_SIZES = { normal: ['Normal', 1], large: ['Large', 1.15], larger: ['Larger', 1.3] };
+function applyTextSize() {
+  document.documentElement.style.setProperty('--zoom', (TEXT_SIZES[store.settings.textSize] || TEXT_SIZES.normal)[1]);
+}
+
+// ---------- Keep the screen on, dim after a while ----------
+let wakeLock = null, dimTimer = null, sleepTimer = null;
+async function applyWake() {
+  const want = store.settings.wake && document.visibilityState === 'visible' && 'wakeLock' in navigator;
+  if (want && !wakeLock) {
+    try { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+    catch { /* battery saver or no permission: the phone just behaves as usual */ }
+  } else if (!want && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  nudge();
+}
+function setDim(on) {
+  $('#dim').hidden = !on;
+  clearTimeout(sleepTimer);
+  if (on) sleepTimer = setTimeout(() => { wakeLock?.release().catch(() => {}); wakeLock = null; }, 30 * 60000);
+}
+// Any touch or key restarts the dim countdown.
+function nudge() {
+  clearTimeout(dimTimer);
+  const mins = R.num(store.settings.dimAfter);
+  if (store.settings.wake && mins > 0) dimTimer = setTimeout(() => setDim(true), mins * 60000);
+}
+['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, () => { if ($('#dim').hidden) nudge(); }, { capture: true, passive: true }));
+// The dark layer swallows the whole tap and only lifts once the finger is up and the click has landed
+// on it, so waking the screen never presses whatever is underneath.
+const wakeUp = () => { setDim(false); applyWake(); };
+['pointerdown', 'touchstart', 'mousedown'].forEach((ev) => $('#dim').addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); }));
+$('#dim').addEventListener('pointerup', (e) => { e.preventDefault(); e.stopPropagation(); setTimeout(wakeUp, 350); });
+$('#dim').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { setDim(false); applyWake(); } });
+
+// ---------- Swipe between tabs ----------
+const TAB_ORDER = ['sheet', 'effects', 'gear', 'daily', 'skills', 'build'];
+let swipe = null;
+$('#view').addEventListener('touchstart', (e) => {
+  const t = e.touches[0];
+  swipe = e.touches.length === 1 && !e.target.closest('input, select, textarea, .loadbar') && t.clientX > 24 && t.clientX < innerWidth - 24
+    ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+}, { passive: true });
+$('#view').addEventListener('touchend', (e) => {
+  if (!swipe || drawerState) { swipe = null; return; }
+  const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+  const quick = Date.now() - swipe.at < 700;
+  swipe = null;
+  if (!quick || Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+  const i = TAB_ORDER.indexOf(store.settings.tab);
+  const next = TAB_ORDER[i + (dx < 0 ? 1 : -1)];
+  if (i < 0 || !next) return;
+  goTab(next);
+  const v = $('#view');
+  v.classList.remove('slide-l', 'slide-r'); void v.offsetWidth; v.classList.add(dx < 0 ? 'slide-l' : 'slide-r');
+}, { passive: true });
 
 // ---------- Rendering ----------
 const VIEWS = { sheet: viewSheet, effects: viewEffects, gear: viewGear, daily: viewDaily, skills: viewSkills, build: viewBuild, menu: viewMenu };
@@ -800,8 +900,42 @@ function titleFor(key) {
 }
 const SIGNED_KEYS = (k) => !['ac', 'touch', 'flat', 'cmd', 'cmdFlat', 'speed', 'hp'].includes(k) && !k.startsWith('abilities.');
 
+// In-app question in the bottom panel. Resolves with the chosen button's value, or null if closed.
+let askResolve = null;
+function ask({ title, body = '', buttons }) {
+  if (askResolve) askResolve(null);
+  return new Promise((res) => { askResolve = res; openDrawer({ type: 'ask', title, body, buttons }); });
+}
+function levelUpDrawer() {
+  const c = char(), st = drawerState;
+  const have = c.classes.filter((x) => x.preset !== 'custom' || x.name).map((x) => [x.id, `${x.name} ${R.num(x.level)} → ${R.num(x.level) + 1}`, x.hd]);
+  const others = [...Object.entries(R.CLASSES).filter(([k]) => !c.classes.some((x) => x.preset === k)).map(([k, v]) => ['new:' + k, v.name, v.hd])
+    .sort((a, b) => a[1].localeCompare(b[1])), ['new:custom', 'Custom / other class', 8]];
+  const all = [...have, ...others];
+  const pick = all.find((o) => o[0] === st.pick) || all[0];
+  const first = D.level === 0;
+  const avg = first ? pick[2] : Math.floor(pick[2] / 2) + 1;
+  const opt = ([v, t, hd]) => `<button class="lib-item ${v === pick[0] ? 'picked' : ''}" data-lv-pick="${v}" aria-pressed="${v === pick[0]}">
+      <span class="grow"><b>${esc(t)}</b><small>d${hd} hit die</small></span><span class="plus" aria-hidden="true">${v === pick[0] ? '✓' : ''}</span></button>`;
+  return `<div class="grab"></div><h3>Add a level</h3>
+    <p class="hint" style="margin-top:4px">You're level ${D.level}. Pick the class that gets the new level.</p>
+    <h3 class="lib-h">Your classes</h3><div class="lib">${have.map(opt).join('') || '<p class="hint">None yet.</p>'}</div>
+    <details class="sec more-classes" ${String(st.pick || '').startsWith('new:') ? 'open' : ''}><summary>Start a new class</summary><div class="lib">${others.map(opt).join('')}</div></details>
+    <label class="field gap-top"><span>Hit points rolled (d${pick[2]}, before Con)</span>
+      <input id="lv-hp" type="number" inputmode="numeric" min="1" max="${pick[2]}" value="${esc(st.hp ?? avg)}"></label>
+    <p class="hint">${first ? 'First level takes the full hit die.' : `Average is ${avg}.`} Con is added for you.</p>
+    <label class="check gap-top"><input id="lv-fcb" type="checkbox" ${st.fcb ? 'checked' : ''}> Favored class bonus: +1 HP</label>
+    <div class="btn-row gap-top"><button class="btn primary" data-lv-go="${pick[0]}">▲ Add the level</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
+}
 function renderDrawer() {
   const dr = $('#drawer');
+  if (drawerState.type === 'ask') {
+    const st = drawerState;
+    dr.innerHTML = `<div class="grab"></div><h3>${esc(st.title)}</h3>${st.body ? `<p class="hint">${st.body}</p>` : ''}
+      <div class="btn-row gap-top">${st.buttons.map((b, i) => `<button class="btn ${b.cls || ''}" data-ask="${i}">${esc(b.label)}</button>`).join('')}</div>`;
+    return;
+  }
+  if (drawerState.type === 'levelup') { dr.innerHTML = levelUpDrawer(); return; }
   if (drawerState.type === 'hp') {
     const hp = D.hp;
     dr.innerHTML = `<div class="grab"></div><h3>Hit points</h3>
@@ -835,6 +969,19 @@ function renderDrawer() {
     <p class="hint">${where}</p>
     <div class="btn-row gap-top"><button class="btn ghost" data-act="close">Close</button></div>`;
 }
+function addLevel(pick) {
+  const c = char(), before = JSON.parse(JSON.stringify(c));
+  const rolled = Math.max(1, Math.floor(R.num($('#lv-hp').value)));
+  let cl;
+  if (pick.startsWith('new:')) { cl = R.newClass(pick.slice(4)); c.classes.push(cl); }
+  else { cl = c.classes.find((x) => x.id === pick); cl.level = R.num(cl.level) + 1; }
+  c.hp.rolled = R.num(c.hp.rolled) + rolled;
+  if ($('#lv-fcb').checked) c.hp.misc = R.num(c.hp.misc) + 1;
+  closeDrawer(); touched(); render();
+  toast(`${cl.name} ${cl.level}: now level ${D.level}, ${D.hp.max} max HP.`, 'Undo', () => {
+    store.characters[store.characters.findIndex((x) => x.id === before.id)] = before; touched(); render();
+  });
+}
 function openDrawer(state) {
   drawerState = state;
   $('#scrim').hidden = false; $('#drawer').hidden = false;
@@ -843,12 +990,28 @@ function openDrawer(state) {
 }
 function closeDrawer() {
   drawerState = null;
+  if (askResolve) { const r = askResolve; askResolve = null; r(null); }
   $('#scrim').hidden = true; $('#drawer').hidden = true;
 }
 $('#scrim').addEventListener('click', closeDrawer);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawerState) closeDrawer(); });
 
+$('#drawer').addEventListener('input', (e) => {
+  if (drawerState?.type !== 'levelup') return;
+  if (e.target.id === 'lv-hp') drawerState.hp = e.target.value;
+  if (e.target.id === 'lv-fcb') drawerState.fcb = e.target.checked;
+});
+$('#drawer').addEventListener('change', (e) => { if (e.target.id === 'lv-fcb' && drawerState) drawerState.fcb = e.target.checked; });
 $('#drawer').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-ask]');
+  if (a && askResolve) {
+    const r = askResolve, v = drawerState.buttons[Number(a.dataset.ask)].value;
+    askResolve = null; closeDrawer(); r(v); return;
+  }
+  const pk = e.target.closest('[data-lv-pick]');
+  if (pk) { drawerState.pick = pk.dataset.lvPick; drawerState.hp = undefined; renderDrawer(); return; }
+  const go = e.target.closest('[data-lv-go]');
+  if (go) { addLevel(go.dataset.lvGo); return; }
   const b = e.target.closest('[data-hp]');
   if (!b) return;
   const hp = char().hp;
@@ -967,9 +1130,7 @@ view.addEventListener('click', (e) => {
       c.attacks.push({ id: R.uid(), name: '', kind: 'melee', ability: 'str', enh: 0, mw: false, proficient: true, misc: 0,
         dice: '1d8', dmgAbility: 'str', dmgMult: 1, dmgMisc: 0, crit: '20/×2', notes: '', weight: '', ammoId: '' });
       break;
-    case 'attack-remove':
-      if (!confirm('Remove this weapon?')) return;
-      c.attacks = c.attacks.filter((x) => x.id !== b.dataset.id); break;
+    case 'attack-remove': { const w = c.attacks.find((x) => x.id === b.dataset.id); removeWithUndo(c.attacks, w, w.name || 'the weapon'); return; }
     case 'switch': store.activeId = b.dataset.id; recalc(); save(); goTab('sheet'); return;
     case 'char-new': {
       const n = R.newCharacter('New hero');
@@ -983,16 +1144,21 @@ view.addEventListener('click', (e) => {
       store.characters.push(copy); store.activeId = copy.id; recalc(); save(); render(); toast('Duplicated.'); return;
     }
     case 'char-del': {
-      if (!confirm(`Delete ${c.name || 'this character'} from this device? This can't be undone unless you have a backup file.`)) return;
-      store.characters = store.characters.filter((x) => x.id !== c.id);
-      if (!store.characters.length) store.characters.push(R.newCharacter('New hero'));
-      store.activeId = store.characters[0].id; recalc(); saveNow(); render(); toast('Deleted.'); return;
+      ask({ title: `Delete ${c.name || 'this character'}?`, body: 'This removes the character from this phone. It can\u2019t be undone unless you have a backup file.',
+        buttons: [{ label: 'Delete', value: true, cls: 'alt' }, { label: 'Keep', value: false, cls: 'primary' }] })
+        .then((yes) => { if (yes) deleteCharacter(c); });
+      return;
     }
     case 'export-one': exportJson([c], (c.name || 'character').replace(/[^\w-]+/g, '_')); return;
     case 'export-all': exportJson(store.characters, 'all-characters'); return;
     case 'import': $('#import-file').click(); return;
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
     case 'check-update': checkUpdate(); return;
+    case 'text-size': store.settings.textSize = b.dataset.size; applyTextSize(); save(); render(); return;
+    case 'wake': store.settings.wake = !store.settings.wake; save(); render(); applyWake();
+      toast(store.settings.wake ? 'The screen stays on while Hero Ledger is open.' : 'Your phone locks as usual.'); return;
+    case 'dim-after': store.settings.dimAfter = Number(b.dataset.min); save(); render(); nudge(); return;
+    case 'level-up': openDrawer({ type: 'levelup' }); return;
     case 'rest': {
       const before = JSON.parse(JSON.stringify(c));
       const said = R.rest(c);
@@ -1015,22 +1181,14 @@ view.addEventListener('click', (e) => {
     case 'trk-edit': ui.trkEdit = ui.trkEdit === b.dataset.id ? null : b.dataset.id; render(); return;
     case 'trk-add': { c.trackers.push(R.newTracker(c, b.dataset.key)); ui.trkLib = false; break; }
     case 'trk-custom': { const t = R.newTracker(c); c.trackers.push(t); ui.trkEdit = t.id; ui.trkLib = false; break; }
-    case 'trk-del': {
-      const t = c.trackers.find((x) => x.id === b.dataset.id);
-      if (!confirm(`Delete ${t.name || 'this counter'}?`)) return;
-      c.trackers = c.trackers.filter((x) => x !== t); ui.trkEdit = null; break;
-    }
+    case 'trk-del': { const t = c.trackers.find((x) => x.id === b.dataset.id); ui.trkEdit = null; removeWithUndo(c.trackers, t, t.name || 'the counter'); return; }
     case 'trk': {
       const t = c.trackers.find((x) => x.id === b.dataset.id);
       t.used = Math.max(0, Math.min(R.trackerMax(t, c), R.num(t.used) + Number(b.dataset.d))); break;
     }
     case 'cst-add': { const k = R.newCaster(c, b.dataset.cls); c.casters.push(k); ui.cstEdit = k.id; break; }
     case 'cst-edit': ui.cstEdit = ui.cstEdit === b.dataset.id ? null : b.dataset.id; render(); return;
-    case 'cst-del': {
-      const k = c.casters.find((x) => x.id === b.dataset.id);
-      if (!confirm(`Delete the ${k.name || 'spell'} list and its spells?`)) return;
-      c.casters = c.casters.filter((x) => x !== k); ui.cstEdit = null; break;
-    }
+    case 'cst-del': { const k = c.casters.find((x) => x.id === b.dataset.id); ui.cstEdit = null; removeWithUndo(c.casters, k, `the ${k.name || 'spell'} list`); return; }
     case 'spell-add': {
       const k = c.casters.find((x) => x.id === b.dataset.k);
       k.spells.push(R.newSpell(Number($(`#spell-lvl-${k.id}`).value)));
@@ -1061,10 +1219,10 @@ view.addEventListener('click', (e) => {
     case 'gear-custom': { const g = R.newGear(); c.gear.push(g); ui.gearEdit = g.id; ui.gearLib = false; break; }
     case 'gear-del': {
       const g = c.gear.find((x) => x.id === b.dataset.id);
-      if (!confirm(`Delete ${g.name || 'this item'}?`)) return;
-      c.gear = c.gear.filter((x) => x.id !== g.id); ui.gearEdit = null;
-      c.attacks.forEach((w) => { if (w.ammoId === g.id) w.ammoId = ''; });
-      break;
+      const linked = c.attacks.filter((w) => w.ammoId === g.id);
+      linked.forEach((w) => { w.ammoId = ''; }); ui.gearEdit = null;
+      removeWithUndo(c.gear, g, g.name || 'the item', () => linked.forEach((w) => { w.ammoId = g.id; }));
+      return;
     }
     case 'gear-wear': {
       const g = c.gear.find((x) => x.id === b.dataset.id);
@@ -1095,11 +1253,7 @@ view.addEventListener('click', (e) => {
     }
     case 'fx-toggle': { const x = c.buffs.find((y) => y.id === b.dataset.id); x.active = !x.active; break; }
     case 'fx-edit': ui.fxEdit = ui.fxEdit === b.dataset.id ? null : b.dataset.id; render(); return;
-    case 'fx-del': {
-      const x = c.buffs.find((y) => y.id === b.dataset.id);
-      if (!confirm(`Delete ${x.name || 'this effect'}?`)) return;
-      c.buffs = c.buffs.filter((y) => y.id !== x.id); ui.fxEdit = null; break;
-    }
+    case 'fx-del': { const x = c.buffs.find((y) => y.id === b.dataset.id); ui.fxEdit = null; removeWithUndo(c.buffs, x, x.name || 'the effect'); return; }
     case 'fx-line-add': c.buffs.find((y) => y.id === b.dataset.id).effects.push({ target: 'attack', type: 'untyped', value: 1 }); break;
     case 'fx-line-del': c.buffs.find((y) => y.id === b.dataset.id).effects.splice(Number(b.dataset.i), 1); break;
     case 'fx-library': ui.library = !ui.library; render(); return;
@@ -1135,15 +1289,17 @@ async function exportJson(chars, base) {
   const date = new Date().toISOString().slice(0, 10);
   const file = new File([JSON.stringify(data, null, 2)], `${base}-${date}.json`, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({ files: [file], title: file.name }); return; }
+    try { await navigator.share({ files: [file], title: file.name }); backedUp(); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file); a.download = file.name;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  backedUp();
   toast(`Saved ${file.name}`);
 }
+function backedUp() { store.settings.lastBackup = Date.now(); saveNow(); render(); }
 async function importFile(f) {
   if (!f) return;
   let data;
@@ -1155,7 +1311,9 @@ async function importFile(f) {
     const c = R.normalize(raw);
     const i = store.characters.findIndex((x) => x.id === c.id);
     if (i >= 0) {
-      if (confirm(`${c.name} is already on this device. Replace it with the copy from the file?\n(Cancel keeps both.)`)) {
+      const replace = await ask({ title: `${c.name || 'This character'} is already here`, body: 'Replace the copy on this phone with the one from the file, or keep both?',
+        buttons: [{ label: 'Replace', value: true, cls: 'primary' }, { label: 'Keep both', value: false }] });
+      if (replace) {
         store.characters[i] = c; replaced++; firstId ??= c.id; continue;
       }
       c.id = R.uid(); c.name += ' (imported)';
@@ -1210,5 +1368,7 @@ async function checkUpdate() {
 }
 
 applyTheme();
+applyTextSize();
+applyWake();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 render();
