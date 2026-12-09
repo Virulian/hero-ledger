@@ -26,15 +26,16 @@ export const sizeOf = (key) => SIZES.find((s) => s.key === key) || SIZES[4];
 // except the ones in ALWAYS_STACK. Penalties (negative values) always add up.
 export const BONUS_TYPES = [
   'untyped', 'alchemical', 'armor', 'circumstance', 'competence', 'deflection', 'dodge',
-  'enhancement', 'inherent', 'insight', 'luck', 'morale', 'natural', 'profane', 'racial',
+  'enhancement', 'naturalEnh', 'inherent', 'insight', 'luck', 'morale', 'natural', 'profane', 'racial',
   'resistance', 'sacred', 'shield', 'size', 'trait',
 ];
+export const typeLabel = (t) => (t === 'naturalEnh' ? 'natural armor enhancement' : t);
 const ALWAYS_STACK = new Set(['base', 'untyped', 'dodge', 'circumstance']);
 
 // Armor-class bonus types that also count toward CMD.
 const CMD_FROM_AC = new Set(['circumstance', 'deflection', 'dodge', 'insight', 'luck', 'morale', 'profane', 'sacred']);
 // Armor-class bonus types that touch attacks ignore.
-const NOT_TOUCH = new Set(['armor', 'shield', 'natural', 'enhancement']);
+const NOT_TOUCH = new Set(['armor', 'shield', 'natural', 'naturalEnh', 'enhancement']);
 
 export const SKILLS = [
   { key: 'acrobatics',      name: 'Acrobatics',            ability: 'dex', acp: true },
@@ -161,9 +162,154 @@ export function combine(mods) {
 const base = (label, value) => ({ label, value, type: 'base', keep: true });
 const fixed = (label, value) => ({ label, value, type: 'base' });
 
-// Every modifier on the character, as { target, type, value, label }.
+// ---------- Effect targets ----------
+// Things a buff, condition or custom effect can change. 'skill@dex' = every Dex-based skill.
+export const TARGETS = [
+  ...ABILITIES.map((a) => [a, ABILITY_NAMES[a]]),
+  ['ac', 'AC'], ['attack', 'attacks'], ['attack.melee', 'melee attacks'], ['attack.ranged', 'ranged attacks'],
+  ['damage', 'damage'], ['damage.melee', 'melee damage'], ['damage.ranged', 'ranged damage'],
+  ['save', 'all saves'], ['save.fort', 'Fortitude'], ['save.ref', 'Reflex'], ['save.will', 'Will'],
+  ['skill', 'all skills'], ['skill@str', 'Str-based skills'], ['skill@dex', 'Dex-based skills'],
+  ['init', 'initiative'], ['cmb', 'CMB'], ['cmd', 'CMD'], ['hp', 'max HP'], ['speed', 'speed'],
+  ['sizeStep', 'size (steps)'],
+];
+const TARGET_LABEL = Object.fromEntries(TARGETS);
+export const targetLabel = (t) => TARGET_LABEL[t] || (t.startsWith('skill.') ? skillDef(t.slice(6))?.name || t : t);
+
+// Short readable summary of a list of effects, e.g. "+2 morale on attacks, all saves".
+export function describeEffects(effects) {
+  const groups = new Map();
+  for (const e of effects) {
+    if (e.target.startsWith('flag.')) continue;
+    const v = num(e.value);
+    if (!v) continue;
+    const type = e.type && e.type !== 'untyped' && !(e.type === 'size' && e.target === 'sizeStep') ? ` ${typeLabel(e.type)}` : '';
+    const key = e.target === 'sizeStep' ? `size:${v}` : `${signed(v)}${type}`;
+    if (e.target === 'sizeStep') { groups.set(key, [`${Math.abs(v) === 1 ? 'one size' : Math.abs(v) + ' sizes'} ${v > 0 ? 'larger' : 'smaller'}`]); continue; }
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(targetLabel(e.target));
+  }
+  const parts = [...groups.entries()].map(([k, ts]) => (k.startsWith('size:') ? ts[0] : `${k} on ${ts.join(', ')}`));
+  for (const e of effects) {
+    if (e.target === 'flag.loseDex') parts.push('loses Dex bonus to AC');
+    if (e.target === 'flag.halfSpeed') parts.push('half speed');
+  }
+  return parts.join('; ');
+}
+
+// ---------- Conditions ----------
+// Numbers from the open rules; notes are reminders in our own words.
+const fx = (target, value, type = 'untyped') => ({ target, value, type });
+export const CONDITIONS = {
+  blinded: { name: 'Blinded', effects: [fx('ac', -2), fx('skill@str', -4), fx('skill@dex', -4), fx('flag.loseDex', 1), fx('flag.halfSpeed', 1)],
+    note: 'Your attacks have a 50% miss chance. Opposed Perception checks also take −4.' },
+  cowering: { name: 'Cowering', effects: [fx('ac', -2), fx('flag.loseDex', 1)], note: 'Frozen in fear: no actions.' },
+  dazzled: { name: 'Dazzled', effects: [fx('attack', -1), fx('skill.perception', -1)], note: 'The Perception penalty only counts for sight-based checks.' },
+  deafened: { name: 'Deafened', effects: [fx('init', -4)], note: 'Sound-based Perception fails; 20% chance to lose spells with a verbal part.' },
+  entangled: { name: 'Entangled', effects: [fx('attack', -2), fx('dex', -4), fx('flag.halfSpeed', 1)], note: 'No running or charging. Casting needs a concentration check.' },
+  exhausted: { name: 'Exhausted', effects: [fx('str', -6), fx('dex', -6), fx('flag.halfSpeed', 1)], note: 'No running or charging. An hour of rest steps it down to fatigued.', replaces: ['fatigued'] },
+  fatigued: { name: 'Fatigued', effects: [fx('str', -2), fx('dex', -2)], note: 'No running or charging.' },
+  flatFooted: { name: 'Flat-footed', effects: [fx('flag.loseDex', 1)], note: 'No attacks of opportunity.' },
+  frightened: { name: 'Frightened', effects: [fx('attack', -2), fx('save', -2), fx('skill', -2)], note: 'Flees from the source if it can. Ability checks also take −2.', replaces: ['shaken'] },
+  grappled: { name: 'Grappled', effects: [fx('attack', -2), fx('cmb', -2), fx('dex', -4)], note: "Can't move. The −2 doesn't apply to checks to grapple or escape. Casting needs a concentration check." },
+  invisible: { name: 'Invisible', effects: [fx('attack', 2)], note: 'The +2 is against foes who can’t see you; they also lose their Dex bonus to AC against you.' },
+  nauseated: { name: 'Nauseated', effects: [], note: 'Only a single move action each turn: no attacks, spells or concentration.' },
+  panicked: { name: 'Panicked', effects: [fx('save', -2), fx('skill', -2)], note: 'Drops what it holds and flees. Ability checks also take −2.', replaces: ['shaken', 'frightened'] },
+  pinned: { name: 'Pinned', effects: [fx('ac', -4), fx('flag.loseDex', 1)], note: 'Can only try to escape; most other actions are off the table.' },
+  prone: { name: 'Prone', effects: [fx('attack.melee', -4)], note: '+4 AC against ranged attacks, −4 AC against melee. Most ranged weapons can’t be used (crossbows can).' },
+  shaken: { name: 'Shaken', effects: [fx('attack', -2), fx('save', -2), fx('skill', -2)], note: 'Ability checks also take −2.' },
+  sickened: { name: 'Sickened', effects: [fx('attack', -2), fx('damage', -2), fx('save', -2), fx('skill', -2)], note: 'Ability checks also take −2.' },
+  stunned: { name: 'Stunned', effects: [fx('ac', -2), fx('flag.loseDex', 1)], note: 'Drops everything held; no actions.' },
+};
+
+// ---------- Buff library ----------
+// Static presets are copied into the character so you can edit them.
+// Dynamic ones (combat options) work their numbers out from your BAB each time.
+export const PRESETS = {
+  bless: { group: 'Spells', name: 'Bless', effects: [fx('attack', 1, 'morale')], note: 'Also +1 morale on saves against fear.' },
+  prayer: { group: 'Spells', name: 'Prayer', effects: [fx('attack', 1, 'luck'), fx('damage', 1, 'luck'), fx('save', 1, 'luck'), fx('skill', 1, 'luck')] },
+  haste: { group: 'Spells', name: 'Haste', effects: [fx('attack', 1), fx('ac', 1, 'dodge'), fx('save.ref', 1, 'dodge'), fx('speed', 30, 'enhancement')],
+    note: 'One extra attack at your full bonus when you make a full attack. The speed boost can’t more than double your speed.' },
+  heroism: { group: 'Spells', name: 'Heroism', effects: [fx('attack', 2, 'morale'), fx('save', 2, 'morale'), fx('skill', 2, 'morale')] },
+  greaterHeroism: { group: 'Spells', name: 'Heroism, greater', effects: [fx('attack', 4, 'morale'), fx('save', 4, 'morale'), fx('skill', 4, 'morale')],
+    note: 'Also temp HP equal to caster level (max 20) and immunity to fear.' },
+  bullsStrength: { group: 'Spells', name: 'Bull’s Strength', effects: [fx('str', 4, 'enhancement')] },
+  catsGrace: { group: 'Spells', name: 'Cat’s Grace', effects: [fx('dex', 4, 'enhancement')] },
+  bearsEndurance: { group: 'Spells', name: 'Bear’s Endurance', effects: [fx('con', 4, 'enhancement')] },
+  foxsCunning: { group: 'Spells', name: 'Fox’s Cunning', effects: [fx('int', 4, 'enhancement')] },
+  owlsWisdom: { group: 'Spells', name: 'Owl’s Wisdom', effects: [fx('wis', 4, 'enhancement')] },
+  eaglesSplendor: { group: 'Spells', name: 'Eagle’s Splendor', effects: [fx('cha', 4, 'enhancement')] },
+  mageArmor: { group: 'Spells', name: 'Mage Armor', effects: [fx('ac', 4, 'armor')] },
+  shield: { group: 'Spells', name: 'Shield', effects: [fx('ac', 4, 'shield')], note: 'Also blocks magic missile.' },
+  shieldOfFaith: { group: 'Spells', name: 'Shield of Faith', effects: [fx('ac', 2, 'deflection')], note: '+3 at caster level 6, +1 more every 6 levels (max +5).' },
+  barkskin: { group: 'Spells', name: 'Barkskin', effects: [fx('ac', 2, 'naturalEnh')], note: '+3 at caster level 6, +1 more every 3 levels (max +5).' },
+  divineFavor: { group: 'Spells', name: 'Divine Favor', effects: [fx('attack', 1, 'luck'), fx('damage', 1, 'luck')], note: '+1 per 3 caster levels (max +3).' },
+  resistance: { group: 'Spells', name: 'Resistance', effects: [fx('save', 1, 'resistance')] },
+  aid: { group: 'Spells', name: 'Aid', effects: [fx('attack', 1, 'morale')], note: 'Also +1 morale on saves against fear and 1d8 + caster level temp HP (max +10).' },
+  enlarge: { group: 'Spells', name: 'Enlarge Person', effects: [fx('sizeStep', 1, 'size'), fx('str', 2, 'size'), fx('dex', -2, 'size')], note: 'Weapons deal damage one size larger. Reach grows with size.' },
+  reduce: { group: 'Spells', name: 'Reduce Person', effects: [fx('sizeStep', -1, 'size'), fx('str', -2, 'size'), fx('dex', 2, 'size')], note: 'Weapons deal damage one size smaller.' },
+  rage: { group: 'Class abilities', name: 'Rage', effects: [fx('str', 4, 'morale'), fx('con', 4, 'morale'), fx('save.will', 2, 'morale'), fx('ac', -2)],
+    note: 'Greater rage: +6 / +6 / +3. No Cha-, Dex- or Int-based skills (except Acrobatics, Fly, Intimidate, Ride) and no concentration.' },
+  inspireCourage: { group: 'Class abilities', name: 'Inspire Courage', effects: [fx('attack', 1, 'competence'), fx('damage', 1, 'competence')],
+    note: 'Also +1 morale on saves against charm and fear. Rises to +2 at bard level 5, +1 more every 6 levels.' },
+  powerAttack: { group: 'Combat options', name: 'Power Attack', dynamic: true, note: 'Melee only. Damage is ×1½ with two hands and halved off-hand.' },
+  deadlyAim: { group: 'Combat options', name: 'Deadly Aim', dynamic: true, note: 'Ranged attacks only.' },
+  combatExpertise: { group: 'Combat options', name: 'Combat Expertise', dynamic: true, note: 'Melee attacks and combat maneuvers.' },
+  fightingDefensively: { group: 'Combat options', name: 'Fighting defensively', dynamic: true, note: '+3 instead of +2 with 3 or more Acrobatics ranks.' },
+  totalDefense: { group: 'Combat options', name: 'Total defense', dynamic: true, note: 'You can’t attack. +6 instead of +4 with 3 or more Acrobatics ranks.' },
+  charge: { group: 'Combat options', name: 'Charge', effects: [fx('attack.melee', 2), fx('ac', -2)], note: 'Until your next turn.' },
+  flanking: { group: 'Combat options', name: 'Flanking', effects: [fx('attack.melee', 2)], note: 'Only against the flanked foe.' },
+  higherGround: { group: 'Combat options', name: 'Higher ground', effects: [fx('attack.melee', 1)] },
+};
+// Effects of the dynamic presets for this character right now.
+export function dynamicEffects(key, ctx) {
+  const step = 1 + Math.floor(Math.max(0, ctx.bab) / 4);
+  const acro = ctx.acrobaticsRanks >= 3;
+  switch (key) {
+    case 'powerAttack': return [fx('attack.melee', -step), fx('cmb', -step), { ...fx('damage.melee', 2 * step), scale: true }];
+    case 'deadlyAim': return [fx('attack.ranged', -step), fx('damage.ranged', 2 * step)];
+    case 'combatExpertise': return [fx('attack.melee', -step), fx('cmb', -step), fx('ac', step, 'dodge')];
+    case 'fightingDefensively': return [fx('attack', -4), fx('ac', acro ? 3 : 2, 'dodge')];
+    case 'totalDefense': return [fx('ac', acro ? 6 : 4, 'dodge')];
+    default: return [];
+  }
+}
+
+// Active conditions and buffs: their modifiers, rule flags and a list for the UI.
+export function collectEffects(c, ctx) {
+  const mods = [], flags = { loseDex: false, halfSpeed: false, sizeStep: 0 }, active = [];
+  let grow = 0, shrink = 0;
+  const conds = c.conditions || {};
+  const replaced = new Set(Object.keys(conds).filter((k) => conds[k]).flatMap((k) => CONDITIONS[k]?.replaces || []));
+  const apply = (effects, label) => {
+    for (const e of effects) {
+      const v = num(e.value);
+      if (!v) continue;
+      if (e.target === 'flag.loseDex') flags.loseDex = true;
+      else if (e.target === 'flag.halfSpeed') flags.halfSpeed = true;
+      else if (e.target === 'sizeStep') { grow = Math.max(grow, v); shrink = Math.min(shrink, v); }
+      else mods.push({ target: e.target, type: e.type || 'untyped', value: v, label, scale: !!e.scale });
+    }
+  };
+  for (const [k, def] of Object.entries(CONDITIONS)) {
+    if (!conds[k]) continue;
+    if (replaced.has(k)) { active.push({ kind: 'condition', id: k, name: def.name, summary: 'covered by a worse condition', note: '' }); continue; }
+    apply(def.effects, def.name);
+    active.push({ kind: 'condition', id: k, name: def.name, summary: describeEffects(def.effects), note: def.note || '' });
+  }
+  for (const b of c.buffs || []) {
+    if (!b.active) continue;
+    const effects = PRESETS[b.preset]?.dynamic ? dynamicEffects(b.preset, ctx) : (b.effects || []);
+    apply(effects, b.name || 'Buff');
+    active.push({ kind: 'buff', id: b.id, name: b.name || 'Buff', summary: describeEffects(effects), note: b.notes || PRESETS[b.preset]?.note || '' });
+  }
+  flags.sizeStep = grow + shrink;
+  return { mods, flags, active };
+}
+
+// Everything typed in on the Build tab, as { target, type, value, label }.
 // Targets: ability keys, ac, attack, attack.melee, attack.ranged, damage, damage.melee,
-// damage.ranged, save, save.fort/ref/will, skill, skill.<key>, init, cmb, cmd, hp, speed.
+// damage.ranged, save, save.fort/ref/will, skill, skill.<key>, skill@<ability>, init, cmb, cmd, hp, speed.
 export function collectMods(c) {
   const out = [];
   const add = (target, type, value, label) => { if (num(value)) out.push({ target, type, value: num(value), label }); };
@@ -182,10 +328,6 @@ export function collectMods(c) {
   add('save', 'resistance', c.misc.resistance, 'Resistance (cloak etc.)');
   add('cmb', 'untyped', c.misc.cmb, 'Other');
   add('cmd', 'untyped', c.misc.cmd, 'Other');
-  for (const b of c.buffs || []) {
-    if (!b.active) continue;
-    for (const e of b.effects || []) add(e.target, e.type || 'untyped', e.value, b.name || 'Buff');
-  }
   return out;
 }
 
@@ -200,12 +342,16 @@ export function isClassSkill(entry, classes) {
 
 // Work out every number on the sheet.
 export function compute(c) {
-  const mods = collectMods(c);
-  const pick = (...targets) => mods.filter((m) => targets.includes(m.target));
-  const size = sizeOf(c.size);
   const classes = c.classes.filter((cl) => num(cl.level) > 0);
   const level = classes.reduce((t, cl) => t + num(cl.level), 0);
-  const D = { level, size };
+  const babBase = classes.reduce((t, cl) => t + babFor(cl.bab, num(cl.level)), 0);
+  const acro = (c.skills || []).find((s) => s.key === 'acrobatics');
+  const eff = collectEffects(c, { bab: babBase, acrobaticsRanks: num(acro?.ranks) });
+  const mods = [...collectMods(c), ...eff.mods];
+  const pick = (...targets) => mods.filter((m) => targets.includes(m.target));
+  const baseIdx = Math.max(0, SIZES.findIndex((s) => s.key === sizeOf(c.size).key));
+  const size = SIZES[Math.min(SIZES.length - 1, Math.max(0, baseIdx + eff.flags.sizeStep))];
+  const D = { level, size, flags: eff.flags, effects: eff.active };
 
   // Abilities
   D.abilities = {};
@@ -245,9 +391,13 @@ export function compute(c) {
   const dexAC = maxDex == null ? M('dex') : Math.min(M('dex'), maxDex);
   const dexLabel = maxDex != null && M('dex') > maxDex ? `Dex (capped at ${signed(maxDex)})` : 'Dex';
   const acMods = pick('ac');
-  D.ac = combine([base('Base', 10), fixed(dexLabel, dexAC), { label: 'Size', value: size.mod, type: 'base' }, ...acMods]);
-  D.touch = combine([base('Base', 10), fixed(dexLabel, dexAC), { label: 'Size', value: size.mod, type: 'base' },
-    ...acMods.filter((m) => !NOT_TOUCH.has(m.type))]);
+  // Losing your Dex bonus to AC also loses dodge bonuses; a Dex penalty still counts.
+  const lose = eff.flags.loseDex;
+  const acDex = lose ? fixed('Dex (bonus lost)', Math.min(0, dexAC)) : fixed(dexLabel, dexAC);
+  const acKeep = (m) => !(lose && m.type === 'dodge' && m.value > 0);
+  D.ac = combine([base('Base', 10), acDex, { label: 'Size', value: size.mod, type: 'base' }, ...acMods.filter(acKeep)]);
+  D.touch = combine([base('Base', 10), acDex, { label: 'Size', value: size.mod, type: 'base' },
+    ...acMods.filter((m) => !NOT_TOUCH.has(m.type) && acKeep(m))]);
   D.flat = combine([base('Base', 10), fixed('Dex (only a penalty counts)', Math.min(0, dexAC)), { label: 'Size', value: size.mod, type: 'base' },
     ...acMods.filter((m) => m.type !== 'dodge')]);
 
@@ -256,8 +406,9 @@ export function compute(c) {
   D.cmb = combine([base('BAB', D.bab.total), fixed(cmbAbility === 'dex' ? 'Dex' : 'Str', M(cmbAbility)),
     fixed('Size', size.special), ...pick('cmb')]);
   const cmdAc = acMods.filter((m) => m.value < 0 || CMD_FROM_AC.has(m.type));
-  D.cmd = combine([base('Base', 10), base('BAB', D.bab.total), fixed('Str', M('str')), fixed('Dex', M('dex')),
-    fixed('Size', size.special), ...cmdAc, ...pick('cmd')]);
+  D.cmd = combine([base('Base', 10), base('BAB', D.bab.total), fixed('Str', M('str')),
+    lose ? fixed('Dex (bonus lost)', Math.min(0, M('dex'))) : fixed('Dex', M('dex')),
+    fixed('Size', size.special), ...cmdAc.filter(acKeep), ...pick('cmd')]);
   D.cmdFlat = combine([base('Base', 10), base('BAB', D.bab.total), fixed('Str', M('str')),
     fixed('Dex (only a penalty counts)', Math.min(0, M('dex'))), fixed('Size', size.special),
     ...cmdAc.filter((m) => m.type !== 'dodge'), ...pick('cmd')]);
@@ -275,6 +426,11 @@ export function compute(c) {
 
   // Speed
   D.speed = combine([base('Base speed', num(c.speed.base)), ...pick('speed')]);
+  if (eff.flags.halfSpeed) {
+    const half = Math.floor(D.speed.total / 2 / 5) * 5;
+    D.speed.parts.push({ label: 'Half speed (condition)', value: half - D.speed.total, type: 'base', applied: true });
+    D.speed.total = half;
+  }
 
   // Attacks
   const iter = (bonus) => {
@@ -306,7 +462,8 @@ export function compute(c) {
       fixed(dmgAb ? `${dmgAb.toUpperCase().slice(0, 1) + dmgAb.slice(1)}${mult !== 1 ? ' ×' + mult : ''}` : '', abDmg),
       { label: `Weapon +${enh}`, value: enh, type: 'enhancement' },
       { label: 'Weapon other', value: num(w.dmgMisc), type: 'untyped' },
-      ...pick('damage', 'damage.' + kind),
+      ...pick('damage', 'damage.' + kind).map((m) => (m.scale && mult !== 1
+        ? { ...m, value: Math.floor(m.value * mult), label: `${m.label} ×${mult}` } : m)),
     ]);
     const dice = (w.dice || '').trim();
     return {
@@ -329,7 +486,7 @@ export function compute(c) {
       fixed('Armor check penalty', def.acp ? acp : 0),
       fixed('Size', e.key === 'fly' ? size.fly : e.key === 'stealth' ? size.stealth : 0),
       { label: 'Other', value: num(e.misc), type: 'untyped' },
-      ...pick('skill', 'skill.' + e.key),
+      ...pick('skill', 'skill.' + e.key, 'skill@' + def.ability),
     ]);
     const name = def.multi ? `${def.name}${e.sub ? ' (' + e.sub + ')' : ''}` : def.name;
     return { id: e.id, key: e.key, name, ability: def.ability, cs, ranks, trained: !!def.trained,
@@ -342,6 +499,31 @@ export function compute(c) {
 
   D.carry = carrying(D.abilities.str.score, c.size, !!c.quadruped);
   return D;
+}
+
+// How much each number on the sheet moved because of active buffs and conditions.
+// Returns { key: difference } for anything that changed; key names match the sheet.
+export function effectDeltas(c, D = compute(c)) {
+  if (!D.effects.length) return {};
+  const B = compute({ ...c, conditions: {}, buffs: (c.buffs || []).map((b) => ({ ...b, active: false })) });
+  const out = {};
+  const put = (k, now, was) => { if (now !== was) out[k] = now - was; };
+  for (const a of ABILITIES) put('ab.' + a, D.abilities[a].score, B.abilities[a].score);
+  for (const k of ['ac', 'touch', 'flat', 'cmb', 'cmd', 'cmdFlat', 'init', 'speed', 'melee', 'ranged']) put(k, D[k].total, B[k].total);
+  for (const s of ['fort', 'ref', 'will']) put('save.' + s, D.saves[s].total, B.saves[s].total);
+  put('hp', D.hp.max, B.hp.max);
+  D.attacks.forEach((w, i) => { put('hit.' + w.id, w.hit.total, B.attacks[i].hit.total); put('dmg.' + w.id, w.dmg.total, B.attacks[i].dmg.total); });
+  D.skills.forEach((s, i) => put('skill.' + s.id, s.total, B.skills[i].total));
+  if (D.size.key !== B.size.key) out.size = SIZES.indexOf(D.size) - SIZES.indexOf(B.size);
+  return out;
+}
+
+// A buff copied from the library, ready to store on a character.
+export function buffFromPreset(key) {
+  const p = PRESETS[key];
+  if (!p) return { id: uid(), preset: 'custom', name: 'New effect', active: true, effects: [{ target: 'attack', type: 'untyped', value: 1 }], notes: '' };
+  return { id: uid(), preset: key, name: p.name, active: true,
+    effects: p.dynamic ? [] : p.effects.map((e) => ({ ...e })), notes: '' };
 }
 
 // ---------- New characters ----------
@@ -374,6 +556,7 @@ export function newCharacter(name = 'New hero') {
     skills: newSkills(),
     attacks: [],
     buffs: [],
+    conditions: {},
     updated: Date.now(),
   };
 }
@@ -391,7 +574,8 @@ export function normalize(c) {
     : fresh.skills;
   for (const def of SKILLS) if (!out.skills.some((s) => s.key === def.key)) out.skills.push({ id: uid(), key: def.key, sub: '', ranks: 0, cs: false, misc: 0 });
   out.attacks = Array.isArray(c.attacks) ? c.attacks.map((w) => ({ id: uid(), proficient: true, ...w })) : [];
-  out.buffs = Array.isArray(c.buffs) ? c.buffs : [];
+  out.buffs = Array.isArray(c.buffs) ? c.buffs.map((b) => ({ id: uid(), preset: 'custom', name: 'Effect', active: false, effects: [], notes: '', ...b })) : [];
+  out.conditions = c.conditions && typeof c.conditions === 'object' ? { ...c.conditions } : {};
   out.id = c.id || uid();
   return out;
 }

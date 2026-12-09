@@ -1,7 +1,7 @@
 // app.js: the UI. Rules math lives in rules.js.
 import * as R from './rules.js';
 
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -32,13 +32,16 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 const char = () => store.characters.find((c) => c.id === store.activeId);
-let D = R.compute(char());
-const ui = { skillEdit: false, skillFilter: 'all' };
+let D, DL;
+// Recompute every number, plus how much buffs and conditions moved each one.
+function recalc() { D = R.compute(char()); DL = R.effectDeltas(char(), D); }
+recalc();
+const ui = { skillEdit: false, skillFilter: 'all', fxEdit: null, library: false };
 
 function touched() {
   char().updated = Date.now();
   save();
-  D = R.compute(char());
+  recalc();
 }
 
 // ---------- Helpers ----------
@@ -52,6 +55,12 @@ function setPath(obj, path, value) {
   if (parent) parent[segs.at(-1)] = value;
 }
 const iters = (list) => list.map(signed).join('/');
+// A small ▲/▼ badge when buffs or conditions changed a number (shape and colour both say which way).
+const mark = (k) => {
+  const v = DL[k];
+  return v ? `<span class="fx-mark ${v > 0 ? 'up' : 'down'}" title="${v > 0 ? 'Raised' : 'Lowered'} by active effects">${v > 0 ? '▲' : '▼'}${Math.abs(v)}</span>` : '';
+};
+const markKey = (k) => (k.startsWith('abilities.') ? 'ab.' + k.slice(10) : k.startsWith('saves.') ? 'save.' + k.slice(6) : k);
 const sizeName = (k) => R.sizeOf(k).name;
 const classLine = (c) => {
   const cls = c.classes.filter((x) => R.num(x.level) > 0).map((x) => `${x.name} ${x.level}`).join(' / ');
@@ -87,7 +96,7 @@ function renderTop() {
   const low = hp.status !== 'ok' || hp.current <= hp.max / 4;
   $('#top').innerHTML = `
     <div class="who"><div class="name">${esc(c.name || 'Unnamed hero')}</div>
-      <div class="line">${esc(classLine(c))}${c.classes.filter((x) => R.num(x.level) > 0).length > 1 ? ` · level ${D.level}` : ''}${c.size !== 'M' ? ` · ${sizeName(c.size)}` : ''}</div></div>
+      <div class="line">${esc(classLine(c))}${c.classes.filter((x) => R.num(x.level) > 0).length > 1 ? ` · level ${D.level}` : ''}${D.size.key !== 'M' ? ` · ${D.size.name}` : ''}</div></div>
     <button class="hp-chip ${low ? 'low' : ''}" data-act="hp" aria-label="Hit points, tap to change">
       <small>HP</small>${hp.current}${hp.temp ? `<span class="muted">+${hp.temp}</span>` : ''} / ${hp.max}</button>`;
 }
@@ -97,8 +106,11 @@ const STATUS_TEXT = {
   ok: 'Up and fighting', staggered: 'Staggered (nonlethal = HP)', unconscious: 'Unconscious (nonlethal)',
   disabled: 'Disabled (0 HP)', dying: 'Dying', dead: 'Dead',
 };
-const tile = (key, label, value, cls = '', sub = '') =>
-  `<button class="stat ${cls}" data-show="${key}"><span class="lbl">${label}</span><span class="big">${value}</span>${sub ? `<span class="sm">${sub}</span>` : ''}</button>`;
+const tile = (key, label, value, cls = '', sub = '') => {
+  const isAb = key.startsWith('abilities.');
+  const m = mark(markKey(key));
+  return `<button class="stat ${cls}" data-show="${key}"><span class="lbl">${label}</span>${!isAb ? m : ''}<span class="big">${value}</span>${sub !== '' ? `<span class="sm">${sub}${isAb ? ' ' + m : ''}</span>` : ''}</button>`;
+};
 
 function viewSheet() {
   const c = char(), hp = D.hp;
@@ -110,15 +122,18 @@ function viewSheet() {
       <div class="atk">
         <button data-show="attacks.#${a.id}.hit"><div class="n">${esc(a.name)}</div>
           <div class="meta">${a.kind === 'ranged' ? 'Ranged' : 'Melee'} · crit ${esc(a.crit)}${a.notes ? ' · ' + esc(a.notes) : ''}</div></button>
-        <button data-show="attacks.#${a.id}.dmg" style="text-align:right"><div class="hit">${iters(a.attacks)}</div>
-          <div class="meta">${esc(a.damageText)} dmg</div></button>
+        <button data-show="attacks.#${a.id}.dmg" style="text-align:right"><div class="hit">${mark('hit.' + a.id)}${iters(a.attacks)}</div>
+          <div class="meta">${mark('dmg.' + a.id)}${esc(a.damageText)} dmg</div></button>
       </div>`).join('')
     : `<p class="hint">No weapons yet. Add them on the <button class="link" data-tab-go="build" data-open="attacks">Build tab</button>.</p>`;
 
-  return `
+  const strip = D.effects.length
+    ? `<button class="fx-strip" data-tab-go="effects"><span class="grow"><b>Active:</b> ${esc(D.effects.map((e) => e.name).join(', '))}</span><span class="go">Manage ›</span></button>`
+    : '';
+  return `${strip}
   <section class="card">
     <div class="hp-head">
-      <div class="hp-num">${hp.current}<small class="muted"> / ${hp.max}</small></div>
+      <div class="hp-num">${hp.current}<small class="muted"> / ${hp.max}</small>${mark('hp')}</div>
       <span class="hp-status ${low ? 'warn' : ''}">${STATUS_TEXT[hp.status]}</span>
     </div>
     <div class="bar" role="img" aria-label="${hp.current} of ${hp.max} hit points">
@@ -218,7 +233,7 @@ function viewSkills() {
         <span class="nm"><div>${esc(s.name)}</div><small>${s.ability.toUpperCase()}${s.acp ? ' · armor penalty' : ''}${s.ranks ? ` · ${s.ranks} rank${s.ranks > 1 ? 's' : ''}` : ''}</small></span>
         ${s.cs ? '<span class="tag cls">class</span>' : ''}
         ${s.overMax ? '<span class="tag warn">over max</span>' : ''}
-        <span class="tot">${s.unusable ? 'trained only' : signed(s.total)}</span>
+        ${s.unusable ? '' : mark('skill.' + s.id)}<span class="tot">${s.unusable ? 'trained only' : signed(s.total)}</span>
       </button>`).join('');
 
   return `
@@ -232,6 +247,91 @@ function viewSkills() {
   <section class="card skills">${body || '<p class="hint">Nothing matches this filter.</p>'}</section>
   <p class="hint">Rank budget = (class ranks + Int modifier, at least 1) per level, plus extra ranks set on the Build tab.
   A class skill with at least 1 rank gets +3. Tap any skill to see how it adds up.</p>`;
+}
+
+// ---------- Effects tab ----------
+const TARGET_LIST = [...R.TARGETS, ...R.SKILLS.map((s) => ['skill.' + s.key, s.name])];
+const TYPE_LIST = R.BONUS_TYPES.map((t) => [t, R.typeLabel(t)]);
+const fxCtx = () => ({ bab: D.bab.total, acrobaticsRanks: R.num(char().skills.find((s) => s.key === 'acrobatics')?.ranks) });
+const buffEffects = (b) => (R.PRESETS[b.preset]?.dynamic ? R.dynamicEffects(b.preset, fxCtx()) : b.effects || []);
+
+function buffEditor(b) {
+  const dyn = R.PRESETS[b.preset]?.dynamic;
+  const p = (f) => `buffs.#${b.id}.${f}`;
+  const lines = dyn
+    ? `<p class="calc">The numbers follow your base attack bonus, so they grow as you level. Right now: <b>${esc(R.describeEffects(buffEffects(b)))}</b>.</p>`
+    : (b.effects || []).map((e, i) => `
+      <div class="fx-line">
+        ${selectIn(p(`effects.${i}.target`), 'Changes', { list: TARGET_LIST })}
+        ${selectIn(p(`effects.${i}.type`), 'Bonus type', { list: TYPE_LIST })}
+        <div class="field amt">${numIn(p(`effects.${i}.value`), 'Amount')}</div>
+        <button class="x" data-act="fx-line-del" data-id="${b.id}" data-i="${i}" aria-label="Remove this line">×</button>
+      </div>`).join('') + `<button class="link" data-act="fx-line-add" data-id="${b.id}">+ Add a line</button>`;
+  return `<div class="sub-card fx-editor">
+    <div class="grid">${textIn(p('name'), 'Name')}</div>
+    <div class="gap-top">${lines}</div>
+    <div class="grid gap-top">${textIn(p('notes'), 'Notes', 'caster level, duration, reminders')}</div>
+    <p class="hint">Bonuses of the same type don't add up (only the biggest counts), except dodge, circumstance and untyped. Use a minus number for a penalty.</p>
+    <div class="btn-row gap-top"><button class="btn small primary" data-act="fx-edit" data-id="${b.id}">Done</button>
+      <button class="btn small alt" data-act="fx-del" data-id="${b.id}">Delete</button></div>
+  </div>`;
+}
+
+function viewEffects() {
+  const c = char();
+  const conds = c.conditions || {};
+  const active = D.effects.length
+    ? `<section class="card">
+        <div class="card-head"><h2>Active now</h2><button class="link" data-act="fx-clear">Turn all off</button></div>
+        ${D.effects.map((a) => `<div class="fx-active">
+          <div class="nm">${esc(a.name)}${a.kind === 'condition' ? ' <span class="tag warn">condition</span>' : ''}</div>
+          <div class="sum">${esc(a.summary || 'No numbers change; see the note.')}</div>
+          ${a.note ? `<div class="note">${esc(a.note)}</div>` : ''}</div>`).join('')}
+      </section>`
+    : `<p class="hint fx-empty">Nothing is active. Tap a buff or a condition to switch it on; every number on the sheet updates right away and gets a ▲ or ▼ mark.</p>`;
+
+  const rows = c.buffs.map((b) => {
+    const name = b.name || 'Effect';
+    const sum = R.describeEffects(buffEffects(b)) || 'no number changes yet';
+    return `<div class="fx-row">
+      <button class="fx-toggle" data-act="fx-toggle" data-id="${b.id}" aria-pressed="${!!b.active}">
+        <span class="sw" aria-hidden="true"></span>
+        <span class="grow"><div>${esc(name)}</div><small>${esc(sum)}</small></span>
+        <span class="state">${b.active ? 'ON' : 'off'}</span></button>
+      <button class="x" data-act="fx-edit" data-id="${b.id}" aria-label="Edit ${esc(name)}" aria-expanded="${ui.fxEdit === b.id}">✎</button>
+    </div>${ui.fxEdit === b.id ? buffEditor(b) : ''}`;
+  }).join('');
+
+  const groups = [...new Set(Object.values(R.PRESETS).map((p) => p.group))];
+  const library = ui.library ? `<div class="library">
+      ${groups.map((g) => `<h3 class="lib-h">${g}</h3><div class="lib">
+        ${Object.entries(R.PRESETS).filter(([, p]) => p.group === g).map(([k, p]) => {
+          const have = c.buffs.some((b) => b.preset === k);
+          const sum = p.dynamic ? R.describeEffects(R.dynamicEffects(k, fxCtx())) : R.describeEffects(p.effects);
+          return `<button class="lib-item" data-act="fx-add" data-key="${k}"><span class="grow"><b>${esc(p.name)}</b><small>${esc(sum)}</small></span>${have ? '<span class="tag cls">added</span>' : '<span class="plus" aria-hidden="true">+</span>'}</button>`;
+        }).join('')}</div>`).join('')}
+      <button class="btn small ghost gap-top" data-act="fx-library">Close the list</button>
+    </div>` : '';
+
+  return `${active}
+  <section class="card">
+    <h2>Buffs &amp; combat options</h2>
+    ${rows || '<p class="hint" style="margin-top:0">No buffs saved yet. Add the spells and abilities you use often; they stay here, ready to switch on.</p>'}
+    <div class="btn-row gap-top">
+      <button class="btn ${ui.library ? 'primary' : ''}" data-act="fx-library" aria-expanded="${ui.library}">+ Add from list</button>
+      <button class="btn" data-act="fx-custom">+ Make your own</button>
+    </div>
+    ${library}
+  </section>
+
+  <section class="card">
+    <h2>Conditions</h2>
+    <div class="cond-grid">
+      ${Object.entries(R.CONDITIONS).map(([k, d]) => `<button class="cond" data-act="cond" data-k="${k}" aria-pressed="${!!conds[k]}"
+        title="${esc(R.describeEffects(d.effects) || d.note)}">${conds[k] ? '<span aria-hidden="true">✓ </span>' : ''}${esc(d.name)}</button>`).join('')}
+    </div>
+    <p class="hint">Switched-on conditions show what they change under Active now. Worse fear levels replace milder ones (frightened covers shaken), and exhausted covers fatigued.</p>
+  </section>`;
 }
 
 // ---------- Build tab ----------
@@ -279,7 +379,7 @@ function viewBuild() {
       ${numIn(`abilities.${a}.enh`, `${ABILITY_NAMES[a]} item bonus`, { min: 0, placeholder: '0', bare: true })}
       <div class="res"><b>${out(`abilities.${a}.mod`, 'signed')}</b><small>score ${out(`abilities.${a}.score`)}</small></div>
     </div>`).join('') +
-    `<p class="hint">Score = your permanent score (racial and level-up increases included). Item bonus = an enhancement item such as a belt or headband. Buffs and conditions come in the next update.</p>`;
+    `<p class="hint">Score = your permanent score (racial and level-up increases included). Item bonus = an enhancement item such as a belt or headband. Spells, rage and conditions go on the Effects tab instead.</p>`;
 
   const hp = `
     <div class="grid g2">${numIn('hp.rolled', 'Hit dice total', { min: 0 })}${numIn('hp.misc', 'Favored class, Toughness, other')}</div>
@@ -384,7 +484,7 @@ function viewMenu() {
 }
 
 // ---------- Rendering ----------
-const VIEWS = { sheet: viewSheet, skills: viewSkills, build: viewBuild, menu: viewMenu };
+const VIEWS = { sheet: viewSheet, effects: viewEffects, skills: viewSkills, build: viewBuild, menu: viewMenu };
 function render() {
   const tab = VIEWS[store.settings.tab] ? store.settings.tab : 'sheet';
   renderTop();
@@ -454,7 +554,8 @@ function renderDrawer() {
   const parts = s.parts.map((p) => `<li class="${p.applied ? '' : 'skip'}">
       <span>${esc(p.label)}${p.type && !['base', 'untyped'].includes(p.type) && (!p.applied || !p.label.toLowerCase().startsWith(p.type)) ? ` <small>${p.type} bonus${p.applied ? '' : ': a bigger one of this type wins, so it doesn’t add'}</small>` : ''}</span>
       <span class="v">${p.type === 'base' && p.label.startsWith('Base') ? p.value : signed(p.value)}</span></li>`).join('');
-  const where = key.startsWith('skills.') ? 'Change ranks on the Skills tab (Edit ranks); other numbers on the Build tab.' : 'Change the inputs on the Build tab.';
+  const where = (key.startsWith('skills.') ? 'Change ranks on the Skills tab (Edit ranks); other numbers on the Build tab.' : 'Change the inputs on the Build tab.')
+    + ' Buffs and conditions are on the Effects tab.';
   dr.innerHTML = `<div class="grab"></div><h3>${esc(titleFor(key))}</h3>
     <div class="total">${isAbility ? `${s.score} <small class="muted">(${signed(s.mod)})</small>` : key.endsWith('.dmg') ? esc(getPath(D, key.replace(/\.dmg$/, '')).damageText) : key.endsWith('.hit') ? iters(getPath(D, key.replace(/\.hit$/, '')).attacks) : fmt(s.total)}</div>
     <ul class="parts">${parts || '<li><span>Nothing adds to this yet.</span></li>'}</ul>
@@ -573,29 +674,59 @@ view.addEventListener('click', (e) => {
     case 'attack-remove':
       if (!confirm('Remove this weapon?')) return;
       c.attacks = c.attacks.filter((x) => x.id !== b.dataset.id); break;
-    case 'switch': store.activeId = b.dataset.id; D = R.compute(char()); save(); goTab('sheet'); return;
+    case 'switch': store.activeId = b.dataset.id; recalc(); save(); goTab('sheet'); return;
     case 'char-new': {
       const n = R.newCharacter('New hero');
-      store.characters.push(n); store.activeId = n.id; D = R.compute(n);
+      store.characters.push(n); store.activeId = n.id; recalc();
       store.settings.open = { identity: true, classes: true, abilities: true };
       save(); goTab('build'); return;
     }
     case 'char-dup': {
       const copy = R.normalize(JSON.parse(JSON.stringify(c)));
       copy.id = R.uid(); copy.name = (c.name || 'Hero') + ' (copy)'; copy.updated = Date.now();
-      store.characters.push(copy); store.activeId = copy.id; D = R.compute(copy); save(); render(); toast('Duplicated.'); return;
+      store.characters.push(copy); store.activeId = copy.id; recalc(); save(); render(); toast('Duplicated.'); return;
     }
     case 'char-del': {
       if (!confirm(`Delete ${c.name || 'this character'} from this device? This can't be undone unless you have a backup file.`)) return;
       store.characters = store.characters.filter((x) => x.id !== c.id);
       if (!store.characters.length) store.characters.push(R.newCharacter('New hero'));
-      store.activeId = store.characters[0].id; D = R.compute(char()); saveNow(); render(); toast('Deleted.'); return;
+      store.activeId = store.characters[0].id; recalc(); saveNow(); render(); toast('Deleted.'); return;
     }
     case 'export-one': exportJson([c], (c.name || 'character').replace(/[^\w-]+/g, '_')); return;
     case 'export-all': exportJson(store.characters, 'all-characters'); return;
     case 'import': $('#import-file').click(); return;
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
     case 'check-update': checkUpdate(); return;
+    case 'fx-toggle': { const x = c.buffs.find((y) => y.id === b.dataset.id); x.active = !x.active; break; }
+    case 'fx-edit': ui.fxEdit = ui.fxEdit === b.dataset.id ? null : b.dataset.id; render(); return;
+    case 'fx-del': {
+      const x = c.buffs.find((y) => y.id === b.dataset.id);
+      if (!confirm(`Delete ${x.name || 'this effect'}?`)) return;
+      c.buffs = c.buffs.filter((y) => y.id !== x.id); ui.fxEdit = null; break;
+    }
+    case 'fx-line-add': c.buffs.find((y) => y.id === b.dataset.id).effects.push({ target: 'attack', type: 'untyped', value: 1 }); break;
+    case 'fx-line-del': c.buffs.find((y) => y.id === b.dataset.id).effects.splice(Number(b.dataset.i), 1); break;
+    case 'fx-library': ui.library = !ui.library; render(); return;
+    case 'fx-add': {
+      const x = R.buffFromPreset(b.dataset.key);
+      c.buffs.push(x); ui.library = false; touched(); render(); toast(`${x.name} added and switched on.`); return;
+    }
+    case 'fx-custom': { const x = R.buffFromPreset('custom'); c.buffs.push(x); ui.fxEdit = x.id; ui.library = false; break; }
+    case 'cond': {
+      c.conditions = c.conditions || {};
+      if (c.conditions[b.dataset.k]) delete c.conditions[b.dataset.k]; else c.conditions[b.dataset.k] = true;
+      break;
+    }
+    case 'fx-clear': {
+      const before = { conditions: { ...c.conditions }, on: c.buffs.filter((y) => y.active).map((y) => y.id) };
+      c.conditions = {}; c.buffs.forEach((y) => { y.active = false; });
+      touched(); render();
+      toast('Everything switched off.', 'Undo', () => {
+        c.conditions = before.conditions; c.buffs.forEach((y) => { y.active = before.on.includes(y.id); });
+        touched(); render();
+      });
+      return;
+    }
     default: return;
   }
   touched(); render();
@@ -636,7 +767,7 @@ async function importFile(f) {
     store.characters.push(c); added++; firstId ??= c.id;
   }
   store.activeId = firstId;
-  D = R.compute(char()); saveNow(); render();
+  recalc(); saveNow(); render();
   toast(`Imported: ${added} added, ${replaced} replaced.`);
 }
 

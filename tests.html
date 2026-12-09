@@ -129,11 +129,68 @@ eq('BAB 6 gives 2 attacks', D.attacks[0].attacks, [10, 5]);
 c.abilities.int.base = 6; c.classes = [{ ...R.newClass('fighter'), level: 5 }]; D = R.compute(c);
 eq('Low Int still 1 rank per level', D.ranks.available, 5);
 
+// Conditions
+const on = (...keys) => { const x = fighter(); x.conditions = Object.fromEntries(keys.map((k) => [k, true])); return x; };
+D = R.compute(on('shaken'));
+eq('Shaken melee -2', D.melee.total, 6); eq('Shaken Will -2', D.saves.will.total, -1);
+eq('Shaken Climb -2', D.skills.find((s) => s.key === 'climb').total, 2);
+D = R.compute(on('shaken', 'frightened'));
+eq('Frightened replaces shaken (no double -2)', D.melee.total, 6);
+D = R.compute(on('flatFooted'));
+eq('Flat-footed condition AC', D.ac.total, 18); eq('Flat-footed touch', D.touch.total, 10); eq('Flat-footed CMD', D.cmd.total, 18);
+c = on('flatFooted'); c.buffs = [R.buffFromPreset('haste')]; D = R.compute(c);
+eq('Losing Dex also loses Haste dodge', D.ac.total, 18);
+D = R.compute(on('entangled'));
+eq('Entangled: Dex 10 so AC 18', D.ac.total, 18); eq('Entangled melee -2', D.melee.total, 6); eq('Entangled half speed', D.speed.total, 15);
+D = R.compute(on('exhausted', 'fatigued'));
+eq('Exhausted Str 10 (fatigued not added)', D.abilities.str.score, 10); eq('Exhausted half speed', D.speed.total, 15);
+D = R.compute(on('blinded'));
+eq('Blinded AC: no Dex, -2', D.ac.total, 16); eq('Blinded Climb (Str skill) -4', D.skills.find((s) => s.key === 'climb').total, 0);
+D = R.compute(on('dazzled'));
+eq('Dazzled Perception -1', D.skills.find((s) => s.key === 'perception').total, -1);
+eq('Dazzled Sense Motive unchanged', D.skills.find((s) => s.key === 'sense').total, 0);
+
+// Combat options scale with BAB
+c = fighter(); c.buffs = [R.buffFromPreset('powerAttack')]; D = R.compute(c);
+eq('Power Attack BAB 5: -2 hit', D.attacks[0].hit.total, 7); eq('Power Attack +4 damage', D.attacks[0].dmg.total, 8);
+eq('Power Attack CMB -2', D.cmb.total, 6); eq('Power Attack leaves ranged alone', D.ranged.total, 7);
+c.attacks[0].dmgMult = 1.5; D = R.compute(c);
+eq('Power Attack two-handed: Str 4 + 1 + PA 6', D.attacks[0].dmg.total, 11);
+c.classes[0].level = 8; c.attacks[0].dmgMult = 1; D = R.compute(c);
+eq('Power Attack BAB 8: -3 / +6', [D.attacks[0].hit.total, D.attacks[0].dmg.total], [9, 10]);
+c = fighter(); c.buffs = [R.buffFromPreset('combatExpertise')]; D = R.compute(c);
+eq('Combat Expertise AC +2 dodge', D.ac.total, 22); eq('Combat Expertise CMD +2', D.cmd.total, 22);
+c = fighter(); c.buffs = [R.buffFromPreset('fightingDefensively')]; c.skills.find((s) => s.key === 'acrobatics').ranks = 3; D = R.compute(c);
+eq('Fighting defensively with 3 Acrobatics ranks: +3 AC', D.ac.total, 23);
+
+// Size changes
+c = fighter(); c.buffs = [R.buffFromPreset('enlarge')]; D = R.compute(c);
+eq('Enlarge: Large', D.size.key, 'L'); eq('Enlarge AC (Dex 12, size -1)', D.ac.total, 18);
+eq('Enlarge CMB 5 + 4 + 1', D.cmb.total, 10); eq('Enlarge longsword hit', D.attacks[0].hit.total, 9);
+c.buffs.push(R.buffFromPreset('enlarge')); D = R.compute(c);
+eq('Two Enlarges still one size', D.size.key, 'L'); eq('Two Enlarges Str 18 (size bonus no stack)', D.abilities.str.score, 18);
+c.buffs.push(R.buffFromPreset('reduce')); D = R.compute(c);
+eq('Enlarge + Reduce cancel size', D.size.key, 'M');
+
+// Presets, summaries and deltas
+c = fighter(); c.buffs = [R.buffFromPreset('bullsStrength')]; D = R.compute(c);
+eq("Bull's Strength preset Str 20", D.abilities.str.score, 20);
+eq('Bless summary', R.describeEffects(R.PRESETS.bless.effects), '+1 morale on attacks');
+eq('Shaken summary', R.describeEffects(R.CONDITIONS.shaken.effects), '−2 on attacks, all saves, all skills');
+eq('Flat-footed summary', R.describeEffects(R.CONDITIONS.flatFooted.effects), 'loses Dex bonus to AC');
+c = on('shaken'); D = R.compute(c); const dl = R.effectDeltas(c, D);
+eq('Delta melee -2', dl.melee, -2); eq('Delta Will -2', dl['save.will'], -2); eq('No AC delta', dl.ac, undefined);
+eq('Delta on longsword hit', dl['hit.w1'], -2);
+eq('No deltas without effects', R.effectDeltas(fighter()), {});
+c = fighter(); c.buffs = [{ ...R.buffFromPreset('bless'), active: false }]; D = R.compute(c);
+eq('Inactive buff does nothing', D.melee.total, 8);
+
 // Normalize old/partial data
 const n = R.normalize({ name: 'Partial', abilities: { str: { base: 12 } } });
 eq('normalize keeps given', n.abilities.str.base, 12);
 eq('normalize fills missing', n.abilities.dex.base, 10);
 eq('normalize adds skills', n.skills.length, R.SKILLS.length);
+eq('normalize adds conditions', n.conditions, {});
 
 document.getElementById('sum').textContent = `${pass} passed, ${fail} failed`;
 document.getElementById('sum').className = fail ? 'fail' : 'pass';
