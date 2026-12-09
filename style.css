@@ -37,8 +37,10 @@ body {
   margin: 0; background: var(--bg); color: var(--text);
   font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-variant-numeric: tabular-nums;
-  padding-bottom: calc(72px + env(safe-area-inset-bottom));
   -webkit-tap-highlight-color: transparent;
+  /* App frame: header and tab bar stay put, only <main> scrolls. The page itself never scrolls,
+     so Chrome's address bar never slides and can't drag a fixed bar around. */
+  display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -48,7 +50,7 @@ small, .muted { color: var(--muted); }
 
 /* ---------- Top bar ---------- */
 .top {
-  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px;
+  flex: none; position: relative; z-index: 5; display: flex; align-items: center; gap: 12px;
   padding: calc(10px + env(safe-area-inset-top)) 16px 10px; background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
@@ -63,7 +65,10 @@ small, .muted { color: var(--muted); }
 .hp-chip.low { border-color: var(--orange); background: var(--orange-soft); }
 
 /* ---------- Layout ---------- */
-main { padding: 12px 16px 24px; max-width: 760px; margin: 0 auto; outline: none; }
+main {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; outline: none;
+  padding: 12px max(16px, calc((100% - 728px) / 2)) 24px;
+}
 .card {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
@@ -126,13 +131,11 @@ main { padding: 12px 16px 24px; max-width: 760px; margin: 0 auto; outline: none;
 
 /* Bottom tabs */
 .tabs {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex;
+  flex: none; position: relative; z-index: 6; display: flex;
   background: var(--surface); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
-  transform: translateZ(0); will-change: transform; /* own layer: no jitter while the address bar slides */
 }
 /* While typing, the keyboard takes the bottom of the screen: hide the tab bar like a native app does. */
-body.typing { padding-bottom: env(safe-area-inset-bottom); }
 body.typing .tabs { display: none; }
 body.typing .toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
 .tabs button {

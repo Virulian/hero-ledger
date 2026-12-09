@@ -1,7 +1,7 @@
 // app.js: the UI. Rules math lives in rules.js.
 import * as R from './rules.js';
 
-const APP_VERSION = '0.4.0';
+const APP_VERSION = '0.4.1';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -780,7 +780,7 @@ function refreshOutputs() {
 function goTab(tab, openSec) {
   store.settings.tab = tab;
   if (openSec) store.settings.open[openSec] = true;
-  save(); render(); scrollTo(0, 0);
+  save(); render(); $('#view').scrollTo(0, 0);
 }
 
 // ---------- Drawer: breakdowns and HP ----------
