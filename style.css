@@ -129,7 +129,12 @@ main { padding: 12px 16px 24px; max-width: 760px; margin: 0 auto; outline: none;
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex;
   background: var(--surface); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
+  transform: translateZ(0); will-change: transform; /* own layer: no jitter while the address bar slides */
 }
+/* While typing, the keyboard takes the bottom of the screen: hide the tab bar like a native app does. */
+body.typing { padding-bottom: env(safe-area-inset-bottom); }
+body.typing .tabs { display: none; }
+body.typing .toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
 .tabs button {
   flex: 1; background: none; border: 0; padding: 8px 0 9px; display: flex; flex-direction: column;
   align-items: center; gap: 2px; color: var(--muted); font-size: 12px; font-weight: 600;
@@ -311,6 +316,38 @@ textarea { min-height: 90px; resize: vertical; }
 .gear-editor { margin: 4px 0 10px; }
 .ammo-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); padding: 0 0 10px; }
 .ammo-line b { color: var(--text); }
+
+/* Header menu button */
+.icon-btn { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--text); }
+.icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.icon-btn[aria-current] { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+
+/* Daily tab */
+.big-btn { width: 100%; min-height: 52px; font-size: 17px; }
+.rest-card .hint { margin-bottom: 0; }
+.sm-text { font-size: 13px; }
+.xp-row { grid-template-columns: minmax(0, 1fr) auto; }
+.pips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.pips i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--blue); }
+.pips i.on { background: var(--blue); }
+.stepper .cast, .gear-row .stepper .cast { width: auto; min-width: 58px; padding: 0 12px; font-size: 15px; background: var(--blue); color: #fff; }
+.stepper .cast:disabled { background: var(--surface-2); color: var(--muted); }
+.slot-level { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+.slot-level:first-of-type { border-top: 0; }
+.slot-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.slot-head .grow { flex: 1; }
+.slot-head .left b { font-size: 18px; }
+.warns { margin-top: 4px; display: flex; gap: 4px; flex-wrap: wrap; }
+.spell-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.spell-row .grow { flex: 1; min-width: 0; }
+.spell-row .pips { margin: 0; flex-wrap: nowrap; }
+.spell-row.spent .grow { color: var(--muted); text-decoration: line-through; }
+.known { margin: 2px 0 6px; color: var(--muted); font-size: 14px; }
+.g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.g5 input { padding-left: 4px; padding-right: 4px; text-align: center; }
+.spell-edit { display: grid; grid-template-columns: 60px minmax(0, 1fr) 72px 42px; gap: 6px; align-items: end; margin-bottom: 6px; }
+.spell-edit.spont { grid-template-columns: 60px minmax(0, 1fr) 42px; }
+.btn-row select { flex: 0 0 auto; min-height: 34px; border-radius: 10px; }
 
 /* Toast */
 .toast {

@@ -261,6 +261,77 @@ eq('normalize fills missing', n.abilities.dex.base, 10);
 eq('normalize adds skills', n.skills.length, R.SKILLS.length);
 eq('normalize adds conditions', n.conditions, {});
 
+// Spellcasting
+eq('Bonus spells mod 4', [1, 2, 3, 4, 5].map((L) => R.bonusSpells(4, L)), [1, 1, 1, 1, 0]);
+eq('Bonus spells mod 5', [1, 2, 5].map((L) => R.bonusSpells(5, L)), [2, 1, 1]);
+eq('No bonus cantrips', R.bonusSpells(10, 0), 0);
+function wizard() {
+  const x = R.newCharacter('Wiz');
+  x.classes = [{ ...R.newClass('wizard'), level: 5 }];
+  x.abilities.int.base = 18;
+  const k = R.newCaster(x, x.classes[0].id);
+  k.perDay = ['4', '3', '2', '1', '', '', '', '', '', ''];
+  k.spells = [R.newSpell(1, 'Magic Missile'), R.newSpell(1, 'Shield'), R.newSpell(3, 'Fireball')];
+  k.spells[0].prepared = 2;
+  x.casters = [k];
+  return x;
+}
+c = wizard(); D = R.compute(c); let K = R.casterStats(c.casters[0], c, D);
+eq('Wizard defaults: Int, prepared', [c.casters[0].ability, c.casters[0].style], ['int', 'prepared']);
+eq('Caster level from class', K.cl, 5);
+eq('Concentration CL 5 + Int 4', K.concentration, 9);
+eq('Slots per day with bonus', K.levels.slice(0, 5).map((l) => l.perDay), [4, 4, 3, 2, 0]);
+eq('Save DC level 1 = 10 + 1 + 4', K.levels[1].dc, 15);
+eq('Level 1: 3 prepared of 4', [K.levels[1].prepared, K.levels[1].left], [3, 3]);
+c.casters[0].spells[0].cast = 1; K = R.casterStats(c.casters[0], c, R.compute(c));
+eq('Cast one Magic Missile: 2 left at level 1', K.levels[1].left, 2);
+c.casters[0].spells[1].prepared = 3; K = R.casterStats(c.casters[0], c, R.compute(c));
+eq('Over-prepared warning', K.levels[1].overPrepared, true);
+c = wizard(); c.buffs = [R.buffFromPreset('foxsCunning')]; K = R.casterStats(c.casters[0], c, R.compute(c));
+eq("Fox's Cunning raises DC", K.levels[1].dc, 17);
+c = wizard(); c.abilities.int.base = 12; K = R.casterStats(c.casters[0], c, R.compute(c));
+eq('Int 12 can cast level 2, not 3', [K.levels[2].tooLow, K.levels[3].tooLow], [false, true]);
+c = wizard(); c.casters[0].cl = 7; K = R.casterStats(c.casters[0], c, R.compute(c));
+eq('Caster level override', K.cl, 7);
+const sorc = R.newCharacter('Sorc'); sorc.classes = [{ ...R.newClass('sorcerer'), level: 3 }]; sorc.abilities.cha.base = 16;
+const sk = R.newCaster(sorc, sorc.classes[0].id); sk.perDay = ['', '5']; sk.used = [0, 2]; sorc.casters = [sk];
+K = R.casterStats(R.normalize(sorc).casters[0], sorc, R.compute(sorc));
+eq('Sorcerer: Cha, spontaneous', [sk.ability, sk.style], ['cha', 'spontaneous']);
+eq('Sorcerer 5 + 1 bonus, 2 used', [K.levels[1].perDay, K.levels[1].left], [6, 4]);
+
+// Daily uses
+const barb = R.newCharacter('Barb'); barb.classes = [{ ...R.newClass('barbarian'), level: 5 }]; barb.abilities.con.base = 14;
+let tr = R.newTracker(barb, 'rage');
+eq('Rage linked to barbarian class', tr.classId, barb.classes[0].id);
+eq('Rage rounds 4 + Con 2 + 2 x 4', R.trackerMax(tr, barb), 14);
+barb.buffs = [R.buffFromPreset('rage')];
+eq('Rage while raging: Con buff ignored', R.trackerMax(tr, barb), 14);
+const pal = R.newCharacter('Pal'); pal.classes = [{ ...R.newClass('fighter'), level: 2 }, { ...R.newClass('paladin'), level: 5 }]; pal.abilities.cha.base = 15;
+eq('Lay on hands: half paladin level + Cha', R.trackerMax(R.newTracker(pal, 'layOnHands'), pal), 4);
+eq('Channel 3 + Cha (no cleric: total level)', R.trackerMax(R.newTracker(pal, 'channel'), pal), 5);
+
+// Rest
+c = wizard(); c.hp.damage = 12; c.hp.nonlethal = 50; c.hp.temp = 5;
+c.casters[0].spells[0].cast = 2; c.trackers = [{ ...R.newTracker(c, 'bombs'), used: 3 }, { ...R.newTracker(c, 'wand'), used: 10 }];
+c.buffs = [R.buffFromPreset('bless')]; c.conditions = { exhausted: true };
+const said = R.rest(c);
+eq('Rest heals 1 HP per level', c.hp.damage, 7);
+eq('Rest clears nonlethal 8 x level', c.hp.nonlethal, 10);
+eq('Rest ends temp HP', c.hp.temp, 0);
+eq('Rest refills daily uses, not wand', c.trackers.map((t) => t.used), [0, 10]);
+eq('Rest refills slots', c.casters[0].spells[0].cast, 0);
+eq('Rest ends buffs', c.buffs[0].active, false);
+eq('Exhausted becomes fatigued', c.conditions, { fatigued: true });
+eq('Rest summary', said, ['healed 5 HP', 'healed 40 nonlethal', 'temp HP gone', '1 daily use refilled', 'spell slots refilled', '1 buff ended', 'exhausted is now fatigued']);
+R.rest(c); eq('Second rest clears fatigued', c.conditions, {});
+
+// Experience
+eq('XP medium level 1 -> 2000', R.xpInfo(1500, 'medium', 1), { xp: 1500, level: 1, earned: 1, prev: 0, next: 2000, toNext: 500, canLevel: false });
+eq('Enough XP to level', R.xpInfo(5200, 'medium', 2).canLevel, true);
+eq('Fast track level 3 at 3300', R.xpInfo(3300, 'fast', 2).earned, 3);
+eq('Level 20 has no next', R.xpInfo(4000000, 'medium', 20).next, null);
+eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[], [], 0, 'medium']);
+
 document.getElementById('sum').textContent = `${pass} passed, ${fail} failed`;
 document.getElementById('sum').className = fail ? 'fail' : 'pass';
 window.testResult = { pass, fail };

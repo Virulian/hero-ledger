@@ -252,6 +252,117 @@ export function gainCoins(money, coin, amount) {
   return m;
 }
 
+// ---------- Spellcasting ----------
+// Defaults per casting class: key ability and whether spells are prepared or cast on the fly.
+export const CASTER_DEFAULTS = {
+  wizard: ['int', 'prepared'], witch: ['int', 'prepared'], magus: ['int', 'prepared'], alchemist: ['int', 'prepared'],
+  cleric: ['wis', 'prepared'], druid: ['wis', 'prepared'], ranger: ['wis', 'prepared'], inquisitor: ['wis', 'spontaneous'],
+  paladin: ['cha', 'prepared'], sorcerer: ['cha', 'spontaneous'], bard: ['cha', 'spontaneous'], oracle: ['cha', 'spontaneous'],
+  summoner: ['cha', 'spontaneous'],
+};
+export const SPELL_LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+// Extra spells per day from a high casting ability (none for level 0).
+export const bonusSpells = (abilityMod, level) => (level > 0 && abilityMod >= level ? Math.floor((abilityMod - level) / 4) + 1 : 0);
+const pad10 = (a, fill) => SPELL_LEVELS.map((i) => (Array.isArray(a) && a[i] !== undefined ? a[i] : fill));
+
+export function newCaster(c, classId = '') {
+  const cl = (c?.classes || []).find((x) => x.id === classId);
+  const [ability, style] = CASTER_DEFAULTS[cl?.preset] || ['int', 'prepared'];
+  return { id: uid(), name: cl ? cl.name : 'Spells', classId: cl ? cl.id : '', ability, style, cl: '',
+    perDay: pad10([], ''), used: pad10([], 0), spells: [] };
+}
+export const newSpell = (level = 1, name = '') => ({ id: uid(), level, name, prepared: 1, cast: 0 });
+
+// Everything the spell list needs for one caster: caster level, DCs and slots per spell level.
+export function casterStats(k, c, D) {
+  const cls = (c.classes || []).find((x) => x.id === k.classId);
+  const cl = k.cl !== '' && k.cl != null ? num(k.cl) : cls ? num(cls.level) : D.level;
+  const ab = D.abilities[k.ability] || D.abilities.int;
+  const levels = SPELL_LEVELS.map((L) => {
+    const has = k.perDay[L] !== '' && k.perDay[L] != null;
+    const spells = (k.spells || []).filter((sp) => num(sp.level) === L);
+    const bonus = has ? bonusSpells(ab.mod, L) : 0;
+    const perDay = has ? num(k.perDay[L]) + bonus : 0;
+    const prepared = spells.reduce((t, sp) => t + num(sp.prepared), 0);
+    const used = L === 0 ? 0 : k.style === 'prepared' ? spells.reduce((t, sp) => t + Math.min(num(sp.cast), num(sp.prepared)), 0) : Math.min(perDay, num(k.used[L]));
+    const left = k.style === 'prepared' ? Math.max(0, prepared - used) : Math.max(0, perDay - used);
+    return { level: L, has, base: has ? num(k.perDay[L]) : 0, bonus, perDay, used, left, prepared, overPrepared: k.style === 'prepared' && L > 0 && prepared > perDay,
+      dc: 10 + L + ab.mod, tooLow: ab.score < 10 + L, spells };
+  });
+  return { cl, abilityMod: ab.mod, concentration: cl + ab.mod, levels };
+}
+
+// ---------- Daily uses ----------
+// Max = base + ability modifier (permanent score, not buffs) + floor(level × per level).
+export const TRACKER_PRESETS = {
+  rage: { name: 'Rage (rounds)', base: 2, ability: 'con', perLevel: 2, cls: 'barbarian', note: 'Raising Con while raging doesn’t add rounds.' },
+  performance: { name: 'Bardic performance (rounds)', base: 2, ability: 'cha', perLevel: 2, cls: 'bard' },
+  channel: { name: 'Channel energy', base: 3, ability: 'cha', perLevel: 0, cls: 'cleric' },
+  layOnHands: { name: 'Lay on hands', base: 0, ability: 'cha', perLevel: 0.5, cls: 'paladin' },
+  smite: { name: 'Smite evil', base: 1, ability: '', perLevel: 0, cls: 'paladin', note: 'Add 1 more at 4th level and every 3 levels after.' },
+  ki: { name: 'Ki pool', base: 0, ability: 'wis', perLevel: 0.5, cls: 'monk' },
+  stunning: { name: 'Stunning Fist', base: 0, ability: '', perLevel: 1, cls: 'monk', note: 'Non-monks: 1 per 4 character levels; set "per level" to 0.25.' },
+  grit: { name: 'Grit', base: 0, ability: 'wis', perLevel: 0, cls: 'gunslinger', reset: 'day' },
+  bombs: { name: 'Bombs', base: 0, ability: 'int', perLevel: 1, cls: 'alchemist' },
+  wand: { name: 'Wand charges', base: 50, ability: '', perLevel: 0, cls: '', reset: 'never' },
+};
+export function newTracker(c, key = '') {
+  const p = TRACKER_PRESETS[key] || { name: 'New counter', base: 3, ability: '', perLevel: 0, cls: '' };
+  const cls = p.cls ? (c?.classes || []).find((x) => x.preset === p.cls) : null;
+  return { id: uid(), name: p.name, base: p.base, ability: p.ability, perLevel: p.perLevel, classId: cls ? cls.id : '',
+    used: 0, reset: p.reset || 'day', notes: p.note || '' };
+}
+export function trackerMax(t, c) {
+  const cls = (c.classes || []).find((x) => x.id === t.classId);
+  const lvl = cls ? num(cls.level) : (c.classes || []).reduce((s, x) => s + num(x.level), 0);
+  const ab = t.ability && c.abilities[t.ability] ? mod(num(c.abilities[t.ability].base) + num(c.abilities[t.ability].enh)) : 0;
+  return Math.max(0, num(t.base) + ab + Math.floor(lvl * num(t.perLevel)));
+}
+
+// ---------- Rest ----------
+// A night's rest (8 hours): heal 1 HP per level and 1 nonlethal per level per hour, refill daily uses
+// and spell slots, end buffs, clear fatigue (exhausted becomes fatigued). Changes c; returns a summary.
+export function rest(c) {
+  const level = Math.max(1, (c.classes || []).reduce((s, x) => s + num(x.level), 0));
+  const out = [];
+  const dmg = num(c.hp.damage), nl = num(c.hp.nonlethal);
+  c.hp.damage = Math.max(0, dmg - level);
+  c.hp.nonlethal = Math.max(0, nl - 8 * level);
+  if (dmg) out.push(`healed ${dmg - c.hp.damage} HP`);
+  if (nl) out.push(`healed ${nl - c.hp.nonlethal} nonlethal`);
+  if (num(c.hp.temp)) { c.hp.temp = 0; out.push('temp HP gone'); }
+  let uses = 0;
+  for (const t of c.trackers || []) if (t.reset !== 'never' && num(t.used)) { t.used = 0; uses++; }
+  if (uses) out.push(`${uses} daily ${uses === 1 ? 'use' : 'uses'} refilled`);
+  let slots = 0;
+  for (const k of c.casters || []) {
+    k.used = k.used.map((u) => { slots += num(u); return 0; });
+    for (const sp of k.spells || []) { slots += num(sp.cast); sp.cast = 0; }
+  }
+  if (slots) out.push('spell slots refilled');
+  const on = (c.buffs || []).filter((b) => b.active);
+  on.forEach((b) => { b.active = false; });
+  if (on.length) out.push(`${on.length} ${on.length === 1 ? 'buff' : 'buffs'} ended`);
+  const cond = c.conditions || {};
+  if (cond.exhausted) { delete cond.exhausted; cond.fatigued = true; out.push('exhausted is now fatigued'); }
+  else if (cond.fatigued) { delete cond.fatigued; out.push('no longer fatigued'); }
+  return out;
+}
+
+// ---------- Experience ----------
+export const XP_TRACKS = {
+  slow: [0, 3000, 7500, 14000, 23000, 35000, 53000, 77000, 115000, 160000, 235000, 330000, 475000, 665000, 955000, 1350000, 1900000, 2700000, 3850000, 5350000],
+  medium: [0, 2000, 5000, 9000, 15000, 23000, 35000, 51000, 75000, 105000, 155000, 220000, 315000, 445000, 635000, 890000, 1300000, 1800000, 2550000, 3600000],
+  fast: [0, 1300, 3300, 6000, 10000, 15000, 23000, 34000, 50000, 71000, 105000, 145000, 210000, 295000, 425000, 600000, 850000, 1200000, 1700000, 2400000],
+};
+export function xpInfo(xp, track = 'medium', level = 1) {
+  const t = XP_TRACKS[track] || XP_TRACKS.medium;
+  const lv = Math.max(1, Math.min(20, level));
+  const earned = t.filter((x) => num(xp) >= x).length; // level the XP is worth
+  const prev = t[lv - 1], next = lv < 20 ? t[lv] : null;
+  return { xp: num(xp), level: lv, earned, prev, next, toNext: next == null ? 0 : Math.max(0, next - num(xp)), canLevel: earned > lv };
+}
+
 // ---------- Effect targets ----------
 // Things a buff, condition or custom effect can change. 'skill@dex' = every Dex-based skill.
 export const TARGETS = [
@@ -673,6 +784,10 @@ export function newCharacter(name = 'New hero') {
     conditions: {},
     gear: [],
     money: { pp: 0, gp: 0, sp: 0, cp: 0 },
+    casters: [],
+    trackers: [],
+    xp: 0,
+    xpTrack: 'medium',
     updated: Date.now(),
   };
 }
@@ -694,6 +809,12 @@ export function normalize(c) {
   out.conditions = c.conditions && typeof c.conditions === 'object' ? { ...c.conditions } : {};
   out.gear = Array.isArray(c.gear) ? c.gear.map((g) => ({ ...newGear(), ...g, id: g.id || uid() })) : [];
   out.money = { pp: 0, gp: 0, sp: 0, cp: 0, ...(c.money || {}) };
+  out.casters = Array.isArray(c.casters) ? c.casters.map((k) => ({ ...newCaster(), ...k, id: k.id || uid(),
+    perDay: pad10(k.perDay, ''), used: pad10(k.used, 0),
+    spells: Array.isArray(k.spells) ? k.spells.map((sp) => ({ ...newSpell(), ...sp, id: sp.id || uid() })) : [] })) : [];
+  out.trackers = Array.isArray(c.trackers) ? c.trackers.map((t) => ({ ...newTracker(), ...t, id: t.id || uid() })) : [];
+  out.xp = num(c.xp);
+  out.xpTrack = XP_TRACKS[c.xpTrack] ? c.xpTrack : 'medium';
   // Version 1 kept armor and shield as plain numbers on the Build tab; turn them into worn gear.
   if ((c.schema || 1) < 2) {
     const d = out.defense;

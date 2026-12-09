@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Hero Ledger</title>
   <meta name="description" content="A live-calculating character sheet for first-edition d20 fantasy (OGL rules).">
   <meta name="theme-color" content="#161922">
@@ -27,6 +27,10 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V5.5a3 3 0 0 1 6 0V7M6 9.5A2.5 2.5 0 0 1 8.5 7h7A2.5 2.5 0 0 1 18 9.5V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9.5ZM9 13h6v4H9z"/></svg>
       <span>Gear</span>
     </button>
+    <button data-tab="daily">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10Z"/></svg>
+      <span>Daily</span>
+    </button>
     <button data-tab="skills">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg>
       <span>Skills</span>
@@ -34,10 +38,6 @@
     <button data-tab="build">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg>
       <span>Build</span>
-    </button>
-    <button data-tab="menu">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      <span>Menu</span>
     </button>
   </nav>
   <div class="scrim" id="scrim" hidden></div>

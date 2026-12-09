@@ -1,7 +1,7 @@
 // app.js: the UI. Rules math lives in rules.js.
 import * as R from './rules.js';
 
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.4.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -42,7 +42,7 @@ function recalc() {
   D.gear.loadName = LOAD_NAMES[D.gear.load];
 }
 recalc();
-const ui = { skillEdit: false, skillFilter: 'all', fxEdit: null, library: false, gearEdit: null, gearLib: false };
+const ui = { skillEdit: false, skillFilter: 'all', fxEdit: null, library: false, gearEdit: null, gearLib: false, trkEdit: null, trkLib: false, cstEdit: null };
 
 function touched() {
   char().updated = Date.now();
@@ -104,6 +104,8 @@ function renderTop() {
   $('#top').innerHTML = `
     <div class="who"><div class="name">${esc(c.name || 'Unnamed hero')}</div>
       <div class="line">${esc(classLine(c))}${c.classes.filter((x) => R.num(x.level) > 0).length > 1 ? ` · level ${D.level}` : ''}${D.size.key !== 'M' ? ` · ${D.size.name}` : ''}</div></div>
+    <button class="icon-btn" data-act="menu" aria-label="Menu: characters, backup, settings" ${store.settings.tab === 'menu' ? 'aria-current="page"' : ''}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="hp-chip ${low ? 'low' : ''}" data-act="hp" aria-label="Hit points, tap to change">
       <small>HP</small>${hp.current}${hp.temp ? `<span class="muted">+${hp.temp}</span>` : ''} / ${hp.max}</button>`;
 }
@@ -196,7 +198,8 @@ function viewSheet() {
       <div class="stat mini"><span class="lbl">Heavy</span><span class="big">${D.carry.heavy}</span><span class="sm">lb or less</span></div>
     </div>
     ${loadNote()}
-  </section>`;
+  </section>
+  ${xpCard()}`;
 }
 
 function ammoLine(attackId) {
@@ -206,6 +209,22 @@ function ammoLine(attackId) {
   const n = R.num(g.qty);
   return `<div class="ammo-line"><span>${esc(g.name)}: <b>${n}</b> left</span>
     <button class="btn small" data-act="ammo-use" data-id="${g.id}" ${n > 0 ? '' : 'disabled'}>Use 1</button></div>`;
+}
+function xpCard() {
+  const c = char(), X = R.xpInfo(c.xp, c.xpTrack, D.level);
+  const span = X.next == null ? 1 : X.next - X.prev;
+  const pct = X.next == null ? 100 : Math.max(0, Math.min(100, ((X.xp - X.prev) / span) * 100));
+  return `<section class="card">
+    <div class="card-head"><h2>Experience</h2><span class="muted sm-text">${{ slow: 'Slow', medium: 'Medium', fast: 'Fast' }[c.xpTrack]} track</span></div>
+    <div class="weight"><b>${X.xp.toLocaleString()}</b> XP</div>
+    <div class="bar"><span class="fill" style="width:${pct}%"></span></div>
+    <p class="calc">${X.next == null ? 'Top level reached.' : `Level ${X.level + 1} at <b>${X.next.toLocaleString()}</b> XP · <b>${X.toNext.toLocaleString()}</b> to go.`}</p>
+    ${X.canLevel ? `<p class="hint warn-text">▲ You have enough XP for level ${X.earned}. Raise a class level on the <button class="link" data-tab-go="build" data-open="classes">Build tab</button>.</p>` : ''}
+    <div class="coin-row xp-row gap-top">
+      <input id="xp-amt" type="number" inputmode="numeric" min="0" placeholder="XP earned" aria-label="XP earned">
+      <button class="btn primary" data-act="xp-add">Add XP</button>
+    </div>
+  </section>`;
 }
 function loadNote() {
   const G = D.gear;
@@ -315,6 +334,130 @@ function viewGear() {
     </div>
     ${library}
     <p class="hint">Weapons are set up on the Build tab; give them a weight there so they count toward your load, and link a bow to its arrows to count shots on the Sheet.</p>
+  </section>`;
+}
+
+// ---------- Daily tab ----------
+const LEVEL_WORD = ['Cantrips', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
+const lvlName = (L) => (L === 0 ? 'Level 0' : `${LEVEL_WORD[L]} level`);
+const classOpts = (c, none) => [['', none], ...c.classes.map((x) => [x.id, x.name])];
+function pips(left, total) {
+  if (total > 12) return '';
+  return `<span class="pips" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span>`;
+}
+function trackerEditor(t) {
+  const c = char(), p = (f) => `trackers.#${t.id}.${f}`;
+  return `<div class="sub-card">
+    <div class="grid">${textIn(p('name'), 'Name')}</div>
+    <div class="grid g3 gap-top">${numIn(p('base'), 'Base', { placeholder: '0' })}
+      ${selectIn(p('ability'), 'Plus ability', { list: [['', 'None'], ...AB_LIST] })}${numIn(p('perLevel'), 'Per level', { placeholder: '0' })}</div>
+    <div class="grid g2 gap-top">${selectIn(p('classId'), 'Levels from', { list: classOpts(c, 'Total level') })}
+      ${selectIn(p('reset'), 'Refills', { list: [['day', 'When you rest'], ['never', 'Never (charges)']] })}</div>
+    <div class="grid gap-top">${textIn(p('notes'), 'Notes')}</div>
+    <p class="hint">Uses = base + ability modifier + level × per level (rounded down). Use 0.5 for "half your level". Ability boosts from spells don't count.</p>
+    <div class="btn-row gap-top"><button class="btn small primary" data-act="trk-edit" data-id="${t.id}">Done</button>
+      <button class="btn small alt" data-act="trk-del" data-id="${t.id}">Delete</button></div>
+  </div>`;
+}
+function casterEditor(k, K) {
+  const c = char(), p = (f) => `casters.#${k.id}.${f}`, prep = k.style === 'prepared';
+  const spells = [...k.spells].sort((a, b) => R.num(a.level) - R.num(b.level)).map((sp) => `
+    <div class="spell-edit ${prep ? '' : 'spont'}">
+      ${selectIn(`${p('spells')}.#${sp.id}.level`, 'Level', { list: R.SPELL_LEVELS.map((L) => [L, String(L)]), kind: 'num' })}
+      ${textIn(`${p('spells')}.#${sp.id}.name`, 'Spell')}
+      ${prep ? numIn(`${p('spells')}.#${sp.id}.prepared`, 'Prepared', { min: 0 }) : ''}
+      <button class="x" data-act="spell-del" data-k="${k.id}" data-id="${sp.id}" aria-label="Remove spell">×</button>
+    </div>`).join('');
+  return `<div class="sub-card gap-top">
+    <div class="grid g2">${textIn(p('name'), 'Name')}${selectIn(p('classId'), 'Class', { list: classOpts(c, 'None') })}</div>
+    <div class="grid g3 gap-top">${selectIn(p('ability'), 'Casting ability', { list: AB_LIST })}
+      ${selectIn(p('style'), 'Casting', { list: [['prepared', 'Prepared'], ['spontaneous', 'Spontaneous']] })}
+      ${numIn(p('cl'), 'Caster level', { optional: true, placeholder: String(K.cl) })}</div>
+    <h3 class="lib-h">Spells per day from your class table</h3>
+    <div class="grid g5">${R.SPELL_LEVELS.map((L) => numIn(`${p('perDay')}.${L}`, String(L), { optional: true, min: 0, placeholder: '–' })).join('')}</div>
+    <p class="hint">Leave a level blank if you can't cast it yet. Bonus spells from a high ${ABILITY_NAMES[k.ability]} are added for you.</p>
+    <h3 class="lib-h">${prep ? 'Spells prepared today' : 'Spells known'}</h3>
+    ${spells || '<p class="hint" style="margin-top:0">No spells yet.</p>'}
+    <div class="btn-row gap-top">
+      <select id="spell-lvl-${k.id}" aria-label="Level for the new spell">${R.SPELL_LEVELS.map((L) => `<option value="${L}" ${L === 1 ? 'selected' : ''}>Level ${L}</option>`).join('')}</select>
+      <button class="btn small" data-act="spell-add" data-k="${k.id}">+ Add spell</button></div>
+    <div class="btn-row gap-top"><button class="btn small primary" data-act="cst-edit" data-id="${k.id}">Done</button>
+      <button class="btn small alt" data-act="cst-del" data-id="${k.id}">Delete</button></div>
+  </div>`;
+}
+function casterCard(k) {
+  const c = char(), K = R.casterStats(k, c, D);
+  const shown = K.levels.filter((l) => l.has || l.spells.length);
+  const levels = shown.map((l) => {
+    const L = l.level;
+    const warn = [l.tooLow ? `${ABILITY_NAMES[k.ability]} too low to cast these` : '',
+      l.overPrepared ? `${l.prepared} prepared but only ${l.perDay} slots` : ''].filter(Boolean).map((w) => `<span class="tag warn">▲ ${w}</span>`).join(' ');
+    const head = `<div class="slot-head"><b>${lvlName(L)}</b><span class="muted">DC ${l.dc}${l.bonus ? ` · ${l.base}+${l.bonus} bonus` : ''}</span>
+      <span class="grow"></span>${L === 0 ? '<span class="muted">at will</span>' : `<span class="left"><b>${l.left}</b> ${k.style === 'prepared' ? 'left' : `/ ${l.perDay} left`}</span>`}</div>
+      ${k.style === 'prepared' && L > 0 && l.perDay > l.prepared ? `<div class="muted sm-text">${l.perDay - l.prepared} of ${l.perDay} slots not prepared</div>` : ''}`;
+    let body;
+    if (k.style === 'prepared') {
+      body = l.spells.map((sp) => {
+        const n = R.num(sp.prepared), used = Math.min(n, R.num(sp.cast)), left = n - used;
+        return `<div class="spell-row ${L > 0 && !left ? 'spent' : ''}"><span class="grow">${esc(sp.name || 'Unnamed spell')}${L > 0 && n > 1 ? ` <span class="muted">×${n}</span>` : ''}</span>
+          ${L > 0 ? `${pips(left, n)}<button class="btn small" data-act="spell-cast" data-k="${k.id}" data-id="${sp.id}" ${left ? '' : 'disabled'}>Cast</button>` : ''}</div>`;
+      }).join('') || '<p class="hint" style="margin:0 0 6px">Nothing prepared. Tap Edit to add spells.</p>';
+    } else {
+      body = (L === 0 ? '' : `<div class="spell-row"><span class="grow">${pips(l.left, l.perDay)}</span>
+          <span class="stepper"><button data-act="slot" data-k="${k.id}" data-l="${L}" data-d="-1" aria-label="Give back a ${lvlName(L)} slot">+</button>
+          <button class="cast" data-act="slot" data-k="${k.id}" data-l="${L}" data-d="1" ${l.left ? '' : 'disabled'}>Cast</button></span></div>`) +
+        (l.spells.length ? `<p class="known">${l.spells.map((sp) => esc(sp.name || 'Unnamed spell')).join(' · ')}</p>` : '');
+    }
+    return `<div class="slot-level">${head}${warn ? `<div class="warns">${warn}</div>` : ''}${body}</div>`;
+  }).join('');
+  return `<section class="card">
+    <div class="card-head"><h2>${esc(k.name || 'Spells')}</h2><button class="link" data-act="cst-edit" data-id="${k.id}" aria-expanded="${ui.cstEdit === k.id}">${ui.cstEdit === k.id ? 'Close' : 'Edit'}</button></div>
+    <p class="calc" style="margin-top:0">Caster level <b>${K.cl}</b> · concentration <b>${signed(K.concentration)}</b> · ${ABILITY_NAMES[k.ability]} ${signed(K.abilityMod)} · ${k.style}</p>
+    ${levels || '<p class="hint">Tap Edit and fill in your spells per day.</p>'}
+    ${ui.cstEdit === k.id ? casterEditor(k, K) : ''}
+  </section>`;
+}
+function viewDaily() {
+  const c = char();
+  const trackers = c.trackers.map((t) => {
+    const max = R.trackerMax(t, c), left = Math.max(0, max - R.num(t.used));
+    return `<div class="gear-row">
+      <button class="gear-main" data-act="trk-edit" data-id="${t.id}" aria-expanded="${ui.trkEdit === t.id}">
+        <span class="grow"><div>${esc(t.name || 'Counter')}</div><small>${left} of ${max} left${t.reset === 'never' ? ' · doesn’t refill' : ''}${t.notes ? ' · ' + esc(t.notes) : ''}</small>${pips(left, max)}</span></button>
+      <span class="stepper"><button data-act="trk" data-id="${t.id}" data-d="-1" aria-label="Get one back">+</button>
+        <button class="cast" data-act="trk" data-id="${t.id}" data-d="1" ${left ? '' : 'disabled'}>Use</button></span>
+    </div>${ui.trkEdit === t.id ? trackerEditor(t) : ''}`;
+  }).join('');
+  const lib = ui.trkLib ? `<div class="library"><div class="lib">
+      ${Object.entries(R.TRACKER_PRESETS).map(([key, t]) => `<button class="lib-item" data-act="trk-add" data-key="${key}">
+        <span class="grow"><b>${esc(t.name)}</b><small>${R.trackerMax(R.newTracker(c, key), c)} for you now</small></span><span class="plus" aria-hidden="true">+</span></button>`).join('')}
+      </div><button class="btn small ghost gap-top" data-act="trk-lib">Close the list</button></div>` : '';
+  const casterClasses = c.classes.filter((x) => R.CASTER_DEFAULTS[x.preset] && !c.casters.some((k) => k.classId === x.id));
+  return `
+  <section class="card rest-card">
+    <button class="btn primary big-btn" data-act="rest">☾ Rest for the night</button>
+    <p class="hint">8 hours: heals ${Math.max(1, D.level)} HP and ${8 * Math.max(1, D.level)} nonlethal, refills daily uses and spell slots, ends buffs, and eases fatigue. You can undo it.</p>
+  </section>
+
+  <section class="card">
+    <h2>Daily uses</h2>
+    ${trackers || '<p class="hint" style="margin-top:0">Track rage, channel energy, ki, wand charges and the like.</p>'}
+    <div class="btn-row gap-top">
+      <button class="btn ${ui.trkLib ? 'primary' : ''}" data-act="trk-lib" aria-expanded="${ui.trkLib}">+ Add from list</button>
+      <button class="btn" data-act="trk-custom">+ Make your own</button>
+    </div>
+    ${lib}
+  </section>
+
+  ${c.casters.map(casterCard).join('')}
+
+  <section class="card">
+    <h2>Spellcasting</h2>
+    <div class="btn-row">
+      ${casterClasses.map((x) => `<button class="btn" data-act="cst-add" data-cls="${x.id}">+ ${esc(x.name)} spells</button>`).join('')}
+      <button class="btn" data-act="cst-add" data-cls="">+ ${casterClasses.length || c.casters.length ? 'Other' : 'Add a'} spell list</button>
+    </div>
+    <p class="hint">One list per casting class. Prepared casters choose spells each day and cast each once; spontaneous casters spend slots on any spell they know.</p>
   </section>`;
 }
 
@@ -476,7 +619,9 @@ function viewBuild() {
     <div class="grid g2 gap-top">${textIn('race', 'Race', 'e.g. Half-elf')}${textIn('alignment', 'Alignment', 'e.g. NG')}</div>
     <div class="grid g2 gap-top">${textIn('deity', 'Deity')}${textIn('player', 'Player')}</div>
     <div class="grid g2 gap-top">${selectIn('size', 'Size', { list: R.SIZES.map((s) => [s.key, s.name]) })}
-      <div class="field" style="justify-content:end">${checkIn('quadruped', 'Four-legged')}</div></div>`;
+      <div class="field" style="justify-content:end">${checkIn('quadruped', 'Four-legged')}</div></div>
+    <div class="grid g2 gap-top">${selectIn('xpTrack', 'XP speed', { list: [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast']] })}
+      ${numIn('xp', 'XP total', { min: 0 })}</div>`;
 
   const classes = c.classes.map((cl) => `
     <div class="sub-card">
@@ -611,7 +756,7 @@ function viewMenu() {
 }
 
 // ---------- Rendering ----------
-const VIEWS = { sheet: viewSheet, effects: viewEffects, gear: viewGear, skills: viewSkills, build: viewBuild, menu: viewMenu };
+const VIEWS = { sheet: viewSheet, effects: viewEffects, gear: viewGear, daily: viewDaily, skills: viewSkills, build: viewBuild, menu: viewMenu };
 function render() {
   const tab = VIEWS[store.settings.tab] ? store.settings.tab : 'sheet';
   renderTop();
@@ -620,6 +765,7 @@ function render() {
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   if (drawerState) renderDrawer();
+  $('#top [data-act="menu"]')?.toggleAttribute('aria-current', tab === 'menu');
 }
 function refreshOutputs() {
   document.querySelectorAll('[data-out]').forEach((el) => {
@@ -728,7 +874,10 @@ $('#tabs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tab]');
   if (b) goTab(b.dataset.tab);
 });
-$('#top').addEventListener('click', (e) => { if (e.target.closest('[data-act="hp"]')) openDrawer({ type: 'hp' }); });
+$('#top').addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="hp"]')) openDrawer({ type: 'hp' });
+  else if (e.target.closest('[data-act="menu"]')) goTab(store.settings.tab === 'menu' ? 'sheet' : 'menu');
+});
 
 function readInput(el) {
   const k = el.dataset.kind;
@@ -736,6 +885,20 @@ function readInput(el) {
   if (k === 'text') return el.value;
   if (k === 'optnum') return el.value === '' ? '' : Number(el.value);
   return el.value === '' ? '' : Number(el.value);
+}
+// Hide the tab bar while the on-screen keyboard is up (see body.typing in style.css).
+const TYPING = 'input:not([type=checkbox]):not([type=radio]):not([type=file]), textarea';
+document.addEventListener('focusin', (e) => { if (e.target.matches?.(TYPING)) document.body.classList.add('typing'); });
+document.addEventListener('focusout', () => setTimeout(() => {
+  if (!document.activeElement?.matches?.(TYPING)) document.body.classList.remove('typing');
+}, 0));
+// Android's back button closes the keyboard without leaving the box: treat a big viewport growth as "done typing".
+if (window.visualViewport) {
+  let vh = visualViewport.height;
+  visualViewport.addEventListener('resize', () => {
+    if (visualViewport.height > vh + 120 && document.body.classList.contains('typing')) document.activeElement?.blur();
+    vh = visualViewport.height;
+  });
 }
 const view = $('#view');
 view.addEventListener('input', (e) => {
@@ -754,6 +917,12 @@ view.addEventListener('change', (e) => {
   if (m) { // a new preset replaces the class's numbers but keeps its level
     const cl = char().classes.find((x) => x.id === m[1]);
     Object.assign(cl, { ...R.newClass(cl.preset), id: cl.id, level: cl.level });
+  }
+  const k = path.match(/^casters\.#(\w+)\.classId$/);
+  if (k) { // a newly picked class brings its casting ability and style
+    const cst = char().casters.find((x) => x.id === k[1]);
+    const fresh = R.newCaster(char(), cst.classId);
+    Object.assign(cst, { name: fresh.name, ability: fresh.ability, style: fresh.style });
   }
   const w = path.match(/^attacks\.#(\w+)\.kind$/);
   if (w) { // sensible defaults when switching melee/ranged
@@ -824,6 +993,63 @@ view.addEventListener('click', (e) => {
     case 'import': $('#import-file').click(); return;
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
     case 'check-update': checkUpdate(); return;
+    case 'rest': {
+      const before = JSON.parse(JSON.stringify(c));
+      const said = R.rest(c);
+      touched(); render();
+      toast(said.length ? `Rested: ${said.join(', ')}.` : 'Rested. Nothing needed refilling.', 'Undo', () => {
+        store.characters[store.characters.findIndex((x) => x.id === before.id)] = before; touched(); render();
+      });
+      return;
+    }
+    case 'xp-add': {
+      const amt = Math.round(Number($('#xp-amt').value));
+      if (!amt) { $('#xp-amt').focus(); return; }
+      const was = R.num(c.xp), lvlBefore = R.xpInfo(was, c.xpTrack, D.level).earned;
+      c.xp = Math.max(0, was + amt); touched(); render();
+      const now = R.xpInfo(c.xp, c.xpTrack, D.level).earned;
+      toast(now > lvlBefore && now > D.level ? `+${amt} XP. That's enough for level ${now}!` : `+${amt} XP.`, 'Undo', () => { c.xp = was; touched(); render(); });
+      return;
+    }
+    case 'trk-lib': ui.trkLib = !ui.trkLib; render(); return;
+    case 'trk-edit': ui.trkEdit = ui.trkEdit === b.dataset.id ? null : b.dataset.id; render(); return;
+    case 'trk-add': { c.trackers.push(R.newTracker(c, b.dataset.key)); ui.trkLib = false; break; }
+    case 'trk-custom': { const t = R.newTracker(c); c.trackers.push(t); ui.trkEdit = t.id; ui.trkLib = false; break; }
+    case 'trk-del': {
+      const t = c.trackers.find((x) => x.id === b.dataset.id);
+      if (!confirm(`Delete ${t.name || 'this counter'}?`)) return;
+      c.trackers = c.trackers.filter((x) => x !== t); ui.trkEdit = null; break;
+    }
+    case 'trk': {
+      const t = c.trackers.find((x) => x.id === b.dataset.id);
+      t.used = Math.max(0, Math.min(R.trackerMax(t, c), R.num(t.used) + Number(b.dataset.d))); break;
+    }
+    case 'cst-add': { const k = R.newCaster(c, b.dataset.cls); c.casters.push(k); ui.cstEdit = k.id; break; }
+    case 'cst-edit': ui.cstEdit = ui.cstEdit === b.dataset.id ? null : b.dataset.id; render(); return;
+    case 'cst-del': {
+      const k = c.casters.find((x) => x.id === b.dataset.id);
+      if (!confirm(`Delete the ${k.name || 'spell'} list and its spells?`)) return;
+      c.casters = c.casters.filter((x) => x !== k); ui.cstEdit = null; break;
+    }
+    case 'spell-add': {
+      const k = c.casters.find((x) => x.id === b.dataset.k);
+      k.spells.push(R.newSpell(Number($(`#spell-lvl-${k.id}`).value)));
+      touched(); render();
+      [...document.querySelectorAll(`input[data-path^="casters.#${k.id}.spells."][data-path$=".name"]`)].find((el) => el.value === '')?.focus();
+      return;
+    }
+    case 'spell-del': { const k = c.casters.find((x) => x.id === b.dataset.k); k.spells = k.spells.filter((x) => x.id !== b.dataset.id); break; }
+    case 'spell-cast': {
+      const sp = c.casters.find((x) => x.id === b.dataset.k).spells.find((x) => x.id === b.dataset.id);
+      sp.cast = R.num(sp.cast) + 1; touched(); render();
+      toast(`Cast ${sp.name || 'spell'}.`, 'Undo', () => { sp.cast = Math.max(0, R.num(sp.cast) - 1); touched(); render(); });
+      return;
+    }
+    case 'slot': {
+      const k = c.casters.find((x) => x.id === b.dataset.k), L = Number(b.dataset.l);
+      const max = R.casterStats(k, c, D).levels[L].perDay;
+      k.used[L] = Math.max(0, Math.min(max, R.num(k.used[L]) + Number(b.dataset.d))); break;
+    }
     case 'gear-lib': ui.gearLib = !ui.gearLib; render(); return;
     case 'gear-edit': ui.gearEdit = ui.gearEdit === b.dataset.id ? null : b.dataset.id; render(); return;
     case 'gear-add': {
