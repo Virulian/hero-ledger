@@ -1,7 +1,7 @@
 // app.js: the UI. Rules math lives in rules.js.
 import * as R from './rules.js';
 
-const APP_VERSION = '0.4.1';
+const APP_VERSION = '0.4.2';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
