@@ -408,7 +408,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   song.used = 1;                                                              // starting the song spent round 1
   h.conditions = { stunned: true, shaken: true }; h.condRounds = { stunned: 1, shaken: 2 };
   R.startCombat(h);
-  eq('Combat starts at round 1', h.combat, { on: true, round: 1 });
+  eq('Combat starts at round 1', h.combat, { on: true, round: 1, used: {} });
   let said = R.nextRound(h);
   eq('Round 2', h.combat.round, 2);
   eq('One-round options end, flanking stays', [fd.active, flank.active], [false, true]);
@@ -426,12 +426,48 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Timed effects are listed', R.timedEffects(h).map((x) => x.name || x), ['Bless', 'sickened']);
   const kept = JSON.parse(JSON.stringify(h));
   eq('End and keep: still on, paused', [R.endCombat(kept, true), kept.buffs.at(-1).active, kept.buffs.at(-1).rounds, kept.combat.on], [[], true, 30, false]);
-  eq('End and switch off', [R.endCombat(h, false), bless.active, h.conditions.sickened, h.combat], [['Bless', 'Sickened'], false, undefined, { on: false, round: 0 }]);
+  eq('End and switch off', [R.endCombat(h, false), bless.active, h.conditions.sickened, h.combat], [['Bless', 'Sickened'], false, undefined, { on: false, round: 0, used: {} }]);
   eq('Untimed buffs survive the end of a fight', flank.active, true);
   h.combat = { on: true, round: 5 }; bless.active = true; bless.rounds = 9;
   R.rest(h);
   eq('Rest ends the fight and clears timers', [h.combat.on, bless.rounds, h.condRounds], [false, '', {}]);
-  eq('Old saves get combat fields', [R.normalize(R.newCharacter()).combat, R.normalize(R.newCharacter()).condRounds], [{ on: false, round: 0 }, {}]);
+  eq('Old saves get combat fields', [R.normalize(R.newCharacter()).combat, R.normalize(R.newCharacter()).condRounds], [{ on: false, round: 0, used: {} }, {}]);
+}
+
+// Actions
+{
+  const h = R.normalize({ ...R.newCharacter('Actions'), classes: [{ ...R.newClass('bard'), level: 4 }] });
+  const knuck = R.newAttack({ name: 'Knuckles', dice: '1d4', slot: 'right' }), jav = R.newAttack({ name: 'Javelin', kind: 'ranged', dice: '1d6' });
+  h.attacks = [knuck, jav];
+  const wand = { ...R.newTracker(h, 'wand'), name: 'Wand of cure light wounds' }; h.trackers.push(wand);
+  const song = R.newTracker(h, 'performance'); h.trackers.push(song);
+  h.buffs = [{ ...R.buffFromPreset('inspireCourage'), active: false, trackerId: song.id }];
+  const keys = R.builtinActions(h, R.compute(h)).map((a) => a.key);
+  eq('Attacks come from what is in your hands', [keys.includes('attack:' + knuck.id), keys.includes('attack:' + jav.id), keys.includes('fullAttack')], [true, false, true]);
+  eq('Wands and songs get actions', [keys.includes('wand:' + wand.id), keys.includes('start:' + h.buffs[0].id), keys.includes('end:' + h.buffs[0].id)], [true, true, false]);
+  eq('Stand up only when prone', keys.includes('stand'), false);
+  knuck.slot = '';
+  const bare = R.builtinActions(h, R.compute(h));
+  eq('Empty hands point to drawing a weapon', bare.find((a) => a.key === 'attack:none')?.do.kind, 'draw');
+  const imp = R.improvisedWeapon(); h.attacks.push({ ...imp, slot: 'right' });
+  const Di = R.compute(h), base = R.compute({ ...h, attacks: [{ ...imp, proficient: true, slot: 'right' }] });
+  eq('Improvised weapons take −4', Di.attacks.at(-1).hit.total - base.attacks[0].hit.total, -4);
+  eq('Outside a fight everything is open', [R.canAct(h, 'standard'), R.spendAction(h, 'standard'), R.canAct(h, 'standard')], [true, '', true]);
+  R.startCombat(h);
+  R.spendAction(h, 'standard');
+  eq('A standard action is used up', [R.canAct(h, 'standard'), R.canAct(h, 'move'), R.canAct(h, 'full')], [false, true, false]);
+  R.nextRound(h);
+  eq('Next round brings them back', [R.canAct(h, 'standard'), R.canAct(h, 'full')], [true, true]);
+  R.spendAction(h, 'move');
+  eq('A second move trades away the standard', [R.canAct(h, 'move'), R.spendAction(h, 'move'), R.canAct(h, 'standard'), R.canAct(h, 'move')],
+    [true, 'traded your standard action for a second move', false, false]);
+  R.nextRound(h); R.spendAction(h, 'full');
+  eq('A full-round action uses standard and move', [R.canAct(h, 'standard'), R.canAct(h, 'move'), R.canAct(h, 'swift'), R.canAct(h, 'free')], [false, false, true, true]);
+  R.spendAction(h, 'swift');
+  eq('One swift action', R.canAct(h, 'swift'), false);
+  const n = R.normalize({ ...h, actions: [{ name: 'Demoralize', type: 'standard', shows: 'skill:intimidate' }, { name: 'Bad', type: 'nope' }], hiddenActions: ['aid', 3] });
+  eq('Own actions are kept, odd ones dropped', [n.actions.length, n.actions[0].name, typeof n.actions[0].id, n.hiddenActions], [1, 'Demoralize', 'string', ['aid']]);
+  eq('Used actions survive a reload', n.combat.used, { standard: true, move: true, swift: true });
 }
 
 // Sharing: packing a character into a link, and the QR code maker

@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.8)
+## What it does (v0.9)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -33,6 +33,12 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Combat rounds: Start combat, Next round and End. Spell buffs ask for the caster level and count down; songs and rage
   spend their daily rounds each round; one-round options (charge, fighting defensively, total defense) switch off on the
   next round; conditions can last a set number of rounds. Ending a fight switches timed effects off or keeps them paused.
+- Actions tab: what you can do this turn, sorted into standard, move, full-round, swift and free. Attacks come from the
+  weapons in your hands; Draw or swap picks another from your gear or improvises one (−4). Taps do the thing (spend a
+  wand charge, cast from your spell list, start a song, charge) and, during a fight, grey out that action type until
+  Next round, with Undo. Trading a standard action for a second move is handled. Add your own actions that show a skill,
+  CMB or attack, switch on a buff or spend a counter; hide built-in ones you never use.
+- The Build tab moved to a button in the header; the bottom bar is for play.
 - Share a character as a link or QR code (menu → Share). The whole character is packed into the part of
   the link after `#`, which browsers never send to the server; opening the link offers to add it.
 
@@ -57,7 +63,7 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 6. ~~Share characters by link and QR code~~
 7. ~~Worn-gear slot view on the Gear tab~~
 8. ~~Round tracker: song and buff durations count down~~ (0.8)
-8b. Actions panel: what you can do this turn, by action type, greyed out once used
+8b. ~~Actions tab: what you can do this turn, by action type, greyed out once used~~ (0.9)
 9. Feats and abilities as their own list, with switches for their bonuses
 10. Spell details: range, duration, save and your own notes
 

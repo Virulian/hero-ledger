@@ -447,12 +447,12 @@ export function presetTracker(c, key) {
   const want = PRESETS[key]?.tracker && TRACKER_PRESETS[PRESETS[key].tracker]?.name;
   return want ? (c.trackers || []).find((t) => t.name === want) || null : null;
 }
-export function startCombat(c) { c.combat = { on: true, round: 1 }; }
+export function startCombat(c) { c.combat = { on: true, round: 1, used: {} }; }
 // Move to the next round: timers count down, songs and rage spend their counter, one-round options end.
 // Returns what changed, in words.
 export function nextRound(c) {
   const out = [];
-  c.combat = { on: true, round: num(c.combat?.round) + 1 };
+  c.combat = { on: true, round: num(c.combat?.round) + 1, used: {} };
   for (const b of c.buffs || []) {
     if (!b.active) continue;
     const name = b.name || 'Effect';
@@ -491,8 +491,85 @@ export function endCombat(c, keep) {
     for (const k of Object.keys(c.condRounds || {})) { if ((c.conditions || {})[k]) { delete c.conditions[k]; out.push(CONDITIONS[k]?.name || k); } }
     c.condRounds = {};
   }
-  c.combat = { on: false, round: 0 };
+  c.combat = { on: false, round: 0, used: {} };
   return out;
+}
+
+// ---------- Actions ----------
+export const ACTION_TYPES = { standard: 'Standard', move: 'Move', full: 'Full-round', swift: 'Swift or immediate', free: 'Free' };
+// A player's own action. shows: "" | "cmb" | "skill:<key>" | "attack:<id>".
+export function newAction(fields = {}) {
+  return { id: uid(), name: '', type: 'standard', note: '', buffId: '', trackerId: '', shows: '', ...fields };
+}
+// Can this kind of action still be taken this round? Outside a fight, always.
+export function canAct(c, type) {
+  if (!c.combat?.on) return true;
+  const u = c.combat.used || {};
+  if (type === 'standard') return !u.standard;
+  if (type === 'move') return !u.move || !u.standard;          // a standard action can be traded for a second move
+  if (type === 'full') return !u.standard && !u.move;
+  if (type === 'swift') return !u.swift;
+  return true;
+}
+// Mark an action as taken. Returns a note when a standard action was traded for a move.
+export function spendAction(c, type) {
+  if (!c.combat?.on) return '';
+  const u = c.combat.used || (c.combat.used = {});
+  if (type === 'standard') u.standard = true;
+  else if (type === 'move') { if (u.move) { u.standard = true; return 'traded your standard action for a second move'; } u.move = true; }
+  else if (type === 'full') { u.standard = true; u.move = true; }
+  else if (type === 'swift') u.swift = true;
+  return '';
+}
+export function newAttack(fields = {}) {
+  return { id: uid(), name: '', kind: 'melee', ability: 'str', enh: 0, mw: false, proficient: true, misc: 0,
+    dice: '1d8', dmgAbility: 'str', dmgMult: 1, dmgMisc: 0, crit: '20/×2', notes: '', weight: '', ammoId: '', slot: '', ...fields };
+}
+// Something grabbed in a pinch: −4 to hit (not proficient), damage like a similar weapon.
+export const improvisedWeapon = () => newAttack({ name: 'Improvised weapon', dice: '1d4', proficient: false,
+  notes: 'Not proficient (−4). The GM may set damage like a similar real weapon.' });
+export const heldWeapons = (c) => (c.attacks || []).filter((w) => HAND_SLOTS.includes(w.slot));
+const signedStr = (n) => (n >= 0 ? '+' : '') + n;
+// The actions every character has, worked out from the sheet. Each has a stable key so it can be hidden.
+// do: what tapping it does — attack, buff (a preset to switch on), cast, tracker, draw, cond (switch a condition), none.
+export function builtinActions(c, D) {
+  const A = [];
+  const add = (key, type, name, sub, act = { kind: 'none' }) => A.push({ key, type, name, sub, do: act, builtin: true });
+  const held = heldWeapons(c);
+  const atk = (w) => (D.attacks || []).find((a) => a.id === w.id);
+  for (const w of held) {
+    const a = atk(w); if (!a) continue;
+    add('attack:' + w.id, 'standard', `Attack: ${a.name}`, `${signedStr(a.attacks[0])}, ${a.damageText}`, { kind: 'attack', id: w.id });
+  }
+  if (!held.length) add('attack:none', 'standard', 'Attack', 'Nothing in hand: draw a weapon first (Move)', { kind: 'draw' });
+  add('maneuver', 'standard', 'Combat maneuver', `CMB ${signedStr(D.cmb.total)}: bull rush, trip, disarm…`);
+  if ((c.casters || []).some((k) => (k.spells || []).length || (k.perDay || []).some((n) => num(n) > 0)))
+    add('cast', 'standard', 'Cast a spell', 'Most spells take a standard action', { kind: 'cast' });
+  for (const t of c.trackers || []) if (/wand/i.test(t.name))
+    add('wand:' + t.id, 'standard', `Use ${t.name.replace(/^Wand of /i, 'wand of ')}`, `${trackerLeft(t, c)} charges left`, { kind: 'tracker', id: t.id });
+  for (const b of c.buffs || []) if (b.trackerId && !b.active)
+    add('start:' + b.id, b.preset === 'rage' ? 'free' : 'standard', `Start ${b.name}`,
+      (() => { const t = (c.trackers || []).find((x) => x.id === b.trackerId); return t ? `${trackerLeft(t, c)} rounds left today` : ''; })(), { kind: 'buff', id: b.id });
+  add('totalDefense', 'standard', 'Total defense', '+4 dodge AC until your next turn; no attacks', { kind: 'buff', preset: 'totalDefense' });
+  add('aid', 'standard', 'Aid another', '+2 to an ally’s attack or AC (hit AC 10)');
+  add('move', 'move', 'Move', `${D.speed.total} ft`);
+  add('draw', 'move', 'Draw or swap a weapon', D.bab.total >= 1 ? 'Free as part of a move' : 'Or improvise one', { kind: 'draw' });
+  if ((c.conditions || {}).prone) add('stand', 'move', 'Stand up', 'You’re prone', { kind: 'cond', k: 'prone', on: false });
+  add('item', 'move', 'Get an item out', 'From your pack or a pouch');
+  if (held.length) {
+    const a = atk(held[0]);
+    if (a) add('fullAttack', 'full', 'Full attack', `${a.attacks.map(signedStr).join('/')} with ${a.name}`, { kind: 'attack', id: held[0].id, full: true });
+  }
+  add('charge', 'full', 'Charge', '+2 to hit, −2 AC, up to double move', { kind: 'buff', preset: 'charge' });
+  add('run', 'full', 'Run', `${D.speed.total * (D.run || 4)} ft (×${D.run || 4}), in a straight line`);
+  add('withdraw', 'full', 'Withdraw', 'Up to double move; the first square doesn’t provoke');
+  for (const b of c.buffs || []) if (b.trackerId && b.active)
+    add('end:' + b.id, 'free', `End ${b.name}`, 'Keeping it going is automatic each round', { kind: 'buff', id: b.id, off: true });
+  add('prone', 'free', 'Drop prone', '', { kind: 'cond', k: 'prone', on: true });
+  add('drop', 'free', 'Drop an item');
+  add('speak', 'free', 'Speak', 'A few words');
+  add('step', 'free', '5-foot step', 'Only if you don’t otherwise move');
+  return A;
 }
 
 export function trackerMax(t, c) {
@@ -527,7 +604,7 @@ export function rest(c) {
   on.forEach((b) => { b.active = false; });
   (c.buffs || []).forEach((b) => { b.rounds = ''; });
   c.condRounds = {};
-  c.combat = { on: false, round: 0 };
+  c.combat = { on: false, round: 0, used: {} };
   if (on.length) out.push(`${on.length} ${on.length === 1 ? 'buff' : 'buffs'} ended`);
   const cond = c.conditions || {};
   if (cond.exhausted) { delete cond.exhausted; cond.fatigued = true; out.push('exhausted is now fatigued'); }
@@ -1008,7 +1085,10 @@ export function normalize(c) {
   out.buffs = Array.isArray(c.buffs) ? c.buffs.map((b) => ({ id: uid(), preset: 'custom', name: 'Effect', active: false, effects: [], notes: '',
     rounds: '', trackerId: '', cl: '', durRounds: '', ...b })) : [];
   out.condRounds = c.condRounds && typeof c.condRounds === 'object' ? { ...c.condRounds } : {};
-  out.combat = { on: !!c.combat?.on, round: num(c.combat?.round) };
+  out.combat = { on: !!c.combat?.on, round: num(c.combat?.round),
+    used: c.combat?.used && typeof c.combat.used === 'object' ? { ...c.combat.used } : {} };
+  out.actions = Array.isArray(c.actions) ? c.actions.map((a) => ({ ...newAction(), ...a, id: a.id || uid() })).filter((a) => ACTION_TYPES[a.type]) : [];
+  out.hiddenActions = Array.isArray(c.hiddenActions) ? c.hiddenActions.filter((k) => typeof k === 'string') : [];
   out.conditions = c.conditions && typeof c.conditions === 'object' ? { ...c.conditions } : {};
   out.gear = Array.isArray(c.gear) ? c.gear.map((g) => ({ ...newGear(), ...g, id: g.id || uid() })) : [];
   // Before slots, armor and shields were just "worn": give them their natural slot.
