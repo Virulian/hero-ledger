@@ -28,6 +28,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Several characters, saved on the device, with JSON backup export and import.
 - Worn slots on the Gear tab: a paper doll with the standard magic-item slots plus right and left hands.
   Two-handed weapons fill both hands. A full slot offers Swap or Wear both (flagged ▲, for GM exceptions).
+- Slot tags on every item (guessed from the name and kind, editable), a Wondrous items list of common magic
+  items, and the carried list grouped by slot or sorted by name or weight. Items worn outside their tags are flagged ▲.
 - Share a character as a link or QR code (menu → Share). The whole character is packed into the part of
   the link after `#`, which browsers never send to the server; opening the link offers to add it.
 

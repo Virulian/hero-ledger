@@ -167,6 +167,9 @@ const fixed = (label, value) => ({ label, value, type: 'base' });
 // number), arcane spell failure %, weight in lb for a Medium wearer.
 const armor = (name, cat, ac, maxDex, acp, asf, weight) => ({ name, kind: cat === 'shield' ? 'shield' : 'armor', cat: cat === 'shield' ? '' : cat, ac, maxDex, acp, asf, weight, qty: 1 });
 const item = (name, weight, kind = 'item', qty = 1) => ({ name, kind, weight, qty });
+// Common magic items from the open rules: slot, weight in lb, and what they do in our own words.
+// Their bonuses aren't added to the sheet automatically; enter them on the Build tab or as an effect.
+const magic = (name, fits, weight, notes) => ({ name, kind: 'item', weight, qty: 1, fits: [fits], notes });
 export const GEAR_PRESETS = {
   'Light armor': [armor('Padded armor', 'light', 1, 8, 0, 5, 10), armor('Leather armor', 'light', 2, 6, 0, 10, 15),
     armor('Studded leather', 'light', 3, 5, 1, 15, 20), armor('Chain shirt', 'light', 4, 4, 2, 20, 25)],
@@ -179,16 +182,51 @@ export const GEAR_PRESETS = {
     armor('Heavy steel shield', 'shield', 2, '', 2, 15, 15), armor('Tower shield', 'shield', 4, 2, 10, 50, 45)],
   Ammunition: [item('Arrows', 0.15, 'ammo', 20), item('Crossbow bolts', 0.1, 'ammo', 10), item('Sling bullets', 0.5, 'ammo', 10),
     item('Blowgun darts', 0.02, 'ammo', 10)],
-  'Adventuring gear': [item('Backpack', 2), item('Bedroll', 5), item('Blanket', 3), item('Belt pouch', 0.5), item('Flint and steel', 0),
+  'Adventuring gear': [item('Backpack', 2), item('Bedroll', 5), item('Blanket', 3), { ...item('Belt pouch', 0.5), fits: [] }, item('Flint and steel', 0),
     item('Rope, hemp (50 ft)', 10), item('Rope, silk (50 ft)', 5), item('Grappling hook', 4), item('Crowbar', 5), item('Torch', 1, 'consumable', 5),
     item('Lantern, hooded', 2), item('Oil flask', 1, 'consumable', 2), item('Trail rations (days)', 1, 'consumable', 5), item('Waterskin', 4),
     item('Healer’s kit (uses)', 0.1, 'consumable', 10), item('Thieves’ tools', 1), item('Spell component pouch', 2),
     item('Holy symbol, wooden', 0), item('Potion', 0, 'consumable'), item('Tent', 20)],
+  'Wondrous items': [
+    magic('Hat of disguise', 'head', 0, 'Disguise self at will, changing how you look.'),
+    magic('Helm of comprehend languages and read magic', 'head', 3, 'Understand spoken and written languages, and read magic, at will.'),
+    magic('Headband of alluring charisma +2', 'headband', 1, '+2 enhancement to Cha.'),
+    magic('Headband of inspired wisdom +2', 'headband', 1, '+2 enhancement to Wis.'),
+    magic('Headband of vast intelligence +2', 'headband', 1, '+2 enhancement to Int, with ranks in one skill.'),
+    magic('Goggles of night', 'eyes', 0, 'Darkvision 60 ft.'),
+    magic('Eyes of the eagle', 'eyes', 0, '+5 competence on Perception.'),
+    magic('Amulet of natural armor +1', 'neck', 0, '+1 enhancement to natural armor.'),
+    magic('Amulet of mighty fists +1', 'neck', 0, '+1 enhancement on unarmed strikes and natural attacks.'),
+    magic('Brooch of shielding', 'neck', 0, 'Absorbs magic missile damage, up to 101 points.'),
+    magic('Cloak of resistance +1', 'shoulders', 1, '+1 resistance on all saves.'),
+    magic('Cloak of resistance +2', 'shoulders', 1, '+2 resistance on all saves.'),
+    magic('Cloak of resistance +3', 'shoulders', 1, '+3 resistance on all saves.'),
+    magic('Cloak of elvenkind', 'shoulders', 1, '+5 competence on Stealth with the hood up.'),
+    magic('Monk’s robe', 'body', 1, 'Monk abilities work as if you were five levels higher.'),
+    magic('Vest of escape', 'chest', 0, '+4 competence on Disable Device (locks) and +6 on Escape Artist.'),
+    magic('Belt of giant strength +2', 'belt', 1, '+2 enhancement to Str.'),
+    magic('Belt of incredible dexterity +2', 'belt', 1, '+2 enhancement to Dex.'),
+    magic('Belt of mighty constitution +2', 'belt', 1, '+2 enhancement to Con.'),
+    magic('Bracers of armor +1', 'wrists', 1, '+1 armor bonus (doesn’t stack with worn armor).'),
+    magic('Bracers of armor +2', 'wrists', 1, '+2 armor bonus (doesn’t stack with worn armor).'),
+    magic('Gloves of swimming and climbing', 'hands', 0, '+5 competence on Swim and Climb.'),
+    magic('Glove of storing', 'hands', 0, 'Stores one held item until you call it back.'),
+    magic('Ring of protection +1', 'ring', 0, '+1 deflection to AC.'),
+    magic('Ring of protection +2', 'ring', 0, '+2 deflection to AC.'),
+    magic('Ring of feather falling', 'ring', 0, 'Feather fall when you fall more than 5 ft.'),
+    magic('Ring of sustenance', 'ring', 0, 'No need to eat or drink; 2 hours of sleep is enough.'),
+    magic('Boots of elvenkind', 'feet', 1, '+5 competence on Acrobatics.'),
+    magic('Boots of striding and springing', 'feet', 1, '+10 ft. speed and +5 competence on Acrobatics jumps.'),
+    magic('Slippers of spider climbing', 'feet', 0.5, 'Walk on walls and ceilings at 20 ft.'),
+    magic('Wand (track charges on the Daily tab)', 'held', 0, 'Up to 50 charges. Add a counter on the Daily tab.'),
+  ],
 };
 export const GEAR_KINDS = [['item', 'Item'], ['armor', 'Armor (worn on the body)'], ['shield', 'Shield'], ['ammo', 'Ammunition'], ['consumable', 'Uses up (torches, rations…)']];
 export function newGear(preset = {}) {
-  return { id: uid(), name: 'New item', kind: 'item', qty: 1, weight: 0, carried: true, worn: false, slot: '', notes: '',
-    cat: 'light', ac: 0, enh: 0, maxDex: '', acp: 0, asf: 0, mw: false, ...JSON.parse(JSON.stringify(preset)) };
+  const g = { id: uid(), name: 'New item', kind: 'item', qty: 1, weight: 0, carried: true, worn: false, slot: '', notes: '',
+    cat: 'light', ac: 0, enh: 0, maxDex: '', acp: 0, asf: 0, mw: false, fits: [], fitsAuto: true, ...JSON.parse(JSON.stringify(preset)) };
+  if (Array.isArray(preset.fits)) g.fitsAuto = false; else g.fits = guessFits(g);
+  return g;
 }
 // ---------- Worn slots ----------
 // Where gear is worn or held. 'both' means held in both hands (a two-handed weapon). Armor and shields
@@ -226,6 +264,42 @@ export function slotOccupants(c, slot, except) {
 }
 // Slots holding more than one thing, which the usual rules don't allow.
 export const slotClashes = (c) => Object.entries(slotContents(c)).filter(([, l]) => l.length > 1).map(([k]) => k);
+// ---------- Slot tags ----------
+// Which slots an item is normally worn in. The two ring slots share 'ring'; 'held' is either hand.
+export const TAGS = [['head', 'Head'], ['headband', 'Headband'], ['eyes', 'Eyes'], ['neck', 'Neck'], ['shoulders', 'Shoulders'],
+  ['armor', 'Armor'], ['body', 'Body'], ['chest', 'Chest'], ['belt', 'Belt'], ['wrists', 'Wrists'], ['hands', 'Hands'],
+  ['ring', 'Ring'], ['feet', 'Feet'], ['held', 'Held']];
+export const TAG_NAMES = Object.fromEntries(TAGS);
+export const slotTag = (slot) => (slot === 'ring1' || slot === 'ring2' ? 'ring' : HAND_SLOTS.includes(slot) ? 'held' : slot || '');
+// Guesses from the item's name, checked in this order.
+const NAME_GUESSES = [
+  ['headband', /\bheadbands?\b/], ['head', /\b(hats?|helms?|helmets?|circlets?|crowns?|caps?|masks?|hoods?)\b/],
+  ['eyes', /\b(goggles|lenses|lens|spectacles|monocle|eyes of)\b/], ['neck', /\b(amulets?|necklaces?|periapts?|medallions?|brooch|scarab|torcs?|pendants?|collars?)\b/],
+  ['shoulders', /\b(cloaks?|capes?|mantles?|shawls?|wings of)\b/], ['body', /\b(robes?|vestments)\b/], ['chest', /\b(vests?|shirts?|tunics?)\b/],
+  ['belt', /\b(belts?|girdles?|sashes|sash)\b/], ['wrists', /\b(bracers|bracelets?|armbands?|vambraces)\b/], ['hands', /\b(gloves?|gauntlets?)\b/],
+  ['ring', /\brings?\b/], ['feet', /\b(boots|slippers|shoes|sandals)\b/],
+  ['held', /\b(wands?|staff|staves|rods?|horns?|torch|torches|lanterns?|lute|drum|flute|harp|lyre|orb)\b/],
+];
+// Tags from an item's kind and name, plus the slot it's in now.
+export function guessFits(g) {
+  const out = new Set();
+  if (g.kind === 'armor') out.add('armor');
+  else if (g.kind === 'shield') out.add('held');
+  else if (g.kind !== 'ammo') {
+    const name = String(g.name || '').toLowerCase();
+    for (const [tag, re] of NAME_GUESSES) if (re.test(name)) out.add(tag);
+  }
+  if (slotTag(g.slot)) out.add(slotTag(g.slot));
+  return TAGS.map(([k]) => k).filter((k) => out.has(k));
+}
+// Is this normally worn in that slot? Weapons always fit a hand.
+export function fitsSlot(t, slot) {
+  if (!('qty' in t)) return HAND_SLOTS.includes(slot);
+  return (t.fits || []).includes(slotTag(slot));
+}
+// Slots holding something not normally worn there.
+export const slotMisfits = (c) => Object.entries(slotContents(c)).filter(([k, l]) => l.some(({ thing }) => !fitsSlot(thing, k))).map(([k]) => k);
+
 // Where something goes when worn with one tap; two-handed weapons take both hands.
 export const defaultSlot = (t) => (t.kind === 'armor' ? 'armor' : t.kind === 'shield' ? 'left'
   : t.kind === 'melee' || t.kind === 'ranged' ? (num(t.dmgMult) === 1.5 ? 'both' : 'right') : '');
@@ -854,6 +928,8 @@ export function normalize(c) {
     if (g.worn && !g.slot) g.slot = defaultSlot(g) || 'body';
     if (!SLOT_NAMES[g.slot]) g.slot = '';
     g.worn = !!g.slot;
+    if (!Array.isArray(c.gear.find((x) => x.id === g.id)?.fits)) { g.fits = guessFits(g); g.fitsAuto = true; }
+    g.fits = g.fits.filter((k) => TAG_NAMES[k]);
   }
   out.money = { pp: 0, gp: 0, sp: 0, cp: 0, ...(c.money || {}) };
   out.casters = Array.isArray(c.casters) ? c.casters.map((k) => ({ ...newCaster(), ...k, id: k.id || uid(),

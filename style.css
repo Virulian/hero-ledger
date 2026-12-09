@@ -410,3 +410,6 @@ textarea { min-height: 90px; resize: vertical; }
 .slot-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .slot-item small { display: block; color: var(--muted); font-size: 12px; }
 .slot-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag-chips { margin: 4px 0 0; flex-wrap: wrap; }
+.tag-chips .chip { padding: 4px 10px; font-size: 13px; }
+.sort-chips .chip { padding: 3px 10px; font-size: 13px; }

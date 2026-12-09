@@ -2,12 +2,12 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.7.0';
+const APP_VERSION = '0.7.1';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
 // ---------- Storage ----------
-const DEFAULT_SETTINGS = () => ({ theme: 'auto', tab: 'sheet', open: {}, wake: false, dimAfter: 2, textSize: 'normal',
+const DEFAULT_SETTINGS = () => ({ theme: 'auto', tab: 'sheet', open: {}, wake: false, dimAfter: 2, textSize: 'normal', gearSort: 'slot',
   firstUse: Date.now(), lastBackup: 0 });
 function loadStore() {
   try {
@@ -281,6 +281,9 @@ function gearEditor(g) {
     <div class="grid">${textIn(p('name'), 'Name')}</div>
     <div class="grid g3 gap-top">${selectIn(p('kind'), 'Kind', { list: R.GEAR_KINDS.map(([k, t]) => [k, t.replace(/ \(.*/, '')]) })}
       ${numIn(p('qty'), counted(g) ? 'How many' : 'Quantity', { min: 0 })}${numIn(p('weight'), 'Weight each (lb)', { min: 0 })}</div>
+    <h3 class="lib-h">Worn in</h3>
+    <div class="toolbar tag-chips">${R.TAGS.map(([k, t]) => `<button class="chip" data-act="gear-fit" data-id="${g.id}" data-tag="${k}" aria-pressed="${g.fits.includes(k)}">${t}</button>`).join('')}</div>
+    <p class="hint" style="margin-top:4px">${g.fitsAuto ? 'Guessed from the name and kind until you change them. ' : ''}Tags decide which slots offer this item first, and how your pack is sorted.</p>
     ${armorFields}
     <div class="gap-top">${checkIn(p('carried'), 'Carried (counts toward load)')}</div>
     <div class="grid gap-top">${textIn(p('notes'), 'Notes')}</div>
@@ -294,25 +297,25 @@ function gearEditor(g) {
 const DOLL = [['head', 'headband', 'eyes', 'neck', 'shoulders'], ['armor', 'body', 'chest', 'belt'], ['wrists', 'hands', 'ring1', 'ring2', 'feet']];
 const thingName = (t) => t.name || 'Unnamed';
 const weaponMeta = (w) => `${w.kind === 'ranged' ? 'Ranged' : 'Melee'} weapon${R.num(w.dmgMult) === 1.5 ? ' · two-handed' : ''}${w.dice ? ' · ' + w.dice : ''}`;
-function dollSlot(k, cont, clashes) {
-  const list = cont[k], clash = clashes.includes(k);
+function dollSlot(k, cont, clashes, misfits) {
+  const list = cont[k], clash = clashes.includes(k), odd = misfits.includes(k);
   const both = list.some(({ thing }) => thing.slot === 'both');
   const arm = k === 'armor' && list[0]?.kind === 'gear' && isArmor(list[0].thing) ? `<small>${esc(armorText(list[0].thing))}</small>` : '';
-  return `<button class="slot ${list.length ? 'on' : ''} ${clash ? 'clash' : ''} ${k === 'armor' ? 'big' : ''}" data-act="slot-open" data-slot="${k}">
+  return `<button class="slot ${list.length ? 'on' : ''} ${clash || odd ? 'clash' : ''} ${k === 'armor' ? 'big' : ''}" data-act="slot-open" data-slot="${k}">
     <small>${R.SLOT_NAMES[k]}${both ? ' · both hands' : ''}</small>
     <span>${list.length ? list.map(({ thing }) => esc(thingName(thing))).join(' + ') : 'Empty'}</span>${arm}
-    ${clash ? `<em>▲ ${list.length} in one slot</em>` : ''}</button>`;
+    ${clash ? `<em>▲ ${list.length} in one slot</em>` : ''}${odd ? '<em>▲ not usually worn here</em>' : ''}</button>`;
 }
 function wornCard() {
-  const c = char(), G = D.gear, cont = R.slotContents(c), clashes = R.slotClashes(c);
+  const c = char(), G = D.gear, cont = R.slotContents(c), clashes = R.slotClashes(c), misfits = R.slotMisfits(c);
   const filled = R.SLOTS.filter(([k]) => cont[k].length).length;
   const editing = ui.gearEdit && c.gear.find((g) => g.id === ui.gearEdit && g.slot);
   return `
   <section class="card">
     <div class="card-head"><h2>Worn</h2><span class="muted small-note">${filled} of ${R.SLOTS.length} slots</span></div>
-    <div class="doll">${DOLL.map((col) => `<div class="col">${col.map((k) => dollSlot(k, cont, clashes)).join('')}</div>`).join('')}</div>
-    <div class="hands">${dollSlot('right', cont, clashes)}${dollSlot('left', cont, clashes)}</div>
-    ${clashes.length ? '<p class="hint warn-text">▲ More than one item in a slot is outside the usual rules. Fine if your GM allows it.</p>' : ''}
+    <div class="doll">${DOLL.map((col) => `<div class="col">${col.map((k) => dollSlot(k, cont, clashes, misfits)).join('')}</div>`).join('')}</div>
+    <div class="hands">${dollSlot('right', cont, clashes, misfits)}${dollSlot('left', cont, clashes, misfits)}</div>
+    ${clashes.length || misfits.length ? '<p class="hint warn-text">▲ marks something outside the usual rules: two items in one slot, or an item not normally worn there. Fine if your GM allows it.</p>' : ''}
     ${editing ? gearEditor(editing) : ''}
     <p class="calc">AC <b>${D.ac.total}</b> · max Dex <b>${D.maxDex == null ? 'none' : signed(D.maxDex)}</b> · check penalty <b>${D.acp ? '−' + D.acp : '0'}</b> · speed <b>${D.speed.total} ft</b> (run ×${D.run})${G.asf ? ` · spell failure <b>${G.asf}%</b>` : ''}</p>
     <p class="hint">Tap a slot to put something on or take it off. Armor and shields count toward AC only while they’re worn.</p>
@@ -326,16 +329,17 @@ function slotDrawer() {
       <span class="slot-btns">${hand ? `<button class="chip" data-slot-hands="${kind}:${thing.id}" aria-pressed="${thing.slot === 'both'}">${thing.slot === 'both' ? '✓ Both hands' : 'Both hands'}</button>` : ''}
       ${kind === 'gear' ? `<button class="chip" data-slot-edit="${thing.id}">Edit</button>` : ''}
       <button class="chip" data-slot-off="${kind}:${thing.id}">Take off</button></span></div>`).join('');
-  const fits = (t, kind) => (k === 'armor' ? t.kind === 'armor' : hand ? kind === 'weapon' || t.kind === 'shield' : t.kind !== 'armor' && t.kind !== 'shield' && t.kind !== 'ammo');
   const opts = [...(hand ? c.attacks.filter((w) => !w.slot).map((w) => ['weapon', w]) : []),
-    ...c.gear.filter((g) => !g.slot && g.carried !== false).map((g) => ['gear', g])]
-    .sort((a, b) => fits(b[1], b[0]) - fits(a[1], a[0]));
+    ...c.gear.filter((g) => !g.slot && g.carried !== false).map((g) => ['gear', g])];
+  const good = opts.filter(([, t]) => R.fitsSlot(t, k)), other = opts.filter(([, t]) => !R.fitsSlot(t, k));
   const opt = ([kind, t]) => `<button class="lib-item" data-slot-put="${kind}:${t.id}">
       <span class="grow"><b>${esc(thingName(t))}</b><small>${esc(kind === 'weapon' ? weaponMeta(t) : gearMeta(t))}</small></span><span class="plus" aria-hidden="true">+</span></button>`;
   return `<div class="grab"></div><h3>${R.SLOT_NAMES[k]}</h3>
     ${cur || '<p class="hint">Nothing here.</p>'}
-    <h3 class="lib-h">${here.length ? 'Put on instead, or as well' : 'Put on'}</h3>
-    <div class="lib">${opts.map(opt).join('') || `<p class="hint">Nothing in your pack${hand ? ' or weapon list' : ''} to put here.</p>`}</div>
+    <h3 class="lib-h">Fits here${here.length ? ': put on instead, or as well' : ''}</h3>
+    <div class="lib">${good.map(opt).join('') || `<p class="hint">Nothing in your pack is tagged ${R.TAG_NAMES[R.slotTag(k)]}. Tag items in their details, or add one from the list on this tab.</p>`}</div>
+    ${other.length ? `<details class="sec more-classes" ${good.length ? '' : 'open'}><summary>Something else (${other.length})</summary>
+      <p class="hint">Not usually worn here. You can, and the slot will be marked ▲.</p><div class="lib">${other.map(opt).join('')}</div></details>` : ''}
     <div class="btn-row gap-top"><button class="btn" data-slot-new="1">+ New item here</button><button class="btn ghost" data-act="close">Close</button></div>
     <p class="hint">${hand ? 'Weapons come from your list on the Build tab. Two-handed ones fill both hands. ' : ''}If the slot is already full, you can swap or wear both.</p>`;
 }
@@ -364,14 +368,27 @@ async function putInSlot(t, slot, { onCancel } = {}) {
 function viewGear() {
   const c = char(), G = D.gear, cap = G.cap;
   const pct = (n) => (cap.heavy > 0 ? Math.min(100, (n / cap.heavy) * 100) : 100);
-  const rows = c.gear.filter((g) => !g.slot).map((g) => `
+  const sort = store.settings.gearSort || 'slot';
+  const tagText = (g) => g.fits.map((k) => R.TAG_NAMES[k]).join(', ');
+  const row = (g, also) => `
     <div class="gear-row ${g.carried === false ? 'away' : ''}">
       <button class="gear-main" data-act="gear-edit" data-id="${g.id}" aria-expanded="${ui.gearEdit === g.id}">
-        <span class="grow"><div>${esc(g.name || 'Item')}</div><small>${esc(gearMeta(g))}</small></span></button>
+        <span class="grow"><div>${esc(g.name || 'Item')}</div><small>${esc([also, gearMeta(g)].filter(Boolean).join(' · '))}</small></span></button>
       ${isArmor(g) ? `<button class="chip" data-act="gear-wear" data-id="${g.id}">Wear</button>` : ''}
       ${counted(g) ? `<span class="stepper"><button data-act="gear-qty" data-id="${g.id}" data-d="-1" aria-label="One fewer">−</button>
         <output>${R.num(g.qty)}</output><button data-act="gear-qty" data-id="${g.id}" data-d="1" aria-label="One more">+</button></span>` : ''}
-    </div>${ui.gearEdit === g.id ? gearEditor(g) : ''}`).join('');
+    </div>${ui.gearEdit === g.id ? gearEditor(g) : ''}`;
+  const loose = c.gear.filter((g) => !g.slot);
+  let rows;
+  if (sort === 'slot') {
+    const groups = [...R.TAGS.map(([k, t]) => [t, loose.filter((g) => g.fits[0] === k)]), ['Not worn', loose.filter((g) => !g.fits.length)]];
+    rows = groups.filter(([, l]) => l.length).map(([t, l]) => `<h3 class="lib-h">${t}</h3>`
+      + l.map((g) => row(g, g.fits.length > 1 ? 'also ' + g.fits.slice(1).map((k) => R.TAG_NAMES[k]).join(', ') : '')).join('')).join('');
+  } else {
+    const by = sort === 'name' ? (a, b) => (a.name || '').localeCompare(b.name || '')
+      : (a, b) => R.num(b.qty) * R.num(b.weight) - R.num(a.qty) * R.num(a.weight);
+    rows = [...loose].sort(by).map((g) => row(g, tagText(g))).join('');
+  }
 
   const library = ui.gearLib ? `<div class="library">
       ${Object.entries(R.GEAR_PRESETS).map(([group, list]) => `<h3 class="lib-h">${group}</h3><div class="lib">
@@ -408,6 +425,8 @@ function viewGear() {
 
   <section class="card">
     <h2>Carried, not worn</h2>
+    <div class="toolbar sort-chips"><span class="small-note">Sort by</span>${[['slot', 'Slot'], ['name', 'Name'], ['weight', 'Weight']].map(([k, t]) =>
+        `<button class="chip" data-act="gear-sort" data-sort="${k}" aria-pressed="${sort === k}">${t}</button>`).join('')}</div>
     ${rows || '<p class="hint" style="margin-top:0">Nothing here. Add armor, ammunition and gear from the list, or make your own.</p>'}
     <div class="btn-row gap-top">
       <button class="btn ${ui.gearLib ? 'primary' : ''}" data-act="gear-lib" aria-expanded="${ui.gearLib}">+ Add from list</button>
@@ -1145,6 +1164,14 @@ view.addEventListener('input', (e) => {
   const el = e.target;
   if (!el.dataset.path || el.tagName === 'SELECT' || el.type === 'checkbox') return;
   setPath(char(), el.dataset.path, readInput(el));
+  const gn = el.dataset.path.match(/^gear\.#(\w+)\.name$/);
+  if (gn) {
+    const g = char().gear.find((x) => x.id === gn[1]);
+    if (g?.fitsAuto) {
+      g.fits = R.guessFits(g);
+      document.querySelectorAll(`[data-act="gear-fit"][data-id="${g.id}"]`).forEach((ch) => { ch.setAttribute('aria-pressed', g.fits.includes(ch.dataset.tag)); });
+    }
+  }
   touched(); refreshOutputs();
 });
 view.addEventListener('change', (e) => {
@@ -1164,6 +1191,8 @@ view.addEventListener('change', (e) => {
     const fresh = R.newCaster(char(), cst.classId);
     Object.assign(cst, { name: fresh.name, ability: fresh.ability, style: fresh.style });
   }
+  const gk = path.match(/^gear\.#(\w+)\.kind$/);
+  if (gk) { const g = char().gear.find((x) => x.id === gk[1]); if (g.fitsAuto) g.fits = R.guessFits(g); }
   const w = path.match(/^attacks\.#(\w+)\.kind$/);
   if (w) { // sensible defaults when switching melee/ranged
     const a = char().attacks.find((x) => x.id === w[1]);
@@ -1287,6 +1316,12 @@ view.addEventListener('click', (e) => {
       k.used[L] = Math.max(0, Math.min(max, R.num(k.used[L]) + Number(b.dataset.d))); break;
     }
     case 'slot-open': openDrawer({ type: 'slot', slot: b.dataset.slot }); return;
+    case 'gear-sort': store.settings.gearSort = b.dataset.sort; save(); render(); return;
+    case 'gear-fit': {
+      const g = c.gear.find((x) => x.id === b.dataset.id), k = b.dataset.tag;
+      g.fits = g.fits.includes(k) ? g.fits.filter((x) => x !== k) : R.TAGS.map(([t]) => t).filter((t) => t === k || g.fits.includes(t));
+      g.fitsAuto = false; break;
+    }
     case 'gear-lib': ui.gearLib = !ui.gearLib; render(); return;
     case 'gear-edit': ui.gearEdit = ui.gearEdit === b.dataset.id ? null : b.dataset.id; render(); return;
     case 'gear-add': {
@@ -1423,7 +1458,7 @@ function slotClick(e) {
     ui.gearEdit = b.dataset.slotEdit; closeDrawer(); render();
     setTimeout(() => $('.gear-editor')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50);
   } else if (el('data-slot-new')) {
-    const g = R.newGear({ name: '' });
+    const g = R.newGear({ name: '', fits: [R.slotTag(k)] });
     c.gear.push(g); ui.gearEdit = g.id;
     putInSlot(g, k, { onCancel: () => { c.gear.splice(c.gear.indexOf(g), 1); ui.gearEdit = null; } });
   }

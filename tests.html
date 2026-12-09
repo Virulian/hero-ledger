@@ -363,6 +363,34 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Unknown slots are cleared', R.normalize({ ...R.newCharacter(), gear: [{ ...R.newGear(), slot: 'tail', worn: true }] }).gear[0].slot, '');
 }
 
+// Slot tags
+{
+  const g = (name, kind = 'item') => R.guessFits({ name, kind });
+  eq('Cloak guesses shoulders', g('Cloak of resistance +1'), ['shoulders']);
+  eq('Horn guesses held', g('Brass horn (bonded object)'), ['held']);
+  eq('Boots guess feet', g('Boots of elvenkind'), ['feet']);
+  eq('Ring guesses ring', g('Ring of protection +1'), ['ring']);
+  eq('Hat guesses head, headband guesses headband', [g('Hat of disguise'), g('Headband of vast intelligence')], [['head'], ['headband']]);
+  eq('Hooded lantern is held, not a hood', g('Lantern, hooded'), ['held']);
+  eq('Armor kind wins over the name', g('Chain shirt', 'armor'), ['armor']);
+  eq('Shields are held', g('Buckler', 'shield'), ['held']);
+  eq('Ammunition fits nowhere', g('Javelins', 'ammo'), []);
+  eq('Plain items fit nowhere', g('Waterskin'), []);
+  eq('Belt pouch from the list is not a belt', R.newGear(R.GEAR_PRESETS['Adventuring gear'].find((x) => x.name === 'Belt pouch')).fits, []);
+  const ring = R.newGear(R.GEAR_PRESETS['Wondrous items'].find((x) => x.name === 'Ring of protection +1'));
+  eq('Listed magic items come tagged', [ring.fits, ring.fitsAuto, ring.notes.length > 0], [['ring'], false, true]);
+  eq('Every wondrous item has one known tag', R.GEAR_PRESETS['Wondrous items'].every((x) => x.fits.length === 1 && R.TAG_NAMES[x.fits[0]]), true);
+  eq('A ring fits either ring slot', [R.fitsSlot(ring, 'ring1'), R.fitsSlot(ring, 'ring2'), R.fitsSlot(ring, 'neck')], [true, true, false]);
+  eq('Weapons fit hands only', [R.fitsSlot({ kind: 'melee' }, 'both'), R.fitsSlot({ kind: 'melee' }, 'head')], [true, false]);
+  const h = R.normalize({ ...R.newCharacter('Tags'), gear: [{ name: 'Old shawl', kind: 'item', qty: 1, weight: 1, slot: 'neck', worn: true },
+    { name: 'Javelins', kind: 'ammo', qty: 5, weight: 2 }] });
+  eq('Old items get guesses plus their slot', h.gear[0].fits, ['neck', 'shoulders']);
+  eq('Nothing out of place yet', R.slotMisfits(h), []);
+  R.equip(h, h.gear[1], 'shoulders');
+  eq('Javelins on the shoulders are flagged', R.slotMisfits(h), ['shoulders']);
+  eq('Saved tags survive a reload', R.normalize(JSON.parse(JSON.stringify({ ...h, gear: [{ ...h.gear[0], fits: ['body'] }] }))).gear[0].fits, ['body']);
+}
+
 // Sharing: packing a character into a link, and the QR code maker
 {
   const S = await import('./share.js'), Q = await import('./qr.js');
