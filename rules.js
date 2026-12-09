@@ -571,6 +571,17 @@ export function builtinActions(c, D) {
   add('step', 'free', '5-foot step', 'Only if you don’t otherwise move');
   return A;
 }
+// How simple each action is to take, fewest rules first. Keyed by the part of the key before ':'.
+// A player's own actions ('own') come after the built-in ones: we can't tell how simple they are.
+const ACTION_RANK = {
+  attack: 1, totalDefense: 2, aid: 3, wand: 4, start: 5, cast: 6, maneuver: 7,          // standard
+  move: 1, stand: 2, draw: 3, item: 4,                                                  // move
+  run: 1, fullAttack: 2, withdraw: 3, charge: 4,                                        // full-round
+  speak: 1, drop: 2, prone: 3, step: 4, end: 5,                                         // free
+};
+export const actionRank = (key) => ACTION_RANK[key.split(':')[0]] ?? 50;
+// Simplest first; equal ranks keep their order (Array.prototype.sort is stable).
+export const bySimplicity = (list) => [...list].sort((a, b) => actionRank(a.key) - actionRank(b.key));
 
 export function trackerMax(t, c) {
   const cls = (c.classes || []).find((x) => x.id === t.classId);
@@ -1058,6 +1069,10 @@ export function newCharacter(name = 'New hero') {
     attacks: [],
     buffs: [],
     conditions: {},
+    condRounds: {},
+    combat: { on: false, round: 0, used: {} },
+    actions: [],
+    hiddenActions: [],
     gear: [],
     money: { pp: 0, gp: 0, sp: 0, cp: 0 },
     casters: [],

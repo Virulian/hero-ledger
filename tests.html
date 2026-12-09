@@ -431,6 +431,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   h.combat = { on: true, round: 5 }; bless.active = true; bless.rounds = 9;
   R.rest(h);
   eq('Rest ends the fight and clears timers', [h.combat.on, bless.rounds, h.condRounds], [false, '', {}]);
+  eq('New characters start with combat and action fields', [R.newCharacter().combat, R.newCharacter().actions, R.newCharacter().hiddenActions], [{ on: false, round: 0, used: {} }, [], []]);
   eq('Old saves get combat fields', [R.normalize(R.newCharacter()).combat, R.normalize(R.newCharacter()).condRounds], [{ on: false, round: 0, used: {} }, {}]);
 }
 
@@ -446,6 +447,9 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Attacks come from what is in your hands', [keys.includes('attack:' + knuck.id), keys.includes('attack:' + jav.id), keys.includes('fullAttack')], [true, false, true]);
   eq('Wands and songs get actions', [keys.includes('wand:' + wand.id), keys.includes('start:' + h.buffs[0].id), keys.includes('end:' + h.buffs[0].id)], [true, true, false]);
   eq('Stand up only when prone', keys.includes('stand'), false);
+  const order = (type) => R.bySimplicity([{ key: 'own:x', type: 'free' }, ...R.builtinActions(h, R.compute(h))].filter((a) => a.type === type)).map((a) => a.key.split(':')[0]);
+  eq('Free actions run simplest first, your own last', order('free'), ['speak', 'drop', 'prone', 'step', 'own']);
+  eq('Full-round actions run simplest first', order('full'), ['run', 'fullAttack', 'withdraw', 'charge']);
   knuck.slot = '';
   const bare = R.builtinActions(h, R.compute(h));
   eq('Empty hands point to drawing a weapon', bare.find((a) => a.key === 'attack:none')?.do.kind, 'draw');

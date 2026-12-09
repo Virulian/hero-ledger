@@ -2,7 +2,7 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.9.0';
+const APP_VERSION = '0.9.1';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -1633,7 +1633,7 @@ function viewActions() {
   const hidden = c.hiddenActions.filter((k) => all.some((a) => a.key === k));
   const switches = c.buffs.filter((b) => ATTACK_SWITCHES.includes(b.preset) || (b.preset === 'custom' && !b.trackerId && !R.buffDuration(b)));
   const secs = Object.entries(R.ACTION_TYPES).map(([type, title]) => {
-    const list = all.filter((a) => a.type === type && !c.hiddenActions.includes(a.key));
+    const list = R.bySimplicity(all.filter((a) => a.type === type && !c.hiddenActions.includes(a.key)));
     const used = c.combat.on && !R.canAct(c, type);
     return `<section class="card act-sec ${used ? 'used' : ''}">
       <div class="card-head"><h2>${title}</h2><span class="act-st">${secStatus(c, type)}</span></div>
