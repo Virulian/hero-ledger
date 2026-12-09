@@ -1,0 +1,15 @@
+Hero Ledger: licensing notes
+============================
+
+Hero Ledger's code, layout, art and wording are original work.
+
+The game mechanics it calculates (ability modifiers, saving throw and base attack
+progressions, skill list, carrying capacity, bonus stacking and similar) come from
+Open Game Content released under the Open Game License version 1.0a, published by
+Wizards of the Coast. No Product Identity is used.
+
+The full license text is available from the publisher and is widely mirrored, for
+example in the System Reference Document (SRD) distributions.
+
+TODO before sharing this app beyond personal use: place an official copy of the
+Open Game License v1.0a text in this file, with its Section 15 copyright notices.

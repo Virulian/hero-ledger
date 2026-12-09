@@ -1,0 +1,29 @@
+// Service worker: keeps the app working offline. Bump VERSION on every release
+// (bump.py does it) so phones notice there's something new.
+const VERSION = '0.1.0';
+const CACHE = 'hero-ledger-' + VERSION;
+const ASSETS = [
+  './', './index.html', './style.css', './app.js', './rules.js', './manifest.webmanifest', './OGL.txt',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
+  './icons/apple-touch-icon.png', './icons/favicon-32.png',
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) =>
+    Promise.all(keys.filter((k) => k.startsWith('hero-ledger-') && k !== CACHE).map((k) => caches.delete(k)))));
+});
+
+self.addEventListener('message', (e) => { if (e.data === 'skipWaiting') self.skipWaiting(); });
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  e.respondWith(
+    caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).catch(() =>
+      req.mode === 'navigate' ? caches.match('./index.html') : Response.error())),
+  );
+});

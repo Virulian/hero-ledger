@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rules tests</title>
+<style>
+  body { font: 15px/1.4 system-ui, sans-serif; margin: 16px; background: #fff; color: #111; }
+  .pass { color: #1c64c8; } .fail { color: #b85d00; font-weight: 700; }
+  #sum { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div id="sum">Running…</div>
+<ol id="log"></ol>
+<script type="module">
+import * as R from './rules.js';
+const log = document.getElementById('log');
+let pass = 0, fail = 0;
+function eq(name, got, want) {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  ok ? pass++ : fail++;
+  const li = document.createElement('li');
+  li.className = ok ? 'pass' : 'fail';
+  li.textContent = `${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ` (got ${JSON.stringify(got)}, want ${JSON.stringify(want)})`}`;
+  log.append(li);
+}
+
+// Basics
+eq('mod 10', R.mod(10), 0); eq('mod 11', R.mod(11), 0); eq('mod 9', R.mod(9), -1);
+eq('mod 18', R.mod(18), 4); eq('mod 7', R.mod(7), -2); eq('mod 1', R.mod(1), -5);
+eq('BAB full 5', R.babFor('full', 5), 5); eq('BAB 3/4 5', R.babFor('3/4', 5), 3);
+eq('BAB 3/4 4', R.babFor('3/4', 4), 3); eq('BAB 1/2 5', R.babFor('1/2', 5), 2);
+eq('good save 1', R.saveFor('good', 1), 2); eq('good save 6', R.saveFor('good', 6), 5);
+eq('poor save 1', R.saveFor('poor', 1), 0); eq('poor save 6', R.saveFor('poor', 6), 2);
+
+// Carrying capacity
+eq('carry Str 10', R.carrying(10), { light: 33, medium: 66, heavy: 100 });
+eq('carry Str 18', R.carrying(18), { light: 100, medium: 200, heavy: 300 });
+eq('carry Str 11', R.carrying(11), { light: 38, medium: 76, heavy: 115 });
+eq('carry Str 30 heavy', R.carrying(30).heavy, 1600);
+eq('carry Str 10 Small', R.carrying(10, 'S'), { light: 25, medium: 50, heavy: 75 });
+eq('carry Str 10 Large quadruped heavy', R.carrying(10, 'L', true).heavy, 300);
+
+// Stacking
+eq('two morale bonuses: only bigger', R.combine([{ value: 1, type: 'morale' }, { value: 2, type: 'morale' }]).total, 2);
+eq('two dodge bonuses stack', R.combine([{ value: 1, type: 'dodge' }, { value: 1, type: 'dodge' }]).total, 2);
+eq('untyped stacks', R.combine([{ value: 1 }, { value: 2 }]).total, 3);
+eq('penalties stack', R.combine([{ value: -2, type: 'morale' }, { value: -1, type: 'morale' }]).total, -3);
+eq('different types stack', R.combine([{ value: 2, type: 'luck' }, { value: 1, type: 'morale' }]).total, 3);
+
+// A 5th-level fighter in chainmail with a heavy steel shield
+function fighter() {
+  const c = R.newCharacter('Test');
+  c.classes = [{ ...R.newClass('fighter'), level: 5 }];
+  Object.assign(c.abilities.str, { base: 16 }); Object.assign(c.abilities.dex, { base: 14 });
+  Object.assign(c.abilities.con, { base: 14 });
+  c.hp.rolled = 38;
+  Object.assign(c.defense, { armor: 6, shield: 2, maxDex: 2, acp: 7 });
+  c.skills.find((s) => s.key === 'climb').ranks = 5;
+  c.attacks = [{ id: 'w1', name: 'Longsword', kind: 'melee', ability: 'str', enh: 1, dice: '1d8', dmgAbility: 'str', dmgMult: 1, crit: '19-20/x2' }];
+  return c;
+}
+let c = fighter(), D = R.compute(c);
+eq('level', D.level, 5);
+eq('BAB', D.bab.total, 5);
+eq('HP max 38 + Con 2x5', D.hp.max, 48);
+eq('AC', D.ac.total, 20); eq('touch', D.touch.total, 12); eq('flat-footed', D.flat.total, 18);
+eq('CMB', D.cmb.total, 8); eq('CMD', D.cmd.total, 20); eq('CMD flat', D.cmdFlat.total, 18);
+eq('Fort', D.saves.fort.total, 6); eq('Ref', D.saves.ref.total, 3); eq('Will', D.saves.will.total, 1);
+eq('Init', D.init.total, 2);
+eq('Melee generic', D.melee.total, 8);
+eq('Longsword +1 at BAB 5: one attack', D.attacks[0].attacks, [9]);
+eq('Longsword damage', D.attacks[0].damageText, '1d8 +4');
+const climb = D.skills.find((s) => s.key === 'climb');
+eq('Climb is class skill', climb.cs, true);
+eq('Climb 5 ranks +3 class +3 Str -7 ACP', climb.total, 4);
+eq('Disable Device unusable (trained, 0 ranks)', D.skills.find((s) => s.key === 'disable').unusable, true);
+eq('Skill ranks available (2+0)x5', D.ranks.available, 10);
+eq('Ranks used', D.ranks.used, 5);
+
+// Buffs (data shape used by the next update)
+c.buffs = [
+  { name: 'Bless', active: true, effects: [{ target: 'attack', type: 'morale', value: 1 }] },
+  { name: 'Heroism', active: true, effects: [{ target: 'attack', type: 'morale', value: 2 }, { target: 'save', type: 'morale', value: 2 }, { target: 'skill', type: 'morale', value: 2 }] },
+  { name: 'Haste', active: true, effects: [{ target: 'ac', type: 'dodge', value: 1 }, { target: 'attack', type: 'untyped', value: 1 }, { target: 'save.ref', type: 'dodge', value: 1 }] },
+];
+D = R.compute(c);
+eq('Bless + Heroism + Haste: melee +5 str+3 +2 morale +1 haste', D.melee.total, 11);
+eq('Haste dodge AC', D.ac.total, 21); eq('Haste touch', D.touch.total, 13); eq('Haste flat-footed ignores dodge', D.flat.total, 18);
+eq('Haste CMD gets dodge', D.cmd.total, 21);
+eq('Will with Heroism', D.saves.will.total, 3);
+eq('Ref with Heroism + Haste', D.saves.ref.total, 6);
+c.buffs[0].active = false; c.buffs[1].active = false; c.buffs[2].active = false;
+c.buffs.push({ name: 'Rage', active: true, effects: [{ target: 'str', type: 'morale', value: 4 }, { target: 'con', type: 'morale', value: 4 }, { target: 'ac', type: 'untyped', value: -2 }] });
+D = R.compute(c);
+eq('Rage Str 20', D.abilities.str.score, 20);
+eq('Rage HP +2x5', D.hp.max, 58);
+eq('Rage AC -2', D.ac.total, 18);
+eq('Rage CMD gets AC penalty and Str', D.cmd.total, 20);
+c.buffs = [{ name: 'Bulls', active: true, effects: [{ target: 'str', type: 'enhancement', value: 4 }] }];
+c.abilities.str.enh = 2;
+D = R.compute(c);
+eq("Belt +2 and Bull's +4 don't stack", D.abilities.str.score, 20);
+
+// Dex cap, size
+c = fighter(); c.abilities.dex.base = 18; D = R.compute(c);
+eq('Dex 18 capped at +2 in AC', D.ac.total, 20);
+eq('CMD uses full Dex', D.cmd.total, 22);
+c.size = 'S'; D = R.compute(c);
+eq('Small AC +1', D.ac.total, 21); eq('Small CMB -1', D.cmb.total, 7);
+eq('Small Stealth +4 (Dex 4, ACP -7)', D.skills.find((s) => s.key === 'stealth').total, 1);
+
+// HP states
+c = fighter(); c.hp.damage = 48; D = R.compute(c); eq('0 HP is disabled', D.hp.status, 'disabled');
+c.hp.damage = 50; D = R.compute(c); eq('below 0 is dying', D.hp.status, 'dying');
+c.hp.damage = 62; D = R.compute(c); eq('-Con score is dead', D.hp.status, 'dead');
+c.hp.damage = 40; c.hp.nonlethal = 8; D = R.compute(c); eq('nonlethal = HP staggered', D.hp.status, 'staggered');
+c.hp.nonlethal = 9; D = R.compute(c); eq('nonlethal > HP unconscious', D.hp.status, 'unconscious');
+
+// Iteratives and multiclass
+c = fighter(); c.classes = [{ ...R.newClass('fighter'), level: 6 }, { ...R.newClass('rogue'), level: 5 }]; D = R.compute(c);
+eq('Fighter 6 / Rogue 5 BAB', D.bab.total, 9);
+eq('Fighter 6 / Rogue 5 Ref 2 + 4 + Dex 2', D.saves.ref.total, 8);
+c.classes = [{ ...R.newClass('fighter'), level: 11 }]; D = R.compute(c);
+eq('BAB 11 gives 3 attacks', D.attacks[0].attacks, [15, 10, 5]);
+c.classes = [{ ...R.newClass('fighter'), level: 6 }]; D = R.compute(c);
+eq('BAB 6 gives 2 attacks', D.attacks[0].attacks, [10, 5]);
+c.abilities.int.base = 6; c.classes = [{ ...R.newClass('fighter'), level: 5 }]; D = R.compute(c);
+eq('Low Int still 1 rank per level', D.ranks.available, 5);
+
+// Normalize old/partial data
+const n = R.normalize({ name: 'Partial', abilities: { str: { base: 12 } } });
+eq('normalize keeps given', n.abilities.str.base, 12);
+eq('normalize fills missing', n.abilities.dex.base, 10);
+eq('normalize adds skills', n.skills.length, R.SKILLS.length);
+
+document.getElementById('sum').textContent = `${pass} passed, ${fail} failed`;
+document.getElementById('sum').className = fail ? 'fail' : 'pass';
+window.testResult = { pass, fail };
+</script>
+</body>
+</html>
