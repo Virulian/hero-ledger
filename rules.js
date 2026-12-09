@@ -187,9 +187,49 @@ export const GEAR_PRESETS = {
 };
 export const GEAR_KINDS = [['item', 'Item'], ['armor', 'Armor (worn on the body)'], ['shield', 'Shield'], ['ammo', 'Ammunition'], ['consumable', 'Uses up (torches, rations…)']];
 export function newGear(preset = {}) {
-  return { id: uid(), name: 'New item', kind: 'item', qty: 1, weight: 0, carried: true, worn: false, notes: '',
+  return { id: uid(), name: 'New item', kind: 'item', qty: 1, weight: 0, carried: true, worn: false, slot: '', notes: '',
     cat: 'light', ac: 0, enh: 0, maxDex: '', acp: 0, asf: 0, mw: false, ...JSON.parse(JSON.stringify(preset)) };
 }
+// ---------- Worn slots ----------
+// Where gear is worn or held. 'both' means held in both hands (a two-handed weapon). Armor and shields
+// count toward AC only while they're in a slot; slot and worn always change together.
+export const SLOTS = [['head', 'Head'], ['headband', 'Headband'], ['eyes', 'Eyes'], ['neck', 'Neck'], ['shoulders', 'Shoulders'],
+  ['armor', 'Armor'], ['body', 'Body'], ['chest', 'Chest'], ['belt', 'Belt'],
+  ['wrists', 'Wrists'], ['hands', 'Hands'], ['ring1', 'Ring'], ['ring2', 'Ring'], ['feet', 'Feet'],
+  ['right', 'Right hand'], ['left', 'Left hand']];
+export const SLOT_NAMES = { ...Object.fromEntries(SLOTS), both: 'Both hands' };
+export const HAND_SLOTS = ['right', 'left', 'both'];
+const covers = (slot) => (slot === 'both' ? ['right', 'left'] : slot ? [slot] : []);
+const isGearThing = (t) => 'qty' in t;
+// Everything in each slot: { thing, kind: 'gear' | 'weapon' }.
+export function slotContents(c) {
+  const out = Object.fromEntries(SLOTS.map(([k]) => [k, []]));
+  for (const g of c.gear || []) for (const k of covers(g.slot)) out[k]?.push({ thing: g, kind: 'gear' });
+  for (const w of c.attacks || []) for (const k of covers(w.slot)) out[k]?.push({ thing: w, kind: 'weapon' });
+  return out;
+}
+export function unequip(t) { t.slot = ''; if (isGearThing(t)) t.worn = false; }
+// Put something in a slot. 'swap' takes off whatever is there; 'add' keeps it too (outside the usual
+// one-item-per-slot rule). Returns the things taken off.
+export function equip(c, t, slot, mode = 'swap') {
+  const off = mode === 'swap' ? slotOccupants(c, slot, t) : [];
+  off.forEach(unequip);
+  t.slot = slot;
+  if (isGearThing(t)) t.worn = true;
+  return off;
+}
+// Who else is in the slot(s) something would go into.
+export function slotOccupants(c, slot, except) {
+  const cont = slotContents(c), out = [];
+  for (const k of covers(slot)) for (const { thing } of cont[k]) if (thing !== except && !out.includes(thing)) out.push(thing);
+  return out;
+}
+// Slots holding more than one thing, which the usual rules don't allow.
+export const slotClashes = (c) => Object.entries(slotContents(c)).filter(([, l]) => l.length > 1).map(([k]) => k);
+// Where something goes when worn with one tap; two-handed weapons take both hands.
+export const defaultSlot = (t) => (t.kind === 'armor' ? 'armor' : t.kind === 'shield' ? 'left'
+  : t.kind === 'melee' || t.kind === 'ranged' ? (num(t.dmgMult) === 1.5 ? 'both' : 'right') : '');
+
 const CAT_RANK = { '': 0, light: 1, medium: 2, heavy: 3 };
 // Speed when slowed by medium/heavy armor or load: 30 -> 20, 20 -> 15, 40 -> 30...
 export const slowedSpeed = (base) => base - 5 * Math.floor(base / 15);
@@ -804,10 +844,17 @@ export function normalize(c) {
     ? c.skills.filter((s) => skillDef(s.key)).map((s) => ({ id: uid(), sub: '', ranks: 0, cs: false, misc: 0, ...s }))
     : fresh.skills;
   for (const def of SKILLS) if (!out.skills.some((s) => s.key === def.key)) out.skills.push({ id: uid(), key: def.key, sub: '', ranks: 0, cs: false, misc: 0 });
-  out.attacks = Array.isArray(c.attacks) ? c.attacks.map((w) => ({ id: uid(), proficient: true, ...w })) : [];
+  out.attacks = Array.isArray(c.attacks) ? c.attacks.map((w) => ({ id: uid(), proficient: true, slot: '', ...w })) : [];
+  for (const w of out.attacks) if (!HAND_SLOTS.includes(w.slot)) w.slot = '';
   out.buffs = Array.isArray(c.buffs) ? c.buffs.map((b) => ({ id: uid(), preset: 'custom', name: 'Effect', active: false, effects: [], notes: '', ...b })) : [];
   out.conditions = c.conditions && typeof c.conditions === 'object' ? { ...c.conditions } : {};
   out.gear = Array.isArray(c.gear) ? c.gear.map((g) => ({ ...newGear(), ...g, id: g.id || uid() })) : [];
+  // Before slots, armor and shields were just "worn": give them their natural slot.
+  for (const g of out.gear) {
+    if (g.worn && !g.slot) g.slot = defaultSlot(g) || 'body';
+    if (!SLOT_NAMES[g.slot]) g.slot = '';
+    g.worn = !!g.slot;
+  }
   out.money = { pp: 0, gp: 0, sp: 0, cp: 0, ...(c.money || {}) };
   out.casters = Array.isArray(c.casters) ? c.casters.map((k) => ({ ...newCaster(), ...k, id: k.id || uid(),
     perDay: pad10(k.perDay, ''), used: pad10(k.used, 0),
@@ -819,10 +866,10 @@ export function normalize(c) {
   if ((c.schema || 1) < 2) {
     const d = out.defense;
     if (num(d.armor) || (d.maxDex !== '' && d.maxDex != null) || num(d.acp)) {
-      out.gear.push(newGear({ name: 'Armor (moved from Build)', kind: 'armor', cat: 'light', worn: true,
+      out.gear.push(newGear({ name: 'Armor (moved from Build)', kind: 'armor', cat: 'light', worn: true, slot: 'armor',
         ac: num(d.armor), maxDex: d.maxDex ?? '', acp: Math.abs(num(d.acp)), notes: 'Check the category and weight.' }));
     }
-    if (num(d.shield)) out.gear.push(newGear({ name: 'Shield (moved from Build)', kind: 'shield', worn: true, ac: num(d.shield), cat: '' }));
+    if (num(d.shield)) out.gear.push(newGear({ name: 'Shield (moved from Build)', kind: 'shield', worn: true, slot: 'left', ac: num(d.shield), cat: '' }));
     out.defense = { ...d, armor: 0, shield: 0, maxDex: '', acp: 0 };
     out.schema = 2;
   }

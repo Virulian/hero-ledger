@@ -2,7 +2,7 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.6.0';
+const APP_VERSION = '0.7.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -290,17 +290,85 @@ function gearEditor(g) {
   </div>`;
 }
 
+// ---------- Worn slots (paper doll) ----------
+const DOLL = [['head', 'headband', 'eyes', 'neck', 'shoulders'], ['armor', 'body', 'chest', 'belt'], ['wrists', 'hands', 'ring1', 'ring2', 'feet']];
+const thingName = (t) => t.name || 'Unnamed';
+const weaponMeta = (w) => `${w.kind === 'ranged' ? 'Ranged' : 'Melee'} weapon${R.num(w.dmgMult) === 1.5 ? ' · two-handed' : ''}${w.dice ? ' · ' + w.dice : ''}`;
+function dollSlot(k, cont, clashes) {
+  const list = cont[k], clash = clashes.includes(k);
+  const both = list.some(({ thing }) => thing.slot === 'both');
+  const arm = k === 'armor' && list[0]?.kind === 'gear' && isArmor(list[0].thing) ? `<small>${esc(armorText(list[0].thing))}</small>` : '';
+  return `<button class="slot ${list.length ? 'on' : ''} ${clash ? 'clash' : ''} ${k === 'armor' ? 'big' : ''}" data-act="slot-open" data-slot="${k}">
+    <small>${R.SLOT_NAMES[k]}${both ? ' · both hands' : ''}</small>
+    <span>${list.length ? list.map(({ thing }) => esc(thingName(thing))).join(' + ') : 'Empty'}</span>${arm}
+    ${clash ? `<em>▲ ${list.length} in one slot</em>` : ''}</button>`;
+}
+function wornCard() {
+  const c = char(), G = D.gear, cont = R.slotContents(c), clashes = R.slotClashes(c);
+  const filled = R.SLOTS.filter(([k]) => cont[k].length).length;
+  const editing = ui.gearEdit && c.gear.find((g) => g.id === ui.gearEdit && g.slot);
+  return `
+  <section class="card">
+    <div class="card-head"><h2>Worn</h2><span class="muted small-note">${filled} of ${R.SLOTS.length} slots</span></div>
+    <div class="doll">${DOLL.map((col) => `<div class="col">${col.map((k) => dollSlot(k, cont, clashes)).join('')}</div>`).join('')}</div>
+    <div class="hands">${dollSlot('right', cont, clashes)}${dollSlot('left', cont, clashes)}</div>
+    ${clashes.length ? '<p class="hint warn-text">▲ More than one item in a slot is outside the usual rules. Fine if your GM allows it.</p>' : ''}
+    ${editing ? gearEditor(editing) : ''}
+    <p class="calc">AC <b>${D.ac.total}</b> · max Dex <b>${D.maxDex == null ? 'none' : signed(D.maxDex)}</b> · check penalty <b>${D.acp ? '−' + D.acp : '0'}</b> · speed <b>${D.speed.total} ft</b> (run ×${D.run})${G.asf ? ` · spell failure <b>${G.asf}%</b>` : ''}</p>
+    <p class="hint">Tap a slot to put something on or take it off. Armor and shields count toward AC only while they’re worn.</p>
+  </section>`;
+}
+function slotDrawer() {
+  const c = char(), k = drawerState.slot, hand = k === 'right' || k === 'left';
+  const here = R.slotContents(c)[k];
+  const cur = here.map(({ thing, kind }) => `<div class="slot-item">
+      <span class="grow"><b>${esc(thingName(thing))}</b><small>${esc(kind === 'weapon' ? weaponMeta(thing) : gearMeta(thing))}</small></span>
+      <span class="slot-btns">${hand ? `<button class="chip" data-slot-hands="${kind}:${thing.id}" aria-pressed="${thing.slot === 'both'}">${thing.slot === 'both' ? '✓ Both hands' : 'Both hands'}</button>` : ''}
+      ${kind === 'gear' ? `<button class="chip" data-slot-edit="${thing.id}">Edit</button>` : ''}
+      <button class="chip" data-slot-off="${kind}:${thing.id}">Take off</button></span></div>`).join('');
+  const fits = (t, kind) => (k === 'armor' ? t.kind === 'armor' : hand ? kind === 'weapon' || t.kind === 'shield' : t.kind !== 'armor' && t.kind !== 'shield' && t.kind !== 'ammo');
+  const opts = [...(hand ? c.attacks.filter((w) => !w.slot).map((w) => ['weapon', w]) : []),
+    ...c.gear.filter((g) => !g.slot && g.carried !== false).map((g) => ['gear', g])]
+    .sort((a, b) => fits(b[1], b[0]) - fits(a[1], a[0]));
+  const opt = ([kind, t]) => `<button class="lib-item" data-slot-put="${kind}:${t.id}">
+      <span class="grow"><b>${esc(thingName(t))}</b><small>${esc(kind === 'weapon' ? weaponMeta(t) : gearMeta(t))}</small></span><span class="plus" aria-hidden="true">+</span></button>`;
+  return `<div class="grab"></div><h3>${R.SLOT_NAMES[k]}</h3>
+    ${cur || '<p class="hint">Nothing here.</p>'}
+    <h3 class="lib-h">${here.length ? 'Put on instead, or as well' : 'Put on'}</h3>
+    <div class="lib">${opts.map(opt).join('') || `<p class="hint">Nothing in your pack${hand ? ' or weapon list' : ''} to put here.</p>`}</div>
+    <div class="btn-row gap-top"><button class="btn" data-slot-new="1">+ New item here</button><button class="btn ghost" data-act="close">Close</button></div>
+    <p class="hint">${hand ? 'Weapons come from your list on the Build tab. Two-handed ones fill both hands. ' : ''}If the slot is already full, you can swap or wear both.</p>`;
+}
+const slotSnapshot = (c) => [...c.gear, ...c.attacks].map((t) => [t, t.slot, t.worn]);
+const slotRestore = (snap) => snap.forEach(([t, slot, worn]) => { t.slot = slot; if (worn !== undefined) t.worn = worn; });
+function findThing(c, ref) {
+  const [kind, id] = ref.split(':');
+  return (kind === 'weapon' ? c.attacks : c.gear).find((x) => x.id === id);
+}
+// Put something in a slot, asking first when the slot is already full.
+async function putInSlot(t, slot, { onCancel } = {}) {
+  const c = char(), others = R.slotOccupants(c, slot, t);
+  let mode = 'swap';
+  if (others.length) {
+    mode = await ask({ title: `${slot === 'both' ? 'Your hands hold' : R.SLOT_NAMES[slot] + ' already has'} ${others.map(thingName).join(' and ')}`,
+      body: 'Swap it out, or wear both? Normally only one item works per slot, but exceptions happen, like an amulet fused to the skin. Wearing both is marked ▲ on the sheet.',
+      buttons: [{ label: 'Swap', value: 'swap', cls: 'primary' }, { label: 'Wear both', value: 'add' }, { label: 'Cancel', value: null, cls: 'ghost' }] });
+    if (!mode) { onCancel?.(); render(); return; }
+  }
+  const snap = slotSnapshot(c), off = R.equip(c, t, slot, mode);
+  closeDrawer(); touched(); render();
+  toast(`${thingName(t)}: ${R.SLOT_NAMES[slot].toLowerCase()}${off.length ? `. ${off.map(thingName).join(', ')} back in your pack` : ''}.`, 'Undo',
+    () => { slotRestore(snap); touched(); render(); });
+}
+
 function viewGear() {
   const c = char(), G = D.gear, cap = G.cap;
   const pct = (n) => (cap.heavy > 0 ? Math.min(100, (n / cap.heavy) * 100) : 100);
-  const wornList = G.worn.length
-    ? G.worn.map((g) => `<div class="calc"><b>${esc(g.name)}</b>: ${esc(armorText(g))}</div>`).join('')
-    : '<p class="hint" style="margin-top:4px">No armor or shield worn.</p>';
-  const rows = c.gear.map((g) => `
+  const rows = c.gear.filter((g) => !g.slot).map((g) => `
     <div class="gear-row ${g.carried === false ? 'away' : ''}">
       <button class="gear-main" data-act="gear-edit" data-id="${g.id}" aria-expanded="${ui.gearEdit === g.id}">
         <span class="grow"><div>${esc(g.name || 'Item')}</div><small>${esc(gearMeta(g))}</small></span></button>
-      ${isArmor(g) ? `<button class="chip" data-act="gear-wear" data-id="${g.id}" aria-pressed="${!!g.worn}">${g.worn ? '✓ Worn' : 'Wear'}</button>` : ''}
+      ${isArmor(g) ? `<button class="chip" data-act="gear-wear" data-id="${g.id}">Wear</button>` : ''}
       ${counted(g) ? `<span class="stepper"><button data-act="gear-qty" data-id="${g.id}" data-d="-1" aria-label="One fewer">−</button>
         <output>${R.num(g.qty)}</output><button data-act="gear-qty" data-id="${g.id}" data-d="1" aria-label="One more">+</button></span>` : ''}
     </div>${ui.gearEdit === g.id ? gearEditor(g) : ''}`).join('');
@@ -313,7 +381,7 @@ function viewGear() {
       <button class="btn small ghost gap-top" data-act="gear-lib">Close the list</button>
     </div>` : '';
 
-  return `
+  return wornCard() + `
   <section class="card">
     <div class="card-head"><h2>Load</h2><span class="load-tag ${G.load}">${G.load === 'light' ? '' : '▲ '}${esc(G.loadName)}</span></div>
     <div class="weight"><b>${+G.weight.toFixed(1)}</b> lb carried</div>
@@ -323,9 +391,6 @@ function viewGear() {
     <p class="calc">Light up to <b>${cap.light}</b> · medium up to <b>${cap.medium}</b> · heavy up to <b>${cap.heavy}</b> lb.
       Items ${lb(G.parts.items)}, weapons ${lb(G.parts.weapons)}, coins ${lb(G.parts.coins)}.</p>
     ${loadNote()}
-    <h2 class="gap-top" style="margin-top:14px">Wearing</h2>
-    ${wornList}
-    <p class="calc">AC <b>${D.ac.total}</b> · max Dex <b>${D.maxDex == null ? 'none' : signed(D.maxDex)}</b> · check penalty <b>${D.acp ? '−' + D.acp : '0'}</b> · speed <b>${D.speed.total} ft</b> (run ×${D.run})${G.asf ? ` · spell failure <b>${G.asf}%</b>` : ''}</p>
   </section>
 
   <section class="card">
@@ -342,8 +407,8 @@ function viewGear() {
   </section>
 
   <section class="card">
-    <h2>Items</h2>
-    ${rows || '<p class="hint" style="margin-top:0">Nothing yet. Add armor, ammunition and gear from the list, or make your own.</p>'}
+    <h2>Carried, not worn</h2>
+    ${rows || '<p class="hint" style="margin-top:0">Nothing here. Add armor, ammunition and gear from the list, or make your own.</p>'}
     <div class="btn-row gap-top">
       <button class="btn ${ui.gearLib ? 'primary' : ''}" data-act="gear-lib" aria-expanded="${ui.gearLib}">+ Add from list</button>
       <button class="btn" data-act="gear-custom">+ Make your own</button>
@@ -944,6 +1009,7 @@ function renderDrawer() {
   }
   if (drawerState.type === 'levelup') { dr.innerHTML = levelUpDrawer(); return; }
   if (drawerState.type === 'share') { dr.innerHTML = shareDrawer(); return; }
+  if (drawerState.type === 'slot') { dr.innerHTML = slotDrawer(); return; }
   if (drawerState.type === 'hp') {
     const hp = D.hp;
     dr.innerHTML = `<div class="grab"></div><h3>Hit points</h3>
@@ -1022,6 +1088,7 @@ $('#drawer').addEventListener('click', (e) => {
   if (go) { addLevel(go.dataset.lvGo); return; }
   const sh = e.target.closest('[data-share]');
   if (sh) { shareAction(sh.dataset.share); return; }
+  if (drawerState?.type === 'slot') { slotClick(e); return; }
   const b = e.target.closest('[data-hp]');
   if (!b) return;
   const hp = char().hp;
@@ -1219,11 +1286,12 @@ view.addEventListener('click', (e) => {
       const max = R.casterStats(k, c, D).levels[L].perDay;
       k.used[L] = Math.max(0, Math.min(max, R.num(k.used[L]) + Number(b.dataset.d))); break;
     }
+    case 'slot-open': openDrawer({ type: 'slot', slot: b.dataset.slot }); return;
     case 'gear-lib': ui.gearLib = !ui.gearLib; render(); return;
     case 'gear-edit': ui.gearEdit = ui.gearEdit === b.dataset.id ? null : b.dataset.id; render(); return;
     case 'gear-add': {
       const g = R.newGear(R.GEAR_PRESETS[b.dataset.group][Number(b.dataset.i)]);
-      if (isArmor(g) && !c.gear.some((x) => x.kind === g.kind && x.worn)) g.worn = true;
+      if (isArmor(g) && !R.slotOccupants(c, R.defaultSlot(g)).length) R.equip(c, g, R.defaultSlot(g));
       c.gear.push(g); ui.gearLib = false; touched(); render();
       toast(`${g.name} added${g.worn ? ' and worn' : ''}.`); return;
     }
@@ -1237,9 +1305,7 @@ view.addEventListener('click', (e) => {
     }
     case 'gear-wear': {
       const g = c.gear.find((x) => x.id === b.dataset.id);
-      g.worn = !g.worn;
-      if (g.worn) c.gear.forEach((x) => { if (x !== g && x.kind === g.kind) x.worn = false; }); // one armor, one shield
-      break;
+      putInSlot(g, R.defaultSlot(g)); return;
     }
     case 'gear-qty': { const g = c.gear.find((x) => x.id === b.dataset.id); g.qty = Math.max(0, R.num(g.qty) + Number(b.dataset.d)); break; }
     case 'ammo-use': {
@@ -1337,6 +1403,30 @@ async function importCharacters(list) {
   store.activeId = firstId;
   recalc(); saveNow(); render();
   toast(added + replaced === 1 ? `${store.characters.find((x) => x.id === firstId).name || 'The character'} is ${replaced ? 'updated' : 'added'}.` : `Imported: ${added} added, ${replaced} replaced.`);
+}
+
+function slotClick(e) {
+  const c = char(), k = drawerState.slot, el = (a) => e.target.closest(`[${a}]`);
+  let b;
+  if ((b = el('data-slot-put'))) {
+    const t = findThing(c, b.dataset.slotPut);
+    const slot = (k === 'right' || k === 'left') && b.dataset.slotPut.startsWith('weapon:') && R.defaultSlot(t) === 'both' ? 'both' : k;
+    putInSlot(t, slot);
+  } else if ((b = el('data-slot-off'))) {
+    const t = findThing(c, b.dataset.slotOff), snap = slotSnapshot(c);
+    R.unequip(t); touched(); render(); renderDrawer();
+    toast(`${thingName(t)} back in your pack.`, 'Undo', () => { slotRestore(snap); touched(); render(); if (drawerState?.type === 'slot') renderDrawer(); });
+  } else if ((b = el('data-slot-hands'))) {
+    const t = findThing(c, b.dataset.slotHands);
+    if (t.slot === 'both') { t.slot = k; touched(); render(); renderDrawer(); } else putInSlot(t, 'both');
+  } else if ((b = el('data-slot-edit'))) {
+    ui.gearEdit = b.dataset.slotEdit; closeDrawer(); render();
+    setTimeout(() => $('.gear-editor')?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50);
+  } else if (el('data-slot-new')) {
+    const g = R.newGear({ name: '' });
+    c.gear.push(g); ui.gearEdit = g.id;
+    putInSlot(g, k, { onCancel: () => { c.gear.splice(c.gear.indexOf(g), 1); ui.gearEdit = null; } });
+  }
 }
 
 // ---------- Sharing by link and QR code ----------

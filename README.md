@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.6)
+## What it does (v0.7)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -26,6 +26,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   theme, text size, and a keep-the-screen-on switch that dims the app after a while.
 - Deletes happen at once with Undo instead of pop-ups; swipe left or right to change tabs.
 - Several characters, saved on the device, with JSON backup export and import.
+- Worn slots on the Gear tab: a paper doll with the standard magic-item slots plus right and left hands.
+  Two-handed weapons fill both hands. A full slot offers Swap or Wear both (flagged ▲, for GM exceptions).
 - Share a character as a link or QR code (menu → Share). The whole character is packed into the part of
   the link after `#`, which browsers never send to the server; opening the link offers to add it.
 
@@ -48,7 +50,7 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 4. ~~Spells and slots, daily-use counters, rest button, XP~~
 5. ~~Polish~~
 6. ~~Share characters by link and QR code~~
-7. Worn-gear slot view on the Gear tab
+7. ~~Worn-gear slot view on the Gear tab~~
 8. Round tracker: song and buff durations count down
 9. Feats and abilities as their own list, with switches for their bonuses
 10. Spell details: range, duration, save and your own notes

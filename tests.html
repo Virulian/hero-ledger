@@ -332,6 +332,37 @@ eq('Fast track level 3 at 3300', R.xpInfo(3300, 'fast', 2).earned, 3);
 eq('Level 20 has no next', R.xpInfo(4000000, 'medium', 20).next, null);
 eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[], [], 0, 'medium']);
 
+// Worn slots
+{
+  const h = R.normalize({ ...R.newCharacter('Slots'), gear: [
+    { ...R.newGear({ name: 'Chain shirt', kind: 'armor', ac: 4, maxDex: 4, acp: 2 }), worn: true },
+    { ...R.newGear({ name: 'Buckler', kind: 'shield', ac: 1 }), worn: true },
+    R.newGear({ name: 'Cloak A' }), R.newGear({ name: 'Cloak B' })] });
+  const [shirt, buckler, cloakA, cloakB] = h.gear;
+  eq('Old worn armor moves to the armor slot', [shirt.slot, shirt.worn], ['armor', true]);
+  eq('Old worn shield moves to the left hand', [buckler.slot, buckler.worn], ['left', true]);
+  eq('Unworn items have no slot', [cloakA.slot, cloakA.worn], ['', false]);
+  eq('Armor and shield both count', R.compute(h).ac.total, 15);
+  eq('Equip into an empty slot takes nothing off', R.equip(h, cloakA, 'shoulders').length, 0);
+  eq('Equipping makes gear worn', cloakA.worn, true);
+  const off = R.equip(h, cloakB, 'shoulders', 'swap');
+  eq('Swap takes the old one off', [off.map((t) => t.name), cloakA.slot, cloakA.worn], [['Cloak A'], '', false]);
+  R.equip(h, cloakA, 'shoulders', 'add');
+  eq('Wear both keeps both, and flags the slot', [cloakA.slot, cloakB.slot, R.slotClashes(h)], ['shoulders', 'shoulders', ['shoulders']]);
+  const sword = { id: 'w1', name: 'Greatsword', kind: 'melee', dmgMult: 1.5 }, dagger = { id: 'w2', name: 'Dagger', kind: 'melee', dmgMult: 1 };
+  h.attacks = [sword, dagger];
+  eq('Two-handed weapons go in both hands', R.defaultSlot(sword), 'both');
+  eq('One-handed weapons go in the right hand', R.defaultSlot(dagger), 'right');
+  eq('Both hands pushes out the shield', R.equip(h, sword, 'both').map((t) => t.name), ['Buckler']);
+  eq('Shield off: AC drops by 1', R.compute(h).ac.total, 14);
+  eq('Two-hander fills both hand slots', [R.slotContents(h).right.length, R.slotContents(h).left.length], [1, 1]);
+  eq('A one-hander in the right hand frees both', [R.equip(h, dagger, 'right').map((t) => t.name), sword.slot, R.slotContents(h).left.length], [['Greatsword'], '', 0]);
+  R.unequip(shirt);
+  eq('Taking armor off removes its AC', [shirt.worn, R.compute(h).ac.total], [false, 10]);
+  eq('Weapons keep a slot through a save', R.normalize(JSON.parse(JSON.stringify(h))).attacks.map((w) => w.slot), ['', 'right']);
+  eq('Unknown slots are cleared', R.normalize({ ...R.newCharacter(), gear: [{ ...R.newGear(), slot: 'tail', worn: true }] }).gear[0].slot, '');
+}
+
 // Sharing: packing a character into a link, and the QR code maker
 {
   const S = await import('./share.js'), Q = await import('./qr.js');
