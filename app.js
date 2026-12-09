@@ -1,7 +1,7 @@
 // app.js: the UI. Rules math lives in rules.js.
 import * as R from './rules.js';
 
-const APP_VERSION = '0.2.0';
+const APP_VERSION = '0.3.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -20,6 +20,7 @@ function loadStore() {
   return { schema: 1, activeId: c.id, characters: [c], settings: { theme: 'auto', tab: 'sheet', open: { identity: true, classes: true, abilities: true } } };
 }
 let store = loadStore();
+queueMicrotask(() => save()); // keep any upgrade of old saves
 let saveTimer = null;
 function saveNow() {
   clearTimeout(saveTimer); saveTimer = null;
@@ -34,9 +35,14 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 const char = () => store.characters.find((c) => c.id === store.activeId);
 let D, DL;
 // Recompute every number, plus how much buffs and conditions moved each one.
-function recalc() { D = R.compute(char()); DL = R.effectDeltas(char(), D); }
+const LOAD_NAMES = { light: 'Light load', medium: 'Medium load', heavy: 'Heavy load', over: 'Overloaded' };
+function recalc() {
+  D = R.compute(char()); DL = R.effectDeltas(char(), D);
+  D.worth = +R.worthGp(char().money).toFixed(2);
+  D.gear.loadName = LOAD_NAMES[D.gear.load];
+}
 recalc();
-const ui = { skillEdit: false, skillFilter: 'all', fxEdit: null, library: false };
+const ui = { skillEdit: false, skillFilter: 'all', fxEdit: null, library: false, gearEdit: null, gearLib: false };
 
 function touched() {
   char().updated = Date.now();
@@ -55,6 +61,7 @@ function setPath(obj, path, value) {
   if (parent) parent[segs.at(-1)] = value;
 }
 const iters = (list) => list.map(signed).join('/');
+const lb = (n) => `${+R.num(n).toFixed(2)} lb`;
 // A small ▲/▼ badge when buffs or conditions changed a number (shape and colour both say which way).
 const mark = (k) => {
   const v = DL[k];
@@ -124,7 +131,7 @@ function viewSheet() {
           <div class="meta">${a.kind === 'ranged' ? 'Ranged' : 'Melee'} · crit ${esc(a.crit)}${a.notes ? ' · ' + esc(a.notes) : ''}</div></button>
         <button data-show="attacks.#${a.id}.dmg" style="text-align:right"><div class="hit">${mark('hit.' + a.id)}${iters(a.attacks)}</div>
           <div class="meta">${mark('dmg.' + a.id)}${esc(a.damageText)} dmg</div></button>
-      </div>`).join('')
+      </div>${ammoLine(a.id)}`).join('')
     : `<p class="hint">No weapons yet. Add them on the <button class="link" data-tab-go="build" data-open="attacks">Build tab</button>.</p>`;
 
   const strip = D.effects.length
@@ -182,13 +189,132 @@ function viewSheet() {
   </section>
 
   <section class="card">
-    <h2>Carrying capacity</h2>
+    <div class="card-head"><h2>Load</h2><button class="link" data-tab-go="gear">Gear ›</button></div>
     <div class="grid g3">
+      <div class="stat mini ${D.gear.load !== 'light' ? 'warn' : ''}"><span class="lbl">Carrying</span><span class="big">${+D.gear.weight.toFixed(1)}</span><span class="sm">lb · ${D.gear.loadName.toLowerCase()}</span></div>
       <div class="stat mini"><span class="lbl">Light</span><span class="big">${D.carry.light}</span><span class="sm">lb or less</span></div>
-      <div class="stat mini"><span class="lbl">Medium</span><span class="big">${D.carry.medium}</span><span class="sm">lb or less</span></div>
       <div class="stat mini"><span class="lbl">Heavy</span><span class="big">${D.carry.heavy}</span><span class="sm">lb or less</span></div>
     </div>
-    <p class="hint">Gear weight and load effects arrive with the inventory update.</p>
+    ${loadNote()}
+  </section>`;
+}
+
+function ammoLine(attackId) {
+  const w = char().attacks.find((x) => x.id === attackId);
+  const g = w?.ammoId && char().gear.find((x) => x.id === w.ammoId);
+  if (!g) return '';
+  const n = R.num(g.qty);
+  return `<div class="ammo-line"><span>${esc(g.name)}: <b>${n}</b> left</span>
+    <button class="btn small" data-act="ammo-use" data-id="${g.id}" ${n > 0 ? '' : 'disabled'}>Use 1</button></div>`;
+}
+function loadNote() {
+  const G = D.gear;
+  if (G.load === 'light') return '';
+  if (G.load === 'over') return `<p class="hint warn-text">Overloaded: you can only take a 5-foot step. Drop something or leave it behind on the Gear tab.</p>`;
+  return `<p class="hint warn-text">${G.loadName}: max Dex ${signed(G.loadMaxDex)}, check penalty −${G.loadAcp}, slower speed, run ×${G.run}. Armor and load penalties don't add up; the worse one counts.</p>`;
+}
+
+// ---------- Gear tab ----------
+const COIN_LIST = [['pp', 'pp'], ['gp', 'gp'], ['sp', 'sp'], ['cp', 'cp']];
+const isArmor = (g) => g.kind === 'armor' || g.kind === 'shield';
+const counted = (g) => g.kind === 'ammo' || g.kind === 'consumable';
+function armorText(g) {
+  const bits = [`+${R.num(g.ac) + R.num(g.enh)} AC`];
+  if (g.maxDex !== '' && g.maxDex != null) bits.push(`max Dex ${signed(R.num(g.maxDex))}`);
+  const acp = Math.max(0, R.num(g.acp) - (g.mw || R.num(g.enh) > 0 ? 1 : 0));
+  if (acp) bits.push(`check −${acp}`);
+  if (R.num(g.asf)) bits.push(`${R.num(g.asf)}% spell failure`);
+  return bits.join(', ');
+}
+function gearMeta(g) {
+  const bits = [];
+  if (isArmor(g)) bits.push((g.kind === 'shield' ? 'shield' : `${g.cat || 'light'} armor`) + ' · ' + armorText(g));
+  else if (g.kind === 'ammo') bits.push('ammunition');
+  bits.push(R.num(g.qty) > 1 ? `${R.num(g.qty)} × ${lb(g.weight)} = ${lb(R.num(g.qty) * R.num(g.weight))}` : lb(R.num(g.qty) * R.num(g.weight)));
+  if (g.carried === false) bits.push('left behind');
+  return bits.join(' · ');
+}
+function gearEditor(g) {
+  const p = (f) => `gear.#${g.id}.${f}`;
+  const armorFields = isArmor(g) ? `
+    <div class="grid g3 gap-top">${numIn(p('ac'), g.kind === 'shield' ? 'Shield bonus' : 'Armor bonus', { min: 0 })}
+      ${numIn(p('enh'), 'Enhancement', { min: 0, placeholder: '0' })}${numIn(p('maxDex'), 'Max Dex', { optional: true, placeholder: 'none' })}</div>
+    <div class="grid g3 gap-top">${numIn(p('acp'), 'Check penalty', { min: 0, placeholder: '0' })}${numIn(p('asf'), 'Spell failure %', { min: 0 })}
+      ${g.kind === 'armor' ? selectIn(p('cat'), 'Category', { list: [['light', 'Light'], ['medium', 'Medium'], ['heavy', 'Heavy']] }) : '<span></span>'}</div>
+    <div class="gap-top">${checkIn(p('mw'), 'Masterwork (check penalty 1 lower; magic armor counts)')}</div>` : '';
+  return `<div class="sub-card gear-editor">
+    <div class="grid">${textIn(p('name'), 'Name')}</div>
+    <div class="grid g3 gap-top">${selectIn(p('kind'), 'Kind', { list: R.GEAR_KINDS.map(([k, t]) => [k, t.replace(/ \(.*/, '')]) })}
+      ${numIn(p('qty'), counted(g) ? 'How many' : 'Quantity', { min: 0 })}${numIn(p('weight'), 'Weight each (lb)', { min: 0 })}</div>
+    ${armorFields}
+    <div class="gap-top">${checkIn(p('carried'), 'Carried (counts toward load)')}</div>
+    <div class="grid gap-top">${textIn(p('notes'), 'Notes')}</div>
+    ${isArmor(g) ? '<p class="hint">Small characters’ armor weighs half. Armor proficiency penalties are not tracked; add them as a custom effect if needed.</p>' : ''}
+    <div class="btn-row gap-top"><button class="btn small primary" data-act="gear-edit" data-id="${g.id}">Done</button>
+      <button class="btn small alt" data-act="gear-del" data-id="${g.id}">Delete</button></div>
+  </div>`;
+}
+
+function viewGear() {
+  const c = char(), G = D.gear, cap = G.cap;
+  const pct = (n) => (cap.heavy > 0 ? Math.min(100, (n / cap.heavy) * 100) : 100);
+  const wornList = G.worn.length
+    ? G.worn.map((g) => `<div class="calc"><b>${esc(g.name)}</b>: ${esc(armorText(g))}</div>`).join('')
+    : '<p class="hint" style="margin-top:4px">No armor or shield worn.</p>';
+  const rows = c.gear.map((g) => `
+    <div class="gear-row ${g.carried === false ? 'away' : ''}">
+      <button class="gear-main" data-act="gear-edit" data-id="${g.id}" aria-expanded="${ui.gearEdit === g.id}">
+        <span class="grow"><div>${esc(g.name || 'Item')}</div><small>${esc(gearMeta(g))}</small></span></button>
+      ${isArmor(g) ? `<button class="chip" data-act="gear-wear" data-id="${g.id}" aria-pressed="${!!g.worn}">${g.worn ? '✓ Worn' : 'Wear'}</button>` : ''}
+      ${counted(g) ? `<span class="stepper"><button data-act="gear-qty" data-id="${g.id}" data-d="-1" aria-label="One fewer">−</button>
+        <output>${R.num(g.qty)}</output><button data-act="gear-qty" data-id="${g.id}" data-d="1" aria-label="One more">+</button></span>` : ''}
+    </div>${ui.gearEdit === g.id ? gearEditor(g) : ''}`).join('');
+
+  const library = ui.gearLib ? `<div class="library">
+      ${Object.entries(R.GEAR_PRESETS).map(([group, list]) => `<h3 class="lib-h">${group}</h3><div class="lib">
+        ${list.map((g, i) => `<button class="lib-item" data-act="gear-add" data-group="${esc(group)}" data-i="${i}">
+          <span class="grow"><b>${esc(g.name)}</b><small>${esc(isArmor(g) ? `${armorText(g)} · ${lb(g.weight)}` : g.qty > 1 ? `${g.qty} × ${lb(g.weight)}` : lb(g.weight))}</small></span>
+          <span class="plus" aria-hidden="true">+</span></button>`).join('')}</div>`).join('')}
+      <button class="btn small ghost gap-top" data-act="gear-lib">Close the list</button>
+    </div>` : '';
+
+  return `
+  <section class="card">
+    <div class="card-head"><h2>Load</h2><span class="load-tag ${G.load}">${G.load === 'light' ? '' : '▲ '}${esc(G.loadName)}</span></div>
+    <div class="weight"><b>${+G.weight.toFixed(1)}</b> lb carried</div>
+    <div class="loadbar" role="img" aria-label="${G.weight} of ${cap.heavy} pounds, ${G.loadName}">
+      <span class="seg l" style="width:${pct(cap.light)}%"></span><span class="seg m" style="width:${pct(cap.medium) - pct(cap.light)}%"></span><span class="seg h"></span>
+      <span class="pin" style="left:${pct(G.weight)}%"></span></div>
+    <p class="calc">Light up to <b>${cap.light}</b> · medium up to <b>${cap.medium}</b> · heavy up to <b>${cap.heavy}</b> lb.
+      Items ${lb(G.parts.items)}, weapons ${lb(G.parts.weapons)}, coins ${lb(G.parts.coins)}.</p>
+    ${loadNote()}
+    <h2 class="gap-top" style="margin-top:14px">Wearing</h2>
+    ${wornList}
+    <p class="calc">AC <b>${D.ac.total}</b> · max Dex <b>${D.maxDex == null ? 'none' : signed(D.maxDex)}</b> · check penalty <b>${D.acp ? '−' + D.acp : '0'}</b> · speed <b>${D.speed.total} ft</b> (run ×${D.run})${G.asf ? ` · spell failure <b>${G.asf}%</b>` : ''}</p>
+  </section>
+
+  <section class="card">
+    <h2>Money</h2>
+    <div class="grid g4">${COIN_LIST.map(([k, t]) => numIn('money.' + k, t, { min: 0 })).join('')}</div>
+    <p class="calc">Worth <b data-out="worth">${D.worth}</b> gp in all.</p>
+    <div class="coin-row gap-top">
+      <input id="coin-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="Amount" aria-label="Amount">
+      <select id="coin-type" aria-label="Coin">${COIN_LIST.map(([k, t]) => `<option value="${k}" ${k === 'gp' ? 'selected' : ''}>${t}</option>`).join('')}</select>
+      <button class="btn" data-act="coin-gain">Gain</button>
+      <button class="btn primary" data-act="coin-spend">Spend</button>
+    </div>
+    <p class="hint">Spend pays with that coin first and makes change from your other coins. 50 coins weigh 1 lb.</p>
+  </section>
+
+  <section class="card">
+    <h2>Items</h2>
+    ${rows || '<p class="hint" style="margin-top:0">Nothing yet. Add armor, ammunition and gear from the list, or make your own.</p>'}
+    <div class="btn-row gap-top">
+      <button class="btn ${ui.gearLib ? 'primary' : ''}" data-act="gear-lib" aria-expanded="${ui.gearLib}">+ Add from list</button>
+      <button class="btn" data-act="gear-custom">+ Make your own</button>
+    </div>
+    ${library}
+    <p class="hint">Weapons are set up on the Build tab; give them a weight there so they count toward your load, and link a bow to its arrows to count shots on the Sheet.</p>
   </section>`;
 }
 
@@ -387,10 +513,9 @@ function viewBuild() {
     <p class="calc">Max HP <b>${out('hp.max')}</b></p>`;
 
   const defense = `
-    <div class="grid g3">${numIn('defense.armor', 'Armor')}${numIn('defense.shield', 'Shield')}${numIn('defense.natural', 'Natural')}</div>
-    <div class="grid g3 gap-top">${numIn('defense.deflection', 'Deflection')}${numIn('defense.dodge', 'Dodge')}${numIn('defense.misc', 'Other')}</div>
-    <div class="grid g2 gap-top">${numIn('defense.maxDex', 'Max Dex (blank = none)', { optional: true, placeholder: 'none' })}${numIn('defense.acp', 'Armor check penalty', { min: 0, placeholder: '0' })}</div>
-    <p class="hint">Enter armor and shield bonuses including their enhancement. The armor check penalty is entered as a positive number and subtracted from Str and Dex skills. These fields will move to the Gear tab once inventory arrives.</p>
+    <div class="grid g2">${numIn('defense.natural', 'Natural armor')}${numIn('defense.deflection', 'Deflection')}</div>
+    <div class="grid g2 gap-top">${numIn('defense.dodge', 'Dodge')}${numIn('defense.misc', 'Other')}</div>
+    <p class="hint">Armor and shields come from what you wear on the <button class="link" data-tab-go="gear">Gear tab</button>, along with max Dex, armor check penalty and speed. Use these boxes for always-on bonuses such as a ring of protection (deflection) or the Dodge feat.</p>
     <p class="calc">AC <b>${out('ac.total')}</b> · touch <b>${out('touch.total')}</b> · flat-footed <b>${out('flat.total')}</b> · CMD <b>${out('cmd.total')}</b></p>`;
 
   const other = `
@@ -419,6 +544,8 @@ function viewBuild() {
       <div class="grid g3 gap-top">
         ${numIn(p('misc'), 'Attack other')}${numIn(p('dmgMisc'), 'Damage other')}${textIn(p('crit'), 'Critical', '19-20/×2')}
       </div>
+      <div class="grid g2 gap-top">${numIn(p('weight'), 'Weight (lb)', { min: 0, placeholder: '0' })}
+        ${selectIn(p('ammoId'), 'Uses ammo', { list: [['', 'None'], ...c.gear.filter((g) => g.kind === 'ammo').map((g) => [g.id, g.name])] })}</div>
       <div class="grid gap-top">${textIn(p('notes'), 'Notes', 'range, special, etc.')}</div>
       <div class="btn-row gap-top" style="gap:16px">${checkIn(p('mw'), 'Masterwork')}${checkIn(p('proficient'), 'Proficient')}</div>
       <p class="calc">To hit <b data-out="attacks.#${w.id}.attacks" data-fmt="iters">${iters(a.attacks)}</b> · damage <b data-out="attacks.#${w.id}.damageText" data-fmt="plain">${esc(a.damageText)}</b></p>
@@ -484,7 +611,7 @@ function viewMenu() {
 }
 
 // ---------- Rendering ----------
-const VIEWS = { sheet: viewSheet, effects: viewEffects, skills: viewSkills, build: viewBuild, menu: viewMenu };
+const VIEWS = { sheet: viewSheet, effects: viewEffects, gear: viewGear, skills: viewSkills, build: viewBuild, menu: viewMenu };
 function render() {
   const tab = VIEWS[store.settings.tab] ? store.settings.tab : 'sheet';
   renderTop();
@@ -669,7 +796,7 @@ view.addEventListener('click', (e) => {
     case 'class-remove': c.classes = c.classes.filter((x) => x.id !== b.dataset.id); break;
     case 'attack-add':
       c.attacks.push({ id: R.uid(), name: '', kind: 'melee', ability: 'str', enh: 0, mw: false, proficient: true, misc: 0,
-        dice: '1d8', dmgAbility: 'str', dmgMult: 1, dmgMisc: 0, crit: '20/×2', notes: '' });
+        dice: '1d8', dmgAbility: 'str', dmgMult: 1, dmgMisc: 0, crit: '20/×2', notes: '', weight: '', ammoId: '' });
       break;
     case 'attack-remove':
       if (!confirm('Remove this weapon?')) return;
@@ -697,6 +824,49 @@ view.addEventListener('click', (e) => {
     case 'import': $('#import-file').click(); return;
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
     case 'check-update': checkUpdate(); return;
+    case 'gear-lib': ui.gearLib = !ui.gearLib; render(); return;
+    case 'gear-edit': ui.gearEdit = ui.gearEdit === b.dataset.id ? null : b.dataset.id; render(); return;
+    case 'gear-add': {
+      const g = R.newGear(R.GEAR_PRESETS[b.dataset.group][Number(b.dataset.i)]);
+      if (isArmor(g) && !c.gear.some((x) => x.kind === g.kind && x.worn)) g.worn = true;
+      c.gear.push(g); ui.gearLib = false; touched(); render();
+      toast(`${g.name} added${g.worn ? ' and worn' : ''}.`); return;
+    }
+    case 'gear-custom': { const g = R.newGear(); c.gear.push(g); ui.gearEdit = g.id; ui.gearLib = false; break; }
+    case 'gear-del': {
+      const g = c.gear.find((x) => x.id === b.dataset.id);
+      if (!confirm(`Delete ${g.name || 'this item'}?`)) return;
+      c.gear = c.gear.filter((x) => x.id !== g.id); ui.gearEdit = null;
+      c.attacks.forEach((w) => { if (w.ammoId === g.id) w.ammoId = ''; });
+      break;
+    }
+    case 'gear-wear': {
+      const g = c.gear.find((x) => x.id === b.dataset.id);
+      g.worn = !g.worn;
+      if (g.worn) c.gear.forEach((x) => { if (x !== g && x.kind === g.kind) x.worn = false; }); // one armor, one shield
+      break;
+    }
+    case 'gear-qty': { const g = c.gear.find((x) => x.id === b.dataset.id); g.qty = Math.max(0, R.num(g.qty) + Number(b.dataset.d)); break; }
+    case 'ammo-use': {
+      const g = c.gear.find((x) => x.id === b.dataset.id);
+      g.qty = Math.max(0, R.num(g.qty) - 1); touched(); render();
+      toast(`${g.name}: ${g.qty} left.`, 'Undo', () => { g.qty = R.num(g.qty) + 1; touched(); render(); });
+      return;
+    }
+    case 'coin-gain': case 'coin-spend': {
+      const amt = Number($('#coin-amt').value), coin = $('#coin-type').value;
+      if (!(amt > 0)) { $('#coin-amt').focus(); return; }
+      const before = { ...c.money };
+      if (act === 'coin-gain') c.money = R.gainCoins(c.money, coin, amt);
+      else {
+        const m = R.spendCoins(c.money, coin, amt);
+        if (!m) { toast(`Not enough: you have ${D.worth} gp in all.`); return; }
+        c.money = m;
+      }
+      touched(); render();
+      toast(`${act === 'coin-gain' ? 'Gained' : 'Spent'} ${amt} ${coin}.`, 'Undo', () => { c.money = before; touched(); render(); });
+      return;
+    }
     case 'fx-toggle': { const x = c.buffs.find((y) => y.id === b.dataset.id); x.active = !x.active; break; }
     case 'fx-edit': ui.fxEdit = ui.fxEdit === b.dataset.id ? null : b.dataset.id; render(); return;
     case 'fx-del': {

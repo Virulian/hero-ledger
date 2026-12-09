@@ -185,6 +185,75 @@ eq('No deltas without effects', R.effectDeltas(fighter()), {});
 c = fighter(); c.buffs = [{ ...R.buffFromPreset('bless'), active: false }]; D = R.compute(c);
 eq('Inactive buff does nothing', D.melee.total, 8);
 
+// Gear: armor, shields, load
+const preset = (group, name) => R.newGear(R.GEAR_PRESETS[group].find((g) => g.name === name));
+function geared() {
+  const x = R.newCharacter('Gear');
+  x.classes = [{ ...R.newClass('fighter'), level: 5 }];
+  Object.assign(x.abilities.str, { base: 16 }); Object.assign(x.abilities.dex, { base: 18 });
+  x.skills.find((s) => s.key === 'climb').ranks = 5;
+  return x;
+}
+c = geared(); c.gear = [{ ...preset('Medium armor', 'Chainmail'), worn: true }, { ...preset('Shields', 'Heavy steel shield'), worn: true }];
+D = R.compute(c);
+eq('Chainmail + heavy shield AC 10+2+6+2', D.ac.total, 20);
+eq('Max Dex 2 from chainmail', D.maxDex, 2);
+eq('Touch ignores armor and shield', D.touch.total, 12);
+eq('Check penalty 5 + 2 on Climb', D.skills.find((s) => s.key === 'climb').total, 4);
+eq('Medium armor slows 30 to 20', D.speed.total, 20);
+eq('Run x4 in medium armor', D.run, 4);
+eq('Spell failure adds up', D.gear.asf, 45);
+eq('Weight 40 + 15', D.gear.weight, 55);
+eq('Str 16: 55 lb is light load', D.gear.load, 'light');
+c.gear[0].mw = true; D = R.compute(c);
+eq('Masterwork armor: check penalty 1 lower', D.acp, 6);
+c.gear[0].enh = 1; c.gear[0].mw = false; D = R.compute(c);
+eq('+1 chainmail: AC +1 and check penalty 1 lower', [D.ac.total, D.acp], [21, 6]);
+c.gear[0].worn = false; D = R.compute(c);
+eq('Armor off, shield still on: Dex 4 + shield 2', [D.ac.total, D.gear.weight], [16, 55]);
+eq('Not worn: back to full speed', D.speed.total, 30);
+c = geared(); c.gear = [{ ...preset('Heavy armor', 'Full plate'), worn: true }]; D = R.compute(c);
+eq('Full plate run x3', D.run, 3); eq('Full plate max Dex 1', D.maxDex, 1);
+
+// Load from carried weight
+c = geared(); c.gear = [R.newGear({ name: 'Rocks', weight: 1, qty: 90 })]; D = R.compute(c);
+eq('Str 16: 90 lb is medium load', D.gear.load, 'medium');
+eq('Medium load: max Dex 3', D.maxDex, 3);
+eq('Medium load: AC uses Dex +3', D.ac.total, 13);
+eq('Medium load: speed 20', D.speed.total, 20);
+eq('Medium load: Climb check -3', D.skills.find((s) => s.key === 'climb').total, 8);
+c.gear[0].qty = 200; D = R.compute(c);
+eq('Str 16: 200 lb is heavy', D.gear.load, 'heavy'); eq('Heavy load check -6', D.acp, 6); eq('Heavy load run x3', D.run, 3);
+c.gear[0].qty = 300; D = R.compute(c);
+eq('Over heavy: overloaded, 5 ft', [D.gear.load, D.speed.total], ['over', 5]);
+c.gear[0].qty = 90; c.buffs = [R.buffFromPreset('bullsStrength')]; D = R.compute(c);
+eq("Bull's Strength raises capacity: 90 lb light at Str 20", D.gear.load, 'light');
+c.buffs = []; c.gear[0].carried = false; D = R.compute(c);
+eq('Left behind: no weight', D.gear.weight, 0);
+c = geared(); c.gear = [R.newGear({ name: 'Rocks', weight: 1, qty: 120 }), { ...preset('Medium armor', 'Chainmail'), worn: true }]; D = R.compute(c);
+eq('Armor penalty 5 vs load 6 (heavy): worse counts', [D.gear.load, D.acp], ['heavy', 6]);
+c.attacks = [{ id: 'w', name: 'Greatsword', kind: 'melee', weight: 8 }]; c.money = { gp: 100 }; D = R.compute(c);
+eq('Weapons and coins weigh too', D.gear.weight, 120 + 40 + 8 + 2);
+
+// Money
+eq('Spend 3 gp of 10', R.spendCoins({ gp: 10 }, 'gp', 3), { pp: 0, gp: 7, sp: 0, cp: 0 });
+eq('Spend 1 gp from 1 pp gives change', R.spendCoins({ pp: 1 }, 'gp', 1), { pp: 0, gp: 9, sp: 0, cp: 0 });
+eq('Spend 15 sp from 2 gp', R.spendCoins({ gp: 2 }, 'sp', 15), { pp: 0, gp: 0, sp: 5, cp: 0 });
+eq("Can't afford", R.spendCoins({ gp: 1, sp: 5 }, 'gp', 2), null);
+eq('Spend 2.5 gp', R.spendCoins({ gp: 5 }, 'gp', 2.5), { pp: 0, gp: 2, sp: 5, cp: 0 });
+eq('Gain 12 sp', R.gainCoins({ gp: 1 }, 'sp', 12), { pp: 0, gp: 1, sp: 12, cp: 0 });
+eq('Worth in gp', R.worthGp({ pp: 1, gp: 2, sp: 3, cp: 4 }), 12.34);
+eq('Coin weight 50 per lb', R.coinWeight({ gp: 75, sp: 25 }), 2);
+eq('Slowed speeds', [20, 30, 40, 50].map(R.slowedSpeed), [15, 20, 30, 35]);
+
+// Old saves: Build-tab armor numbers become worn gear
+const old = R.normalize({ schema: 1, name: 'Old', defense: { armor: 6, shield: 2, maxDex: 2, acp: 7, natural: 1 } });
+eq('Migrated armor item', old.gear.map((g) => [g.kind, g.ac, g.maxDex, g.acp, g.worn]), [['armor', 6, 2, 7, true], ['shield', 2, '', 0, true]]);
+eq('Migrated fields cleared, natural kept', [old.defense.armor, old.defense.shield, old.defense.maxDex, old.defense.acp, old.defense.natural], [0, 0, '', 0, 1]);
+eq('Migration runs once', R.normalize(old).gear.length, 2);
+old.classes = [{ ...R.newClass('fighter'), level: 5 }]; Object.assign(old.abilities.dex, { base: 14 });
+eq('Migrated AC unchanged: 10 + 2 + 6 + 2 + 1', R.compute(old).ac.total, 21);
+
 // Normalize old/partial data
 const n = R.normalize({ name: 'Partial', abilities: { str: { base: 12 } } });
 eq('normalize keeps given', n.abilities.str.base, 12);

@@ -237,7 +237,7 @@ textarea { min-height: 90px; resize: vertical; }
 .fx-mark { font-size: 11px; font-weight: 800; border-radius: 6px; padding: 1px 4px; line-height: 1.2; white-space: nowrap; }
 .fx-mark.up { background: var(--blue-soft); color: var(--blue); }
 .fx-mark.down { background: var(--orange-soft); color: var(--orange); }
-.stat > .fx-mark { position: absolute; top: 4px; right: 4px; }
+.stat > .fx-mark { position: absolute; bottom: 4px; right: 4px; }
 .hp-num .fx-mark { font-size: 13px; margin-left: 6px; vertical-align: middle; }
 .atk .fx-mark { margin-right: 6px; vertical-align: middle; }
 .sk .fx-mark { flex: none; }
@@ -282,6 +282,35 @@ textarea { min-height: 90px; resize: vertical; }
 .cond-grid { display: flex; flex-wrap: wrap; gap: 8px; }
 .cond { border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 600; min-height: 40px; }
 .cond[aria-pressed="true"] { background: var(--orange-soft); border: 2px solid var(--orange); color: var(--text); font-weight: 750; }
+
+/* Gear tab */
+.stat.warn { border-color: var(--orange); }
+.warn-text { color: var(--orange); font-weight: 600; }
+.load-tag { font-size: 13px; font-weight: 750; padding: 3px 10px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); }
+.load-tag.medium, .load-tag.heavy, .load-tag.over { background: var(--orange-soft); color: var(--orange); }
+.weight { font-size: 15px; color: var(--muted); }
+.weight b { font-size: 30px; color: var(--text); font-weight: 800; }
+.loadbar { position: relative; display: flex; height: 12px; border-radius: 999px; overflow: visible; margin: 10px 0 4px; background: var(--surface-2); }
+.loadbar .seg { height: 100%; }
+.loadbar .seg.l { background: var(--blue-soft); border-radius: 999px 0 0 999px; }
+.loadbar .seg.m { background: repeating-linear-gradient(135deg, var(--orange-soft) 0 5px, var(--surface-2) 5px 9px); }
+.loadbar .seg.h { flex: 1; background: var(--orange-soft); border-radius: 0 999px 999px 0; }
+.loadbar .pin { position: absolute; top: -4px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--text); }
+.coin-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto auto; gap: 6px; }
+.coin-row .btn { padding: 8px 12px; }
+.gear-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 6px 0; }
+.gear-row:first-of-type { border-top: 0; }
+.gear-row.away { opacity: .6; }
+.gear-main { flex: 1; min-width: 0; display: flex; background: none; border: 0; padding: 6px 0; text-align: left; }
+.gear-main .grow { flex: 1; min-width: 0; }
+.gear-main .grow div { font-weight: 650; }
+.gear-main small { display: block; font-size: 13px; }
+.gear-row .chip { flex: none; }
+.gear-row .stepper button { width: 34px; height: 34px; font-size: 18px; }
+.gear-row .stepper output { min-width: 32px; }
+.gear-editor { margin: 4px 0 10px; }
+.ammo-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); padding: 0 0 10px; }
+.ammo-line b { color: var(--text); }
 
 /* Toast */
 .toast {

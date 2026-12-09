@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.2)
+## What it does (v0.3)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -14,6 +14,9 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   rage, inspire courage, Power Attack and friends (their numbers follow your BAB), 18 conditions with
   their rule effects (lose Dex to AC, half speed, size change), and your own custom effects.
   Changed numbers on the sheet get a ▲ or ▼ mark.
+- Gear tab: inventory with weights, worn armor and shields (AC, max Dex, check penalty, spell failure,
+  slower speed), carried load with its penalties, money with gain/spend and change-making, and ammunition
+  you can count down from the Sheet. A starter list covers the standard armor, shields, ammo and kit.
 - Several characters, saved on the device, with JSON backup export and import.
 
 ## Files
@@ -30,7 +33,7 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 ## Roadmap
 1. ~~Core sheet~~
 2. ~~Buffs, conditions and situational modifiers you can switch on and off~~
-3. Inventory: weight and load, worn armor feeding AC / max Dex / armor check penalty, money, ammo
+3. ~~Inventory: weight and load, worn armor feeding AC / max Dex / armor check penalty, money, ammo~~
 4. Spells and slots, daily-use counters, rest button, XP
 5. Polish
 

@@ -162,6 +162,96 @@ export function combine(mods) {
 const base = (label, value) => ({ label, value, type: 'base', keep: true });
 const fixed = (label, value) => ({ label, value, type: 'base' });
 
+// ---------- Gear ----------
+// Armor numbers are the open-rules table values: AC bonus, max Dex, check penalty (as a positive
+// number), arcane spell failure %, weight in lb for a Medium wearer.
+const armor = (name, cat, ac, maxDex, acp, asf, weight) => ({ name, kind: cat === 'shield' ? 'shield' : 'armor', cat: cat === 'shield' ? '' : cat, ac, maxDex, acp, asf, weight, qty: 1 });
+const item = (name, weight, kind = 'item', qty = 1) => ({ name, kind, weight, qty });
+export const GEAR_PRESETS = {
+  'Light armor': [armor('Padded armor', 'light', 1, 8, 0, 5, 10), armor('Leather armor', 'light', 2, 6, 0, 10, 15),
+    armor('Studded leather', 'light', 3, 5, 1, 15, 20), armor('Chain shirt', 'light', 4, 4, 2, 20, 25)],
+  'Medium armor': [armor('Hide armor', 'medium', 4, 4, 3, 20, 25), armor('Scale mail', 'medium', 5, 3, 4, 25, 30),
+    armor('Chainmail', 'medium', 6, 2, 5, 30, 40), armor('Breastplate', 'medium', 6, 3, 4, 25, 30)],
+  'Heavy armor': [armor('Splint mail', 'heavy', 7, 0, 7, 40, 45), armor('Banded mail', 'heavy', 7, 1, 6, 35, 35),
+    armor('Half-plate', 'heavy', 8, 0, 7, 40, 50), armor('Full plate', 'heavy', 9, 1, 6, 35, 50)],
+  Shields: [armor('Buckler', 'shield', 1, '', 1, 5, 5), armor('Light wooden shield', 'shield', 1, '', 1, 5, 5),
+    armor('Light steel shield', 'shield', 1, '', 1, 5, 6), armor('Heavy wooden shield', 'shield', 2, '', 2, 15, 10),
+    armor('Heavy steel shield', 'shield', 2, '', 2, 15, 15), armor('Tower shield', 'shield', 4, 2, 10, 50, 45)],
+  Ammunition: [item('Arrows', 0.15, 'ammo', 20), item('Crossbow bolts', 0.1, 'ammo', 10), item('Sling bullets', 0.5, 'ammo', 10),
+    item('Blowgun darts', 0.02, 'ammo', 10)],
+  'Adventuring gear': [item('Backpack', 2), item('Bedroll', 5), item('Blanket', 3), item('Belt pouch', 0.5), item('Flint and steel', 0),
+    item('Rope, hemp (50 ft)', 10), item('Rope, silk (50 ft)', 5), item('Grappling hook', 4), item('Crowbar', 5), item('Torch', 1, 'consumable', 5),
+    item('Lantern, hooded', 2), item('Oil flask', 1, 'consumable', 2), item('Trail rations (days)', 1, 'consumable', 5), item('Waterskin', 4),
+    item('Healer’s kit (uses)', 0.1, 'consumable', 10), item('Thieves’ tools', 1), item('Spell component pouch', 2),
+    item('Holy symbol, wooden', 0), item('Potion', 0, 'consumable'), item('Tent', 20)],
+};
+export const GEAR_KINDS = [['item', 'Item'], ['armor', 'Armor (worn on the body)'], ['shield', 'Shield'], ['ammo', 'Ammunition'], ['consumable', 'Uses up (torches, rations…)']];
+export function newGear(preset = {}) {
+  return { id: uid(), name: 'New item', kind: 'item', qty: 1, weight: 0, carried: true, worn: false, notes: '',
+    cat: 'light', ac: 0, enh: 0, maxDex: '', acp: 0, asf: 0, mw: false, ...JSON.parse(JSON.stringify(preset)) };
+}
+const CAT_RANK = { '': 0, light: 1, medium: 2, heavy: 3 };
+// Speed when slowed by medium/heavy armor or load: 30 -> 20, 20 -> 15, 40 -> 30...
+export const slowedSpeed = (base) => base - 5 * Math.floor(base / 15);
+const round1 = (n) => Math.round(n * 100) / 100;
+
+// Armor, shields and load. strScore and sizeKey are the current (buffed) values.
+export function gearStats(c, strScore, sizeKey) {
+  const gear = c.gear || [];
+  const worn = gear.filter((g) => g.worn && (g.kind === 'armor' || g.kind === 'shield'));
+  const mods = [];
+  let maxDex = null, maxDexBy = '', acp = 0, asf = 0, cat = '';
+  for (const g of worn) {
+    const bonus = num(g.ac) + num(g.enh);
+    if (bonus) mods.push({ target: 'ac', type: g.kind === 'shield' ? 'shield' : 'armor', value: bonus, label: g.name || (g.kind === 'shield' ? 'Shield' : 'Armor') });
+    if (g.maxDex !== '' && g.maxDex != null && (maxDex === null || num(g.maxDex) < maxDex)) { maxDex = num(g.maxDex); maxDexBy = g.name; }
+    // Masterwork (and any magic armor) has a check penalty 1 lower.
+    acp += Math.max(0, num(g.acp) - (g.mw || num(g.enh) > 0 ? 1 : 0));
+    asf += num(g.asf);
+    if (g.kind === 'armor' && CAT_RANK[g.cat] > CAT_RANK[cat]) cat = g.cat;
+  }
+  const items = gear.filter((g) => g.carried !== false).reduce((t, g) => t + num(g.qty) * num(g.weight), 0);
+  const weapons = (c.attacks || []).filter((w) => w.carried !== false).reduce((t, w) => t + num(w.weight), 0);
+  const coins = coinWeight(c.money);
+  const weight = round1(items + weapons + coins);
+  const cap = carrying(strScore, sizeKey, !!c.quadruped);
+  const load = weight <= cap.light ? 'light' : weight <= cap.medium ? 'medium' : weight <= cap.heavy ? 'heavy' : 'over';
+  const loadMaxDex = { light: null, medium: 3, heavy: 1, over: 0 }[load];
+  const loadAcp = { light: 0, medium: 3, heavy: 6, over: 6 }[load];
+  return { mods, worn, armorMaxDex: maxDex, maxDexBy, armorAcp: acp, asf, cat, weight, parts: { items: round1(items), weapons: round1(weapons), coins },
+    cap, load, loadMaxDex, loadAcp, slowed: cat === 'medium' || cat === 'heavy' || load !== 'light',
+    run: cat === 'heavy' || load === 'heavy' || load === 'over' ? 3 : 4 };
+}
+
+// ---------- Money ----------
+export const COINS = { pp: 1000, gp: 100, sp: 10, cp: 1 }; // value in copper
+const COIN_KEYS = ['pp', 'gp', 'sp', 'cp'];
+export const coinTotalCp = (m = {}) => COIN_KEYS.reduce((t, k) => t + num(m[k]) * COINS[k], 0);
+export const worthGp = (m) => coinTotalCp(m) / 100;
+export const coinWeight = (m = {}) => round1(COIN_KEYS.reduce((t, k) => t + num(m[k]), 0) / 50); // 50 coins to the pound
+// Pay `amount` of `coin`, using that coin first, then smaller ones, then breaking bigger ones; change comes
+// back in the biggest coins that fit. Returns the new purse, or null if you can't afford it.
+export function spendCoins(money, coin, amount) {
+  const m = Object.fromEntries(COIN_KEYS.map((k) => [k, Math.max(0, Math.floor(num((money || {})[k])))]));
+  let left = Math.round(num(amount) * COINS[coin]);
+  if (left <= 0) return m;
+  if (coinTotalCp(m) < left) return null;
+  const order = [coin, ...['cp', 'sp', 'gp', 'pp'].filter((k) => k !== coin)];
+  for (const k of order) {
+    if (left <= 0) break;
+    const take = Math.min(m[k], Math.ceil(left / COINS[k]));
+    m[k] -= take; left -= take * COINS[k];
+  }
+  let change = -left;
+  for (const k of COIN_KEYS) { const n = Math.floor(change / COINS[k]); m[k] += n; change -= n * COINS[k]; }
+  return m;
+}
+export function gainCoins(money, coin, amount) {
+  const m = { pp: 0, gp: 0, sp: 0, cp: 0, ...(money || {}) };
+  m[coin] = num(m[coin]) + Math.max(0, Math.floor(num(amount)));
+  return m;
+}
+
 // ---------- Effect targets ----------
 // Things a buff, condition or custom effect can change. 'skill@dex' = every Dex-based skill.
 export const TARGETS = [
@@ -361,6 +451,12 @@ export function compute(c) {
   }
   const M = (a) => D.abilities[a].mod;
 
+  // Gear: worn armor and shields, carried weight and load
+  const G = gearStats(c, D.abilities.str.score, size.key);
+  mods.push(...G.mods);
+  D.gear = G;
+  D.carry = G.cap;
+
   // BAB and base saves
   D.bab = combine(classes.length
     ? classes.map((cl) => base(`${cl.name || 'Class'} ${cl.level}`, babFor(cl.bab, num(cl.level))))
@@ -387,9 +483,16 @@ export function compute(c) {
   D.hp = { max, current, temp: num(c.hp.temp), nonlethal, status, total: max, parts: hp.parts };
 
   // Armor class
-  const maxDex = c.defense.maxDex === '' || c.defense.maxDex == null ? null : num(c.defense.maxDex);
+  // Max Dex: the lowest of armor, shield, load and any old hand-entered limit.
+  const caps = [];
+  if (c.defense.maxDex !== '' && c.defense.maxDex != null) caps.push([num(c.defense.maxDex), 'armor']);
+  if (G.armorMaxDex != null) caps.push([G.armorMaxDex, G.maxDexBy || 'armor']);
+  if (G.loadMaxDex != null) caps.push([G.loadMaxDex, `${G.load === 'over' ? 'overloaded' : G.load + ' load'}`]);
+  const cap = caps.length ? caps.reduce((a, b) => (b[0] < a[0] ? b : a)) : null;
+  const maxDex = cap ? cap[0] : null;
+  D.maxDex = maxDex;
   const dexAC = maxDex == null ? M('dex') : Math.min(M('dex'), maxDex);
-  const dexLabel = maxDex != null && M('dex') > maxDex ? `Dex (capped at ${signed(maxDex)})` : 'Dex';
+  const dexLabel = maxDex != null && M('dex') > maxDex ? `Dex (capped at ${signed(maxDex)} by ${cap[1]})` : 'Dex';
   const acMods = pick('ac');
   // Losing your Dex bonus to AC also loses dodge bonuses; a Dex penalty still counts.
   const lose = eff.flags.loseDex;
@@ -425,7 +528,15 @@ export function compute(c) {
   if (!D.init.parts.length) D.init.parts.push({ label: 'Dex', value: 0, type: 'base', applied: true });
 
   // Speed
-  D.speed = combine([base('Base speed', num(c.speed.base)), ...pick('speed')]);
+  const baseSpeed = num(c.speed.base);
+  const slowBy = G.slowed ? slowedSpeed(baseSpeed) - baseSpeed : 0;
+  D.speed = combine([base('Base speed', baseSpeed),
+    fixed(G.cat === 'medium' || G.cat === 'heavy' ? `Slowed by ${G.cat} armor` : `Slowed by ${G.load} load`, slowBy), ...pick('speed')]);
+  if (G.load === 'over') {
+    D.speed.parts.push({ label: 'Overloaded: only a 5-ft step', value: 5 - D.speed.total, type: 'base', applied: true });
+    D.speed.total = 5;
+  }
+  D.run = G.run;
   if (eff.flags.halfSpeed) {
     const half = Math.floor(D.speed.total / 2 / 5) * 5;
     D.speed.parts.push({ label: 'Half speed (condition)', value: half - D.speed.total, type: 'base', applied: true });
@@ -474,7 +585,11 @@ export function compute(c) {
   });
 
   // Skills
-  const acp = Math.min(0, -Math.abs(num(c.defense.acp)));
+  // Armor and load check penalties don't add together: the worse one counts.
+  const armorAcp = Math.abs(num(c.defense.acp)) + G.armorAcp;
+  D.acp = Math.max(armorAcp, G.loadAcp);
+  D.acpFrom = G.loadAcp > armorAcp ? `${G.load === 'over' ? 'overloaded' : G.load + ' load'}` : 'armor';
+  const acp = -D.acp;
   D.skills = c.skills.map((e) => {
     const def = skillDef(e.key);
     const cs = isClassSkill(e, classes);
@@ -483,7 +598,7 @@ export function compute(c) {
       base('Ranks', ranks),
       fixed(def.ability.toUpperCase().slice(0, 1) + def.ability.slice(1), M(def.ability)),
       fixed('Trained class skill', cs && ranks > 0 ? 3 : 0),
-      fixed('Armor check penalty', def.acp ? acp : 0),
+      fixed(`Check penalty (${D.acpFrom})`, def.acp ? acp : 0),
       fixed('Size', e.key === 'fly' ? size.fly : e.key === 'stealth' ? size.stealth : 0),
       { label: 'Other', value: num(e.misc), type: 'untyped' },
       ...pick('skill', 'skill.' + e.key, 'skill@' + def.ability),
@@ -497,7 +612,6 @@ export function compute(c) {
     + num(c.extraRanks);
   D.ranks = { used: c.skills.reduce((t, e) => t + num(e.ranks), 0), available };
 
-  D.carry = carrying(D.abilities.str.score, c.size, !!c.quadruped);
   return D;
 }
 
@@ -544,7 +658,7 @@ export function newCharacter(name = 'New hero') {
   const abilities = {};
   for (const a of ABILITIES) abilities[a] = { base: 10, enh: 0 };
   return {
-    schema: 1, id: uid(), name, player: '', race: '', alignment: '', deity: '', size: 'M',
+    schema: 2, id: uid(), name, player: '', race: '', alignment: '', deity: '', size: 'M',
     quadruped: false, cmbUsesDex: false, notes: '',
     classes: [newClass('fighter')],
     abilities,
@@ -557,6 +671,8 @@ export function newCharacter(name = 'New hero') {
     attacks: [],
     buffs: [],
     conditions: {},
+    gear: [],
+    money: { pp: 0, gp: 0, sp: 0, cp: 0 },
     updated: Date.now(),
   };
 }
@@ -576,6 +692,19 @@ export function normalize(c) {
   out.attacks = Array.isArray(c.attacks) ? c.attacks.map((w) => ({ id: uid(), proficient: true, ...w })) : [];
   out.buffs = Array.isArray(c.buffs) ? c.buffs.map((b) => ({ id: uid(), preset: 'custom', name: 'Effect', active: false, effects: [], notes: '', ...b })) : [];
   out.conditions = c.conditions && typeof c.conditions === 'object' ? { ...c.conditions } : {};
+  out.gear = Array.isArray(c.gear) ? c.gear.map((g) => ({ ...newGear(), ...g, id: g.id || uid() })) : [];
+  out.money = { pp: 0, gp: 0, sp: 0, cp: 0, ...(c.money || {}) };
+  // Version 1 kept armor and shield as plain numbers on the Build tab; turn them into worn gear.
+  if ((c.schema || 1) < 2) {
+    const d = out.defense;
+    if (num(d.armor) || (d.maxDex !== '' && d.maxDex != null) || num(d.acp)) {
+      out.gear.push(newGear({ name: 'Armor (moved from Build)', kind: 'armor', cat: 'light', worn: true,
+        ac: num(d.armor), maxDex: d.maxDex ?? '', acp: Math.abs(num(d.acp)), notes: 'Check the category and weight.' }));
+    }
+    if (num(d.shield)) out.gear.push(newGear({ name: 'Shield (moved from Build)', kind: 'shield', worn: true, ac: num(d.shield), cat: '' }));
+    out.defense = { ...d, armor: 0, shield: 0, maxDex: '', acp: 0 };
+    out.schema = 2;
+  }
   out.id = c.id || uid();
   return out;
 }
