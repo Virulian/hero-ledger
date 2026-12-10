@@ -126,6 +126,9 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Tap feedback (0.28): buttons press in while held, every tap leaves a short ripple (drawn outside the redrawn
   content, so it survives the redraw), and phones that allow it buzz briefly (8 ms; 16 ms for a card's main button).
   Taken on click, so scrolling never buzzes. Menu → Look → Vibrate on taps; reduced-motion keeps a plain fade.
+- Look (0.28.1): style tokens for corners (--r-md 12px controls, --r-sm 6px tags, --radius 14px cards) and text on blue
+  (--on-blue); weights 600/700/800 only. One tinted style for Use and Cast; Actions rows have a blue edge (double for
+  your own). Text symbols in buttons replaced by icons; ▲ is kept for "outside the usual rules" only.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   menu → What's new lists every version. New installs start with it seen.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an

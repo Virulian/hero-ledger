@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.28.1', date: '2026-12-10', title: 'Tidying the look', notes: [
+    'One set of corner roundings, text sizes and weights across every screen.',
+    '“Use” and “Cast” buttons now look the same everywhere, and are easier to read in the dark theme.',
+    'The Actions tab’s buttons are calmer: a blue edge instead of a full blue outline (your own actions get a double edge).',
+    'Rest, Start combat and Add a level have proper icons. Add a level no longer uses ▲, which in this app means “outside the usual rules”.',
+    'Counters you made yourself (Channel Energy, Rage and so on) get the matching icon from their name.',
+  ] },
   { v: '0.28.0', date: '2026-12-10', title: 'Tap feedback', notes: [
     'Buttons press in while your finger is on them, and every tap leaves a quick blue ripple where you touched.',
     'On phones that allow it (most Android phones), each tap gives a short buzz, a little firmer for a card’s main button. Menu → Look → Vibrate on taps turns it off. iPhones don’t let web apps vibrate, so they get the ripple only.',

@@ -956,6 +956,8 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     ['armor', 'shield', 'potion', 'wand', 'ammo', 'shoulders', 'bag', 'potion']);
   eq('Every slot and tag has an icon', [...R.SLOTS.map(([k]) => k), ...R.TAGS.map(([k]) => k), 'both'].filter((k) => !I.ICONS[I.slotIcon(k)]), []);
   eq('Every daily-use preset has an icon; others get a tally', [...Object.keys(R.TRACKER_PRESETS).filter((k) => !I.ICONS[I.trackerIcon({ key: k })]), I.trackerIcon({ key: '', name: 'Lucky coin' })], ['counter']);
+  eq('Counters made by hand get an icon from their name', ['Channel Energy', 'Rage rounds', 'Ki pool', 'Wand of cure light wounds charges', 'Bombs', 'Summon Monster I'].map((n) => I.trackerIcon({ key: '', name: n })),
+    ['channel', 'rage', 'ki', 'wand', 'bombs', 'counter']);
   eq('An icon is an svg with its path', /^<svg class="ico def +" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6/.test(I.icon('shield')), true);
 }
 

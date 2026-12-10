@@ -61,6 +61,9 @@ export const ICONS = {
   stunning: 'M12 3l2 5.5 5.5.5-4.2 3.6 1.4 5.4L12 15l-4.7 3 1.4-5.4L4.5 9 10 8.5Z',
   grit: 'M3 7.5h15v4.5h-5l-1.2 2.5h-2.6L8.5 20H5l1.5-8H3ZM18 8.5h3M10.5 12v2.5',
   bombs: circle(10.5, 14.5, 6.5) + 'M15 10l2.5-2.5M17.5 7.5l.5-2.5M17.5 7.5l2.5-.5M19.5 4l1-1',
+  rest: 'M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10Z',
+  combat: 'M4 4h3l8.5 8.5-3 3L4 7ZM20 4h-3l-8.5 8.5 3 3L20 7ZM5 15.5l3.5 3.5M15.5 19l3.5-3.5M6.75 17.25 4 20M17.25 17.25 20 20',
+  levelUp: 'M6 12.5l6-6 6 6M6 18.5l6-6 6 6',
   counter: 'M5 5v14M9 5v14M13 5v14M17 5v14M3 15.5l16-6',
 };
 // Blue for defence, orange for offence; the rest take the text colour.
@@ -92,4 +95,7 @@ export function gearIcon(g) {
   return tag && ICONS[tag] ? tag : 'bag';
 }
 export const slotIcon = (k) => (k === 'ring1' || k === 'ring2' ? 'ring' : k === 'right' || k === 'left' || k === 'both' ? 'held' : ICONS[k] ? k : '');
-export const trackerIcon = (t) => (ICONS[t.key] ? t.key : /wand/i.test(t.name || '') ? 'wand' : 'counter');
+// A daily counter's icon: from the list it came from, else a guess from its name, else a tally.
+const TRACKER_NAMES = [[/\brage\b/i, 'rage'], [/perform/i, 'performance'], [/channel/i, 'channel'], [/lay on hands/i, 'layOnHands'],
+  [/smite/i, 'smite'], [/\bki\b/i, 'ki'], [/stunning/i, 'stunning'], [/\bgrit\b/i, 'grit'], [/\bbombs?\b/i, 'bombs'], [/\bwand\b/i, 'wand']];
+export const trackerIcon = (t) => (ICONS[t.key] ? t.key : TRACKER_NAMES.find(([re]) => re.test(t.name || ''))?.[1] || 'counter');

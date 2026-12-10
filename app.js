@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.28.0';
+const APP_VERSION = '0.28.1';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -391,7 +391,7 @@ function xpCard() {
     <div class="bar"><span class="fill" style="width:${pct}%"></span></div>
     <p class="calc">${X.next == null ? 'Top level reached.' : `Level ${X.level + 1} at <b>${X.next.toLocaleString()}</b> XP · <b>${X.toNext.toLocaleString()}</b> to go.`}</p>
     ${X.canLevel ? `<p class="hint warn-text">▲ You have enough XP for level ${X.earned}.</p>
-      <button class="btn primary big-btn" data-act="level-up">▲ Add a level</button>` : ''}
+      <button class="btn primary big-btn" data-act="level-up">${icon('levelUp')}Add a level</button>` : ''}
     <div class="coin-row xp-row gap-top">
       <input id="xp-amt" type="number" inputmode="numeric" min="0" placeholder="XP earned" aria-label="XP earned">
       <button class="btn primary" data-act="xp-add">Add XP</button>
@@ -711,7 +711,7 @@ function casterCard(k) {
       body = l.spells.map((sp) => {
         const n = R.num(sp.prepared), used = Math.min(n, R.num(sp.cast)), left = n - used;
         return `<div class="spell-row ${L > 0 && !left ? 'spent' : ''}"><span class="grow">${spellName(k, sp)}${L > 0 && n > 1 ? ` <span class="muted">×${n}</span>` : ''}</span>
-          ${L > 0 ? `${pips(left, n)}<button class="btn small" data-act="spell-cast" data-k="${k.id}" data-id="${sp.id}" ${left ? '' : 'disabled'}>Cast</button>` : ''}</div>
+          ${L > 0 ? `${pips(left, n)}<button class="btn small cast-btn" data-act="spell-cast" data-k="${k.id}" data-id="${sp.id}" ${left ? '' : 'disabled'}>Cast</button>` : ''}</div>
           ${ui.spellOpen === sp.id ? spellDetail(k, sp, K) : ''}`;
       }).join('') || '<p class="hint" style="margin:0 0 6px">Nothing prepared. Tap Edit to add spells.</p>';
     } else {
@@ -749,7 +749,7 @@ function viewDaily() {
   const casterClasses = c.classes.filter((x) => R.CASTER_DEFAULTS[x.preset] && !c.casters.some((k) => k.classId === x.id));
   return `
   <section class="card rest-card">
-    <button class="btn primary big-btn" data-act="rest">☾ Rest for the night</button>
+    <button class="btn primary big-btn" data-act="rest">${icon('rest')}Rest for the night</button>
     <p class="hint">8 hours: heals ${Math.max(1, D.level)} HP and ${8 * Math.max(1, D.level)} nonlethal, refills daily uses and spell slots, ends buffs, and eases fatigue. You can undo it.</p>
   </section>
 
@@ -1060,7 +1060,7 @@ function viewBuild() {
         ${listClassFor(cl) ? `<div class="btn-row gap-top"><button class="btn small primary" data-act="class-use-list" data-id="${cl.id}">Use the ${esc(R.CLASSES[listClassFor(cl)].name)} from the class list</button></div>
           <p class="hint">Brings its features, daily uses and spells per day. Your level stays; its numbers replace the ones above.</p>` : ''}`
       : `${prestigeBlock(c, cl)}${archBlock(cl)}${classFeatureList(cl)}${favoredBlock(c, cl)}<p class="calc">d${cl.hd} · ${BAB_LIST.find((b) => b[0] === cl.bab)[1].toLowerCase()} BAB · good saves: ${['fort', 'ref', 'will'].filter((s) => cl[s] === 'good').map((s) => ({ fort: 'Fort', ref: 'Reflex', will: 'Will' }[s])).join(', ') || 'none'} · ${cl.ranks} + Int ranks/level</p>`}
-    </div>`).join('') + `<div class="btn-row"><button class="btn small primary" data-act="level-up">▲ Add a level</button><button class="btn small" data-act="class-add">+ Add a class</button></div>
+    </div>`).join('') + `<div class="btn-row"><button class="btn small primary" data-act="level-up">${icon('levelUp')}Add a level</button><button class="btn small" data-act="class-add">+ Add a class</button></div>
     <p class="calc">BAB <b>${out('bab.total', 'signed')}</b> · Fort <b>${out('saves.fort.total', 'signed')}</b> · Ref <b>${out('saves.ref.total', 'signed')}</b> · Will <b>${out('saves.will.total', 'signed')}</b></p>`;
 
   const abilities = `<div class="ab-row ab-head"><span></span><span>Score</span><span>Item bonus</span><span>Mod</span></div>` +
@@ -1413,7 +1413,7 @@ function render() {
   document.querySelectorAll('#tabs [data-tab="gear"], #tabs [data-tab="daily"]').forEach((b) => { b.hidden = pet; });
   renderTop();
   $('#view').innerHTML = (['sheet', 'actions', 'effects'].includes(tab) && !char().combat.on
-    ? '<button class="btn combat-start" data-act="combat-start">⚔ Start combat</button>' : '') + VIEWS[tab]();
+    ? `<button class="btn combat-start" data-act="combat-start">${icon('combat')}Start combat</button>` : '') + VIEWS[tab]();
   renderCombat();
   document.querySelectorAll('#tabs button').forEach((b) => {
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -1499,7 +1499,7 @@ function levelUpDrawer() {
       <input id="lv-hp" type="number" inputmode="numeric" min="1" max="${pick[2]}" value="${esc(st.hp ?? avg)}"></label>
     <p class="hint">${first ? 'First level takes the full hit die.' : `Average is ${avg}.`} Con is added for you.</p>
     ${fcLevelChoice(c, pick[0], st)}
-    <div class="btn-row gap-top"><button class="btn primary" data-lv-go="${pick[0]}">▲ Add the level</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
+    <div class="btn-row gap-top"><button class="btn primary" data-lv-go="${pick[0]}">${icon('levelUp')}Add the level</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
 }
 function renderDrawer() {
   const dr = $('#drawer');
@@ -2184,7 +2184,7 @@ function renderCombat() {
       return `${b.name} · ${t ? R.trackerLeft(t, c) + ' left' : R.isOneRound(b) ? 'this round' : b.rounds + (R.num(b.rounds) === 1 ? ' rd' : ' rds')}`; }),
     ...Object.entries(c.condRounds).filter(([k]) => c.conditions[k]).map(([k, n]) => `${R.CONDITIONS[k].name} · ${n} ${n === 1 ? 'rd' : 'rds'}`)];
   el.hidden = false;
-  el.innerHTML = `<div class="row"><span class="round">⚔ Round <b>${c.combat.round}</b></span>
+  el.innerHTML = `<div class="row"><span class="round">${icon('combat')}Round <b>${c.combat.round}</b></span>
       <button class="btn small primary" data-act="next-round">Next round ▶</button>
       <button class="btn small ghost" data-act="combat-end">End</button></div>
     ${timers.length ? `<div class="timers">${timers.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}`;
