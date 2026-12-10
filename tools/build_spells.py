@@ -17,39 +17,41 @@ out, dump, seen = [], [], set()
 for f in sorted(os.listdir(src_dir)):
     if not f.endswith('.html'): continue
     t = open(os.path.join(src_dir, f), encoding='utf-8').read()
-    i = t.find('<h1 class="title">')
-    if i < 0: continue
-    # Only the first spell on the page (some pages also show a related spell below).
-    j = t.find('<h1 class="title">', i + 10)
-    body = t[i:j if j > 0 else t.find('Site Owner', i)]
-    name = fix(text(re.search(r'<h1 class="title">(.*?)</h1>', body).group(1)))
-    if name.lower() in seen: continue
-    # Field values sit between bold labels.
-    parts = re.split(r'<b>([^<]+)</b>', body)
-    fields = {}
-    for k, v in zip(parts[1::2], parts[2::2]):
-        fields.setdefault(k.strip(), fix(text(v.split('<h3')[0])).strip(' ;'))
-    desc = re.search(r'<h3 class="framing">Description</h3>(.*)', body, re.S)
-    desc = fix(text(desc.group(1))) if desc else ''
-    src = []
-    for book, pg in re.findall(r'(PRPG Core Rulebook|Advanced Player\'s Guide|Advanced Class Guide|Advanced Race Guide|Ultimate \w+) pg\. (\d+)', html.unescape(fields.get('Source', ''))):
-        if book in LONG: src.append(f'{LONG[book]} {pg}')
-    if not src: continue
-    lv = {}
-    for cls, n in re.findall(r'([a-z][a-z /()-]*?) (\d)\b', fields.get('Level', '').lower()):
-        for c in cls.split('/'):
-            lv.setdefault(c.strip(), int(n))
-    if not lv: continue
-    seen.add(name.lower())
-    comp = re.sub(r'\s*\([^)]*\)', '', fields.get('Components', '')).strip()
-    area = next((f'{k.lower()}: {fields[k]}' for k in ('Area', 'Target', 'Targets', 'Effect', 'Target or Area', 'Area or Target') if fields.get(k)), '')
-    sch = re.sub(r'([\[(]) | ([\])])', r'\1\2', fields.get('School', '')).replace(' ,', ',')
-    e = {'n': name, 'lv': lv, 'sch': sch, 'ct': fields.get('Casting Time', ''), 'comp': comp, 'rng': fields.get('Range', ''),
-         'area': area, 'dur': fields.get('Duration', ''), 'sv': fields.get('Saving Throw', ''), 'sr': fields.get('Spell Resistance', ''),
-         'src': src, 'u': 'SpellDisplay.aspx?ItemName=' + name}
-    if sums.get(name): e['s'] = sums[name]
-    out.append(e)
-    dump.append(f'{name} | {e["sch"]} | {desc[:420]}')
+    heads = [m.start() for m in re.finditer('<h1 class="title">', t)]
+    if not heads: continue
+    # Every spell on the page: variants share a page with their base spell (Summon Monster 1-9, the Mass/Greater/Lesser/
+    # Communal versions, Beast Shape I-IV...). Each <h1> starts a block with its own source and stat lines.
+    ends = heads[1:] + [t.find('Site Owner', heads[-1])]
+    for i, j in zip(heads, ends):
+        body = t[i:j]
+        name = fix(text(re.search(r'<h1 class="title">(.*?)</h1>', body).group(1)))
+        if name.lower() in seen: continue
+        # Field values sit between bold labels.
+        parts = re.split(r'<b>([^<]+)</b>', body)
+        fields = {}
+        for k, v in zip(parts[1::2], parts[2::2]):
+            fields.setdefault(k.strip(), fix(text(v.split('<h3')[0])).strip(' ;'))
+        desc = re.search(r'<h3 class="framing">Description</h3>(.*)', body, re.S)
+        desc = fix(text(desc.group(1))) if desc else ''
+        src = []
+        for book, pg in re.findall(r'(PRPG Core Rulebook|Advanced Player\'s Guide|Advanced Class Guide|Advanced Race Guide|Ultimate \w+) pg\. (\d+)', html.unescape(fields.get('Source', ''))):
+            if book in LONG: src.append(f'{LONG[book]} {pg}')
+        if not src: continue
+        lv = {}
+        for cls, n in re.findall(r'([a-z][a-z /()-]*?) (\d)\b', fields.get('Level', '').lower()):
+            for c in cls.split('/'):
+                lv.setdefault(c.strip(), int(n))
+        if not lv: continue
+        seen.add(name.lower())
+        comp = re.sub(r'\s*\([^)]*\)', '', fields.get('Components', '')).strip()
+        area = next((f'{k.lower()}: {fields[k]}' for k in ('Area', 'Target', 'Targets', 'Effect', 'Target or Area', 'Area or Target') if fields.get(k)), '')
+        sch = re.sub(r'([\[(]) | ([\])])', r'\1\2', fields.get('School', '')).replace(' ,', ',')
+        e = {'n': name, 'lv': lv, 'sch': sch, 'ct': fields.get('Casting Time', ''), 'comp': comp, 'rng': fields.get('Range', ''),
+             'area': area, 'dur': fields.get('Duration', ''), 'sv': fields.get('Saving Throw', ''), 'sr': fields.get('Spell Resistance', ''),
+             'src': src, 'u': 'SpellDisplay.aspx?ItemName=' + name}
+        if sums.get(name): e['s'] = sums[name]
+        out.append(e)
+        dump.append(f'{name} | {e["sch"]} | {desc[:420]}')
 out.sort(key=lambda e: e['n'].lower())
 with open(outp, 'w', encoding='utf-8') as f:
     f.write("// Spells from the Pathfinder RPG Core Rulebook, Advanced Player's Guide, Advanced Class Guide, Advanced Race Guide and the Ultimate books.\n")

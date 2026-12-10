@@ -24,6 +24,7 @@ for prof in ['Simple', 'Martial', 'Exotic', 'Ammo', 'Firearm', 'Special', 'Mod']
     t = get(base + 'EquipmentWeapons.aspx?Proficiency=' + prof, 'list_' + prof + '.html')
     for m in re.finditer(r'href="EquipmentWeaponsDisplay\.aspx\?ItemName=([^"]+)"', t):
         names.setdefault(html.unescape(m.group(1)), prof)
+names.setdefault('Unarmed strike', 'Simple')  # in the Core Rulebook's table, but in none of the site's lists
 print('weapons listed', len(names), flush=True)
 for i, (n, prof) in enumerate(sorted(names.items())):
     safe = re.sub(r'[^A-Za-z0-9]+', '_', n)

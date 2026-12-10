@@ -54,6 +54,11 @@ for cat in ['Light', 'Medium', 'Heavy', 'Shield']:
                     'wt': lbs(r.get('Weight')), 'ac': numv(r.get('Armor Bonus')), 'maxDex': numv(md) if numv(md) != '' else '',
                     'acp': abs(numv(r.get('Armor Check Penalty')) or 0), 'asf': numv(r.get('Arcane Spell Failure Chance')) or 0,
                     'src': src, 'u': 'EquipmentArmorDisplay.aspx?ItemName=' + name})
+# Armor and shield add-ons (armor spikes, shield spikes, locked gauntlet): gear that rides on your armor or shield.
+for name, r in table(os.path.join(items, 'armor_Extra.html')):
+    src = in_book.get(('EquipmentArmorDisplay', name))
+    if src: out.append({'n': fix(name), 'k': 'gear', 'cat': 'Armor extra', 'cost': r.get('Cost', ''), 'wt': lbs(r.get('Weight')),
+                        'src': src, 'u': 'EquipmentArmorDisplay.aspx?ItemName=' + name})
 # Ordinary gear
 SKIP = {'LodgingServices', 'MountsPets', 'TransportAir', 'TransportLand', 'TransportSea', 'PFChronicle', 'DungeonGuides', 'Torture', 'Dragoncraft'}
 NAMES = {'AdventuringGear': 'Adventuring gear', 'AlchemicalRemedies': 'Alchemical remedy', 'AlchemicalTools': 'Alchemical tool',
@@ -73,6 +78,17 @@ for f in sorted(os.listdir(items)):
              'wt': lbs(r.get('Weight')), 'src': src, 'u': 'EquipmentMiscDisplay.aspx?ItemName=' + name}
         if r.get('DMG'): e['s'] = ' · '.join(x for x in [r.get('DMG'), r.get('Range') and r['Range'] + ' range', r.get('Type'), r.get('Special')] if x and x != '—')
         out.append(e)
+# Gear from Ultimate Wilderness that the site's gear lists leave out (tools/fetch_items.py saves their own pages).
+EXTRA_MISC = {"Noble's excursion kit": 'Kit', "Shifter's kit": 'Kit', 'Snakebite kit': 'Tools', "Tanner's kit": 'Tools', 'Waist pouch': 'AdventuringGear'}
+for name, cat in EXTRA_MISC.items():
+    p = os.path.join(items, 'miscitem_' + re.sub(r'[^\w+-]+', '_', name)[:120] + '.html')
+    src = in_book.get(('EquipmentMiscDisplay', name))
+    if not src or name in seen or not os.path.exists(p): continue
+    flat = text(open(p, encoding='utf-8').read().split('<h1 class="title">', 1)[-1].split('</span>', 1)[0])
+    pr = re.search(r'\bPrice (.*?);', flat); wt = re.search(r'\bWeight (.*?)(?: Category| Description|$)', flat)
+    seen.add(name)
+    out.append({'n': fix(name), 'k': 'gear', 'cat': NAMES[cat], 'cost': pr.group(1).strip() if pr else '', 'wt': lbs(wt.group(1) if wt else ''),
+                'src': src, 'u': 'EquipmentMiscDisplay.aspx?ItemName=' + name})
 # Ammunition, from the weapon list: "Arrows (20)" weighing 3 lb becomes 20 arrows at 0.15 lb each.
 here = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
 for line in open(os.path.join(here, 'weapons.js'), encoding='utf-8'):
@@ -80,13 +96,23 @@ for line in open(os.path.join(here, 'weapons.js'), encoding='utf-8'):
     w = json.loads(line.strip().rstrip(','))
     m = re.search(r'\s*\((\d+)\)$', w['n'])
     qty = int(m.group(1)) if m else 1
-    out.append({'n': w['n'][:m.start()] if m else w['n'], 'k': 'ammo', 'cat': 'Ammunition', 'cost': w.get('cost', '') + (f' per {qty}' if qty > 1 else ''),
-                'wt': round(lbs(w.get('wt')) / qty, 3), 'qty': qty, 'src': [x.split(' ')[0] for x in w['src']], 'u': 'EquipmentWeaponsDisplay.aspx?ItemName=' + w['n']})
+    e = {'n': w['n'][:m.start()] if m else w['n'], 'k': 'ammo', 'cat': 'Ammunition', 'cost': w.get('cost', '') + (f' per {qty}' if qty > 1 else ''),
+         'wt': round(lbs(w.get('wt')) / qty, 3), 'qty': qty, 'src': list(dict.fromkeys(x.split(' ')[0] for x in w['src'])), 'u': 'EquipmentWeaponsDisplay.aspx?ItemName=' + w['n']}
+    # "Firearm bullet (1)" and "Firearm bullet (30)" are one item: keep the bigger pack (it has the weight).
+    twin = next((i for i, x in enumerate(out) if x['k'] == 'ammo' and x['n'] == e['n']), None)
+    if twin is None: out.append(e)
+    elif qty > out[twin]['qty']: out[twin] = e
 # Magic items
 KIND = {'Wondrous': 'wondrous', 'Rings': 'ring', 'Rods': 'rod', 'Staves': 'staff'}
 SLOT = {'belt': 'belt', 'belts': 'belt', 'body': 'body', 'chest': 'chest', 'eyes': 'eyes', 'feet': 'feet', 'hands': 'hands', 'head': 'head',
         'headband': 'headband', 'neck': 'neck', 'shoulders': 'shoulders', 'wrist': 'wrists', 'wrists': 'wrists', 'ring': 'ring', 'armor': 'armor', 'shield': 'held'}
 pages, dump = {}, []
+# Book pages the site gets wrong or leaves out. Bag of tricks and lens of detection are in the Core Rulebook, but the site now
+# cites only a later book for the bag (and the lens is the same item as Ultimate Equipment's lenses of detection); golem
+# manuals carry a "page 1". The Core pages are where each falls alphabetically among its neighbours.
+SRC_ADD = {'Bag of Tricks': ['Core 501'], 'Lenses of Detection': ['Core 522']}
+SRC_FIX = {'Golem Manuals': {'Core 1': 'Core 515'}}
+SKIP_VARIANT = {'Bag of Tricks': {'Aquamarine'}}  # from Aquatic Adventures
 # The saved file name -> the page address it came from (for the Full rules link).
 safe = lambda x: re.sub(r'[^\w+-]+', '_', x)[:120]
 addr = {}
@@ -107,6 +133,8 @@ for f in sorted(os.listdir(os.path.join(items, 'magic'))):
     src = []
     for book, pg in re.findall(r'<i>([^<]+?) pg\. (\d+)</i>', body):
         if html.unescape(book) in LONG: src.append(f'{LONG[html.unescape(book)]} {pg}')
+    # A page holding several items (figurines, golem manuals) repeats a book once per item: keep each once.
+    src = [SRC_FIX.get(title, {}).get(x, x) for x in dict.fromkeys(src + SRC_ADD.get(title, []))]
     if not src: continue
     field = lambda k: (re.search(rf'\b{k}\b\s+(.*?)(?:;|\s(?:Aura|CL|Slot|Price|Weight|Description)\b)', flat) or [None, ''])[1].strip()
     desc = re.search(r'Description (.*?)(?: Construction Requirements| Destruction|$)', flat)
@@ -122,6 +150,7 @@ for f in sorted(os.listdir(os.path.join(items, 'magic'))):
 for (kind, title), (base, variants, price, desc) in sorted(pages.items(), key=lambda x: x[0][1].lower()):
     key = f'{kind}:{title}'
     dump.append(f'{key} | {desc[:500]}')
+    variants = [v for v in variants if v[1] not in SKIP_VARIANT.get(title, ())]
     rows = [(f'{title} {lab}' if lab.startswith('+') else f'{title} ({lab})', cost, lab) for cost, lab in variants] if len(variants) > 1 else [(title, (variants[0][0] if variants else price.split(';')[0].strip()), '')]
     for name, cost, lab in rows:
         e = {'n': name, **base, 'cost': cost}

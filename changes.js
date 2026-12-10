@@ -1,6 +1,15 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.37.0', date: '2026-12-10', title: 'Filling the gaps', notes: [
+    'We checked every list against the ten books. 229 spells printed on another spell’s page were missing and are now in: Summon Monster 2–9, Summon Nature’s Ally 2–9, Beast Shape II–IV, Protection from Chaos, Good and Law, and the Mass, Greater, Lesser and Communal versions, each with a summary.',
+    'The 22 improved familiars (imp, quasit, pseudodragon, homunculus and the rest) are in the familiar list, with the caster level they need.',
+    'Favored class options: 39 that were missing are in, the last option on each race’s list (a wizard now has options for 18 races, not only dwarves).',
+    'New in the lists: the unarmed strike and firearm bullets, pellets and cartridges; the Favored Son/Daughter and Outlander traits; Bag of Tricks, the Ultimate Wilderness kits, armor and shield spikes and the locked gauntlet.',
+    'Fortification and spell resistance armor abilities now come one per grade, each with its own price.',
+    'Trappers get boxes for their ranger traps at 5th level and every two levels after, and bloodline and domain spells now name the spell as the spell list does.',
+    'Fixed: Golem manuals, figurines, crossbow bolts and Black Sheep showed the wrong book page.',
+  ] },
   { v: '0.36.0', date: '2026-12-10', title: 'Class choices', notes: [
     'Build has a new Class choices card with a box for every choice your class makes: rage powers, rogue, slayer, ninja, investigator and vigilante talents, hexes, discoveries, exploits, magus arcana, mercies, cruelties, bloodlines, domains and subdomains, inquisitions, blessings, mysteries, curses and revelations, orders, spirits, patrons, arcane schools, shifter aspects, favored enemies and terrains, fighter weapon training groups and versatile performances.',
     'Tap an empty box to pick from its list, which shows only what that box takes: an oracle’s revelation box shows her mystery’s revelations, and a rogue’s advanced talents appear from her 10th-level box on. 1,475 choices from our ten books, each with a short summary.',

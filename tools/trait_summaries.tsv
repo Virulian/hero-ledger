@@ -236,3 +236,5 @@ Wrecking Wrath	Once daily, add Strength to damage a second time; 25% chance your
 Xenophobic	−2 on Diplomacy and Sense Motive against other races or cultures	sw(Different race or culture) skill.diplomacy -2 untyped & skill.sense -2 untyped
 Zealous Striker	+1 damage vs divine casters of another deity while your destruction judgment is active	sw(Vs rival divine caster) damage +1 trait
 Zealous	−5 on attack, +2 damage on your first attack against a creature of a different religion	
+Favored Son/Daughter	+1 Knowledge (local), a class skill; pick a respected townsperson as an ally	skill.k_local +1 trait ; cs skill.k_local
+Outlander	Pick why you came: +2 initiative, or +1 Knowledge (arcana or religion) and 3 stronger spells	choose (Exile) init +2 trait / (Lore Seeker) skill.k_arcana +1 trait + cs skill.k_arcana / (Missionary) skill.k_religion +1 trait + cs skill.k_religion

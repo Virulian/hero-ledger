@@ -141,7 +141,7 @@ def monster(mon):
     if not blk: return None
     tx = text(re.sub(r'<br\s*/?>|<h3[^>]*>|</h3>', '\n', blk))
     o = {}
-    m = re.search(r'\b(Fine|Diminutive|Tiny|Small|Medium|Large)\s+(animal|vermin|magical beast|plant|ooze|construct)', tx)
+    m = re.search(r'\b(Fine|Diminutive|Tiny|Small|Medium|Large)\s+(animal|vermin|magical beast|plant|ooze|construct|outsider|fey|dragon)', tx)
     o['size'] = SIZES[m.group(1)] if m else 'T'
     o['ctype'] = m.group(2) if m else 'animal'
     m = re.search(r'hp\s+\d+\s*\((\d+)d\d+', tx); o['hd'] = int(m.group(1)) if m else 1
@@ -187,16 +187,29 @@ def monster(mon):
 
 familiars, miss = [], []
 t = read(os.path.join(src_dir, 'familiars.html'))
-for mon, name, ab, srcs in re.findall(r'<tr[^>]*>\s*<td><a href="MonsterDisplay.aspx\?ItemName=([^"]+)">(?:<img[^>]*>)?\s*([^<]+)</a></td><td>(.*?)</td><td>(.*?)</td>', t, re.S):
-    src = books(srcs)
+imp_at = t.find('<h1 class="title">Improved Familiars')
+# Two tables: familiars (creature, what the master gains, source), then improved familiars (creature, alignment,
+# arcane caster level, source), the ones the Improved Familiar feat opens up. The source is always the last cell.
+for row in re.finditer(r'<tr[^>]*>(.*?)</tr>', t, re.S):
+    cells = re.findall(r'<td>(.*?)</td>', row.group(1), re.S)
+    m = re.match(r'\s*<a href="MonsterDisplay.aspx\?ItemName=([^"]+)">(.*?)</a>', cells[0]) if len(cells) >= 3 else None
+    if not m: continue
+    src = books(cells[-1])
     if not src: continue
-    mon, name, ab = html.unescape(mon), text(name), text(ab)
+    improved = 0 < imp_at < row.start()
+    mon, name = html.unescape(m.group(1)), text(re.sub(r'<sup>.*?</sup>', '', m.group(2)))
     st = monster(mon)
     if not st or not st.get('ab'): miss.append(name); continue
-    fx = master_fx(ab) or master_fx_hp(ab)
     name = name.rstrip('*').strip()
-    e = {'n': name[:1].upper() + name[1:], 'src': src, 'mon': mon, 'bonus': ab, **st}
-    if fx: e['fx'] = fx
+    if improved:
+        align, cl = text(cells[1]), int(re.match(r'\d+', text(cells[2])).group(0))
+        ab = f"No special bonus for the master; needs the Improved Familiar feat and arcane caster level {cl}"
+        e = {'n': name[:1].upper() + name[1:], 'src': src, 'mon': mon, 'bonus': ab, 'improved': True, 'cl': cl, 'align': align or 'Any', **st}
+    else:
+        ab = text(cells[1])
+        fx = master_fx(ab) or master_fx_hp(ab)
+        e = {'n': name[:1].upper() + name[1:], 'src': src, 'mon': mon, 'bonus': ab, **st}
+        if fx: e['fx'] = fx
     familiars.append(e)
 print('animals', len(animals), 'familiars', len(familiars), 'missing stat blocks', miss)
 print('familiar bonuses not counted:', [f"{e['n']}: {e['bonus']}" for e in familiars if 'fx' not in e])
@@ -206,5 +219,6 @@ head = ("// Animal companions and familiars from the Pathfinder RPG books we use
         "// animals: n, src, type, size, spd (land ft), speed (text), nat (natural armor), atk [{n, count, dice, extra}], ab, sq, sa,\n"
         "//   cmd, feat, skillMods, adv { lv (4 or 7), size, nat, atk, ab (changes), sq, sa }.\n"
         "// familiars: n, src, mon (creature), bonus (what the master gains), fx [[target, value, type]] when counted, size, ctype,\n"
-        "//   hd, nat, spd, speed, atk [{n, count, dice, extra, sec}], ab, feats, skills (totals), racial, senses, sq.\n")
+        "//   hd, nat, spd, speed, atk [{n, count, dice, extra, sec}], ab, feats, skills (totals), racial, senses, sq;\n"
+        "//   improved familiars (Improved Familiar feat) also have improved: true, cl (arcane caster level needed), align.\n")
 open(out_path, 'w', encoding='utf-8').write(head + 'export default ' + json.dumps({'animals': animals, 'familiars': familiars}, ensure_ascii=False, indent=0).replace('\n', '') + ';\n')

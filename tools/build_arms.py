@@ -52,18 +52,23 @@ is_prop = lambda p: 'quality' in p['slot'] or p['price'].startswith('+')
 for (kind, title), p in pages.items():
     if not is_prop(p): continue
     key = ('w:' if kind == 'Weapons' else 'a:') + title
-    m = re.match(r'\+(\d+) bonus', p['price'])
-    e = {'n': title, 'k': 'wprop' if kind == 'Weapons' else 'aprop', 'b': int(m.group(1)) if m else 0,
-         'gp': 0 if m else num(p['price'].split('(')[0].split(';')[0]), 'cl': p['cl'], 'src': p['src'], 'u': p['u']}
-    low = title.lower()
-    if kind == 'Weapons' and low in DMG: e['dmg'] = DMG[low]
-    if kind == 'Weapons' and low == 'keen': e['keen'] = True
-    if kind == 'Armor' and low in FX: e['fx'] = [{'target': FX[low][0], 'type': 'competence', 'value': FX[low][1]}]
-    if sums.get(key):
-        e['s'] = sums[key][0]
-        if len(sums[key]) > 1 and sums[key][1]: e['on'] = sums[key][1]
-    e['key'] = key
-    props[(kind, low)] = e
+    # Graded abilities ("light (+1 bonus), moderate (+3 bonus), heavy (+5 bonus)"; spell resistance "13 (+2 bonus), 15 (+3 bonus)...")
+    # become one entry per grade: "Fortification (light)", "Spell Resistance (13)".
+    grades = re.findall(r'(?:^|,)\s*([\w -]+?) \(\+(\d+) bonus\)', p['price'])
+    for label, b in (grades if len(grades) > 1 else [(None, None)]):
+      name = f'{title} ({label[:1].upper() + label[1:]})' if label else title
+      m = re.match(r'\+(\d+) bonus', p['price'])
+      e = {'n': name, 'k': 'wprop' if kind == 'Weapons' else 'aprop', 'b': int(b) if b else int(m.group(1)) if m else 0,
+           'gp': 0 if (m or b) else num(p['price'].split('(')[0].split(';')[0]), 'cl': p['cl'], 'src': p['src'], 'u': p['u']}
+      low = name.lower()
+      if kind == 'Weapons' and low in DMG: e['dmg'] = DMG[low]
+      if kind == 'Weapons' and low == 'keen': e['keen'] = True
+      if kind == 'Armor' and low in FX: e['fx'] = [{'target': FX[low][0], 'type': 'competence', 'value': FX[low][1]}]
+      if sums.get(key):
+          e['s'] = sums[key][0]
+          if len(sums[key]) > 1 and sums[key][1]: e['on'] = sums[key][1]
+      e['key'] = key
+      props[(kind, low)] = e
     dump.append(f'{key} | {p["slot"]} | {p["desc"][:450]}')
 
 # ---------- Specific weapons, armor and shields ----------

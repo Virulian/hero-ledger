@@ -22,6 +22,9 @@ safe = lambda s: re.sub(r'[^\w+-]+', '_', s)[:120]
 for c in ['Light', 'Medium', 'Heavy', 'Shield', 'Extra']: get('EquipmentArmor.aspx?Category=' + c, 'armor_' + c + '.html')
 t = get('EquipmentMisc.aspx', 'misc_index.html')
 for c in sorted(set(re.findall(r'EquipmentMisc\.aspx\?Category=(\w+)', t))): get('EquipmentMisc.aspx?Category=' + c, 'misc_' + c + '.html')
+# Gear from Ultimate Wilderness that the site's gear lists leave out: their own pages (tools/build_items.py EXTRA_MISC).
+for n in ["Noble's excursion kit", "Shifter's kit", 'Snakebite kit', "Tanner's kit", 'Waist pouch']:
+    get('EquipmentMiscDisplay.aspx?ItemName=' + n, 'miscitem_' + safe(n) + '.html')
 links = []
 for f in sorted(os.listdir(books)):
     if not f.startswith('src_'): continue

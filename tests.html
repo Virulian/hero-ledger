@@ -849,7 +849,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
 // Character traits and drawbacks
 {
   const TR = (await import('./data/traits.js')).default, T = (n) => TR.find((e) => e.n === n);
-  eq('Trait list: 238 from our books, every one summarised', [TR.length, TR.filter((e) => !e.s).length], [238, 0]);
+  eq('Trait list: 240 from our books, every one summarised', [TR.length, TR.filter((e) => !e.s).length], [240, 0]);
   const c = R.normalize({ ...R.newCharacter('T'), race: 'Elf', deity: 'Desna' });
   const skill = (D, k) => D.skills.find((x) => x.key === k);
   let D0 = R.compute(c);
@@ -909,7 +909,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   adt.pick = 'Elf';
   eq('…but one of another race still is', R.traitFlags(ad)[et.id].length, 1);
   eq('Choices survive saving', R.normalize(JSON.parse(JSON.stringify(k))).traits.map((t) => t.pick), ['bluff', 'k_history', '+1 Fortitude', 'climb']);
-  eq('Every choice trait in the list has a valid choice', TR.filter((e) => e.ch).length, 32);
+  eq('Every choice trait in the list has a valid choice', TR.filter((e) => e.ch).length, 33);
   eq('Hand-made traits keep their name and notes', R.charTrait({ n: 'Homebrew', notes: '+1 to something' }).notes, '+1 to something');
 }
 
@@ -1151,6 +1151,22 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     [CH.filter((e) => !e.s || !e.src.length || !e.src.every((x) => books.includes(x.split(' ')[0]))).map((e) => e.n), handed.filter((k) => !kinds.has(k)), handed.filter((k) => !R.CHOICE_NAMES[k])], [[], [], []]);
   const arc = CH.find((e) => e.k === 'bloodline' && e.n === 'Arcane');
   eq('The Arcane bloodline lists its bonus feats and spells', [arc.feats.includes('Improved Initiative'), arc.spells['3']], [true, 'Identify']);
+}
+
+// Gaps the audit found (0.37): spells sharing a page, improved familiars, favored class options, gear and ammo
+{
+  const SP = (await import('./data/spells.js')).default, CO = (await import('./data/companions.js')).default, CL = (await import('./data/classes.js')).default;
+  const WE = (await import('./data/weapons.js')).default, TR = (await import('./data/traits.js')).default;
+  const has = (L, n) => L.some((e) => e.n === n);
+  eq('Spells printed on another spell’s page are in: Summon Monster 2–9, Cure Light Wounds, Mass, Beast Shape II',
+    [has(SP, 'Summon Monster 5'), has(SP, 'Summon Monster 9'), SP.length >= 1652, SP.every((e) => e.s)], [true, true, true, true]);
+  eq('Improved familiars are in the familiar list', CO.familiars.filter((e) => e.improved).length, 22);
+  const wz = CL.find((e) => e.k === 'wizard').fco;
+  eq('Favored class options include each race’s last one (wizard: elf, gnome, human…)', ['Elf', 'Gnome', 'Human', 'Dwarf'].every((r) => wz[r]?.length), true);
+  eq('Unarmed strike and firearm bullets are in the weapon list; Outlander and Favored Son/Daughter in the traits',
+    [has(WE, 'Unarmed Strike'), WE.some((e) => /^Firearm Bullet/.test(e.n)), has(TR, 'Outlander'), has(TR, 'Favored Son/Daughter')], [true, true, true, true]);
+  const tr = R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass('ranger'), level: 9, arch: [R.archFromEntry((await import('./data/archetypes.js')).default.find((a) => a.k === 'ranger|Trapper'))] }] });
+  eq('A Trapper learns ranger traps at 5th, 7th and 9th', R.choiceSlotList(tr).filter((x) => x.kinds[0] === 'ranger trap').map((x) => x.lv), [5, 7, 9]);
 }
 
 // What's new: newest first, each with a title and notes

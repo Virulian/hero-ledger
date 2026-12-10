@@ -47,5 +47,6 @@
   "Wizard|Arcane School": [{"k": ["school"], "lv": [1]}],
   "Wizard|Arcane Bond (Ex or Sp)": [{"k": ["arcane discovery"], "lv": [], "opt": 1, "note": "Taken in place of a feat or a wizard bonus feat"}],
   "Gunslinger|Deeds": [{"k": ["dare"], "lv": [], "opt": 1, "note": "Taken in place of a bonus feat at 4th, 8th, 12th…"}],
-  "Swashbuckler|Deeds": [{"k": ["dare"], "lv": [], "opt": 1, "note": "Taken in place of a bonus feat at 4th, 8th, 12th…"}]
+  "Swashbuckler|Deeds": [{"k": ["dare"], "lv": [], "opt": 1, "note": "Taken in place of a bonus feat at 4th, 8th, 12th…"}],
+  "ranger|Trapper|Trap": [{"k": ["ranger trap"], "lv": [5, 7, 9, 11, 13, 15, 17, 19]}]
 }

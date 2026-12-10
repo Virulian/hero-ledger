@@ -27,8 +27,13 @@ for name, b in re.findall(r'<h2 class="title"><a href="DruidCompanions.aspx\?Ite
 print('companions', n)
 t = get('WizardFamiliars.aspx', os.path.join(out, 'familiars.html'))
 n, seen = 0, set()
-for mon, name, ab, src in re.findall(r'<tr[^>]*>\s*<td><a href="MonsterDisplay.aspx\?ItemName=([^"]+)">(?:<img[^>]*>)?\s*([^<]+)</a></td><td>(.*?)</td><td>(.*?)</td>', t, re.S):
-    if not ours(src): continue
+# Rows of both tables: familiars (creature, master's bonus, source) and improved familiars (creature, alignment,
+# arcane caster level, source). The last cell is always the source.
+for row in re.findall(r'<tr[^>]*>(.*?)</tr>', t, re.S):
+    cells = re.findall(r'<td>(.*?)</td>', row, re.S)
+    m = re.match(r'\s*<a href="MonsterDisplay.aspx\?ItemName=([^"]+)">', cells[0]) if len(cells) >= 3 else None
+    if not m or not ours(cells[-1]): continue
+    mon = m.group(1)
     mon = html.unescape(mon)
     if mon in seen: continue
     seen.add(mon)

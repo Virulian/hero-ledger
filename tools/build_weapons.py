@@ -14,12 +14,27 @@ for prof in ['Simple', 'Martial', 'Exotic', 'Ammo', 'Firearm', 'Special', 'Mod']
         heads = [text(h).lower() for h in re.findall(r'<th[^>]*>(.*?)</th>', parts[i + 1], re.S)]
         for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', parts[i + 1], re.S):
             tds = re.findall(r'<td[^>]*>(.*?)</td>', tr, re.S)
-            if len(tds) < 9 or len(tds) != len(heads): continue
-            m = re.search(r'ItemName=([^"]+)"', tds[0])
-            if not m: continue
+            m = re.search(r'ItemName=([^"]+)"', tds[0]) if tds else None
+            if not m or len(tds) != len(heads): continue
             name = html.unescape(m.group(1))
             cells = dict(zip(heads, (text(x) for x in tds)))
+            if len(tds) < 9:
+                # Short tables (name, cost, weight): keep only firearm bullets, pellets and cartridges, stored like arrows.
+                # Siege ammunition, black powder and gunsmith gear stay out (gear is in items.js).
+                if cat == 'Firearm Ammunition / Gear' and re.search(r'bullet|pellet|cartridge', name, re.I):
+                    rows.setdefault(name, {'prof': 'ammo', 'cat': 'Ammunition', 'cells': cells})
+                continue
             rows.setdefault(name, {'prof': prof.lower(), 'cat': cat, 'cells': cells})
+# Weapons in a book's table but in none of the site's lists: read the numbers from the weapon's own page.
+EXTRA = {'Unarmed strike': ('simple', 'Light Weapons')}
+for name, (prof, cat) in EXTRA.items():
+    path = os.path.join(raw, 'w_' + re.sub(r'[^A-Za-z0-9]+', '_', name) + '.html')
+    if name in rows or not os.path.exists(path): continue
+    st = text(open(path, encoding='utf-8').read().split('<h3 class="framing">Statistics</h3>', 1)[-1].split('<h3', 1)[0])
+    f = lambda k: (re.search(k + r'\s+(.*?)(?:;|\s(?:Weight|Damage|Critical|Range|Type|Special|Category)\b|$)', st) or [None, ''])[1].strip()
+    dmg = re.search(r'(\S+) \(small\), (\S+) \(medium\)', st)
+    rows[name] = {'prof': prof, 'cat': cat, 'cells': {'cost': f('Cost'), 'dmg (s)': dmg.group(1) if dmg else '', 'dmg (m)': dmg.group(2) if dmg else '',
+                  'critical': f('Critical'), 'range': f('Range'), 'weight': f('Weight'), 'type': f('Type'), 'special': f('Special')}}
 out = []
 skipped = 0
 for name, r in sorted(rows.items(), key=lambda x: x[0].lower()):

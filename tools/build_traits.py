@@ -86,8 +86,9 @@ for f in sorted(os.listdir(src_dir)):
     if not m or m.group(1) not in CATS: continue
     cat = CATS[m.group(1)]
     t = open(os.path.join(src_dir, f), encoding='utf-8', errors='replace').read()
-    for b in re.split(r'<span id="MainContent_DataListTypes_LabelType_\d+">', t)[1:]:
-        b = re.split(r'</span>|</td>|</table>|<div class="footer"', b)[0]
+    # Each block on the page is one group (a heading such as "Any") and can hold several traits: read each <h2>.
+    groups = [re.split(r'</span>|</td>|</table>|<div class="footer"', g)[0] for g in re.split(r'<span id="MainContent_DataListTypes_LabelType_\d+">', t)[1:]]
+    for b in [x for g in groups for x in re.split(r'(?=<h2 class="title">)', g)]:
         nm = re.search(r'<h2 class="title">(.*?)\[<a href="TraitDisplay\.aspx\?ItemName=([^"]+)"', b)
         if not nm: continue
         name = fix(text(nm.group(1)))

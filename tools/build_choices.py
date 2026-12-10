@@ -665,6 +665,19 @@ for key in sorted(ENT, key=lambda x: (x[0], x[1].lower(), x[1])):
     if 'parent' in o: o['parent'] = sorted(o['parent'])
     o['s'] = e['s']
     out.append(o)
+# Spell names as data/spells.js writes them: Summon Monster V → Summon Monster 5, Heroism, Greater ↔ Greater Heroism.
+ROMAN = {'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5, 'VI': 6, 'VII': 7, 'VIII': 8, 'IX': 9}
+def spell_name(n):
+    if n.lower() in SPELLS: return SPELLS[n.lower()]
+    m = re.match(r'^(.*) (I|II|III|IV|V|VI|VII|VIII|IX)$', n)
+    tries = [f'{m.group(1)} {ROMAN[m.group(2)]}'] if m else []
+    m = re.match(r'^(.*), (Greater|Lesser|Mass|Communal)$', n)
+    if m: tries.append(f'{m.group(2)} {m.group(1)}')
+    m = re.match(r'^(Greater|Lesser|Mass|Communal) (.*)$', n)
+    if m: tries.append(f'{m.group(2)}, {m.group(1)}')
+    return next((SPELLS[t.lower()] for t in tries if t.lower() in SPELLS), n)
+for o in out:
+    if o.get('spells'): o['spells'] = {k: spell_name(v) for k, v in o['spells'].items()}
 with open(outp, 'w', encoding='utf-8', newline='\n') as f:
     f.write('// Class choices from the Pathfinder RPG Core Rulebook, Advanced Player\'s Guide, Advanced Class Guide, Advanced Race Guide and the Ultimate books:\n')
     f.write('// rage powers, talents, hexes, discoveries, bloodlines, domains, mysteries, orders, spirits, schools and the rest.\n')
