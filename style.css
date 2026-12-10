@@ -402,9 +402,16 @@ textarea { min-height: 90px; resize: vertical; }
 .qr-full p { margin: 0; color: #555; font-size: 14px; }
 
 /* Worn slots (paper doll) */
-.doll { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; }
+.doll { display: grid; grid-template-columns: 1fr 104px 1fr; gap: 6px; margin: 0 -4px; }
+.fig-col { display: flex; align-items: center; justify-content: center; }
+.figure { width: 100%; max-height: 100%; }
+.figure .part { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.figure .zone { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; cursor: pointer; }
+.figure .zone.held { fill: none; stroke-dasharray: 3 2.5; }
+.figure .zone.on { fill: var(--blue); fill-opacity: .35; stroke: var(--blue); stroke-width: 1.8; stroke-dasharray: none; }
+.figure .zone.held.on { fill-opacity: 1; }
+.figure .zone.clash { stroke: var(--orange); stroke-width: 2.2; stroke-dasharray: none; }
 .doll .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.hands { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .slot { display: flex; flex-direction: column; gap: 2px; min-height: 50px; padding: 6px 8px; text-align: left;
   border: 1.5px dashed var(--line); border-radius: 10px; background: transparent; color: var(--muted);
   font: inherit; font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; cursor: pointer; }

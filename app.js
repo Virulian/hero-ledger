@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.26.0';
+const APP_VERSION = '0.27.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -474,7 +474,39 @@ function gearEditor(g) {
 }
 
 // ---------- Worn slots (paper doll) ----------
-const DOLL = [['head', 'headband', 'eyes', 'neck', 'shoulders'], ['armor', 'body', 'chest', 'belt'], ['wrists', 'hands', 'ring1', 'ring2', 'feet']];
+// The paper doll: slots down each side of a figure, roughly at the height they're worn. The figure faces you,
+// so its right hand is on your left.
+const DOLL = [['head', 'headband', 'eyes', 'neck', 'shoulders', 'body', 'belt', 'right'], ['armor', 'chest', 'wrists', 'hands', 'ring1', 'ring2', 'left', 'feet']];
+// The figure (100×250): plain parts, and zones that light up when their slot holds something. Drawn back to front.
+const circ = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+const FIGURE = [
+  ['shoulders', 'M28 54Q50 44 72 54L82 168Q50 176 18 168Z'],
+  ['', 'M35 124H49L47 232H37ZM51 124H65L63 232H53Z'],
+  ['body', 'M33 124H67L72 180H28Z'],
+  ['', 'M31 53Q22 55 20 62L16 122H25L29 74ZM69 53Q78 55 80 62L84 122H75L71 74Z'],
+  ['armor', 'M31 52Q50 46 69 52L67 118H33Z'],
+  ['chest', 'M38 57H62L60 92H40Z'],
+  ['belt', 'M33 115H67V124H33Z'],
+  ['wrists', 'M15.5 115H25.5V124H15.5ZM74.5 115H84.5V124H74.5Z'],
+  ['hands', circ(20.5, 132, 6.5) + circ(79.5, 132, 6.5)],
+  ['ring1', circ(24.5, 136.5, 2.4)],
+  ['ring2', circ(75.5, 136.5, 2.4)],
+  ['neck', 'M45 39H55V51H45Z'],
+  ['head', circ(50, 26, 15)],
+  ['headband', 'M35 17Q50 11 65 17V22Q50 16 35 22Z'],
+  ['eyes', circ(44, 29, 3.8) + circ(56, 29, 3.8)],
+  ['right', 'M6 100H11.5V170H6Z'],
+  ['left', 'M88.5 100H94V170H88.5Z'],
+  ['feet', 'M31 230H48V242H31Q28 242 28 238Q28 230 31 230ZM52 230H69Q72 230 72 238Q72 242 69 242H52Z'],
+];
+function dollFigure(cont, clashes, misfits) {
+  const worn = R.SLOTS.filter(([k]) => cont[k].length).map(([k]) => `${R.SLOT_NAMES[k]}: ${cont[k].map(({ thing }) => thingName(thing)).join(' + ')}`);
+  return `<svg class="figure" viewBox="0 0 100 250" role="img" aria-label="${esc(worn.length ? 'Wearing ' + worn.join('; ') : 'Nothing worn')}">
+    ${FIGURE.map(([k, d]) => (k
+    ? `<path class="zone ${k === 'right' || k === 'left' ? 'held' : ''} ${cont[k].length ? 'on' : ''} ${clashes.includes(k) || misfits.includes(k) ? 'clash' : ''}" data-act="slot-open" data-slot="${k}" d="${d}"/>`
+    : `<path class="part" d="${d}"/>`)).join('')}
+  </svg>`;
+}
 const thingName = (t) => t.name || 'Unnamed';
 const weaponMeta = (w) => `${w.kind === 'ranged' ? 'Ranged' : 'Melee'} weapon${R.num(w.dmgMult) === 1.5 ? ' · two-handed' : ''}${w.dice ? ' · ' + w.dice : ''}`;
 function dollSlot(k, cont, clashes, misfits) {
@@ -483,7 +515,7 @@ function dollSlot(k, cont, clashes, misfits) {
   const fx = list.filter(({ kind }) => kind === 'gear').map(({ thing }) => R.describeEffects(thing.effects || [])).filter(Boolean).join('; ');
   const arm = k === 'armor' && list[0]?.kind === 'gear' && isArmor(list[0].thing) ? `<small>${esc(armorText(list[0].thing))}</small>`
     : fx ? `<small>${esc(fx)}</small>` : '';
-  return `<button class="slot ${list.length ? 'on' : ''} ${clash || odd ? 'clash' : ''} ${k === 'armor' ? 'big' : ''}" data-act="slot-open" data-slot="${k}">
+  return `<button class="slot ${list.length ? 'on' : ''} ${clash || odd ? 'clash' : ''}" data-act="slot-open" data-slot="${k}">
     <small>${icon(slotIcon(k))}${R.SLOT_NAMES[k]}${both ? ' · both hands' : ''}</small>
     <span>${list.length ? list.map(({ thing }) => esc(thingName(thing))).join(' + ') : 'Empty'}</span>${arm}
     ${clash ? `<em>▲ ${list.length} in one slot</em>` : ''}${odd ? '<em>▲ not usually worn here</em>' : ''}</button>`;
@@ -495,8 +527,9 @@ function wornCard() {
   return `
   <section class="card">
     <div class="card-head"><h2>Worn</h2><span class="muted small-note">${filled} of ${R.SLOTS.length} slots</span></div>
-    <div class="doll">${DOLL.map((col) => `<div class="col">${col.map((k) => dollSlot(k, cont, clashes, misfits)).join('')}</div>`).join('')}</div>
-    <div class="hands">${dollSlot('right', cont, clashes, misfits)}${dollSlot('left', cont, clashes, misfits)}</div>
+    <div class="doll"><div class="col">${DOLL[0].map((k) => dollSlot(k, cont, clashes, misfits)).join('')}</div>
+      <div class="fig-col">${dollFigure(cont, clashes, misfits)}</div>
+      <div class="col">${DOLL[1].map((k) => dollSlot(k, cont, clashes, misfits)).join('')}</div></div>
     ${clashes.length || misfits.length ? '<p class="hint warn-text">▲ marks something outside the usual rules: two items in one slot, or an item not normally worn there. Fine if your GM allows it.</p>' : ''}
     ${editing ? gearEditor(editing) : ''}
     <p class="calc">AC <b>${D.ac.total}</b> · max Dex <b>${D.maxDex == null ? 'none' : signed(D.maxDex)}</b> · check penalty <b>${D.acp ? '−' + D.acp : '0'}</b> · speed <b>${D.speed.total} ft</b> (run ×${D.run})${G.asf ? ` · spell failure <b>${G.asf}%</b>` : ''}</p>

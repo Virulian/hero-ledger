@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.26)
+## What it does (v0.27)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -121,6 +121,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Icons (0.26): small line icons in the tab bar's style on the ability scores, HP, AC, saves, CMD, initiative, BAB,
   CMB, speed and attacks, on gear rows (by kind, name or slot), the Worn card's slots, weapon cards and daily counters.
   Each has its own shape; blue marks defence and orange offence, as a hint only. Our own drawings, in `icons.js`.
+- Paper doll (0.27): the Worn card puts a figure between two columns of slots, each about the height it's worn.
+  Filled slots light up blue on the figure (orange when outside the usual rules); tapping the figure opens that slot.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   menu → What's new lists every version. New installs start with it seen.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
@@ -200,8 +202,8 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
     lists, counted like built-in entries, kept in Backup and shareable as a file~~ (0.23)
 17. ~~Book choices: turn books on or off, per character, removing their entries from every list~~ (0.25); a finer
     choice per book (its classes, items, races and so on) if a table needs it; then add more books one at a time
-18. ~~Icons, first set~~ (0.26); next: a paper-doll figure for the Worn card, icons for spell schools, conditions and
-    skills, and on the Actions tab
+18. ~~Icons, first set~~ (0.26) and ~~a paper-doll figure for the Worn card~~ (0.27); next: icons for spell schools,
+    conditions and skills, and on the Actions tab
 
 Left out for now: the unchained and occult classes (books outside the ten); added once the class framework settles.
 

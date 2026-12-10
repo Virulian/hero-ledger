@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.27.0', date: '2026-12-10', title: 'Paper doll', notes: [
+    'The Worn card on the Gear tab now has a figure in the middle, with the slots down each side at about the height they’re worn.',
+    'Whatever is worn lights up on the figure in blue: helmet, headband, cloak, armour, belt, rings, boots, and what each hand holds. Something worn outside the usual rules shows in orange.',
+    'Tap a part of the figure to open that slot, the same as tapping the slot itself.',
+  ] },
   { v: '0.26.0', date: '2026-12-10', title: 'Icons', notes: [
     'Small icons make the sheet quicker to scan: a fist for Strength, a feather for Dexterity, a shield for AC, a tower for Fortitude and so on.',
     'Blue icons are defence (AC, saves, HP) and orange ones are offence (attack bonus, weapons, initiative). Each icon also has its own shape, so colour is only a hint.',
