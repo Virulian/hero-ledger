@@ -2,7 +2,7 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.15.0';
+const APP_VERSION = '0.15.1';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -1466,7 +1466,7 @@ view.addEventListener('click', (e) => {
       x.props.splice(Number(b.dataset.i), 1); break;
     }
     case 'race-pick': openPicker('races', 'race'); return;
-    case 'alt-pick': openPicker('racealt', 'alt'); return;
+    case 'alt-pick': openPicker('racealt', 'alt', '', b.dataset.trait ? { trait: b.dataset.trait, name: b.dataset.name } : null); return;
     case 'alt-out': {
       const before = JSON.parse(JSON.stringify(c)), t = c.raceInfo.traits.find((x) => R.traitKey(x.n) === b.dataset.id);
       R.swapTrait(c, t, false); touched(); render(); toast(`${t.n} swapped back out.`, 'Undo', () => restoreChar(before)); return;
@@ -1909,6 +1909,16 @@ function traitTags(t) {
     t.prof?.length ? '✓ proficiency' : '', t.ranks ? `+${t.ranks} skill rank per level` : '', t.feat ? `+${t.feat} feat` : ''].filter(Boolean);
 }
 const tagsHtml = (t) => traitTags(t).map((x) => `<span class="tag">${esc(x)}</span>`).join(' ');
+// Does an alternate trait replace this trait? 'ability' and 'languages' stand for the traits the card shows on its own lines.
+const replacesTrait = (a, key) => (a.rep || []).some((x) => R.traitKey(x) === key || (key === 'ability' && /ability score/i.test(x)));
+let racesLoading = false;
+function raceAlts(r) {
+  if (DB.races) return DB.races.find((e) => e.n === r.n)?.alt || [];
+  if (!racesLoading) { racesLoading = true; loadDb('races').then(() => { racesLoading = false; render(); }); }
+  return [];
+}
+const swapBtn = (alts, key, name) => (alts.some((a) => replacesTrait(a, key))
+  ? `<button class="btn small" data-act="alt-pick" data-trait="${esc(key)}" data-name="${esc(name)}" aria-label="Swap ${esc(name)} for an alternate trait">Swap</button>` : '');
 function raceBlock(c) {
   const r = c.raceInfo;
   if (!r) return `<div class="grid g2 gap-top">${textIn('race', 'Race', 'e.g. Half-elf')}
@@ -1916,11 +1926,16 @@ function raceBlock(c) {
   const dual = r.ab === 'any' && r.traits.some((t) => !t.off && R.traitKey(t.n) === 'dual talent');
   const anyGone = r.ab === 'any' && !dual && r.traits.some((t) => t.alt && !t.off && t.rep.some((x) => /one ability score/i.test(x)));
   const pickList = [['', 'Choose…'], ...AB_LIST];
+  const alts = raceAlts(r), gone = (key) => r.traits.some((x) => x.alt && !x.off && replacesTrait(x, key));
   const traits = r.traits.map((t) => `<div class="trait-line ${t.off ? 'off' : ''}">
       <div class="grow"><b>${t.off ? `<s>${esc(t.n)}</s>` : esc(t.n)}</b>${t.alt ? ' <span class="muted">(alternate)</span>' : ''}
         <div class="muted">${t.off ? `Swapped out for ${esc(r.traits.filter((x) => x.alt && x.rep.some((y) => R.traitKey(y) === R.traitKey(t.n))).map((x) => x.n).join(', '))}` : esc(t.s || '')}</div>
         ${t.off ? '' : `<div>${tagsHtml(t)}</div>`}</div>
-      ${t.alt ? `<button class="x" data-act="alt-out" data-id="${esc(R.traitKey(t.n))}" aria-label="Swap ${esc(t.n)} back out">×</button>` : ''}</div>`).join('');
+      ${t.alt ? `<button class="x" data-act="alt-out" data-id="${esc(R.traitKey(t.n))}" aria-label="Swap ${esc(t.n)} back out">×</button>`
+        : t.off ? '' : swapBtn(alts, R.traitKey(t.n), t.n)}</div>`).join('');
+  const abLine = r.ab === 'any' ? '+2 to one ability' : abText(r.ab);
+  const lineSwap = (key, label, text) => (alts.some((a) => replacesTrait(a, key)) && !gone(key) ? `<div class="trait-line"><div class="grow"><b>${esc(label)}</b>
+      <div class="muted">${esc(text)}</div></div>${swapBtn(alts, key, label)}</div>` : '');
   return `<div class="sub-card race-card gap-top">
     <div class="head" style="align-items:center"><div class="grow"><b>${esc(r.n)}</b>
       <div class="muted">${esc([r.ab === 'any' ? '' : abText(r.ab), SIZE_NAME(r.size), `${r.speed} ft${r.steady ? ', armor and load never slow it' : ''}`].filter(Boolean).join(' · '))}</div></div>
@@ -1929,9 +1944,9 @@ function raceBlock(c) {
     ${r.ab === 'any' && !anyGone ? `<div class="grid g2 gap-top">${selectIn('raceInfo.pick', dual ? '+2 to (first)' : '+2 to one ability', { list: pickList })}
       ${dual ? selectIn('raceInfo.pick2', '+2 to (second)', { list: pickList }) : '<div></div>'}</div>
       <p class="hint" style="margin:4px 0 0">If the scores you typed already include this +2, lower that score by 2.</p>` : ''}
-    ${r.lang ? `<p class="muted" style="margin:8px 0 0">Languages: ${esc(r.lang)}${r.langMore ? `. With high Intelligence: ${esc(r.langMore)}` : ''}</p>` : ''}
-    <div class="trait-list gap-top">${traits}</div>
-    <div class="btn-row gap-top"><button class="btn small" data-act="alt-pick">Swap in an alternate trait</button>
+    ${r.lang && !lineSwap('languages', 'Languages', r.lang) ? `<p class="muted" style="margin:8px 0 0">Languages: ${esc(r.lang)}${r.langMore ? `. With high Intelligence: ${esc(r.langMore)}` : ''}</p>` : ''}
+    <div class="trait-list gap-top">${lineSwap('ability', 'Ability scores', abLine)}${traits}${lineSwap('languages', 'Languages', `${r.lang}${r.langMore ? `. With high Intelligence: ${r.langMore}` : ''}`)}</div>
+    <div class="btn-row gap-top"><button class="btn small" data-act="alt-pick">All alternate traits</button>
       ${r.u ? `<a class="btn small" href="https://aonprd.com/${encodeURI(r.u)}" target="_blank" rel="noopener">Full rules ↗</a>` : ''}</div>
   </div>`;
 }
@@ -2215,7 +2230,8 @@ function pickMatches() {
     : st.list === 'arms' ? `${e.n} ${e.s || ''} ${e.dmg || ''}` : st.list === 'races' ? `${e.n} ${e.traits.map((t) => `${t.n} ${t.s || ''}`).join(' ')}`
     : st.list === 'racealt' ? `${e.n} ${e.s || ''} ${e.rep.join(' ')}` : st.list === 'spells' ? `${e.n} ${e.s || ''} ${e.sch || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''} ${e.base || ''} ${e.s || ''}`).toLowerCase();
   const inSlot = (e) => (!st.slot || itemTag(e) === R.slotTag(st.slot)) && (st.list !== 'arms' || propFits(e, st.target))
-    && (st.list !== 'spells' || !st.cls || e.lv[st.cls] !== undefined);
+    && (st.list !== 'spells' || !st.cls || e.lv[st.cls] !== undefined)
+    && (st.list !== 'racealt' || !st.target?.trait || replacesTrait(e, st.target.trait));
   const hits = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && words.every((w) => text(e).includes(w)));
   if (!words.length) return hits;
   // Names that match come first: the exact name, then names starting with the search, then names containing every word.
@@ -2254,10 +2270,11 @@ function pickDrawer() {
   if (st.loading) return '<div class="grab"></div><h3>Loading the list…</h3>';
   const L = { feats: ['Feats', 'Search names, what they do, prerequisites'], items: ['Gear and magic items', 'Search names, what they do, slots'],
     weapons: ['Weapons', 'Search names, specials, groups'], races: ['Races', 'Search names and racial traits'],
-    racealt: [`Alternate traits for ${esc(char().raceInfo?.n || 'your race')}`, 'Search names, what they do, what they replace'], spells: [`Spells for ${esc(targetCaster(st.target)?.name || 'your list')}`, 'Search names, what they do, schools'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'] }[st.list];
+    racealt: [st.target?.trait ? `Swap ${esc(st.target.name)} for…` : `Alternate traits for ${esc(char().raceInfo?.n || 'your race')}`, 'Search names, what they do, what they replace'], spells: [`Spells for ${esc(targetCaster(st.target)?.name || 'your list')}`, 'Search names, what they do, schools'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'] }[st.list];
   return `<div class="grab"></div><h3>${L[0]}</h3>
     <input id="pick-q" type="search" placeholder="${L[1]}" value="${esc(st.q)}" autocomplete="off" aria-label="Search ${L[0].toLowerCase()}">
     ${st.slot ? `<div class="toolbar gap-top"><button class="chip" data-pick-slot aria-pressed="true">✓ ${esc(R.SLOT_NAMES[st.slot])} slot only ×</button></div>` : ''}
+    ${st.list === 'racealt' && st.target?.trait ? `<div class="toolbar gap-top"><button class="chip" data-pick-trait aria-pressed="true">✓ Replaces ${esc(st.target.name)} only ×</button></div>` : ''}
     ${st.list === 'spells' && st.cls ? `<div class="toolbar gap-top"><button class="chip" data-pick-cls aria-pressed="true">✓ ${esc(cap(st.cls))} spells only ×</button></div>` : ''}
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
@@ -2274,6 +2291,7 @@ function pickClick(e) {
     st.filters = others.includes(k) ? others.filter((x) => x !== k) : [...others, k]; st.open = null; renderDrawer(); return true;
   }
   if (e.target.closest('[data-pick-slot]')) { st.slot = ''; st.open = null; renderDrawer(); return true; }
+  if (e.target.closest('[data-pick-trait]')) { st.target = null; st.open = null; renderDrawer(); return true; }
   if (e.target.closest('[data-pick-cls]')) { st.cls = ''; st.open = null; renderDrawer(); return true; }
   const o = e.target.closest('[data-pick-open]');
   if (o) { const i = Number(o.dataset.pickOpen); st.open = st.open === i ? null : i; $('#pick-list').innerHTML = pickList(); return true; }

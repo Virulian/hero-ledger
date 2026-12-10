@@ -73,7 +73,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   one sets size and speed and adds its ability adjustments (asking first whether the scores you typed already have
   them). Racial traits show a summary in our own words; always-on bonuses are counted, situational ones (+4 AC against
   giants) become switches on the Effects tab, once-a-day powers become counters on the Daily tab, and weapon
-  familiarity, a bonus feat and extra skill ranks are counted too. Swap in alternate racial traits from those books,
+  familiarity, a bonus feat and extra skill ranks are counted too. Tap Swap next to a trait to see only the
+  alternate racial traits that replace it, from those books,
   the Advanced Player's Guide and the Ultimate books.
 - Share a character as a link or QR code (menu → Share). The whole character is packed into the part of
   the link after `#`, which browsers never send to the server; opening the link offers to add it.
