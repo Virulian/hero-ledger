@@ -1024,6 +1024,8 @@ function featMods(c, level) {
   for (const f of c.feats || []) {
     const r = featRule(f.name);
     if (r?.fx) for (const e of r.fx({ level, ranks })) out.push({ target: e.target, type: e.type, value: e.value, label: f.name });
+    // A homebrew feat carries its own bonuses ({ target, type, value }).
+    for (const e of Array.isArray(f.fx) ? f.fx : []) if (e && typeof e.target === 'string' && num(e.value)) out.push({ target: e.target, type: e.type || 'untyped', value: num(e.value), label: f.name });
     if (featKey(f.name) === 'skill focus' && f.choice) {
       const s = skillByChoice(c, f.choice);
       if (s) out.push({ target: 'skill#' + s.id, type: 'untyped', value: num(s.ranks) >= 10 ? 6 : 3, label: 'Skill Focus' });

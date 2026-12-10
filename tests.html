@@ -964,6 +964,61 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('A character without companions has an empty list', fresh.pets, []);
 }
 
+// Homebrew: the player's own list entries, cleaned, merged and used like book entries
+{
+  const HB = await import('./homebrew.js');
+  eq('Nothing without a name; unknown lists refused', [HB.cleanEntry('feats', { n: '  ' }), HB.cleanEntry('races', { n: 'X' })], [null, null]);
+  const feat = HB.cleanEntry('feats', { n: 'Stone Skin Training', t: ['Combat', 'Bogus'], s: 'Hard to hurt', pre: 'Con 13',
+    fx: [{ target: 'ac', type: 'natural', value: '1' }, { target: 'nonsense', type: 'luck', value: 2 }, { target: 'save.fort', type: 'weird', value: 2 }, { target: 'init', value: 0 }] });
+  eq('A feat keeps known types and good bonus lines (bad targets, zero amounts dropped; odd types untyped)', [feat.t, feat.fx, feat.src, !!feat.hb],
+    [['Combat'], [{ target: 'ac', type: 'natural', value: 1 }, { target: 'save.fort', type: 'untyped', value: 2 }], ['Homebrew'], true]);
+  eq('Traits keep bonuses as [target, value, type]', HB.cleanEntry('traits', { n: 'Keen Eye', c: 'social', fx: [{ target: 'skill.perception', type: 'trait', value: 1 }] }).fx, [['skill.perception', 1, 'trait']]);
+  eq('Attacks from text', HB.parseAttacks('bite 1d6, 2 claws 1d4, 2 hooves 1d6 secondary'),
+    [{ n: 'bite', count: 1, dice: '1d6', extra: '' }, { n: 'claw', count: 2, dice: '1d4', extra: '' }, { n: 'hoof', count: 2, dice: '1d6', extra: '', sec: true }]);
+  eq('…and back', HB.attacksText(HB.parseAttacks('bite 1d6, 2 claws 1d4, 2 hooves 1d6 secondary')), 'bite 1d6, 2 claws 1d4, 2 hooves 1d6 secondary');
+  eq('Spell levels from text', HB.parseLevels('Wizard 2, cleric 3; Red Mantis Assassin 1, junk'), { wizard: 2, cleric: 3, redmantisassassin: 1 });
+  eq('Ability changes from text', [HB.parseAbText('Str +2, Con −2, dex 4'), HB.abChangeText({ str: 2, con: -2 })], [{ str: 2, con: -2, dex: 4 }, 'Str +2, Con −2']);
+  const armor = HB.cleanEntry('items', { n: 'Bonecraft Mail', k: 'armor', cat: 'medium', ac: '5', maxDex: '3', acp: '-4', asf: '25', wt: '25', slot: 'head' });
+  eq('Armor keeps its numbers (no slot; check penalty as a positive number)', [armor.cat, armor.ac, armor.maxDex, armor.acp, armor.asf, armor.slot], ['medium', 5, 3, 4, 25, undefined]);
+  const g = R.gearFromEntry(armor);
+  eq('…and becomes armor on a sheet', [g.kind, g.ac, g.maxDex, g.acp, g.fits], ['armor', 5, 3, 4, ['armor']]);
+  const ring = HB.cleanEntry('items', { n: 'Ring of Quiet Steps', k: 'ring', fx: [{ target: 'skill.stealth', type: 'competence', value: 3 }] });
+  const c = R.newCharacter('Tester'); const g2 = R.gearFromEntry(ring); c.gear.push(g2); R.equip(c, g2, 'ring1');
+  eq('A homebrew ring counts while worn', R.compute(c).skills.find((x) => x.key === 'stealth').total, 3);
+  const D0 = R.compute(c);
+  R.addFeat(c, { name: feat.n, s: feat.s, fx: feat.fx.map((x) => ({ ...x })) });
+  const D1 = R.compute(c), back = R.normalize(JSON.parse(JSON.stringify(c)));
+  eq('A homebrew feat counts its bonuses, and keeps them through saving', [D1.ac.total - D0.ac.total, D1.saves.fort.total - D0.saves.fort.total, R.compute(back).saves.fort.total - D0.saves.fort.total], [1, 2, 2]);
+  const t = R.addTrait(c, HB.cleanEntry('traits', { n: 'Keen Eye', c: 'social', fx: [{ target: 'skill.perception', type: 'trait', value: 1 }] }));
+  eq('A homebrew trait counts', R.compute(c).skills.find((x) => x.key === 'perception').total, 1);
+  const w = R.attackFromEntry(HB.cleanEntry('weapons', { n: 'Hooked blade', p: 'martial', c: 'one', dM: '1d8', crit: '19-20/×2', type: 'S', sp: 'trip' }), 'M', c);
+  eq('A homebrew weapon', [w.name, w.dice, w.crit], ['Hooked blade', '1d8', '19-20/×2']);
+  const sp = R.spellFromEntry(HB.cleanEntry('spells', { n: 'Ember Lance', lv: 'wizard 2, magus 2', sch: 'Evocation', sv: 'Reflex half' }), 'wizard');
+  eq('A homebrew spell', [sp.name, sp.level, sp.d.sch, sp.d.sv], ['Ember Lance', 2, 'evocation', 'Reflex half']);
+  // A companion from homebrew: a druid 7's boar, Large at 7th.
+  const boar = HB.cleanEntry('animals', { n: 'Ridgeback Boar', size: 'S', spd: '40', speed2: '', nat: '6', atk: 'gore 1d6', ab: { str: 13, dex: 12, con: 15, int: 2, wis: 13, cha: 4 },
+    sq: 'ferocity', advLv: '7', advSize: 'M', advNat: '2', advAb: 'Str +4, Dex −2, Con +2', advAtk: 'gore 1d8' });
+  eq('A homebrew companion has what the companion rules read', [boar.speed, boar.atk, boar.adv], ['40 ft', [{ n: 'gore', count: 1, dice: '1d6', extra: '' }],
+    { lv: 7, size: 'M', nat: 2, ab: { str: 4, dex: -2, con: 2 }, atk: [{ n: 'gore', count: 1, dice: '1d8', extra: '' }] }]);
+  const m = R.newCharacter('Druid'); m.classes = [R.newClass('druid')]; m.classes[0].level = 7; R.syncClasses(m);
+  const pet = R.addPet(m, 'animal', boar), PD = R.petCompute(m, pet);
+  eq('…and works out: Medium at 7th, 6 HD, gore 1d8 + 1½ Str', [PD.size.key, PD.level, PD.attacks.map((x) => `${x.name} ${x.damageText}`), PD.abilities.str.score], ['M', 6, ['Gore 1d8 +6'], 19]);
+  const fam = HB.cleanEntry('familiars', { n: 'Glass Moth', bonus: '+2 on Will saves', fx: [{ target: 'save.will', type: 'untyped', value: 2 }], atk: '', ab: { str: 1, dex: 15, con: 8, int: 2, wis: 12, cha: 7 } });
+  const wz = R.newCharacter('Wizard'); wz.classes = [R.newClass('wizard')]; wz.classes[0].level = 3; R.syncClasses(wz);
+  const w0 = R.compute(wz).saves.will.total; R.addPet(wz, 'familiar', fam);
+  eq('A homebrew familiar gives its master its gift', R.compute(wz).saves.will.total - w0, 2);
+  const form = HB.formOf('animals', boar), again = HB.cleanEntry('animals', form);
+  eq('The editor round-trips an entry unchanged', JSON.stringify(again), JSON.stringify(boar));
+  eq('…and a spell', JSON.stringify(HB.cleanEntry('spells', HB.formOf('spells', HB.cleanEntry('spells', { n: 'X', lv: 'cleric 1' })))).includes('"lv":{"cleric":1}'), true);
+  const cur = { feats: [feat], items: [] };
+  const r = HB.merge(cur, { feats: [{ ...feat, hb: 'other', s: 'Updated' }, { n: 'Second Wind' }], items: [{ n: 'Lucky Coin', k: 'gear' }], bogus: [{ n: 'x' }] });
+  eq('Merging a file: same name replaced (its id kept), new ones added, unknown lists ignored', [r.added, r.replaced, r.hb.feats.map((x) => x.n), r.hb.feats[0].s, r.hb.feats[0].hb === feat.hb, r.hb.items.length],
+    [2, 1, ['Stone Skin Training', 'Second Wind'], 'Updated', true, 1]);
+  eq('Summary', HB.summary(r.hb), '2 feats, 1 item');
+  eq('A file of homebrew', [HB.fileData(r.hb).kind, HB.countOf(HB.cleanAll(HB.fileData(r.hb).homebrew))], ['homebrew', 3]);
+  eq('A saved store without homebrew', HB.cleanAll(undefined), HB.emptyHomebrew());
+}
+
 // Problem reports: the error log kept on the phone, and the report text
 {
   const Rp = await import('./report.js');

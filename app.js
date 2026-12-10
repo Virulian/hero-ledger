@@ -3,8 +3,9 @@ import * as R from './rules.js';
 import * as Share from './share.js';
 import * as Samples from './samples.js';
 import * as Report from './report.js';
+import * as HB from './homebrew.js';
 
-const APP_VERSION = '0.22.0';
+const APP_VERSION = '0.23.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -24,12 +25,13 @@ function loadStore() {
     if (s && Array.isArray(s.characters) && s.characters.length) {
       s.characters = s.characters.map(R.normalize);
       s.settings = { ...DEFAULT_SETTINGS(), ...(s.settings || {}) };
+      s.homebrew = HB.cleanAll(s.homebrew);
       if (!s.characters.some((c) => c.id === s.activeId)) s.activeId = s.characters[0].id;
       return s;
     }
   } catch (e) { console.warn('Load failed', e); }
   const c = R.newCharacter('New hero');
-  return { schema: 1, activeId: c.id, characters: [c], settings: { ...DEFAULT_SETTINGS(), open: { identity: true, classes: true, abilities: true } } };
+  return { schema: 1, activeId: c.id, characters: [c], homebrew: HB.emptyHomebrew(), settings: { ...DEFAULT_SETTINGS(), open: { identity: true, classes: true, abilities: true } } };
 }
 let store = loadStore();
 queueMicrotask(() => save()); // keep any upgrade of old saves
@@ -1095,6 +1097,15 @@ function viewMenu() {
   </section>
 
   <section class="card">
+    <h2>Homebrew</h2>
+    <p class="hint" style="margin-top:0">Your own feats, gear, weapons, spells, traits, companions and familiars. They join the lists with a Homebrew tag and filter, and the app counts their bonuses like any others. ${HB.countOf(store.homebrew) ? `You have ${esc(HB.summary(store.homebrew))}.` : 'None yet.'}</p>
+    <div class="toolbar">${Object.entries(HB.HB_LISTS).map(([k, t]) => `<button class="chip" data-act="hb-new" data-list="${k}">+ ${esc(t)}</button>`).join('')}</div>
+    <div class="btn-row gap-top">${HB.countOf(store.homebrew) ? '<button class="btn" data-act="hb-export">Send to a file</button>' : ''}
+      <button class="btn" data-act="import">Import a file</button></div>
+    <p class="hint">Send the file to your players: importing it adds the entries to their lists. Characters keep their own copy of what they took, so a shared character works without the file. Export all (under Backup) includes your homebrew.</p>
+  </section>
+
+  <section class="card">
     <h2>Report a problem</h2>
     <p class="hint" style="margin-top:0">Something wrong, missing or confusing? Describe it and send it to whoever gave you the app. The app adds the details that help find it: its version, your phone and browser, the tab you were on, and any errors it hit recently.</p>
     <label class="field"><span>What happened, and what did you expect?</span><textarea id="bug-text" rows="4" placeholder="e.g. My AC went down by 2 when I put on my ring">${esc(ui.bugText || '')}</textarea></label>
@@ -1333,6 +1344,7 @@ function renderDrawer() {
   if (drawerState.type === 'share') { dr.innerHTML = shareDrawer(); return; }
   if (drawerState.type === 'slot') { dr.innerHTML = slotDrawer(); return; }
   if (drawerState.type === 'dur') { dr.innerHTML = durDrawer(); return; }
+  if (drawerState.type === 'hb') { dr.innerHTML = homebrewDrawer(); return; }
   if (drawerState.type === 'draw') { dr.innerHTML = drawDrawer(); return; }
   if (drawerState.type === 'pick') { dr.innerHTML = pickDrawer(); return; }
   if (drawerState.type === 'cast') { dr.innerHTML = castDrawer(); return; }
@@ -1411,6 +1423,7 @@ $('#drawer').addEventListener('input', (e) => {
 });
 $('#drawer').addEventListener('change', (e) => {
   if (e.target.id === 'lv-fcb' && drawerState) drawerState.fcb = e.target.value;
+  if (drawerState?.type === 'hb' && e.target.matches('[data-hb-re]')) { homebrewRead(); renderDrawer(); return; }
   if (drawerState?.type !== 'pick') return;
   if (e.target.id === 'pick-sort') { drawerState.sort = e.target.value; drawerState.desc = false; drawerState.open = null; drawerState.limit = PAGE; renderDrawer(); }
   if (e.target.id === 'pick-cls-sel') { drawerState.cls = e.target.value; drawerState.filters = drawerState.filters.filter((x) => !/^L\d$/.test(x)); drawerState.open = null; drawerState.limit = PAGE; renderDrawer(); }
@@ -1431,6 +1444,7 @@ $('#drawer').addEventListener('click', (e) => {
   if (po) { openPicker(po.dataset.list, po.dataset.then, po.dataset.slot); return; }
   if (drawerState?.type === 'slot') { slotClick(e); return; }
   if (drawerState?.type === 'pick' && pickClick(e)) return;
+  if (drawerState?.type === 'hb' && homebrewClick(e)) return;
   const dw = e.target.closest('[data-draw]');
   if (dw && drawerState?.type === 'draw') { drawWeapon(dw.dataset.draw); return; }
   const cs = e.target.closest('[data-cast]');
@@ -1612,6 +1626,8 @@ view.addEventListener('click', (e) => {
     }
     case 'sample-add': addSample(b.dataset.key); return;
     case 'comp-open': openPicker(b.dataset.list, 'comp'); return;
+    case 'hb-new': homebrewEdit(b.dataset.list, null); return;
+    case 'hb-export': sendFile(HB.fileData(store.homebrew), 'homebrew', false); return;
     case 'pet-flip': flipPet(b.dataset.id); return;
     case 'pet-remove': {
       const m = master(), b4 = JSON.parse(JSON.stringify(m)), p = (m.pets || []).find((x) => x.id === b.dataset.id);
@@ -1633,7 +1649,7 @@ view.addEventListener('click', (e) => {
       return;
     }
     case 'export-one': exportJson([c], (c.name || 'character').replace(/[^\w-]+/g, '_')); return;
-    case 'export-all': exportJson(store.characters, 'all-characters'); return;
+    case 'export-all': exportJson(store.characters, 'all-characters', HB.countOf(store.homebrew) ? { homebrew: store.homebrew } : {}); return;
     case 'import': $('#import-file').click(); return;
     case 'share': openShare(); return;
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
@@ -1822,19 +1838,22 @@ view.addEventListener('click', (e) => {
 $('#drawer').addEventListener('click', (e) => { if (e.target.closest('[data-act="close"]')) closeDrawer(); });
 
 // ---------- Backup ----------
-async function exportJson(chars, base) {
-  const data = { app: 'hero-ledger', schema: 1, exported: new Date().toISOString(), characters: chars };
+async function exportJson(chars, base, extra = {}) {
+  await sendFile({ app: 'hero-ledger', schema: 1, exported: new Date().toISOString(), characters: chars, ...extra }, base, true);
+}
+// Share a JSON file (or download it where sharing files isn't offered). A backup also notes the date.
+async function sendFile(data, base, backup) {
   const date = new Date().toISOString().slice(0, 10);
   const file = new File([JSON.stringify(data, null, 2)], `${base}-${date}.json`, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
-    try { await navigator.share({ files: [file], title: file.name }); backedUp(); return; }
+    try { await navigator.share({ files: [file], title: file.name }); if (backup) backedUp(); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file); a.download = file.name;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  backedUp();
+  if (backup) backedUp();
   toast(`Saved ${file.name}`);
 }
 function backedUp() { store.settings.lastBackup = Date.now(); saveNow(); render(); }
@@ -1843,10 +1862,19 @@ async function importFile(f) {
   let data;
   try { data = JSON.parse(await f.text()); } catch { toast('That file isn’t a readable backup.'); return; }
   const list = Array.isArray(data?.characters) ? data.characters : data?.abilities ? [data] : null;
-  if (!list || !list.length) { toast('No characters found in that file.'); return; }
-  importCharacters(list);
+  const hbIn = data && typeof data.homebrew === 'object' ? HB.cleanAll(data.homebrew) : null;
+  if ((!list || !list.length) && !HB.countOf(hbIn)) { toast('No characters or homebrew found in that file.'); return; }
+  let note = '';
+  if (HB.countOf(hbIn)) {
+    const r = HB.merge(store.homebrew, hbIn);
+    store.homebrew = r.hb;
+    for (const k of Object.keys(HB.HB_LISTS)) homebrewRefresh(k);
+    saveNow();
+    note = `Homebrew: ${r.added} added${r.replaced ? `, ${r.replaced} updated` : ''}.`;
+  }
+  if (list && list.length) importCharacters(list, note); else { render(); toast(note); }
 }
-async function importCharacters(list) {
+async function importCharacters(list, note = '') {
   let added = 0, replaced = 0, firstId = null;
   for (const raw of list) {
     const c = R.normalize(raw);
@@ -1863,7 +1891,7 @@ async function importCharacters(list) {
   }
   store.activeId = firstId;
   recalc(); saveNow(); render();
-  toast(added + replaced === 1 ? `${store.characters.find((x) => x.id === firstId).name || 'The character'} is ${replaced ? 'updated' : 'added'}.` : `Imported: ${added} added, ${replaced} replaced.`);
+  toast((added + replaced === 1 ? `${store.characters.find((x) => x.id === firstId).name || 'The character'} is ${replaced ? 'updated' : 'added'}.` : `Imported: ${added} added, ${replaced} replaced.`) + (note ? ' ' + note : ''));
 }
 
 function slotClick(e) {
@@ -2257,7 +2285,7 @@ function traitsSection(c) {
       ${(flags[t.id] || []).map((f) => `<p class="hint warn-note">▲ ${esc(f)}</p>`).join('')}
       ${t.req ? `<p class="hint">Requirement: ${esc(t.req)}${t.c === 'region' ? ' (not checked)' : ''}</p>` : ''}
       ${mine || t.notes || ui.traitNote === t.id ? `<div class="grid gap-top">${textIn(p('notes'), 'Notes', mine ? 'what it does' : 'e.g. the skill you picked')}</div>` : ''}
-      ${mine ? '' : `<p class="feat-links"><a class="link" href="https://aonprd.com/${encodeURI(t.u)}" target="_blank" rel="noopener">Full rules ↗</a>${t.notes || ui.traitNote === t.id ? '' : ` · <button class="link" data-act="trait-note" data-id="${t.id}">Add a note</button>`}</p>`}
+      ${mine ? '' : `<p class="feat-links">${t.u ? `<a class="link" href="https://aonprd.com/${encodeURI(t.u)}" target="_blank" rel="noopener">Full rules ↗</a>` : ''}${t.notes || ui.traitNote === t.id ? '' : `${t.u ? ' · ' : ''}<button class="link" data-act="trait-note" data-id="${t.id}">Add a note</button>`}</p>`}
     </div>`;
   };
   return `<p class="calc">${list.length} trait${list.length === 1 ? '' : 's'} · you get ${slots}${dbs.length ? ` (2, +${dbs.length} for drawback${dbs.length === 1 ? '' : 's'})` : ''}</p>
@@ -2300,6 +2328,105 @@ const PICK_FILTERS = {
   arms: [['b1', '+1', (e) => e.b === 1], ['b2', '+2', (e) => e.b === 2], ['b3', '+3', (e) => e.b === 3], ['b4', '+4 or more', (e) => e.b >= 4],
     ['gp', 'Priced in gold', (e) => !e.b], ['auto', 'Counted for you', (e) => !!(e.dmg || e.keen || e.fx)]],
 };
+// ---------- Homebrew ----------
+function homebrewRefresh(list) {
+  if (DB_BASE[list]) DB[list] = withHomebrew(list);
+  if (list === 'feats') featIndex = null;
+  if (list === 'spells') SPELL_CLASSES = null;
+}
+// Open the editor for a new entry (e null) or one of the player's own. From a list, Cancel and Save go back to it.
+function homebrewEdit(list, e) {
+  const back = drawerState?.type === 'pick' ? { ...drawerState } : null;
+  openDrawer({ type: 'hb', list, form: HB.formOf(list, e), editing: !!e, back });
+  setTimeout(() => $('#hb-name')?.focus(), 50);
+}
+function homebrewDrawer() {
+  const st = drawerState, f = st.form, what = HB.HB_LISTS[st.list];
+  const opts = (list, v) => list.map(([k, t]) => `<option value="${esc(k)}" ${String(v ?? '') === k ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  const label = (t, inner) => `<label class="field"><span>${esc(t)}</span>${inner}</label>`;
+  const field = ([k, t, kind, o]) => {
+    const v = f[k] ?? '';
+    if (kind === 'select') return label(t, `<select data-hb="${k}" data-hb-re>${opts(o, v)}</select>`);
+    if (kind === 'chips') return `<div class="field"><span>${esc(t)}</span><div class="toolbar">${o.map((x) => `<button class="chip" data-hb-chip="${k}" data-v="${esc(x)}" aria-pressed="${(f[k] || []).includes(x)}">${esc(x)}</button>`).join('')}</div></div>`;
+    if (kind === 'area') return label(t, `<textarea data-hb="${k}" rows="2" placeholder="${esc(o || '')}">${esc(v)}</textarea>`);
+    if (kind === 'num') return label(t, `<input type="number" inputmode="decimal" data-hb="${k}" value="${esc(v)}">`);
+    if (kind === 'ab') return `<div class="field"><span>${esc(t)}</span><div class="grid g3">${ABILITIES.map((a) => label(ABILITY_NAMES[a].slice(0, 3),
+      `<input type="number" inputmode="numeric" min="0" data-hb="ab.${a}" value="${esc(f.ab?.[a] ?? 10)}">`)).join('')}</div></div>`;
+    if (kind === 'fx') return `<div class="field"><span>${esc(t)}</span>${(f.fx || []).map((x, i) => `<div class="fx-line">
+        ${label('Changes', `<select data-hb="fx.${i}.target">${opts(TARGET_LIST, x.target)}</select>`)}
+        ${label('Bonus type', `<select data-hb="fx.${i}.type">${opts(TYPE_LIST, x.type)}</select>`)}
+        <div class="field amt">${label('Amount', `<input type="number" inputmode="numeric" data-hb="fx.${i}.value" value="${esc(x.value)}">`)}</div>
+        <button class="x" data-hb-fxdel="${i}" aria-label="Remove this bonus">×</button></div>`).join('')}
+      <button class="link" data-hb-fxadd>+ Add a bonus</button></div>`;
+    return label(t, `<input type="text" data-hb="${k}" value="${esc(v)}" placeholder="${esc(o || '')}" autocomplete="off">`);
+  };
+  const fields = HB.FIELDS[st.list].filter(([, , , , when]) => !when || when(f));
+  return `<div class="grab"></div><h3>${st.editing ? `Edit ${esc(f.n || what.toLowerCase())}` : `Your own ${esc(what.toLowerCase())}`}</h3>
+    <div class="hb-form">
+      ${label('Name', `<input type="text" id="hb-name" data-hb="n" value="${esc(f.n || '')}" autocomplete="off">`)}
+      ${fields.map(field).join('')}
+    </div>
+    <p class="hint">Bonuses here are counted for you, like a book entry’s. ${st.editing ? 'Characters that already have it keep the copy they took; take it again to get the changes.' : 'It joins the lists on this phone, with a Homebrew tag.'}</p>
+    <div class="btn-row gap-top"><button class="btn primary" data-hb-save>Save</button><button class="btn ghost" data-hb-cancel>Cancel</button>
+      ${st.editing ? `<button class="btn alt" data-hb-delete>Delete</button>` : ''}</div>`;
+}
+// Copy what's typed in the editor into its form (before any redraw).
+function homebrewRead() {
+  const f = drawerState.form;
+  for (const el of $('#drawer').querySelectorAll('[data-hb]')) {
+    const [k, a, b] = el.dataset.hb.split('.');
+    if (k === 'ab') (f.ab = f.ab || {})[a] = el.value;
+    else if (k === 'fx') f.fx[Number(a)][b] = el.value;
+    else f[k] = el.value;
+  }
+}
+function homebrewClick(e) {
+  const st = drawerState, el = (a) => e.target.closest(`[${a}]`);
+  let b;
+  if ((b = el('data-hb-chip'))) {
+    homebrewRead();
+    const k = b.dataset.hbChip, v = b.dataset.v, l = st.form[k] || [];
+    st.form[k] = l.includes(v) ? l.filter((x) => x !== v) : [...l, v]; renderDrawer(); return true;
+  }
+  if (el('data-hb-fxadd')) { homebrewRead(); st.form.fx = [...(st.form.fx || []), { target: 'ac', type: 'untyped', value: 1 }]; renderDrawer(); return true; }
+  if ((b = el('data-hb-fxdel'))) { homebrewRead(); st.form.fx.splice(Number(b.dataset.hbFxdel), 1); renderDrawer(); return true; }
+  if (el('data-hb-cancel')) { if (st.back) openDrawer(st.back); else closeDrawer(); return true; }
+  if (el('data-hb-delete')) { homebrewDelete(st.list, st.form.hb, st.back); return true; }
+  if (el('data-hb-save')) { homebrewSave(); return true; }
+  return false;
+}
+async function homebrewSave() {
+  homebrewRead();
+  const st = drawerState, e = HB.cleanEntry(st.list, st.form);
+  if (!e) { toast('Give it a name first.'); $('#hb-name')?.focus(); return; }
+  const L = store.homebrew[st.list], i = L.findIndex((x) => x.hb === e.hb);
+  if (i >= 0) L[i] = e; else L.push(e);
+  homebrewRefresh(st.list); saveNow();
+  const same = (DB_BASE[st.list] || []).some((x) => x.n.toLowerCase() === e.n.toLowerCase());
+  await homebrewShow(st.list, e, st.back);
+  render();
+  toast(`${e.n} ${i >= 0 ? 'saved' : 'added to the list'}.${same ? ' ▲ The book list has one with this name too.' : ''}`);
+}
+// Back to the list, showing this entry open.
+async function homebrewShow(list, e, back) {
+  if (back) openDrawer({ ...back, loading: false }); else await openPicker(list, 'comp');
+  await loadDb(list);
+  if (drawerState?.type !== 'pick') return;
+  Object.assign(drawerState, { q: e ? e.n : '', filters: [], sort: '', open: e ? DB[list].indexOf(e) : null, limit: PAGE });
+  renderDrawer();
+}
+async function homebrewDelete(list, id, back) {
+  const e = store.homebrew[list].find((x) => x.hb === id);
+  if (!e) return;
+  const yes = await ask({ title: `Delete ${e.n}?`, body: 'It leaves your homebrew on this phone. Characters that already took it keep their copy.',
+    buttons: [{ label: 'Delete', value: true, cls: 'alt' }, { label: 'Keep it', value: false }] });
+  if (yes) { store.homebrew[list] = store.homebrew[list].filter((x) => x.hb !== id); homebrewRefresh(list); saveNow(); render(); }
+  if (back) openDrawer({ ...back, open: null, loading: false });
+  if (yes) toast(`${e.n} deleted.`, 'Undo', () => {
+    store.homebrew[list].push(e); homebrewRefresh(list); saveNow(); render();
+    if (drawerState?.type === 'pick') renderDrawer();
+  });
+}
 // The compendium (menu): the rules lists to browse, opened in the picker with then = 'comp'.
 const COMP_LISTS = [['feats', 'Feats', 'What they do and need; ✓ the ones the app counts'], ['spells', 'Spells', 'Every class list, by level and school'],
   ['items', 'Gear & magic items', 'Armor, shields, gear, wondrous items, rings, rods and staves'], ['weapons', 'Weapons', 'Mundane and specific magic weapons'],
@@ -2329,6 +2456,7 @@ const PICK_SORTS = {
   animals: [sizeSort, ['speed', 'Speed', (e) => R.num(e.spd) || null]],
   familiars: [sizeSort],
 };
+for (const k of Object.keys(HB.HB_LISTS)) PICK_FILTERS[k].push(['hb', 'Homebrew', (e) => !!e.hb]);
 const sortsFor = (list) => (PICK_SORTS[list] ? [['name', 'Name', (e) => e.n], ...PICK_SORTS[list]] : []);
 function sortHits(hits, st) {
   const s = sortsFor(st.list).find((x) => x[0] === st.sort);
@@ -2340,9 +2468,15 @@ function sortHits(hits, st) {
     return d * dir || a[1] - b[1];
   }).map((x) => x[2]);
 }
+// The lists as loaded (DB_BASE) and with the player's homebrew after them (DB).
+const DB_BASE = {};
+const withHomebrew = (name) => [...DB_BASE[name], ...(store.homebrew?.[name] || [])];
 async function loadDb(name) {
   if (DB[name]) return DB[name];
-  if (name === 'animals' || name === 'familiars') { DB[name] = (await import('./data/companions.js')).default[name]; return DB[name]; }
+  if (name === 'animals' || name === 'familiars') {
+    DB_BASE[name] = (await import('./data/companions.js')).default[name];
+    DB[name] = withHomebrew(name); return DB[name];
+  }
   let list = (await import(`./data/${name}.js`)).default;
   if (name === 'racealt') return DB.racealt || [];
   if (name === 'weapons') list = list.filter((e) => ['light', 'one', 'two', 'ranged'].includes(e.c) || e.p === 'firearm');
@@ -2351,7 +2485,7 @@ async function loadDb(name) {
     const arms = await loadDb('arms');
     list = [...list, ...arms.filter((e) => (name === 'weapons' ? e.k === 'magic' : e.magic))];
   }
-  if (!DB[name]) DB[name] = list;
+  if (!DB[name]) { DB_BASE[name] = list; DB[name] = withHomebrew(name); }
   return DB[name];
 }
 async function openPicker(list, then, slot = '', target = null) {
@@ -2720,13 +2854,14 @@ function featsSection(c) {
     return `<div class="sub-card feat-card">
       <div class="head feat-head${e ? ' named' : ''}">${e ? `<b class="grow">${esc(f.name)}</b>` : textIn(p('name'), 'Feat', 'e.g. a feat from another book')}
         <button class="x" data-act="feat-remove" data-id="${f.id}" aria-label="Remove ${esc(f.name || 'feat')}">×</button></div>
-      ${e ? `<p class="feat-sum">${esc(e.s || '')}</p>` : ''}
+      ${e || f.s ? `<p class="feat-sum">${esc(e?.s || f.s || '')}</p>` : ''}
       ${rule ? `<p class="auto-note">✓ ${esc(rule.says)}</p>` : ''}
+      ${f.fx?.length && R.describeEffects(f.fx) ? `<p class="auto-note">✓ ${esc(R.describeEffects(f.fx))}</p>` : ''}
       ${choice}${choiceWarn}
       ${unmet.length ? `<p class="hint warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
       ${e?.pre ? `<p class="hint">Prerequisites: ${esc(e.pre)}</p>` : ''}
       ${!e || f.notes || ui.featNote === f.id ? `<div class="grid gap-top">${textIn(p('notes'), 'Notes', e ? 'e.g. taken at 3rd level' : 'what it does')}</div>` : ''}
-      ${e ? `<p class="feat-links">${featLink(f.name, 'link')}${f.notes || ui.featNote === f.id ? '' : ` · <button class="link" data-act="feat-note" data-id="${f.id}">Add a note</button>`}</p>` : ''}
+      ${e ? `<p class="feat-links">${e.hb ? '' : featLink(f.name, 'link')}${f.notes || ui.featNote === f.id ? '' : `${e.hb ? '' : ' · '}<button class="link" data-act="feat-note" data-id="${f.id}">Add a note</button>`}</p>` : ''}
     </div>`;
   }).join('');
   return count + rows + `<datalist id="feat-weapons">${weapons.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
@@ -2762,10 +2897,18 @@ function pickList() {
   const sorter = sortsFor(st.list).find((x) => x[0] === st.sort), shows = sorter?.[3];
   return (shown.map((e) => {
     const html = pickRow(e, st, c), v = shows ? shows(e) : '';
-    return v ? html.replace('</b>', `</b> <span class="sort-val">${esc(v)}</span>`) : html;
+    const out = v ? html.replace('</b>', `</b> <span class="sort-val">${esc(v)}</span>`) : html;
+    return e.hb ? homebrewRow(out, e) : out;
   }).join('') || '<p class="hint">Nothing matches. Try fewer words or filters.</p>')
     + (hits.length > shown.length ? `<div class="btn-row"><button class="btn small" data-pick-more>Show ${Math.min(PAGE, hits.length - shown.length)} more</button>
       <span class="hint">${hits.length - shown.length} left; typing narrows the list</span></div>` : '');
+}
+// A homebrew entry's row: a Homebrew tag, Edit and Delete, and no link to the rules site.
+function homebrewRow(html, e) {
+  return html.replace('</b>', '</b> <span class="tag cls">Homebrew</span>')
+    .replace(/<a class="btn small" href="https:\/\/aonprd\.com\/[^"]*"[^>]*>Full rules ↗<\/a>/g, '')
+    .replace('<div class="btn-row">', `<div class="btn-row"><button class="btn small" data-hb-edit="${esc(e.hb)}">Edit</button>
+      <button class="btn small alt" data-hb-del="${esc(e.hb)}">Delete</button></div><div class="btn-row">`);
 }
 function pickRow(e, st, c) {
   {
@@ -2788,7 +2931,7 @@ function pickRow(e, st, c) {
         <p>Damage <b>${esc(e.dM || '—')}</b> (Small ${esc(e.dS || '—')}) · crit <b>${esc(e.crit || '×2')}</b> · ${esc(e.type || '')}${e.range ? ` · range ${esc(e.range)} ft` : ''}</p>
         ${e.k === 'magic' ? `<p><b>${esc(magicLine(e))}</b>${e.s ? ` · ${esc(e.s)}` : ''}</p>` : ''}
         ${e.sp ? `<p>Special: ${esc(e.sp)}</p>` : ''}${e.g ? `<p>Groups: ${esc(e.g)}</p>` : ''}
-        <p class="muted">${e.src.map((x) => { const [b, pg] = x.split(' '); return `${esc(BOOK_NAMES[b] || b)} p. ${esc(pg)}`; }).join(' · ')}</p>
+        <p class="muted">${e.src.map((x) => { const [b, pg] = x.split(' '); return `${esc(BOOK_NAMES[b] || b)}${pg ? ` p. ${esc(pg)}` : ''}`; }).join(' · ')}</p>
         <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${st.then === 'draw' ? 'Add and draw it' : 'Add to my weapons'}</button>
           <a class="btn small" href="https://aonprd.com/${e.u ? encodeURI(e.u) : 'EquipmentWeaponsDisplay.aspx?ItemName=' + encodeURIComponent(e.n)}" target="_blank" rel="noopener">Full rules ↗</a></div>
       </div>` : ''}</div>`;
@@ -2819,8 +2962,9 @@ function pickDrawer() {
       ${st.sort ? `<button class="chip" data-pick-dir aria-pressed="${!!st.desc}">${st.desc ? '↓ High to low' : '↑ Low to high'}</button>` : ''}</div>` : ''}
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
-    <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, the Ultimate books${st.list.startsWith('race') || st.list === 'archetypes' ? ' and the Advanced Race Guide' : ''} (Open Game Content).</p>
-    <div class="btn-row gap-top"><button class="btn ghost" data-act="close">Close</button></div>`;
+    <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, the Ultimate books${st.list.startsWith('race') || st.list === 'archetypes' ? ' and the Advanced Race Guide' : ''} (Open Game Content)${HB.HB_LISTS[st.list] ? ', plus your homebrew' : ''}.</p>
+    <div class="btn-row gap-top">${HB.HB_LISTS[st.list] ? `<button class="btn small" data-hb-new>+ Make your own ${esc(HB.HB_LISTS[st.list].toLowerCase())}</button>` : ''}
+      <button class="btn ghost" data-act="close">Close</button></div>`;
 }
 function pickClick(e) {
   const st = drawerState;
@@ -2834,6 +2978,10 @@ function pickClick(e) {
   if (e.target.closest('[data-pick-slot]')) { st.slot = ''; st.open = null; renderDrawer(); return true; }
   if (e.target.closest('[data-pick-trait]')) { st.target = null; st.open = null; renderDrawer(); return true; }
   if (e.target.closest('[data-pick-cls]')) { st.cls = ''; st.open = null; renderDrawer(); return true; }
+  if (e.target.closest('[data-hb-new]')) { homebrewEdit(st.list, null); return true; }
+  const he = e.target.closest('[data-hb-edit]'), hd = e.target.closest('[data-hb-del]');
+  if (he) { homebrewEdit(st.list, store.homebrew[st.list].find((x) => x.hb === he.dataset.hbEdit)); return true; }
+  if (hd) { homebrewDelete(st.list, hd.dataset.hbDel, st); return true; }
   if (e.target.closest('[data-pick-more]')) { st.limit = (st.limit || PAGE) + PAGE; $('#pick-list').innerHTML = pickList(); return true; }
   if (e.target.closest('[data-pick-dir]')) { st.desc = !st.desc; st.open = null; st.limit = PAGE; renderDrawer(); return true; }
   const o = e.target.closest('[data-pick-open]');
@@ -2855,7 +3003,7 @@ function petPickRow(e, i, open) {
       <p>Attacks: ${esc(atkText(e.atk) || 'none')}</p><p>${esc(abLine(e.ab))}</p>
       ${[e.senses, e.sq].filter(Boolean).length ? `<p>${esc([e.senses, e.sq].filter(Boolean).join(', '))}</p>` : ''}${e.sa ? `<p>Special attacks: ${esc(e.sa)}</p>` : ''}
       ${e.adv ? `<p>At level ${e.adv.lv}: ${esc(advText(e.adv))}</p>` : ''}
-      <p class="muted">${e.src.map((x) => { const [b, pg] = x.split(' '); return `${esc(BOOK_NAMES[b] || b)} p. ${esc(pg)}`; }).join(' · ')}</p>
+      <p class="muted">${e.src.map((x) => { const [b, pg] = x.split(' '); return `${esc(BOOK_NAMES[b] || b)}${pg ? ` p. ${esc(pg)}` : ''}`; }).join(' · ')}</p>
       <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${swap ? 'Change to this' : fam ? 'Add as my familiar' : 'Add as my companion'}</button>
         <a class="btn small" href="https://aonprd.com/${url}" target="_blank" rel="noopener">Full rules ↗</a></div>
     </div>` : ''}</div>`;
@@ -2934,9 +3082,9 @@ function addFromList(entry, then) {
   }
   if (drawerState?.list === 'feats') {
     const unmet = R.featUnmet(c, D, entry), rule = R.featRule(entry.n);
-    R.addFeat(c, { name: entry.n });
+    R.addFeat(c, { name: entry.n, ...(entry.hb ? { s: entry.s, fx: (entry.fx || []).map((x) => ({ ...x })) } : {}) });
     closeDrawer(); touched(); render();
-    const extra = rule?.choice ? ` Pick the ${rule.choice} on Build.` : rule?.preset ? ' Its switch is on the Actions tab.' : rule ? ' The app counts it for you.' : '';
+    const extra = rule?.choice ? ` Pick the ${rule.choice} on Build.` : rule?.preset ? ' Its switch is on the Actions tab.' : rule || entry.fx?.length ? ' The app counts it for you.' : '';
     toast(`${entry.n} added.${extra}${unmet.length ? ` ▲ Missing: ${unmet.join(', ')}.` : ''}`, 'Undo', () => restoreChar(before));
     return;
   }

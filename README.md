@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.22)
+## What it does (v0.23)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -97,6 +97,11 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   items, weapons, special abilities, traits, races, archetypes, companions and familiars), with search, filters and a
   Sort by choice (price, weight, level, damage, size, book… high to low or low to high), and add an entry to the open
   character from there. Every "Add from the list" picker gets the same sorting, and long lists show 60 more at a tap.
+- Homebrew (menu → Homebrew, or "+ Make your own" under any list): your own feats, gear and magic items, weapons,
+  spells, traits, animal companions and familiars, made in a form with that list's fields (an item's kind and slot, a
+  spell's classes and levels, a companion's attacks, scores and growth…) and bonus lines like the Effects tab's. They join
+  the lists with a Homebrew tag and filter, are counted like book entries, can be edited or deleted (with Undo), go in
+  Export all, and can be sent as a file that adds them to another phone's lists. Characters keep their own copy.
 - Six sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
   elf evoker 7, a human cleric 8 of Sarenrae, a gnome arcane duelist bard 5, a half-elf fighter 1 / wizard 5 /
   eldritch knight 4 and a half-orc druid 6 with a wolf. Each is built fresh from the rules lists, as a new copy.
@@ -128,6 +133,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - `rules.js`: rules math only (no UI). `tests.html` checks it; open it in a browser.
 - `samples.js`: the sample characters as short recipes, and the builder that turns one into a character. `tests.html`
   builds each and checks its key numbers, so a change that moves one shows up.
+- `homebrew.js`: the homebrew editor's fields per list, the checks every homebrew entry goes through (from the editor,
+  a saved store or an imported file), and merging an imported file.
 - `report.js`: the problem report text and the small error log kept on the phone.
 - `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
 - `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js`, `feats.js`, `items.js`,
@@ -164,8 +171,8 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 15. ~~Traits from a list, with their bonuses counted~~ (0.19)
 16. ~~Companion sheet: animal companion and familiar~~ (0.21); the eidolon after homebrew (0.24)
 16b. ~~Compendium: every list to browse, search, filter and sort, with add-to-character~~ (0.22)
-16c. Homebrew: your own feats, gear, weapons, spells, traits, companions and familiars, tagged so they land in the right
-    lists, counted like built-in entries, kept in Backup and shareable as a file (0.23)
+16c. ~~Homebrew: your own feats, gear, weapons, spells, traits, companions and familiars, tagged so they land in the right
+    lists, counted like built-in entries, kept in Backup and shareable as a file~~ (0.23)
 17. Book choices: turn books on or off in settings, removing their entries from every list, maybe with a
     finer choice per book (its classes, items, races and so on); then add more books one at a time
 
