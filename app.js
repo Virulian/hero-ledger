@@ -2,9 +2,17 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 import * as Samples from './samples.js';
+import * as Report from './report.js';
 
-const APP_VERSION = '0.20.0';
+const APP_VERSION = '0.20.1';
 const KEY = 'heroLedger.v1';
+// Keep the last few errors on this phone, for Menu → Report a problem.
+addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
+addEventListener('unhandledrejection', (e) => {
+  const r = e.reason, top = String(r?.stack || '').split('\n').find((x) => /\.js:\d+/.test(x)) || '';
+  const m = top.match(/([^/\s(]+\.js):(\d+)/);
+  Report.logError(localStorage, { m: r?.message || String(r), at: m ? `${m[1]}:${m[2]}` : '', v: APP_VERSION });
+});
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
 // ---------- Storage ----------
@@ -950,6 +958,26 @@ function viewBuild() {
 }
 
 // ---------- Menu tab ----------
+// A problem report (report.js). The character goes in as a share link only when the player ticks the box.
+function bugReport(link = '') {
+  const c = char(), installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  return Report.reportText({ text: ui.bugText, version: APP_VERSION, device: navigator.userAgent, screen: `${innerWidth}×${innerHeight}`,
+    installed, tab: ui.lastTab || 'sheet', character: ui.bugChar ? { name: c.name || 'Unnamed', line: classLine(c), link: link || '(made when you send)' } : null,
+    errors: Report.readErrors(localStorage) });
+}
+async function sendBugReport(how) {
+  const c = char();
+  if (!String(ui.bugText || '').trim()) { toast('Say what happened first.'); $('#bug-text')?.focus(); return; }
+  let link = '';
+  if (ui.bugChar) { try { link = (await Share.shareLink(c, location.origin + location.pathname)).url; } catch (e) { link = `(couldn't make the link: ${e.message})`; } }
+  const text = bugReport(link);
+  if (how === 'send') {
+    try { await navigator.share({ title: 'Hero Ledger problem report', text }); ui.bugText = ''; render(); toast('Thanks! Report handed to your app.'); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(text); toast('Report copied. Paste it into a message to whoever gave you the app.'); }
+  catch { toast('Couldn’t copy. Open “What gets sent” and copy it from there.'); }
+}
 // Sample characters (samples.js): built from the rules lists when added, so the lists load only then.
 async function addSample(key) {
   toast('Building the sample…');
@@ -983,6 +1011,17 @@ function viewMenu() {
     <p class="hint" style="margin-top:0">Ready-made characters for trying things out. Adding one makes a new copy; your own characters aren’t touched.</p>
     ${Samples.SAMPLES.map(({ key: k, name: n, blurb }) => `<button class="list-btn" data-act="sample-add" data-key="${k}">
       <span class="grow"><div>${esc(n)}</div><small>${esc(blurb)}</small></span><span class="plus" aria-hidden="true">+</span></button>`).join('')}
+  </section>
+
+  <section class="card">
+    <h2>Report a problem</h2>
+    <p class="hint" style="margin-top:0">Something wrong, missing or confusing? Describe it and send it to whoever gave you the app. The app adds the details that help find it: its version, your phone and browser, the tab you were on, and any errors it hit recently.</p>
+    <label class="field"><span>What happened, and what did you expect?</span><textarea id="bug-text" rows="4" placeholder="e.g. My AC went down by 2 when I put on my ring">${esc(ui.bugText || '')}</textarea></label>
+    <label class="check gap-top"><input type="checkbox" id="bug-char" ${ui.bugChar ? 'checked' : ''}> Include ${esc(char().name || 'this character')}, so the problem can be seen</label>
+    <details class="gap-top"><summary class="hint">What gets sent</summary><pre class="report-preview">${esc(bugReport())}</pre></details>
+    <div class="btn-row gap-top">${navigator.share ? '<button class="btn primary" data-act="bug-send">Send…</button>' : ''}
+      <button class="btn ${navigator.share ? '' : 'primary'}" data-act="bug-copy">Copy</button></div>
+    ${Report.readErrors(localStorage).length ? `<p class="hint">${Report.readErrors(localStorage).length} recent app error${Report.readErrors(localStorage).length === 1 ? '' : 's'} will be included. <button class="link" data-act="bug-clear">Clear them</button></p>` : ''}
   </section>
 
   <section class="card">
@@ -1131,6 +1170,7 @@ function refreshOutputs() {
   renderTop();
 }
 function goTab(tab, openSec) {
+  if (store.settings.tab !== 'menu') ui.lastTab = store.settings.tab;   // a problem report says where the player was
   store.settings.tab = tab;
   if (openSec) store.settings.open[openSec] = true;
   save(); render(); $('#view').scrollTo(0, 0);
@@ -1376,6 +1416,7 @@ if (window.visualViewport) {
 const view = $('#view');
 view.addEventListener('input', (e) => {
   const el = e.target;
+  if (el.id === 'bug-text') { ui.bugText = el.value; const pre = $('.report-preview'); if (pre) pre.textContent = bugReport(); return; }
   if (el.id === 'prof-names') {
     const c = char(), P = R.weaponProfs(c);
     c.weaponProf = { auto: false, groups: P.groups, names: el.value }; touched(); return;
@@ -1395,6 +1436,7 @@ view.addEventListener('input', (e) => {
 view.addEventListener('change', (e) => {
   const el = e.target;
   if (el.id === 'import-file') { importFile(el.files[0]); el.value = ''; return; }
+  if (el.id === 'bug-char') { ui.bugChar = el.checked; const pre = $('.report-preview'); if (pre) pre.textContent = bugReport(); return; }
   if (el.dataset.adv) {   // which class a prestige class's spellcasting advances
     const cl = char().classes.find((x) => x.id === el.dataset.adv);
     if (cl) { cl.adv = Array.isArray(cl.adv) ? cl.adv : []; cl.adv[+el.dataset.i] = el.value; touched(); render(); }
@@ -1479,6 +1521,9 @@ view.addEventListener('click', (e) => {
       save(); goTab('build'); return;
     }
     case 'sample-add': addSample(b.dataset.key); return;
+    case 'bug-send': sendBugReport('send'); return;
+    case 'bug-copy': sendBugReport('copy'); return;
+    case 'bug-clear': Report.clearErrors(localStorage); render(); toast('Error log cleared.'); return;
     case 'char-dup': {
       const copy = R.normalize(JSON.parse(JSON.stringify(c)));
       copy.id = R.uid(); copy.name = (c.name || 'Hero') + ' (copy)'; copy.updated = Date.now();

@@ -82,6 +82,9 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   that scale with level (rage, inspire courage, judgments), daily pools become counters on the Daily tab (ki,
   grit, lay on hands, channel energy), and bonus feats raise the feat count. A counter or switch you already made
   is taken over instead of doubled. A custom class named after one in the list can switch to it in one tap.
+- Report a problem (menu): describe it, optionally include the character as a link, and send it through the phone's
+  share sheet (or copy it). The app adds its version, the phone and browser, the tab you were on and the last few errors
+  it hit, which it keeps on the phone only. Nothing is uploaded.
 - Five sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
   elf evoker 7, a human cleric 8 of Sarenrae, a gnome arcane duelist bard 5 and a half-elf fighter 1 / wizard 5 /
   eldritch knight 4. Each is built fresh from the rules lists, as a new copy.
@@ -113,6 +116,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - `rules.js`: rules math only (no UI). `tests.html` checks it; open it in a browser.
 - `samples.js`: the sample characters as short recipes, and the builder that turns one into a character. `tests.html`
   builds each and checks its key numbers, so a change that moves one shows up.
+- `report.js`: the problem report text and the small error log kept on the phone.
 - `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
 - `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js`, `feats.js`, `items.js`,
   `arms.js`, `spells.js`, `races.js`, `classes.js`, `archetypes.js` and `traits.js` are built from the Archives of Nethys tables and pages with `tools/` scripts;

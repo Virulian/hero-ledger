@@ -502,3 +502,6 @@ button.slot-item { width: 100%; background: none; border: 0; border-bottom: 1px 
 .class-feats .trait-line.req-no { border-left-color: var(--orange); }
 .class-feats .trait-line.req-unk { border-left-style: dotted; }
 .clash-text { color: var(--orange); }
+/* Problem report preview (Menu) */
+.report-preview { white-space: pre-wrap; word-break: break-word; font-size: 12px; max-height: 240px; overflow: auto;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 6px 0 0; }

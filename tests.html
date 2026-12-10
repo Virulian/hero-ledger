@@ -911,6 +911,28 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Clerics get domain slots in their spells per day (8th level: 5/4/4/3)', R.CLASSES.cleric.list.spd[7].slice(1, 5), [5, 4, 4, 3]);
 }
 
+// Problem reports: the error log kept on the phone, and the report text
+{
+  const Rp = await import('./report.js');
+  const mem = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; }, removeItem(k) { delete this.d[k]; } };
+  eq('No errors logged yet', Rp.readErrors(mem), []);
+  for (let i = 0; i < 7; i++) Rp.logError(mem, { m: 'Boom ' + i, at: 'app.js:' + i, v: '0.20.1' }, new Date(2026, 11, 10, 14, i));
+  eq('Keeps only the newest five', Rp.readErrors(mem).map((e) => e.m), ['Boom 2', 'Boom 3', 'Boom 4', 'Boom 5', 'Boom 6']);
+  Rp.logError(mem, { m: 'Boom 6', at: 'app.js:6', v: '0.20.1' });
+  eq('A repeat of the last error counts up instead', [Rp.readErrors(mem).length, Rp.readErrors(mem)[4].n], [5, 2]);
+  eq('Where an error happened, shortened', Rp.shortAt('https://x.io/hero-ledger/app.js?v=2', 781), 'app.js:781');
+  mem.setItem(Rp.ERR_KEY, 'not json'); eq('A broken log reads as empty', Rp.readErrors(mem), []);
+  Rp.clearErrors(mem);
+  const base = { text: 'AC dropped by 2 with my ring', version: '0.20.1', device: 'Android 14; Pixel 8', screen: '412×900', installed: true, tab: 'gear' };
+  const t1 = Rp.reportText({ ...base, character: null, errors: [] });
+  eq('Report: description first, then the details', t1.split('\n').slice(0, 7), ['Hero Ledger problem report', '', 'AC dropped by 2 with my ring', '',
+    'App 0.20.1 · installed app · tab: gear · screen 412×900', 'Device: Android 14; Pixel 8', 'Character: not included']);
+  eq('…no character link unless it was ticked', t1.includes('#c1='), false);
+  const t2 = Rp.reportText({ ...base, character: { name: 'Pip', line: 'Gnome Bard 5', link: 'https://x.io/#c1=ABC' },
+    errors: [{ t: '2026-12-10T14:02:00.000Z', v: '0.20.0', m: 'TypeError: x is undefined', at: 'app.js:781', n: 3 }] });
+  eq('…with the character and recent errors', [t2.includes('Character: Pip (Gnome Bard 5)'), t2.includes('- 2026-12-10 14:02 · v0.20.0 · TypeError: x is undefined (app.js:781) ×3'), t2.trim().endsWith('https://x.io/#c1=ABC')], [true, true, true]);
+}
+
 // Sharing: packing a character into a link, and the QR code maker
 {
   const S = await import('./share.js'), Q = await import('./qr.js');
