@@ -281,7 +281,7 @@ Paladin|Aura of Courage (Su)	Immune to fear; allies within 10 ft get +4 morale v
 Paladin|Divine Health (Ex)	Immune to all diseases	
 Paladin|Mercy (Su)	Choose a mercy at 3rd level and every 3 levels after to add to lay on hands	
 Paladin|Channel Positive Energy (Su)	Burn two lay on hands uses to channel positive energy as a cleric would	
-Paladin|Spells	Prepared divine spells from the paladin list from 4th level, Cha-based	
+Paladin|Spells	Prepared divine spells from the paladin list from 4th level, Cha-based	from 4
 Paladin|Divine Bond (Sp)	Bond with a weapon (enhancement bonus, grows with level) or a loyal mount	
 Paladin|Medium Paladins	List of mount options for medium-sized paladins	
 Paladin|Small Paladins	List of mount options for small paladins; mount works as a druid's companion	
@@ -297,9 +297,9 @@ Ranger|Track (Ex)	Adds half class level (min 1) to Survival checks to follow tra
 Ranger|Wild Empathy (Ex)	Improve an animal's attitude with a check of d20 + level + Cha mod	
 Ranger|Combat Style Feat (Ex)	Bonus feat from the chosen archery or two-weapon combat style list, even without prerequisites	feat 1
 Ranger|Endurance	Gain Endurance as a bonus feat	feat 1
-Ranger|Favored Terrain (Ex)	Pick a terrain: +2 on initiative, Geography, Perception, Stealth, Survival there; +2 more per 5 levels, more terrains	
+Ranger|Favored Terrain (Ex)	Pick a terrain: +2 on initiative, Geography, Perception, Stealth, Survival there; +2 more per 5 levels, more terrains	from 3
 Ranger|Hunter's Bond (Ex)	Share favored enemy bonuses with allies as a move action, or bond with an animal companion	
-Ranger|Spells	Prepare and cast a few divine spells from the ranger list using Wisdom	
+Ranger|Spells	Prepare and cast a few divine spells from the ranger list using Wisdom	from 4
 Ranger|Woodland Stride (Ex)	Move through natural undergrowth at full speed without harm	
 Ranger|Swift Tracker (Ex)	Track at normal speed with no penalty; only −10 instead of −20 at double speed	
 Ranger|Evasion (Ex)	Successful Reflex save vs half-damage effects means no damage	
@@ -377,7 +377,7 @@ Skald|Uncanny Dodge (Ex)	Can't be caught flat-footed and keeps Dex to AC against
 Skald|Spell Kenning (Su)	Once per day cast a spell from another list as if known; more uses at 11th and 17th	
 Skald|Lore Master (Ex)	Take 10 on Knowledge checks you have ranks in; take 20 once per day, more uses at 13th and 19th	
 Skald|Improved Uncanny Dodge (Ex)	Can't be flanked except by attackers with 4+ more levels	
-Skald|Damage Reduction (Ex)	DR 1/− at 9th level; +1 at 14th and 19th	
+Skald|Damage Reduction (Ex)	DR 1/− at 9th level; +1 at 14th and 19th	from 9
 Skald|Master Skald (Su)	Inspired rage no longer penalizes allies' AC or limits their abilities	
 Slayer|Studied Target (Ex)	Study a foe as a move action: +1 on Bluff, Knowledge, Perception, Sense Motive, Survival, attacks and damage; +1 more every 5 levels	
 Slayer|Track (Ex)	Adds half level (min 1) to Survival checks to follow tracks	

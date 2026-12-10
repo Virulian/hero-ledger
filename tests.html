@@ -733,6 +733,53 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Favored class counts survive saving', back.classes[0].fc, { hp: 2, skill: 2, alt: 4, pick: 0 });
 }
 
+// Archetypes: replacing and changing class features, clashes, class changes
+{
+  const mk = (preset, level) => R.normalize({ ...R.newCharacter('A'), classes: [{ ...R.newClass(preset), level }] });
+  const brute = { k: 'barbarian|Test Brute', n: 'Test Brute', c: 'barbarian', src: ['APG 1'], u: 'x',
+    rep: [{ n: 'Fast Movement (Ex)' }, { n: 'Rage (Ex)', alt: true }], csAdd: ['k_nature'], csRem: ['climb'],
+    features: [{ n: 'Thick Hide', lv: [1], rep: ['Fast Movement (Ex)'], fx: [['ac', 1, 'natural']] }] };
+  const runner = { k: 'barbarian|Test Runner', n: 'Test Runner', c: 'barbarian', src: ['APG 2'], u: 'y',
+    rep: [{ n: 'Fast Movement (Ex)' }], features: [{ n: 'Sprint', lv: [3], sw: [{ n: 'Sprinting', fx: [['speed', 20, 'untyped']] }] }] };
+  const b = mk('barbarian', 2);
+  const D0 = R.compute(b);
+  b.classes[0].arch = [R.archFromEntry(brute)]; R.syncClasses(b);
+  let D = R.compute(b);
+  eq('Archetype: replaced feature stops counting', D.speed.total, D0.speed.total - 10);
+  eq('Archetype: its own feature counts', D.ac.total - D0.ac.total, 1);
+  eq('Archetype: altered feature stays', R.classFeatures(b.classes[0]).some((f) => f.n === 'Rage (Ex)'), true);
+  eq('Archetype: class skills added and removed', [R.isClassSkill({ key: 'k_nature' }, b.classes), R.isClassSkill({ key: 'climb' }, b.classes)], [true, false]);
+  eq('No clash with one archetype', R.archClashes(b.classes[0]), []);
+  eq('A second archetype replacing the same feature clashes', R.archClashWith(b.classes[0], runner), [{ a: 'Test Brute', n: ['Fast Movement (Ex)'] }]);
+  b.classes[0].arch.push(R.archFromEntry(runner));
+  eq('Clash is listed but allowed', [R.archClashes(b.classes[0]), b.classes[0].arch.length], [[{ n: 'Fast Movement (Ex)', a: ['Test Brute', 'Test Runner'] }], 2]);
+  R.syncClasses(b);
+  eq('Archetype switches arrive at their level', b.buffs.some((x) => x.name === 'Sprinting'), false);
+  b.classes[0].level = 3; R.syncClasses(b);
+  eq('…and at 3rd it is there', b.buffs.some((x) => x.name === 'Sprinting'), true);
+
+  const f = mk('fighter', 4);
+  f.classes[0].arch = [R.archFromEntry({ k: 'fighter|Test Picky', n: 'Test Picky', c: 'fighter', src: ['UC 1'], rep: [{ n: 'Bonus Feats', at: [2] }], wp: ['simple'], prof: ['longsword'], features: [] })];
+  eq('Replacing a feature at one level drops only that use', R.featSlots(f, 4).cls, 2);
+  eq('Archetype weapon groups and added weapons', [R.weaponProfs(f).groups, R.isProficient(f, { n: 'Longsword', p: 'martial' }), R.isProficient(f, { n: 'Battleaxe', p: 'martial' })], [['simple'], true, false]);
+  const bd = mk('bard', 1);
+  bd.classes[0].arch = [R.archFromEntry({ k: 'bard|Test Dancer', n: 'Test Dancer', c: 'bard', src: ['UC 1'], rep: [], features: [{ n: 'Weapon and Armor Proficiency', lv: [1], prof: ['scimitar'], unprof: ['rapier'] }] })];
+  eq('Archetype weapons gained and lost', [R.isProficient(bd, { n: 'Scimitar', p: 'martial' }), R.isProficient(bd, { n: 'Rapier', p: 'martial' }), R.isProficient(bd, { n: 'Whip', p: 'exotic' })], [true, false, true]);
+  const mo = mk('monk', 1);
+  mo.classes[0].arch = [R.archFromEntry({ k: 'monk|Test Hand', n: 'Test Hand', c: 'monk', src: ['UC 1'], rep: [], features: [{ n: 'Weapon and Armor Proficiency', lv: [1], wp: [], prof: ['shuriken'] }] })];
+  eq('Archetype weapon list replacing the class list', [R.isProficient(mo, { n: 'Shuriken', p: 'exotic' }), R.isProficient(mo, { n: 'Kama', p: 'exotic' }), R.isProficient(mo, { n: 'Dagger', p: 'simple' })], [true, false, false]);
+  eq('Partial replacements can share a feature at other levels', R.archClashWith(f.classes[0], { k: 'z', rep: [{ n: 'Bonus Feats', at: [4] }] }), []);
+
+  const w = mk('wizard', 3); w.abilities.int.base = 10;
+  w.classes[0].arch = [R.archFromEntry({ k: 'wizard|Test Thin', n: 'Test Thin', c: 'wizard', src: ['UM 1'], rep: [], features: [{ n: 'Diminished Spellcasting', lv: [1], spd: -1 }], ranks: 4 })];
+  w.casters = [R.newCaster(w, w.classes[0].id)];
+  const K = R.casterStats(w.casters[0], w, R.compute(w));
+  eq('Diminished spellcasting: one fewer from the table', [K.levels[1].perDay, K.levels[2].perDay], [1, 0]);
+  eq('Archetype skill ranks per level', R.compute(w).ranks.available, 4 * 3);
+  const back = R.normalize(JSON.parse(JSON.stringify(b)));
+  eq('Archetypes survive saving', back.classes[0].arch.map((a) => a.n), ['Test Brute', 'Test Runner']);
+}
+
 // Sharing: packing a character into a link, and the QR code maker
 {
   const S = await import('./share.js'), Q = await import('./qr.js');

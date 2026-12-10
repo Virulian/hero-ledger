@@ -502,7 +502,8 @@ function classTable(cls, key, L) {
   const e = CLASSES[cls?.preset]?.list, lvl = Math.min(20, num(cls?.level));
   if (!e?.[key] || lvl < 1) return null;
   const v = e[key][lvl - 1]?.[L - (e[key + 'From'] ?? 1)];
-  return v === '' || v == null ? null : num(v);
+  if (v === '' || v == null) return null;
+  return key === 'spd' ? Math.max(0, num(v) + archSpd(cls)) : num(v);
 }
 export const tableSpells = (cls, L) => classTable(cls, 'spd', L);
 export const tableKnown = (cls, L) => classTable(cls, 'known', L);
@@ -660,8 +661,11 @@ export function weaponProfs(c) {
   for (const cl of (c.classes || []).filter((x) => num(x.level) > 0)) {
     const p = CLASSES[cl.preset]?.weapons;
     if (!p) { known = false; continue; }
-    p.groups.forEach((g) => groups.add(g));
-    if (p.names) names.push(p.names);
+    const wp = archBits(cl, 'wp');
+    (wp.length ? wp[wp.length - 1] : p.groups).forEach((g) => groups.add(g));
+    const lost = new Set(archBits(cl, 'unprof').flat().map(weaponKey));
+    if (p.names && !wp.length) names.push(p.names.split(',').filter((x) => !lost.has(weaponKey(x))).join(','));
+    for (const x of archBits(cl, 'prof')) names.push(x.join(', '));
   }
   for (const t of raceTraits(c)) if (t.prof.length) names.push(t.prof.join(', '));
   return { groups: [...groups], names: names.join(', '), known };
@@ -1076,12 +1080,27 @@ const featureKey = (n) => String(n || '').toLowerCase().replace(/\s*\((ex|su|sp)
 const atLevel = (v, L) => (Array.isArray(v) ? num(v[Math.min(20, Math.max(1, L)) - 1]) : num(v));
 // A feature bonus at the class's level, plus an ability's bonus (never a penalty) when the feature adds one (a monk's Wis to AC).
 const fxValue = (c, cl, v, ab) => atLevel(v, num(cl.level)) + (ab ? Math.max(0, mod(abilityBase(c, ab))) : 0);
-// The features a class has at its current level, with the level each arrived at.
+// The features a class has at its current level, with the level each arrived at. Archetypes take out what they replace
+// (only the levels named, when they name some) and bring their own features, marked with arch.
 export function classFeatures(cl) {
   const e = classEntry(cl), L = num(cl?.level);
   if (!e || L < 1) return [];
-  return e.features.map((f) => ({ ...f, from: f.lv?.length ? f.lv[0] : 1 })).filter((f) => f.from <= L);
+  const ch = archChanges(cl);
+  const base = [];
+  for (const f of e.features) {
+    const gone = (ch[f.n] || []).filter((x) => !x.alt);
+    if (gone.some((x) => !x.at)) continue;
+    const lost = gone.flatMap((x) => x.at);
+    const lv = (f.lv || []).filter((x) => !lost.includes(x));
+    if (lost.length && !lv.length) continue;
+    const g = { ...f, lv, from: lv.length ? lv[0] : 1 };
+    if (g.from <= L) base.push(g);
+  }
+  const own = (cl.arch || []).flatMap((a) => (a.features || []).map((f) => ({ ...f, from: f.lv?.length ? f.lv[0] : 1, arch: a.n })));
+  return [...base, ...own.filter((f) => f.from <= L)];
 }
+// A feature's key for switches and counters: archetype features carry the archetype's name, so they never meet the class's.
+const featureId = (f) => (f.arch ? f.arch.toLowerCase() + ':' : '') + featureKey(f.n);
 function classMods(c) {
   const out = [];
   for (const cl of c.classes || []) for (const f of classFeatures(cl)) for (const [target, v, type, ab] of f.fx || []) {
@@ -1100,8 +1119,8 @@ const plainName = (n) => String(n || '').toLowerCase().replace(/\s*\((ex|su|sp|r
 export function syncClasses(c) {
   const sw = [], uses = [];
   for (const cl of c.classes || []) for (const f of classFeatures(cl)) {
-    for (const w of f.sw || []) sw.push({ key: `${cl.id}|${featureKey(f.n)}|${w.n}`, cl, f, w });
-    if (f.uses) uses.push({ key: `${cl.id}|${featureKey(f.n)}`, cl, f });
+    for (const w of f.sw || []) sw.push({ key: `${cl.id}|${featureId(f)}|${w.n}`, cl, f, w });
+    if (f.uses) uses.push({ key: `${cl.id}|${featureId(f)}`, cl, f });
   }
   c.trackers = c.trackers.filter((t) => !t.fromClass || uses.some((x) => x.key === t.fromClass) || t.adopted);
   for (const t of c.trackers) if (t.fromClass && t.adopted && !uses.some((x) => x.key === t.fromClass)) { delete t.fromClass; delete t.adopted; }
@@ -1116,7 +1135,7 @@ export function syncClasses(c) {
   }
   // The rounds counter a switch spends: its own feature's, or for a bard's inspire performances, bardic performance.
   const roundsFor = (cl, f) => {
-    const own = f.uses?.rounds ? `${cl.id}|${featureKey(f.n)}` : /^inspire/i.test(f.n)
+    const own = f.uses?.rounds ? `${cl.id}|${featureId(f)}` : /^inspire/i.test(f.n)
       ? uses.find((x) => x.cl === cl && x.f.uses.rounds && /performance/i.test(x.f.n))?.key : '';
     return own ? c.trackers.find((t) => t.fromClass === own)?.id || '' : '';
   };
@@ -1130,6 +1149,54 @@ export function syncClasses(c) {
       notes: `${cl.name}: ${f.n.replace(/\s*\((ex|su|sp)\)/i, '')}`, fromClass: key });
   }
 }
+
+// ---------- Archetypes ----------
+// A class keeps the archetypes picked for it in cl.arch, copied from the archetype list (data/archetypes.js) so the sheet
+// doesn't need the list: { k, n, src, u, s, rep [{ n, at, alt }], repText, features, and class changes (csAdd, csRem, wp,
+// prof, unprof weapons lost, spd, ranks) on the archetype or on its features }.
+const ARCH_KEEP = ['k', 'n', 'c', 'src', 'u', 's', 'rep', 'repText', 'csAdd', 'csRem', 'wp', 'prof', 'unprof', 'spd', 'ranks', 'features'];
+export function archFromEntry(e) {
+  const a = {};
+  for (const k of ARCH_KEEP) if (e[k] !== undefined) a[k] = JSON.parse(JSON.stringify(e[k]));
+  a.rep = a.rep || []; a.features = a.features || [];
+  return a;
+}
+// Every class feature an archetype on this class replaces or changes: { feature name: [{ a archetype, at levels, alt }] }.
+export function archChanges(cl) {
+  const m = {};
+  for (const a of cl?.arch || []) for (const r of a.rep || []) (m[r.n] = m[r.n] || []).push({ a: a.n, at: r.at || null, alt: !!r.alt });
+  return m;
+}
+// Two archetypes on one class that replace or change the same feature (at the same levels) clash. The app allows it,
+// since a GM may approve the pairing, but flags it.
+export function archClashes(cl) {
+  const out = [];
+  for (const [n, list] of Object.entries(archChanges(cl))) {
+    const names = [...new Set(list.map((x) => x.a))];
+    if (names.length < 2) continue;
+    const overlap = list.some((x, i) => list.some((y, j) => j > i && x.a !== y.a && (!x.at || !y.at || x.at.some((l) => y.at.includes(l)))));
+    if (overlap) out.push({ n, a: names });
+  }
+  return out;
+}
+// The archetype list entries this archetype would clash with on this class.
+export function archClashWith(cl, e) {
+  const mine = new Map((e.rep || []).map((r) => [r.n, r]));
+  return (cl?.arch || []).filter((a) => a.k !== e.k && (a.rep || []).some((r) => {
+    const x = mine.get(r.n);
+    return x && (!x.at || !r.at || x.at.some((l) => r.at.includes(l)));
+  })).map((a) => ({ a: a.n, n: (a.rep || []).filter((r) => mine.has(r.n)).map((r) => r.n) }));
+}
+// Class changes from the archetypes (on the archetype or on one of its features the class has reached).
+const archBits = (cl, k) => (cl?.arch || []).flatMap((a) => [a[k], ...(a.features || []).filter((f) => (f.lv?.[0] || 1) <= num(cl.level)).map((f) => f[k])]).filter((x) => x !== undefined);
+export function classSkillsOf(cl) {
+  const p = CLASSES[cl?.preset];
+  if (!p) return [];
+  const rem = new Set(archBits(cl, 'csRem').flat());
+  return [...new Set([...p.skills.filter((k) => !rem.has(k)), ...archBits(cl, 'csAdd').flat()])];
+}
+const archRanks = (cl) => { const r = archBits(cl, 'ranks'); return r.length ? num(r[r.length - 1]) : null; };
+const archSpd = (cl) => archBits(cl, 'spd').reduce((t, x) => t + num(x), 0);
 
 // ---------- Favored class ----------
 // Each class counts the favored class bonuses taken in it: hp (+1 HP), skill (+1 skill rank), alt (the race's option; pick
@@ -1320,9 +1387,7 @@ export function collectMods(c) {
 export function isClassSkill(entry, classes) {
   if (entry.cs) return true;
   return classes.some((cl) => {
-    const p = CLASSES[cl.preset];
-    if (!p) return false;
-    return p.skills.includes(entry.key);
+    return classSkillsOf(cl).includes(entry.key);
   });
 }
 
@@ -1513,7 +1578,7 @@ export function compute(c) {
   const intForRanks = mod(abilityBase(c, 'int'));
   const raceRanks = raceTraits(c).reduce((t, x) => t + x.ranks, 0) * level;
   const favoredRanks = classes.reduce((t, cl) => t + num(cl.fc?.skill), 0);
-  const available = classes.reduce((t, cl) => t + Math.max(1, num(cl.ranks) + intForRanks) * num(cl.level), 0)
+  const available = classes.reduce((t, cl) => t + Math.max(1, (archRanks(cl) ?? num(cl.ranks)) + intForRanks) * num(cl.level), 0)
     + num(c.extraRanks) + raceRanks + favoredRanks;
   D.ranks = { used: c.skills.reduce((t, e) => t + num(e.ranks), 0), available, race: raceRanks, favored: favoredRanks };
 
@@ -1555,8 +1620,8 @@ export function newSkills() {
 export function newClass(preset = 'fighter') {
   const p = CLASSES[preset];
   return p
-    ? { id: uid(), preset, name: p.name, level: 1, hd: p.hd, bab: p.bab, fort: p.fort, ref: p.ref, will: p.will, ranks: p.ranks, fc: newFc() }
-    : { id: uid(), preset: 'custom', name: 'Custom', level: 1, hd: 8, bab: '3/4', fort: 'poor', ref: 'poor', will: 'poor', ranks: 2, fc: newFc() };
+    ? { id: uid(), preset, name: p.name, level: 1, hd: p.hd, bab: p.bab, fort: p.fort, ref: p.ref, will: p.will, ranks: p.ranks, fc: newFc(), arch: [] }
+    : { id: uid(), preset: 'custom', name: 'Custom', level: 1, hd: 8, bab: '3/4', fort: 'poor', ref: 'poor', will: 'poor', ranks: 2, fc: newFc(), arch: [] };
 }
 
 export function newCharacter(name = 'New hero') {
@@ -1599,7 +1664,7 @@ export function normalize(c) {
   out.abilities = {};
   for (const a of ABILITIES) out.abilities[a] = { ...fresh.abilities[a], ...((c.abilities || {})[a] || {}) };
   out.classes = Array.isArray(c.classes) ? c.classes.map((cl) => ({ ...newClass(cl.preset), ...cl, id: cl.id || uid(),
-    fc: { ...newFc(), ...(cl.fc || {}) } })) : fresh.classes;
+    fc: { ...newFc(), ...(cl.fc || {}) }, arch: Array.isArray(cl.arch) ? cl.arch.filter((a) => a && a.n).map(archFromEntry) : [] })) : fresh.classes;
   out.skills = Array.isArray(c.skills) && c.skills.length
     ? c.skills.filter((s) => skillDef(s.key)).map((s) => ({ id: uid(), sub: '', ranks: 0, cs: false, misc: 0, ...s }))
     : fresh.skills;

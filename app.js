@@ -2,7 +2,7 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.16.0';
+const APP_VERSION = '0.17.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -769,18 +769,42 @@ function favoredBlock(c, cl) {
 function classFeatureList(cl) {
   const e = R.classEntry(cl);
   if (!e) return '';
-  const fs = R.classFeatures(cl), L = R.num(cl.level);
-  const next = e.features.filter((f) => (f.lv?.[0] || 1) > L).sort((a, b) => a.lv[0] - b.lv[0])[0];
+  const fs = R.classFeatures(cl), L = R.num(cl.level), ch = R.archChanges(cl);
+  const has = new Set(fs.filter((f) => !f.arch).map((f) => f.n));
+  // The class's own features in order, then the archetypes'; replaced ones stay in the list, crossed out.
+  const gone = e.features.filter((f) => !has.has(f.n) && (f.lv?.[0] || 1) <= L && ch[f.n]);
+  const rows = [...fs.filter((f) => !f.arch), ...gone, ...fs.filter((f) => f.arch)];
+  const next = e.features.filter((f) => (f.lv?.[0] || 1) > L && !(ch[f.n] || []).some((x) => !x.alt && !x.at)).sort((a, b) => a.lv[0] - b.lv[0])[0];
+  const line = (f) => {
+    const by = ch[f.n] || [], out = !f.arch && !has.has(f.n);
+    if (out) return `<div class="trait-line off"><div><b><s>${esc(f.n)}</s></b> <span class="muted">replaced by ${esc([...new Set(by.map((x) => x.a))].join(', '))}</span></div></div>`;
+    const from = f.from || f.lv?.[0] || 1, up = (f.lv || []).filter((x) => x > from && x <= L);
+    const lost = f.arch ? [] : by.filter((x) => !x.alt && x.at), alt = f.arch ? [] : by.filter((x) => x.alt);
+    return `<div class="trait-line${f.arch ? ' arch' : ''}"><div><b>${esc(f.n)}</b> <span class="muted">${ordinal(from)}${up.length ? `, better at ${up.map(ordinal).join(', ')}` : ''}</span>
+        ${f.arch ? `<span class="tag">${esc(f.arch)}</span>` : ''} ${featureTags(f, cl)}</div>
+      ${f.s ? `<div class="muted sm-text">${esc(f.s)}</div>` : ''}
+      ${lost.length ? `<div class="muted sm-text">Not at ${lost.flatMap((x) => x.at).map(ordinal).join(', ')} (${esc([...new Set(lost.map((x) => x.a))].join(', '))})</div>` : ''}
+      ${alt.length ? `<div class="muted sm-text">Changed by ${esc([...new Set(alt.map((x) => x.a))].join(', '))}</div>` : ''}
+      ${f.arch && f.rep?.length ? `<div class="muted sm-text">In place of ${esc(f.rep.map((n) => n.replace(/\s*\((ex|su|sp)\)/i, '')).join(', '))}</div>` : ''}</div>`;
+  };
   return `<details class="class-feats" ${ui.classOpen === cl.id ? 'open' : ''} data-class-feats="${cl.id}">
     <summary>Class features at level ${L} <span class="muted">(${fs.length})</span></summary>
-    <div class="trait-list">${fs.map((f) => {
-      const up = (f.lv || []).filter((x) => x > f.from && x <= L);
-      return `<div class="trait-line"><div><b>${esc(f.n)}</b> <span class="muted">${ordinal(f.from)}${up.length ? `, better at ${up.map(ordinal).join(', ')}` : ''}</span> ${featureTags(f, cl)}</div>
-        ${f.s ? `<div class="muted sm-text">${esc(f.s)}</div>` : ''}</div>`;
-    }).join('') || '<p class="hint">No features at this level.</p>'}</div>
+    <div class="trait-list">${rows.map(line).join('') || '<p class="hint">No features at this level.</p>'}</div>
     ${next ? `<p class="hint">Next: ${esc(next.n)} at ${ordinal(next.lv[0])} level.</p>` : ''}
     <div class="btn-row"><a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a></div>
   </details>`;
+}
+// Archetypes on a class: one chip each, a button to add more, and a ▲ line for every clash.
+function archBlock(cl) {
+  if (!R.classEntry(cl)) return '';
+  const arch = cl.arch || [], clashes = R.archClashes(cl);
+  return `<div class="arch-row gap-top">
+    ${arch.map((a) => `<span class="arch-chip"><a href="https://aonprd.com/${encodeURI(a.u || '')}" target="_blank" rel="noopener">${esc(a.n)}</a>
+      <button class="x" data-act="arch-out" data-id="${cl.id}" data-k="${esc(a.k)}" aria-label="Take off the ${esc(a.n)} archetype">×</button></span>`).join('')}
+    <button class="btn small" data-act="arch-pick" data-id="${cl.id}">+ ${arch.length ? 'Another' : 'Add an'} archetype</button></div>
+    ${arch.some((a) => a.repText?.length) ? `<p class="hint">Also changes: ${esc([...new Set(arch.flatMap((a) => a.repText || []))].join(', '))}. See each archetype’s full rules.</p>` : ''}
+    ${Object.entries(clashes.reduce((m, x) => { const k = x.a.join(' and '); (m[k] = m[k] || []).push(x.n.replace(/\s*\((ex|su|sp)\)/i, '')); return m; }, {}))
+      .map(([who, what]) => `<p class="clash">▲ <b>${esc(who)}</b> both change <b>${esc(what.join(', '))}</b>. They don’t normally stack; keep both only if your GM agrees.</p>`).join('')}`;
 }
 const PRESET_LIST = [...Object.entries(R.CLASSES).map(([k, v]) => [k, v.name]).sort((a, b) => a[1].localeCompare(b[1])), ['custom', 'Custom / other']];
 const BAB_LIST = [['full', 'Full (+1 per level)'], ['3/4', 'Three-quarter'], ['1/2', 'Half']];
@@ -817,7 +841,7 @@ function viewBuild() {
         ${favoredBlock(c, cl)}
         ${listClassFor(cl) ? `<div class="btn-row gap-top"><button class="btn small primary" data-act="class-use-list" data-id="${cl.id}">Use the ${esc(R.CLASSES[listClassFor(cl)].name)} from the class list</button></div>
           <p class="hint">Brings its features, daily uses and spells per day. Your level stays; its numbers replace the ones above.</p>` : ''}`
-      : `${classFeatureList(cl)}${favoredBlock(c, cl)}<p class="calc">d${cl.hd} · ${BAB_LIST.find((b) => b[0] === cl.bab)[1].toLowerCase()} BAB · good saves: ${['fort', 'ref', 'will'].filter((s) => cl[s] === 'good').map((s) => ({ fort: 'Fort', ref: 'Reflex', will: 'Will' }[s])).join(', ') || 'none'} · ${cl.ranks} + Int ranks/level</p>`}
+      : `${archBlock(cl)}${classFeatureList(cl)}${favoredBlock(c, cl)}<p class="calc">d${cl.hd} · ${BAB_LIST.find((b) => b[0] === cl.bab)[1].toLowerCase()} BAB · good saves: ${['fort', 'ref', 'will'].filter((s) => cl[s] === 'good').map((s) => ({ fort: 'Fort', ref: 'Reflex', will: 'Will' }[s])).join(', ') || 'none'} · ${cl.ranks} + Int ranks/level</p>`}
     </div>`).join('') + `<div class="btn-row"><button class="btn small primary" data-act="level-up">▲ Add a level</button><button class="btn small" data-act="class-add">+ Add a class</button></div>
     <p class="calc">BAB <b>${out('bab.total', 'signed')}</b> · Fort <b>${out('saves.fort.total', 'signed')}</b> · Ref <b>${out('saves.ref.total', 'signed')}</b> · Will <b>${out('saves.will.total', 'signed')}</b></p>`;
 
@@ -1539,6 +1563,15 @@ view.addEventListener('click', (e) => {
       x.props.splice(Number(b.dataset.i), 1); break;
     }
     case 'race-pick': openPicker('races', 'race'); return;
+    case 'arch-pick': openPicker('archetypes', 'arch', '', { cls: b.dataset.id }); return;
+    case 'arch-out': {
+      const cl = c.classes.find((x) => x.id === b.dataset.id), a = cl?.arch.find((x) => x.k === b.dataset.k);
+      if (!a) return;
+      const before = JSON.parse(JSON.stringify(c));
+      cl.arch = cl.arch.filter((x) => x !== a); touched(); render();
+      toast(`${a.n} taken off ${cl.name}.`, 'Undo', () => restoreChar(before));
+      return;
+    }
     case 'alt-pick': openPicker('racealt', 'alt', '', b.dataset.trait ? { trait: b.dataset.trait, name: b.dataset.name } : null); return;
     case 'alt-out': {
       const before = JSON.parse(JSON.stringify(c)), t = c.raceInfo.traits.find((x) => R.traitKey(x.n) === b.dataset.id);
@@ -1929,6 +1962,8 @@ const itemKind = (...ks) => (e) => ks.includes(e.k);
 const PICK_FILTERS = {
   races: [['core', 'Core Rulebook', (e) => e.src.some((x) => x.startsWith('Core'))], ['any', '+2 to any ability', (e) => e.ab === 'any'],
     ['small', 'Small', (e) => e.size === 'S'], ['medium', 'Medium', (e) => e.size === 'M'], ['fast', '30 ft or faster', (e) => e.speed >= 30]],
+  archetypes: [['fits', 'No clash with yours', (e) => !R.archClashWith(targetClass(drawerState?.target), e).length],
+    ['counted', 'Counted for you', (e) => (e.features || []).some((f) => f.fx || f.sw || f.uses || f.feat) || !!(e.csAdd || e.wp || e.prof || e.spd)]],
   racealt: [['counted', 'Counted for you', (e) => !!(e.fx || e.sw || e.uses || e.prof || e.ranks || e.feat)]],
   items: [['armor', 'Armor', itemKind('armor')], ['shield', 'Shields', itemKind('shield')], ['gear', 'Gear', itemKind('gear', 'consumable')],
     ['ammo', 'Ammunition', itemKind('ammo')], ['wondrous', 'Wondrous', itemKind('wondrous')], ['ring', 'Rings', itemKind('ring')],
@@ -1984,6 +2019,23 @@ function traitTags(t) {
 const tagsHtml = (t) => traitTags(t).map((x) => `<span class="tag">${esc(x)}</span>`).join(' ');
 // Does an alternate trait replace this trait? 'ability' and 'languages' stand for the traits the card shows on its own lines.
 const replacesTrait = (a, key) => (a.rep || []).some((x) => R.traitKey(x) === key || (key === 'ability' && /ability score/i.test(x)));
+// Sheets keep their own copy of each archetype; on start, bring those copies up to date with the list, so fixes to the
+// archetype data reach characters made before them.
+async function refreshArchetypes() {
+  if (!store.characters.some((c) => (c.classes || []).some((cl) => cl.arch?.length))) return;
+  const by = new Map((await loadDb('archetypes')).map((e) => [e.k, e]));
+  let changed = false;
+  for (const c of store.characters) {
+    let mine = false;
+    for (const cl of c.classes || []) cl.arch = (cl.arch || []).map((a) => {
+      const e = by.get(a.k), b = e && R.archFromEntry(e);
+      if (!b || JSON.stringify(b) === JSON.stringify(a)) return a;
+      mine = true; return b;
+    });
+    if (mine) { R.syncClasses(c); changed = true; }
+  }
+  if (changed) { save(); recalc(); render(); }
+}
 let racesLoading = false;
 function raceAlts(r) {
   if (DB.races) return DB.races.find((e) => e.n === r.n)?.alt || [];
@@ -2034,6 +2086,23 @@ function racePickRow(e, i, open) {
       ${e.lang ? `<p class="muted" style="margin:6px 0 0">Languages: ${esc(e.lang)}</p>` : ''}
       <p class="muted">${esc(books)}${e.alt?.length ? ` · ${e.alt.length} alternate traits` : ''}</p>
       <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${cur ? 'Start over with this race' : 'Choose this race'}</button>
+        <a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a></div>
+    </div>` : ''}</div>`;
+}
+const targetClass = (t) => char().classes.find((x) => x.id === t?.cls) || null;
+function archPickRow(e, i, open) {
+  const cl = targetClass(drawerState.target), have = (cl?.arch || []).some((a) => a.k === e.k), clash = have ? [] : R.archClashWith(cl, e);
+  const books = e.src.map((x) => { const [b, pg] = x.split(' '); return `${BOOK_NAMES[b] || b}${pg ? ' p. ' + pg : ''}`; }).join(' · ');
+  const reps = (e.rep || []).map((r) => `${r.n.replace(/\s*\((ex|su|sp)\)/i, '')}${r.at ? ` (${r.at.map(ordinal).join(', ')})` : ''}${r.alt ? ' (changed)' : ''}`);
+  return `<div class="pick-row ${open ? 'open' : ''}">
+    <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
+      <small>${esc(e.s || (reps.length ? 'Replaces ' + reps.join(', ') : ''))}</small></span>${have ? '<span class="tag">✓ yours</span>' : clash.length ? '<span class="tag warn">▲ clash</span>' : ''}</button>
+    ${open ? `<div class="pick-body">
+      <p>${reps.length || e.repText?.length ? `Replaces or changes <b>${esc([...reps, ...(e.repText || [])].join(', '))}</b>` : 'Replaces nothing'}</p>
+      ${clash.map((x) => `<p class="clash">▲ Clashes with your ${esc(x.a)} over ${esc(x.n.map((n) => n.replace(/\s*\((ex|su|sp)\)/i, '')).join(', '))}. Allowed here, but check with your GM.</p>`).join('')}
+      ${(e.features || []).map((f) => `<div><b>${esc(f.n)}</b> <span class="muted">${ordinal(f.lv?.[0] || 1)}${f.s ? ' · ' + esc(f.s) : ''}</span></div>`).join('')}
+      <p class="muted">${esc(books)}</p>
+      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${have ? 'Take it off' : `Add to ${esc(cl?.name || 'the class')}`}</button>
         <a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a></div>
     </div>` : ''}</div>`;
 }
@@ -2301,10 +2370,12 @@ function pickMatches() {
   const text = (e) => (st.list === 'feats' ? `${e.n} ${e.s || ''} ${e.t.join(' ')} ${e.pre || ''}`
     : st.list === 'items' ? `${e.n} ${e.s || ''} ${e.cat || ''} ${e.slot || ''} ${ITEM_KIND_NAMES[e.k] || ''} ${e.base || ''} ${e.mat || ''}`
     : st.list === 'arms' ? `${e.n} ${e.s || ''} ${e.dmg || ''}` : st.list === 'races' ? `${e.n} ${e.traits.map((t) => `${t.n} ${t.s || ''}`).join(' ')}`
-    : st.list === 'racealt' ? `${e.n} ${e.s || ''} ${e.rep.join(' ')}` : st.list === 'spells' ? `${e.n} ${e.s || ''} ${e.sch || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''} ${e.base || ''} ${e.s || ''}`).toLowerCase();
+    : st.list === 'racealt' ? `${e.n} ${e.s || ''} ${e.rep.join(' ')}`
+    : st.list === 'archetypes' ? `${e.n} ${e.s || ''} ${(e.rep || []).map((r) => r.n).join(' ')} ${(e.features || []).map((f) => `${f.n} ${f.s || ''}`).join(' ')}` : st.list === 'spells' ? `${e.n} ${e.s || ''} ${e.sch || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''} ${e.base || ''} ${e.s || ''}`).toLowerCase();
   const inSlot = (e) => (!st.slot || itemTag(e) === R.slotTag(st.slot)) && (st.list !== 'arms' || propFits(e, st.target))
     && (st.list !== 'spells' || !st.cls || e.lv[st.cls] !== undefined)
-    && (st.list !== 'racealt' || !st.target?.trait || replacesTrait(e, st.target.trait));
+    && (st.list !== 'racealt' || !st.target?.trait || replacesTrait(e, st.target.trait))
+    && (st.list !== 'archetypes' || e.c === targetClass(st.target)?.preset);
   const hits = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && words.every((w) => text(e).includes(w)));
   if (!words.length) return hits;
   // Names that match come first: the exact name, then names starting with the search, then names containing every word.
@@ -2322,6 +2393,7 @@ function pickList() {
     if (st.list === 'spells') return spellPickRow(e, i, open);
     if (st.list === 'races') return racePickRow(e, i, open);
     if (st.list === 'racealt') return altPickRow(e, i, open);
+    if (st.list === 'archetypes') return archPickRow(e, i, open);
     const prof = R.isProficient(c, e);
     return `<div class="pick-row ${open ? 'open' : ''}">
       <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
@@ -2343,6 +2415,7 @@ function pickDrawer() {
   if (st.loading) return '<div class="grab"></div><h3>Loading the list…</h3>';
   const L = { feats: ['Feats', 'Search names, what they do, prerequisites'], items: ['Gear and magic items', 'Search names, what they do, slots'],
     weapons: ['Weapons', 'Search names, specials, groups'], races: ['Races', 'Search names and racial traits'],
+    archetypes: [`Archetypes for ${esc(targetClass(st.target)?.name || 'your class')}`, 'Search names, what they do, what they replace'],
     racealt: [st.target?.trait ? `Swap ${esc(st.target.name)} for…` : `Alternate traits for ${esc(char().raceInfo?.n || 'your race')}`, 'Search names, what they do, what they replace'], spells: [`Spells for ${esc(targetCaster(st.target)?.name || 'your list')}`, 'Search names, what they do, schools'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'] }[st.list];
   return `<div class="grab"></div><h3>${L[0]}</h3>
     <input id="pick-q" type="search" placeholder="${L[1]}" value="${esc(st.q)}" autocomplete="off" aria-label="Search ${L[0].toLowerCase()}">
@@ -2351,7 +2424,7 @@ function pickDrawer() {
     ${st.list === 'spells' && st.cls ? `<div class="toolbar gap-top"><button class="chip" data-pick-cls aria-pressed="true">✓ ${esc(cap(st.cls))} spells only ×</button></div>` : ''}
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
-    <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, the Ultimate books${st.list.startsWith('race') ? ' and the Advanced Race Guide' : ''} (Open Game Content).</p>
+    <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, the Ultimate books${st.list.startsWith('race') || st.list === 'archetypes' ? ' and the Advanced Race Guide' : ''} (Open Game Content).</p>
     <div class="btn-row gap-top"><button class="btn ghost" data-act="close">Close</button></div>`;
 }
 function pickClick(e) {
@@ -2375,6 +2448,15 @@ function pickClick(e) {
 function addFromList(entry, then) {
   const c = char(), before = JSON.parse(JSON.stringify(c));
   if (drawerState?.list === 'races') { chooseRace(entry, before); return; }
+  if (drawerState?.list === 'archetypes') {
+    const cl = targetClass(drawerState.target);
+    if (!cl) { closeDrawer(); return; }
+    const have = cl.arch.find((a) => a.k === entry.k), clash = have ? [] : R.archClashWith(cl, entry);
+    cl.arch = have ? cl.arch.filter((a) => a !== have) : [...cl.arch, R.archFromEntry(entry)];
+    closeDrawer(); touched(); render();
+    toast(have ? `${entry.n} taken off ${cl.name}.` : `${cl.name}: ${entry.n} added.${clash.length ? ` ▲ Clashes with ${clash.map((x) => x.a).join(', ')}; check with your GM.` : ''}`, 'Undo', () => restoreChar(before));
+    return;
+  }
   if (drawerState?.list === 'racealt') {
     const on = !c.raceInfo.traits.some((t) => R.traitKey(t.n) === R.traitKey(entry.n));
     R.swapTrait(c, entry, on);
@@ -2531,6 +2613,7 @@ applyWake();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 render();
 receiveLink();
+refreshArchetypes();
 
 view.addEventListener('contextmenu', (e) => {
   const b = e.target.closest('[data-act="act-do"]');

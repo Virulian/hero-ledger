@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.16)
+## What it does (v0.17)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -82,6 +82,11 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   that scale with level (rage, inspire courage, judgments), daily pools become counters on the Daily tab (ki,
   grit, lay on hands, channel energy), and bonus feats raise the feat count. A counter or switch you already made
   is taken over instead of doubled. A custom class named after one in the list can switch to it in one tap.
+- Archetypes from the same books (plus the Advanced Race Guide), added on each class card. Features an archetype
+  replaces are crossed out and stop counting (only at the levels it names, when it names some); features it changes
+  stay and say so; its own features show with summaries and are counted like class features. Class skill, weapon
+  proficiency, skill rank and diminished spellcasting changes are applied. Two archetypes that touch the same feature
+  are allowed, since a GM may approve the pairing, but the card and the list flag the clash with ▲.
 - Spells per day fill in from the class table at your class level; type a number to use your own instead.
 - Favored class bonus on each class card: count +1 HP, +1 skill rank or your race's option, and the app adds them
   (race options that raise a bonus or a daily pool are counted too). Adding a level asks which one you take.
@@ -92,9 +97,9 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - `rules.js`: rules math only (no UI). `tests.html` checks it; open it in a browser.
 - `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
 - `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js`, `feats.js`, `items.js`,
-  `arms.js`, `spells.js`, `races.js` and `classes.js` are built from the Archives of Nethys tables and pages with `tools/` scripts;
+  `arms.js`, `spells.js`, `races.js`, `classes.js` and `archetypes.js` are built from the Archives of Nethys tables and pages with `tools/` scripts;
   rule numbers and game terms only, and feat, item, magic arms, spell, racial trait, class feature and favored class
-  option summaries in our own words. `classes.js` is loaded at start, since the rules math needs it.
+  option and archetype summaries in our own words. `classes.js` is loaded at start, since the rules math needs it.
 - `app.js`, `index.html`, `style.css`: the app.
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline and install support.
 - `tools/make_icons.py`: redraws the icons (needs Pillow).
@@ -119,10 +124,12 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 11. ~~Races from a list: ability adjustments, size, speed, languages, and racial traits with their bonuses counted~~ (0.15)
 12. ~~Classes as a whole: every class from the books, with class features by level, their bonuses and daily uses,
     spells per day from the class tables, and favored class options~~ (0.16)
-13. Archetypes
+13. ~~Archetypes: pick one or more per class, with clashes flagged~~ (0.17)
 14. Prestige classes
 15. Traits from a list, with their bonuses counted
 16. Companion sheet: animal companion, familiar or eidolon
+17. Book choices: turn books on or off in settings, removing their entries from every list, maybe with a
+    finer choice per book (its classes, items, races and so on); then add more books one at a time
 
 Left out for now: the unchained and occult classes (books outside the ten); added once the class framework settles.
 
