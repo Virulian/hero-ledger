@@ -893,9 +893,11 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     pip: 'lv5 hp43 ac20 init4 F4 R8 W5 bab3 cmb1 cmd15 | Rapier 4/0, Shortbow 7/0 | cl5 0:6/0 1:4/5 2:3/3 | Bardic Performance (rounds)=16',
     kaelen: 'lv10 hp89 ac19 init8 F9 R6 W9 bab7 cmb10 cmd24 | Longsword 12/4, Composite longbow 9/0 | cl10 0:4/4 1:6/6 2:4/4 3:4/4 4:3/3 | ',
     rusk: 'lv6 hp51 ac20 init2 F9 R5 W12 bab4 cmb6 cmd18 | Scimitar 7/3, Sling 6/2 | cl6 0:4/4 1:5/5 2:4/4 3:3/3 | Orc Ferocity=1, Wand of cure light wounds charges=20',
+    tibbet: 'lv6 hp51 ac14 init8 F5 R5 W6 bab4 cmb3 cmd15 | Light crossbow 7/0, Dagger 5/0 | cl6 0:6/0 1:4/6 2:3/4 | Summon Monster I=7, Bond Senses (rounds)=6, Wand of mage armor charges=25',
   };
-  const wantPet = { rusk: 'Ember lv6 hp45 ac19 F7 R8 W3 bab4 cmb7 cmd20 | Bite 8 1d6 +4 | 16/17/15/2/12/6 | Perception 8, Stealth 8' };
-  eq('Six sample characters', S.SAMPLES.map((r) => r.key), Object.keys(want));
+  const wantPet = { rusk: 'Ember lv6 hp45 ac19 F7 R8 W3 bab4 cmb7 cmd20 | Bite 8 1d6 +4 | 16/17/15/2/12/6 | Perception 8, Stealth 8',
+    tibbet: 'Bramblejack lv5 hp37 ac20 F5 R3 W4 bab5 cmb10 cmd22 | Claw ×4 11 1d6 +5 | 21/14/13/7/10/11 | Acrobatics 10, Intimidate 8, Perception 16, Stealth 10' };
+  eq('Seven sample characters', S.SAMPLES.map((r) => r.key), Object.keys(want));
   for (const r of S.SAMPLES) {
     const { c, missing } = await S.buildSample(r);
     const D = R.compute(c), sl = R.featSlots(c, D.level);
@@ -919,6 +921,65 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     }
   }
   eq('Clerics get domain slots in their spells per day (8th level: 5/4/4/3)', R.CLASSES.cleric.list.spd[7].slice(1, 5), [5, 4, 4, 3]);
+}
+
+// The summoner's eidolon: the level table, base forms and evolutions
+{
+  const form = (n) => R.EIDOLON_FORMS.find((e) => e.n === n);
+  eq('Eidolon lists load: 4 base forms, 67 evolutions, each with a summary and a 1–4 point cost',
+    [R.EIDOLON_FORMS.map((e) => e.n), R.EVOLUTIONS.length, R.EVOLUTIONS.filter((e) => !e.s || !(e.cost >= 1 && e.cost <= 4)).map((e) => e.n)],
+    [['Biped', 'Quadruped', 'Serpentine', 'Aquatic'], 67, []]);
+  eq('Damage dice step up and down', [R.stepDice('1d6', 1), R.stepDice('1d4', -1), R.stepDice('1d8', 1), R.stepDice('2d6', 2)], ['1d8', '1d3', '2d6', '3d6']);
+  const line = (D) => `hp${D.hp.max} ac${D.ac.total} F${D.saves.fort.total} R${D.saves.ref.total} W${D.saves.will.total} bab${D.bab.total} cmb${D.cmb.total} cmd${D.cmd.total} ${D.size.key} | `
+    + D.attacks.map((a) => `${a.name} ${a.attacks.join('/')} ${a.damageText}`).join(', ');
+  const sum = (lv) => { const m = R.newCharacter('Summoner'); m.classes = [{ ...R.newClass('summoner'), level: lv }]; R.syncClasses(m); return m; };
+  const evo = (p, n, choice = '') => { const x = R.newEvolution(n, { choice }); p.pet.evo.push(x); return x; };
+  let m = sum(1), p = R.addPet(m, 'eidolon', form('Biped'));
+  eq('Biped for a 1st-level summoner: 1 HD (d10), full BAB, two claws, free claws and limbs', [line(R.petCompute(m, p)), p.name, p.pet.evo.map((x) => `${x.n}${x.choice ? ':' + x.choice : ''}`), R.petFlags(m, p)],
+    ['hp6 ac13 F3 R1 W2 bab1 cmb4 cmd15 M | Claw ×2 4 1d4 +3', 'Eidolon', ['Claws', 'Limbs:arms', 'Limbs:legs'], []]);
+  eq('…3 evolution points, 3 attacks at most, 1 feat, 6 + Int ranks a Hit Die', [p.pet.calc.E.pool, p.pet.calc.E.maxAtk, R.featSlots(p, 1).level, R.compute(p).ranks.available], [3, 3, 1, 4]);
+  const big = evo(p, 'Large');
+  R.petCompute(m, p);
+  eq('Large before summoner level 8 gets a ▲', [p.pet.calc.evoFlags[big.id], R.petFlags(m, p)], [['needs summoner level 8'], ['4 evolution points spent; the pool is 3', 'Check Large on its Build tab']]);
+  m = sum(8);
+  eq('Large at summoner level 8: +8 Str, +4 Con, −2 Dex, +2 natural armor, bigger claws, 10-ft reach', [line(R.petCompute(m, p)), p.pet.calc.E.reach, R.petFlags(m, p)],
+    ['hp51 ac20 F8 R3 W5 bab6 cmb15 cmd26 L | Claw ×2 13 1d6 +8', 10, []]);
+  big.extra = 6;
+  eq('6 more points make it Huge, from summoner level 13', [R.petCompute(m, p).size.key, p.pet.calc.evoFlags[big.id]], ['H', ['Huge needs summoner level 13']]);
+  p.pet.evo = p.pet.evo.filter((x) => x !== big); p.pet.small = true; m = sum(1);
+  eq('A Small eidolon: +2 Dex, −4 Str, −2 Con, smaller claws', line(R.petCompute(m, p)), 'hp5 ac15 F2 R2 W2 bab1 cmb1 cmd13 S | Claw ×2 3 1d3 +1');
+  p.pet.small = false; evo(p, 'Bite'); evo(p, 'Gore');
+  R.petCompute(m, p);
+  eq('Too many points and attacks get a ▲', [p.pet.calc.E.spent, p.pet.calc.E.natCount, R.petFlags(m, p)],
+    [3, 4, ['4 natural attacks; it can have 3 at this level']]);
+  p.pet.evo = p.pet.evo.filter((x) => x.n !== 'Gore');
+  const b2 = evo(p, 'Bite');
+  R.petCompute(m, p);
+  eq('A second Bite adds 1½ Str to the bite', [p.attacks.find((w) => w.name === 'Bite').dmgMult, p.pet.calc.evoFlags[b2.id]], [1.5, []]);
+  p.pet.evo = p.pet.evo.filter((x) => x.free); evo(p, 'Limbs', 'legs'); evo(p, 'Climb'); const fl = evo(p, 'Flight');
+  m = sum(4); R.petCompute(m, p);
+  eq('Legs add 10 ft, Climb matches its speed, Flight waits for summoner level 5', [p.pet.calc.E.speed, p.speed.base, p.pet.calc.evoFlags[fl.id]], ['40 ft, climb 40 ft, fly 40 ft', 40, ['needs summoner level 5']]);
+  p.pet.evo = p.pet.evo.filter((x) => x.free); evo(p, 'Improved Damage', 'claw'); evo(p, 'Skilled', 'stealth'); const ai = evo(p, 'Ability Increase', 'str'); const ai2 = evo(p, 'Ability Increase', 'str');
+  const PD = R.petCompute(m, p);
+  eq('Improved Damage, Skilled (+8) and Ability Increase are counted; the same ability twice before level 6 gets a ▲',
+    [PD.attacks[0].damageText, PD.skills.find((x) => x.key === 'stealth').total, PD.abilities.str.score, p.pet.calc.evoFlags[ai.id], p.pet.calc.evoFlags[ai2.id].length],
+    ['1d6 +5', 9, 21, ['Strength can take it 1× at this level'], 1]);
+  const sp = R.addPet(m, 'eidolon', form('Serpentine')), cl = evo(sp, 'Claws'), sl = evo(sp, 'Pounce');
+  R.petCompute(m, sp);
+  eq('A serpentine eidolon: reach on its bite, a climb speed; claws need limbs and pounce needs four legs',
+    [sp.pet.calc.E.speed, sp.attacks.map((w) => w.notes), sp.pet.calc.evoFlags[cl.id], sp.pet.calc.evoFlags[sl.id]],
+    ['20 ft, climb 20 ft', ['reach 10 ft', 'secondary', '2 attacks'], ['needs limbs', 'one per pair of limbs (0)'], ['only for the quadruped form']]);
+  const aq = R.addPet(m, 'eidolon', form('Aquatic'));
+  eq('The aquatic form’s free natural armor is already in its +4', [R.petCompute(m, aq).ac.total, aq.pet.calc.E.speed], [10 + 4 + 2 + 1, '20 ft, swim 40 ft']);
+  m = sum(9); const ma = R.addPet(m, 'eidolon', form('Biped')); evo(ma, 'Limbs', 'arms'); evo(ma, 'Claws');
+  R.petCompute(m, ma);
+  eq('Multiattack comes free at summoner level 9 with 3 or more attacks; Devotion is a switch', [ma.feats.map((f) => f.name), ma.pet.calc.feats, ma.buffs.map((b) => b.name)],
+    [['Multiattack'], 5, ['Against an enchantment (Devotion)']]);
+  ma.pet.cs = ['acrobatics', '', '', ''];
+  const back = R.normalize(JSON.parse(JSON.stringify(m)));
+  eq('An eidolon survives saving with its evolutions and class skills', [back.pets[0].pet.evo.map((x) => x.n), back.pets[0].pet.cs[0], R.petCompute(back, back.pets[0]).ac.total],
+    [ma.pet.evo.map((x) => x.n), 'acrobatics', R.compute(ma).ac.total]);
+  eq('Changing the form keeps bought evolutions and swaps the free ones', R.eidolonFree(form('Quadruped')).map((x) => `${x.n}${x.choice ? ':' + x.choice : ''}`), ['Bite', 'Limbs:legs', 'Limbs:legs']);
 }
 
 // Companions and familiars: numbers worked out from the master

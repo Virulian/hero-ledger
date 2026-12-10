@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.23)
+## What it does (v0.24)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -92,9 +92,17 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   takes half its master's hit points, their base attack and better saves, and the better of its own or their skill ranks;
   its Intelligence and natural armor grow with the master's level, and the master gets its gift (+3 Stealth for a cat…)
   and an Alertness switch. Natural attacks are counted: one attack adds 1½ Str, secondary ones −5 and ½ Str, no extra
-  attacks for a high base attack. Eidolons come next.
+  attacks for a high base attack.
+- The summoner's eidolon (Build → Companions & familiars → + Eidolon): biped, quadruped, serpentine or aquatic, Small if
+  you like, on its own sheet. Hit Dice (d10), base attack, saves, armor bonus, Str/Dex bonus, feats, skill ranks, ability
+  increases, Devotion and Multiattack follow the summoner's level. Evolutions come from a list of the 67 in our books:
+  the form's free ones are already there, the card shows points spent against the pool and natural attacks against the
+  most allowed, and ▲ flags going over, a level or form it needs, or a missing evolution it builds on (claws need limbs).
+  Natural attacks, ability increases, natural armor, improved damage, Skilled, legs, climb/swim/fly/burrow speeds, reach,
+  energy attacks and Large or Huge are counted; the rest are reminders with a one-line summary. The unchained eidolon and
+  the avian and tauric forms (books outside the ten) aren't in.
 - A compendium (menu → Compendium): browse every rules list without a character in mind (feats, spells, gear and magic
-  items, weapons, special abilities, traits, races, archetypes, companions and familiars), with search, filters and a
+  items, weapons, special abilities, traits, races, archetypes, companions, familiars, eidolon forms and evolutions), with search, filters and a
   Sort by choice (price, weight, level, damage, size, book… high to low or low to high), and add an entry to the open
   character from there. Every "Add from the list" picker gets the same sorting, and long lists show 60 more at a tap.
 - Homebrew (menu → Homebrew, or "+ Make your own" under any list): your own feats, gear and magic items, weapons,
@@ -102,9 +110,9 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   spell's classes and levels, a companion's attacks, scores and growth…) and bonus lines like the Effects tab's. They join
   the lists with a Homebrew tag and filter, are counted like book entries, can be edited or deleted (with Undo), go in
   Export all, and can be sent as a file that adds them to another phone's lists. Characters keep their own copy.
-- Six sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
+- Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
   elf evoker 7, a human cleric 8 of Sarenrae, a gnome arcane duelist bard 5, a half-elf fighter 1 / wizard 5 /
-  eldritch knight 4 and a half-orc druid 6 with a wolf. Each is built fresh from the rules lists, as a new copy.
+  eldritch knight 4, a half-orc druid 6 with a wolf and a gnome summoner 6 with a four-armed eidolon. Each is built fresh from the rules lists, as a new copy.
 - Character traits and drawbacks (238, nearly all from Ultimate Campaign) on the Build tab. Steady bonuses are counted
   (trait bonuses don't stack with each other), "always a class skill" is ticked for you, situational ones become switches
   on the Effects tab and once-a-day ones get a daily counter. ▲ flags more traits than you get (two, plus one per
@@ -138,7 +146,9 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - `report.js`: the problem report text and the small error log kept on the phone.
 - `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
 - `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js`, `feats.js`, `items.js`,
-  `arms.js`, `spells.js`, `races.js`, `classes.js`, `archetypes.js`, `traits.js` and `companions.js` are built from the Archives of Nethys tables and pages with `tools/` scripts;
+  `arms.js`, `spells.js`, `races.js`, `classes.js`, `archetypes.js`, `traits.js`, `companions.js` and `eidolon.js` (the
+  eidolon's base forms and evolutions, from `tools/fetch_eidolon.py` and `tools/build_eidolon.py`, summaries in
+  `tools/evolution_summaries.tsv`) are built from the Archives of Nethys tables and pages with `tools/` scripts;
   rule numbers and game terms only, and feat, item, magic arms, spell, racial trait, class feature and favored class
   option and archetype summaries in our own words. `classes.js` (base and prestige classes; prestige requirement checks
   are ours, in `tools/prestige_requirements.tsv`) is loaded at start, since the rules math needs it.
@@ -169,7 +179,7 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 13. ~~Archetypes: pick one or more per class, with clashes flagged~~ (0.17)
 14. ~~Prestige classes: requirements checked, spellcasting advanced, levels stacked~~ (0.18)
 15. ~~Traits from a list, with their bonuses counted~~ (0.19)
-16. ~~Companion sheet: animal companion and familiar~~ (0.21); the eidolon after homebrew (0.24)
+16. ~~Companion sheet: animal companion and familiar~~ (0.21); ~~the eidolon, with evolutions~~ (0.24)
 16b. ~~Compendium: every list to browse, search, filter and sort, with add-to-character~~ (0.22)
 16c. ~~Homebrew: your own feats, gear, weapons, spells, traits, companions and familiars, tagged so they land in the right
     lists, counted like built-in entries, kept in Backup and shareable as a file~~ (0.23)

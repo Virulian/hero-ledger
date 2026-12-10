@@ -1,4 +1,4 @@
-// Sample characters that ship with the app: six original builds (our own names and stories, Open Game Content rules only)
+// Sample characters that ship with the app: seven original builds (our own names and stories, Open Game Content rules only)
 // for trying the app out and for testing. Each is a short recipe; buildSample() turns it into a full character from the
 // rules lists, so a sample always matches the current lists and rules. tests.html checks each one's key numbers.
 import * as R from './rules.js';
@@ -10,7 +10,8 @@ const list = async (n) => (LISTS[n] ||= (await import(`./data/${n}.js`)).default
 // gets a +2-to-any race bonus; alt alternate racial traits; classes in the order taken (fc 'hp' = favored class hit points
 // every level); skills ranks by key (or 'key:sub'); feats [name, choice, notes]; traits [name, pick] (pick 'class:<preset>'
 // means that class); weapons/gear [name, { enh, mat, qty, wear, notes }]; spells per class, by level: [name, prepared];
-// pet { kind, n (from the companion lists), name, inc (ability increases), tricks, skills, feats }.
+// pet { kind, n (from the companion lists, or an eidolon base form), name, inc (ability increases), tricks, skills, feats,
+// and for an eidolon evo [name, choice] (bought evolutions; the form's free ones come by themselves) and cs (its four class skills) }.
 export const SAMPLES = [
   {
     key: 'brannoc', name: 'Brannoc Ironvein', blurb: 'Dwarf two-handed fighter 6: big axe, heavy armor, Power Attack',
@@ -119,6 +120,26 @@ export const SAMPLES = [
     pet: { kind: 'animal', n: 'Wolf', name: 'Ember', inc: ['str'], tricks: 'attack, come, defend, down, guard, heel, seek, track',
       skills: { perception: 4, stealth: 2 }, feats: ['Power Attack', ['Weapon Focus', 'Bite'], 'Toughness'] },
   },
+  {
+    key: 'tibbet', name: 'Tibbet Larkspur', blurb: 'Gnome summoner 6 with a four-armed eidolon: evolutions, summoning, a second sheet',
+    race: 'Gnome', alignment: 'CG', deity: '', ab: { str: 12, dex: 14, con: 12, int: 10, wis: 11, cha: 17 },
+    classes: [{ c: 'summoner', lv: 6, fc: 'hp' }],
+    skills: { k_planes: 6, spellcraft: 6 },
+    feats: [['Spell Focus', '', 'Conjuration'], 'Augment Summoning', 'Improved Initiative'],
+    traits: ['Reactionary', 'Classically Schooled'],
+    weapons: [['Light crossbow'], ['Dagger']],
+    gear: [['Bracers of Armor +1', { wear: true }], ['Headband of Alluring Charisma +2', { wear: true }], ['Cloak of Resistance +1', { wear: true }],
+      ['Backpack (common)'], ['Wand of mage armor', { charges: 25 }]],
+    money: { gp: 640 },
+    notes: 'Sample character. Tibbet found Bramblejack in a dream of thorns and has not had a quiet night, or a lonely one, since.',
+    spells: [{ cls: 'summoner', lv: {
+      0: ['Acid Splash', 'Detect Magic', 'Guidance', 'Mage Hand', 'Message', 'Read Magic'],
+      1: ['Grease', 'Mage Armor', 'Shield', 'Rejuvenate Eidolon, Lesser'],
+      2: ['Haste', 'Glitterdust', "Bull's Strength"] } }],
+    pet: { kind: 'eidolon', n: 'Biped', name: 'Bramblejack', inc: ['str'], cs: ['acrobatics', 'climb', 'intimidate', 'survival'],
+      evo: [['Limbs', 'arms'], ['Claws'], ['Ability Increase', 'str'], ['Improved Natural Armor'], ['Improved Damage', 'claw'], ['Skilled', 'perception'], ['Resistance', 'fire']],
+      skills: { perception: 5, stealth: 5, intimidate: 5, acrobatics: 5 }, feats: ['Power Attack', ['Weapon Focus', 'Claw'], 'Toughness'] },
+  },
 ];
 
 const find = (l, n) => l.find((e) => e.n.toLowerCase() === String(n).toLowerCase());
@@ -213,11 +234,16 @@ export async function buildSample(r) {
   // A companion from the companion lists, with its own skills, feats and tricks.
   if (r.pet) {
     const db = (await import('./data/companions.js')).default;
-    const e = need(r.pet.kind === 'familiar' ? db.familiars : db.animals, r.pet.n, r.pet.kind);
+    const e = need(r.pet.kind === 'eidolon' ? R.EIDOLON_FORMS : r.pet.kind === 'familiar' ? db.familiars : db.animals, r.pet.n, r.pet.kind);
     if (e) {
       const p = R.addPet(c, r.pet.kind, e);
       if (r.pet.name) p.name = r.pet.name;
       p.pet.inc = [...(r.pet.inc || [])]; p.pet.tricks = r.pet.tricks || '';
+      if (r.pet.cs) p.pet.cs = [...r.pet.cs];
+      for (const [n, choice = ''] of r.pet.evo || []) {
+        if (need(R.EVOLUTIONS, n, 'evolution')) p.pet.evo.push(R.newEvolution(n, { choice }));
+      }
+      R.syncPet(c, p);
       for (const [key, ranks] of Object.entries(r.pet.skills || {})) {
         const s = p.skills.find((x) => x.key === key);
         if (s) s.ranks = ranks; else missing.push(`companion skill: ${key}`);
