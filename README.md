@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.9)
+## What it does (v0.10)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -40,12 +40,20 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   Next round, with Undo. Trading a standard action for a second move is handled. Add your own actions that show a skill,
   CMB or attack, switch on a buff or spend a counter; hide built-in ones you never use.
 - The Build tab moved to a button in the header; the bottom bar is for play.
+- Weapon list: every weapon from the Core Rulebook, the Advanced Player's and Advanced Class Guides and the six Ultimate
+  books, searchable and filterable (simple / martial / exotic / firearms, melee / ranged, ones you're proficient with).
+  Picking one fills in the attack line (damage for your size, crit, two-handed Str, range and specials in the notes),
+  and a "Full rules" link opens its Archives of Nethys page. Also on the Actions tab: Draw or swap → Pick up a weapon.
+- Weapon proficiency worked out from your class (bard, rogue, monk, wizard and druid named weapons included), or set by
+  hand for custom classes; weapons you aren't proficient with are marked and take −4.
 - Share a character as a link or QR code (menu → Share). The whole character is packed into the part of
   the link after `#`, which browsers never send to the server; opening the link offers to add it.
 
 ## Files
 - `rules.js`: rules math only (no UI). `tests.html` checks it; open it in a browser.
 - `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
+- `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js` is built from the
+  Archives of Nethys tables with `tools/` scripts; rule numbers and game terms only.
 - `app.js`, `index.html`, `style.css`: the app.
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline and install support.
 - `tools/make_icons.py`: redraws the icons (needs Pillow).

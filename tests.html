@@ -474,6 +474,30 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Used actions survive a reload', n.combat.used, { standard: true, move: true, swift: true });
 }
 
+// Weapon list
+{
+  const bard = R.normalize({ ...R.newCharacter('Prof'), classes: [{ ...R.newClass('bard'), level: 2 }] });
+  const sword = { n: 'Longsword', p: 'martial', c: 'one', dS: '1d6', dM: '1d8', crit: '19-20/×2', wt: '4', type: 'S', src: ['Core 142'] };
+  const axe = { n: 'Battleaxe', p: 'martial', c: 'one', dM: '1d8', crit: '×3', wt: '6', type: 'S', src: ['Core 142'] };
+  const hx = { n: 'Crossbow, hand', p: 'exotic', c: 'ranged', dS: '1d3', dM: '1d4', crit: '19-20/×2', range: '30', wt: '2', type: 'P', src: ['Core 142'] };
+  eq('A bard is proficient with simple weapons and a few named ones', [R.isProficient(bard, sword), R.isProficient(bard, axe), R.isProficient(bard, { n: 'Club', p: 'simple' })], [true, false, true]);
+  const rogue = R.normalize({ ...R.newCharacter('Rogue'), classes: [{ ...R.newClass('rogue'), level: 1 }] });
+  eq('"Crossbow, hand" matches "hand crossbow"', R.isProficient(rogue, hx), true);
+  const custom = R.normalize({ ...R.newCharacter('Skald'), classes: [{ ...R.newClass('custom'), name: 'Skald', level: 4 }] });
+  eq('A custom class says it is unknown', R.weaponProfs(custom).known, false);
+  custom.weaponProf = { auto: false, groups: ['simple', 'martial'], names: '' };
+  eq('Set by hand', [R.isProficient(custom, axe), R.weaponProfs(custom).known], [true, true]);
+  const a = R.attackFromEntry(axe, 'M', bard);
+  eq('An entry becomes an attack line', [a.name, a.dice, a.crit, a.kind, a.weight, a.proficient, a.dmgMult], ['Battleaxe', '1d8', '20/×3', 'melee', 6, false, 1]);
+  eq('Small characters get small damage', R.attackFromEntry(sword, 'S').dice, '1d6');
+  const gs = R.attackFromEntry({ n: 'Greatsword', p: 'martial', c: 'two', dM: '2d6', crit: '19-20/×2', wt: '8', src: ['Core 142'] });
+  eq('Two-handed weapons take both hands and 1½ Str', [gs.dmgMult, R.defaultSlot(gs)], [1.5, 'both']);
+  const bow = R.attackFromEntry({ n: 'Composite longbow', p: 'martial', c: 'ranged', dM: '1d8', crit: '×3', range: '110', wt: '3', src: ['Core 142'] });
+  eq('Bows add no Str unless composite (noted)', [bow.kind, bow.ability, bow.dmgAbility, /Composite/.test(bow.notes), /Range 110 ft/.test(bow.notes)], ['ranged', 'dex', 'none', true, true]);
+  eq('Thrown weapons add Str', R.attackFromEntry({ n: 'Javelin', p: 'simple', c: 'ranged', dM: '1d6', range: '30', src: ['Core 142'] }).dmgAbility, 'str');
+  eq('Weights like 1/2 lb', R.attackFromEntry({ ...sword, wt: '1/2' }).weight, 0.5);
+}
+
 // Sharing: packing a character into a link, and the QR code maker
 {
   const S = await import('./share.js'), Q = await import('./qr.js');

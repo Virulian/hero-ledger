@@ -119,6 +119,20 @@ export const CLASSES = {
   witch:      { name: 'Witch',      hd: 6,  bab: '1/2',  fort: 'poor', ref: 'poor', will: 'good', ranks: 2,
     skills: ['craft', 'fly', 'heal', 'intimidate', ...K('arcana', 'history', 'nature', 'planes'), 'profession', 'spellcraft', 'umd'] },
 };
+// Weapon proficiencies by class: groups (simple, martial, firearm) and named weapons.
+const WP = {
+  barbarian: ['simple martial'], fighter: ['simple martial'], paladin: ['simple martial'], ranger: ['simple martial'],
+  cavalier: ['simple martial'], magus: ['simple martial'], gunslinger: ['simple martial firearm'],
+  sorcerer: ['simple'], oracle: ['simple'], summoner: ['simple'], witch: ['simple'], cleric: ['simple', 'your deity’s favored weapon'],
+  alchemist: ['simple', 'bomb'],
+  bard: ['simple', 'longsword, rapier, sap, short sword, shortbow, whip'],
+  rogue: ['simple', 'hand crossbow, rapier, sap, shortbow, short sword'],
+  inquisitor: ['simple', 'hand crossbow, longbow, repeating crossbow, shortbow, your deity’s favored weapon'],
+  druid: ['', 'club, dagger, dart, quarterstaff, scimitar, scythe, sickle, shortspear, sling, spear'],
+  monk: ['', 'club, heavy crossbow, light crossbow, dagger, handaxe, javelin, kama, nunchaku, quarterstaff, sai, shortspear, short sword, shuriken, siangham, sling, spear'],
+  wizard: ['', 'club, dagger, heavy crossbow, light crossbow, quarterstaff'],
+};
+for (const [k, [groups, names = '']] of Object.entries(WP)) CLASSES[k].weapons = { groups: groups ? groups.split(' ') : [], names };
 
 export const mod = (score) => Math.floor((score - 10) / 2);
 export const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
@@ -528,6 +542,43 @@ export function newAttack(fields = {}) {
 // Something grabbed in a pinch: −4 to hit (not proficient), damage like a similar weapon.
 export const improvisedWeapon = () => newAttack({ name: 'Improvised weapon', dice: '1d4', proficient: false,
   notes: 'Not proficient (−4). The GM may set damage like a similar real weapon.' });
+// ---------- Weapon list ----------
+// What the character is proficient with: worked out from the classes, unless the player set it by hand.
+export function weaponProfs(c) {
+  const w = c.weaponProf || {};
+  if (w.auto === false) return { groups: w.groups || [], names: w.names || '', known: true };
+  const groups = new Set(), names = [];
+  let known = true;
+  for (const cl of (c.classes || []).filter((x) => num(x.level) > 0)) {
+    const p = CLASSES[cl.preset]?.weapons;
+    if (!p) { known = false; continue; }
+    p.groups.forEach((g) => groups.add(g));
+    if (p.names) names.push(p.names);
+  }
+  return { groups: [...groups], names: names.join(', '), known };
+}
+// "Crossbow, light" and "light crossbow" are the same weapon.
+const weaponKey = (n) => String(n).toLowerCase().replace(/[^a-z]+/g, ' ').trim().split(' ').sort().join(' ');
+export function isProficient(c, e) {
+  const P = weaponProfs(c);
+  if (P.groups.includes(e.p)) return true;
+  return P.names.split(',').some((x) => x.trim() && weaponKey(x) === weaponKey(e.n));
+}
+const PROJECTILE = /bow|crossbow|blowgun|pistol|musket|rifle|blunderbuss|shotgun|harpoon|lasso|net/i;
+// A list entry turned into an attack line. size: the character's size key (S uses small damage).
+export function attackFromEntry(e, size = 'M', c = null) {
+  const ranged = e.c === 'ranged' || e.p === 'firearm';
+  const dmgAbility = !ranged ? 'str' : /sling/i.test(e.n) ? 'str' : PROJECTILE.test(e.n) ? 'none' : 'str';
+  const crit = !e.crit ? '20/×2' : e.crit.includes('/') ? e.crit : '20/' + e.crit;
+  const wt = /^\d+\/\d+$/.test(e.wt || '') ? e.wt.split('/').reduce((a, b) => a / b) : parseFloat(e.wt) || '';
+  const [d1, d2] = String((size === 'S' || size === 'T' ? e.dS : e.dM) || e.dM || '').split('/');
+  const notes = [e.range ? `Range ${e.range} ft` : '', e.type, d2 ? `Double weapon: other end ${d2}` : '', e.sp,
+    /composite/i.test(e.n) ? 'Composite: add your Str bonus up to its rating with Damage other' : ''].filter(Boolean).join(' · ');
+  return newAttack({ name: e.n, base: e.n, kind: ranged ? 'ranged' : 'melee', ability: ranged ? 'dex' : 'str',
+    dice: /^\d+d\d+/.test(d1) ? d1 : '', dmgAbility, dmgMult: e.c === 'two' ? 1.5 : 1,
+    crit, weight: wt, notes, proficient: c ? isProficient(c, e) : true });
+}
+
 export const heldWeapons = (c) => (c.attacks || []).filter((w) => HAND_SLOTS.includes(w.slot));
 const signedStr = (n) => (n >= 0 ? '+' : '') + n;
 // The actions every character has, worked out from the sheet. Each has a stable key so it can be hidden.
@@ -1104,6 +1155,7 @@ export function normalize(c) {
   out.combat = { on: !!c.combat?.on, round: num(c.combat?.round),
     used: c.combat?.used && typeof c.combat.used === 'object' ? { ...c.combat.used } : {} };
   out.actions = Array.isArray(c.actions) ? c.actions.map((a) => ({ ...newAction(), ...a, id: a.id || uid() })).filter((a) => ACTION_TYPES[a.type]) : [];
+  out.weaponProf = { auto: c.weaponProf?.auto !== false, groups: Array.isArray(c.weaponProf?.groups) ? c.weaponProf.groups : [], names: c.weaponProf?.names || '' };
   out.hiddenActions = Array.isArray(c.hiddenActions) ? c.hiddenActions.filter((k) => typeof k === 'string') : [];
   out.conditions = c.conditions && typeof c.conditions === 'object' ? { ...c.conditions } : {};
   out.gear = Array.isArray(c.gear) ? c.gear.map((g) => ({ ...newGear(), ...g, id: g.id || uid() })) : [];

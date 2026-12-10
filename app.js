@@ -2,7 +2,7 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.9.2';
+const APP_VERSION = '0.10.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -777,7 +777,14 @@ function viewBuild() {
     <div class="gap-top">${checkIn('cmbUsesDex', 'CMB uses Dex (Agile Maneuvers)')}</div>
     <p class="hint">Extra skill ranks covers favored-class ranks, a human's bonus rank, and the like. Tiny and smaller creatures use Dex for CMB automatically.</p>`;
 
-  const attacks = c.attacks.map((w) => {
+  const P = R.weaponProfs(c);
+  const profRow = `<div class="sub-card"><div class="small-note">Proficient with${c.weaponProf.auto ? ' (from your class)' : ''}</div>
+    <div class="toolbar">${[['simple', 'Simple'], ['martial', 'Martial'], ['firearm', 'Firearms']].map(([g, t]) =>
+      `<button class="chip" data-act="prof-group" data-g="${g}" aria-pressed="${P.groups.includes(g)}">${t}</button>`).join('')}</div>
+    <label class="field gap-top"><span>Also proficient with</span><input type="text" id="prof-names" value="${esc(P.names)}" placeholder="whip, longsword" autocomplete="off"></label>
+    ${!P.known && c.weaponProf.auto ? '<p class="hint warn-note">▲ A custom class doesn’t say what it’s proficient with: tap the chips to set it.</p>' : ''}
+    ${!c.weaponProf.auto ? '<button class="link" data-act="prof-reset">Go back to your class’s list</button>' : ''}</div>`;
+  const attacks = profRow + c.attacks.map((w) => {
     const a = D.attacks.find((x) => x.id === w.id);
     const p = (f) => `attacks.#${w.id}.${f}`;
     return `<div class="sub-card">
@@ -800,9 +807,11 @@ function viewBuild() {
         ${selectIn(p('ammoId'), 'Uses ammo', { list: [['', 'None'], ...c.gear.filter((g) => g.kind === 'ammo').map((g) => [g.id, g.name])] })}</div>
       <div class="grid gap-top">${textIn(p('notes'), 'Notes', 'range, special, etc.')}</div>
       <div class="btn-row gap-top" style="gap:16px">${checkIn(p('mw'), 'Masterwork')}${checkIn(p('proficient'), 'Proficient')}</div>
+      ${w.proficient === false ? '<p class="hint warn-note">▲ Not proficient: −4 to hit. Untick only if your GM agrees otherwise.</p>' : ''}
       <p class="calc">To hit <b data-out="attacks.#${w.id}.attacks" data-fmt="iters">${iters(a.attacks)}</b> · damage <b data-out="attacks.#${w.id}.damageText" data-fmt="plain">${esc(a.damageText)}</b></p>
     </div>`;
-  }).join('') + `<button class="btn small" data-act="attack-add">+ Add a weapon</button>
+  }).join('') + `<div class="btn-row"><button class="btn small primary" data-act="pick-open" data-list="weapons" data-then="build">+ Add from the weapon list</button>
+    <button class="btn small" data-act="attack-add">+ Make your own</button></div>
     <p class="hint">Enhancement adds to attack and damage; masterwork gives +1 to attack only, and they don't stack. Extra attacks from a high BAB are listed automatically.</p>`;
 
   const notes = `<label class="field"><span>Notes</span><textarea data-path="notes" data-kind="text" rows="5">${esc(c.notes)}</textarea></label>`;
@@ -1041,6 +1050,7 @@ function renderDrawer() {
   if (drawerState.type === 'slot') { dr.innerHTML = slotDrawer(); return; }
   if (drawerState.type === 'dur') { dr.innerHTML = durDrawer(); return; }
   if (drawerState.type === 'draw') { dr.innerHTML = drawDrawer(); return; }
+  if (drawerState.type === 'pick') { dr.innerHTML = pickDrawer(); return; }
   if (drawerState.type === 'cast') { dr.innerHTML = castDrawer(); return; }
   if (drawerState.type === 'cdur') { dr.innerHTML = condDrawer(); return; }
   if (drawerState.type === 'hp') {
@@ -1104,6 +1114,7 @@ $('#scrim').addEventListener('click', closeDrawer);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawerState) closeDrawer(); });
 
 $('#drawer').addEventListener('input', (e) => {
+  if (drawerState?.type === 'pick' && e.target.id === 'pick-q') { drawerState.q = e.target.value; drawerState.open = null; $('#pick-list').innerHTML = pickList(); return; }
   if (drawerState?.type === 'dur' && e.target.id === 'dur-cl') {
     drawerState.cl = e.target.value;
     const b = char().buffs.find((x) => x.id === drawerState.buffId);
@@ -1128,6 +1139,7 @@ $('#drawer').addEventListener('click', (e) => {
   const sh = e.target.closest('[data-share]');
   if (sh) { shareAction(sh.dataset.share); return; }
   if (drawerState?.type === 'slot') { slotClick(e); return; }
+  if (drawerState?.type === 'pick' && pickClick(e)) return;
   const dw = e.target.closest('[data-draw]');
   if (dw && drawerState?.type === 'draw') { drawWeapon(dw.dataset.draw); return; }
   const cs = e.target.closest('[data-cast]');
@@ -1201,6 +1213,10 @@ if (window.visualViewport) {
 const view = $('#view');
 view.addEventListener('input', (e) => {
   const el = e.target;
+  if (el.id === 'prof-names') {
+    const c = char(), P = R.weaponProfs(c);
+    c.weaponProf = { auto: false, groups: P.groups, names: el.value }; touched(); return;
+  }
   if (!el.dataset.path || el.tagName === 'SELECT' || el.type === 'checkbox') return;
   setPath(char(), el.dataset.path, readInput(el));
   const gn = el.dataset.path.match(/^gear\.#(\w+)\.name$/);
@@ -1404,6 +1420,12 @@ view.addEventListener('click', (e) => {
     case 'fx-toggle': toggleBuff(c, c.buffs.find((y) => y.id === b.dataset.id)); return;
     case 'combat-start': combatAct('combat-start'); return;
     case 'act-do': doAction(b.dataset.key); return;
+    case 'pick-open': openPicker(b.dataset.list, b.dataset.then); return;
+    case 'prof-group': {
+      const P = R.weaponProfs(c), g = b.dataset.g;
+      c.weaponProf = { auto: false, groups: P.groups.includes(g) ? P.groups.filter((x) => x !== g) : [...P.groups, g], names: P.names }; break;
+    }
+    case 'prof-reset': c.weaponProf = { auto: true, groups: [], names: '' }; break;
     case 'act-edit': ui.actEdit = ui.actEdit === b.dataset.id ? null : b.dataset.id; render(); return;
     case 'act-edit-list': ui.actList = !ui.actList; render(); return;
     case 'act-hide': hideAction(b.dataset.key); return;
@@ -1737,11 +1759,13 @@ function drawDrawer() {
     <div class="slot-list gap-top">${stored.map((w) => { const at = D.attacks.find((x) => x.id === w.id);
       return `<button class="slot-item" data-draw="${w.id}"><span class="grow"><b>${esc(name(w))}</b><small>${at ? `${signed(at.attacks[0])}, ${esc(at.damageText)}` : ''} · ${R.SLOT_NAMES[R.defaultSlot(w)]}</small></span></button>`; }).join('')
       || '<p class="hint">No other weapons in your gear.</p>'}
+      <button class="slot-item" data-draw="list"><span class="grow"><b>Pick up a weapon</b><small>From the weapon list: a fallen foe’s, one from a rack…</small></span></button>
       <button class="slot-item" data-draw="improv"><span class="grow"><b>Improvise a weapon</b><small>A chair leg, a bottle: −4 to hit, 1d4 (change it on the Build tab)</small></span></button>
     </div>
     <div class="btn-row gap-top"><button class="btn ghost" data-act="close">Cancel</button></div>`;
 }
 function drawWeapon(id) {
+  if (id === 'list') { openPicker('weapons', 'draw'); return; }
   const c = char(), before = JSON.parse(JSON.stringify(c));
   let w = id === 'improv' ? c.attacks.find((x) => x.name === 'Improvised weapon' && !R.HAND_SLOTS.includes(x.slot)) : c.attacks.find((x) => x.id === id);
   if (!w) { w = R.improvisedWeapon(); c.attacks.push(w); }
@@ -1776,6 +1800,83 @@ function castFromDrawer(ds) {
   const buff = c.buffs.find((b) => !b.active && b.name && sp.name && b.name.toLowerCase() === sp.name.toLowerCase());
   closeDrawer(); touched(); render();
   toast(`Cast ${sp.name || 'a spell'}${L ? '' : ' (at will)'}${traded ? ` (${traded})` : ''}.${buff ? ' Switch its buff on from the Effects tab.' : ''}`, 'Undo', () => restoreChar(before));
+}
+
+// ---------- Rules lists (weapons now; feats, gear and magic items later) ----------
+const DB = {};
+const BOOK_NAMES = { Core: 'Core Rulebook', APG: 'Advanced Player’s Guide', ACG: 'Advanced Class Guide', UC: 'Ultimate Combat', UM: 'Ultimate Magic',
+  UE: 'Ultimate Equipment', UCa: 'Ultimate Campaign', UI: 'Ultimate Intrigue', UW: 'Ultimate Wilderness' };
+const PICK_FILTERS = {
+  weapons: [['simple', 'Simple', (e) => e.p === 'simple'], ['martial', 'Martial', (e) => e.p === 'martial'], ['exotic', 'Exotic', (e) => e.p === 'exotic'],
+    ['firearm', 'Firearms', (e) => e.p === 'firearm'], ['melee', 'Melee', (e) => e.c !== 'ranged' && e.p !== 'firearm'],
+    ['ranged', 'Ranged', (e) => e.c === 'ranged' || e.p === 'firearm' || !!e.range], ['mine', 'I’m proficient', (e) => R.isProficient(char(), e)]],
+};
+async function loadDb(name) {
+  if (!DB[name]) DB[name] = (await import(`./data/${name}.js`)).default.filter((e) => name !== 'weapons' || ['light', 'one', 'two', 'ranged'].includes(e.c) || e.p === 'firearm');
+  return DB[name];
+}
+async function openPicker(list, then) {
+  openDrawer({ type: 'pick', list, then, q: '', filters: [], open: null, loading: true });
+  await loadDb(list);
+  if (drawerState?.type === 'pick') { drawerState.loading = false; renderDrawer(); setTimeout(() => $('#pick-q')?.focus(), 50); }
+}
+const CAT_NAMES = { light: 'Light', one: 'One-handed', two: 'Two-handed', ranged: 'Ranged' };
+function weaponLine(e) {
+  const dice = D.size.key === 'S' ? e.dS : e.dM;
+  return [dice, e.crit, e.type, e.range ? e.range + ' ft' : '', e.wt ? e.wt + ' lb' : '', e.src[0].split(' ')[0]].filter(Boolean).join(' · ');
+}
+function pickMatches() {
+  const st = drawerState, all = DB[st.list] || [];
+  const words = st.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const fs = PICK_FILTERS[st.list].filter(([k]) => st.filters.includes(k));
+  return all.filter((e) => fs.every(([, , f]) => f(e)) && words.every((w) => `${e.n} ${e.sp || ''} ${e.g || ''}`.toLowerCase().includes(w)));
+}
+function pickList() {
+  const st = drawerState, hits = pickMatches(), c = char(), shown = hits.slice(0, 60);
+  return (shown.map((e) => {
+    const i = DB[st.list].indexOf(e), open = st.open === i, prof = R.isProficient(c, e);
+    return `<div class="pick-row ${open ? 'open' : ''}">
+      <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
+        <small>${esc(weaponLine(e))}</small></span>${prof ? '' : '<span class="tag warn">▲ not proficient</span>'}</button>
+      ${open ? `<div class="pick-body">
+        <p>${esc(CAT_NAMES[e.c] || 'Firearm')} · ${esc(e.p === 'firearm' ? 'firearm' : e.p)} · ${esc(e.cost || 'free')}</p>
+        <p>Damage <b>${esc(e.dM || '—')}</b> (Small ${esc(e.dS || '—')}) · crit <b>${esc(e.crit || '×2')}</b> · ${esc(e.type || '')}${e.range ? ` · range ${esc(e.range)} ft` : ''}</p>
+        ${e.sp ? `<p>Special: ${esc(e.sp)}</p>` : ''}${e.g ? `<p>Groups: ${esc(e.g)}</p>` : ''}
+        <p class="muted">${e.src.map((x) => { const [b, pg] = x.split(' '); return `${esc(BOOK_NAMES[b] || b)} p. ${esc(pg)}`; }).join(' · ')}</p>
+        <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${st.then === 'draw' ? 'Add and draw it' : 'Add to my weapons'}</button>
+          <a class="btn small" href="https://aonprd.com/EquipmentWeaponsDisplay.aspx?ItemName=${encodeURIComponent(e.n)}" target="_blank" rel="noopener">Full rules ↗</a></div>
+      </div>` : ''}</div>`;
+  }).join('') || '<p class="hint">Nothing matches. Try fewer words or filters.</p>')
+    + (hits.length > shown.length ? `<p class="hint">${hits.length - shown.length} more: type to narrow the list.</p>` : '');
+}
+function pickDrawer() {
+  const st = drawerState;
+  if (st.loading) return '<div class="grab"></div><h3>Loading the list…</h3>';
+  return `<div class="grab"></div><h3>Weapons</h3>
+    <input id="pick-q" type="search" placeholder="Search names, specials, groups" value="${esc(st.q)}" autocomplete="off" aria-label="Search weapons">
+    <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
+    <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
+    <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, and the Ultimate books (Open Game Content).</p>
+    <div class="btn-row gap-top"><button class="btn ghost" data-act="close">Close</button></div>`;
+}
+function pickClick(e) {
+  const st = drawerState;
+  const f = e.target.closest('[data-pick-filter]');
+  if (f) { const k = f.dataset.pickFilter; st.filters = st.filters.includes(k) ? st.filters.filter((x) => x !== k) : [...st.filters, k]; st.open = null; renderDrawer(); return true; }
+  const o = e.target.closest('[data-pick-open]');
+  if (o) { const i = Number(o.dataset.pickOpen); st.open = st.open === i ? null : i; $('#pick-list').innerHTML = pickList(); return true; }
+  const a = e.target.closest('[data-pick-add]');
+  if (a) { addFromList(DB[st.list][Number(a.dataset.pickAdd)], st.then); return true; }
+  return false;
+}
+function addFromList(entry, then) {
+  const c = char(), before = JSON.parse(JSON.stringify(c));
+  const w = R.attackFromEntry(entry, D.size.key, c);
+  c.attacks.push(w);
+  let traded = '';
+  if (then === 'draw') { R.equip(c, w, R.defaultSlot(w), 'swap'); traded = R.spendAction(c, 'move'); }
+  closeDrawer(); touched(); render();
+  toast(`${w.name} ${then === 'draw' ? `in hand${traded ? ` (${traded})` : ''}` : 'added to your weapons'}${w.proficient ? '' : '. Not proficient: −4 to hit'}.`, 'Undo', () => restoreChar(before));
 }
 
 // ---------- Sharing by link and QR code ----------

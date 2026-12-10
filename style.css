@@ -444,3 +444,16 @@ textarea { min-height: 90px; resize: vertical; }
 button.slot-item { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--text); text-align: left; font: inherit; }
 .cast-lvl { margin: 8px 0; }
 .cast-lvl .toolbar { margin-top: 4px; }
+
+/* Rules list picker */
+#pick-q { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+#pick-q:focus { outline: 2px solid var(--blue); outline-offset: 0; }
+.pick-body a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.pick-list { max-height: 55vh; overflow-y: auto; }
+.pick-row { border-bottom: 1px solid var(--line); }
+.pick-head { width: 100%; display: flex; align-items: center; gap: 8px; background: none; border: 0; color: var(--text); text-align: left; padding: 9px 2px; font: inherit; }
+.pick-head small { display: block; color: var(--muted); font-size: 12px; }
+.pick-row.open .pick-head b { color: var(--blue); }
+.pick-body { padding: 0 2px 10px; font-size: 14px; }
+.pick-body p { margin: 2px 0 6px; }
+.warn-note { color: var(--orange); }
