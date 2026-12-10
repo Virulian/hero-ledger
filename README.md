@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.32)
+## What it does (v0.33)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -158,6 +158,13 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Empty spots (0.32): emptyState(icon, title, text) draws a class-tinted icon in a dashed ring with a short title.
 - New heroes (0.32): freshHero() runs newCharacter through normalize, so a new hero has every field (it had no
   weaponProf before, and the Build tab failed to draw).
+- Feat slots (0.33): rules.js featSlotList() lists every slot (character level, race traits with feat, class and
+  archetype features with feat, a companion's Hit Dice) with what gives it and its kind, read from the feature's
+  description by slotKind() (types such as Combat or Teamwork, or one named feat). placeFeats() runs in recalc once
+  data/feats.js has loaded: feats keep feat.slot; unplaced ones go to a named slot, then a slot of their type, then an
+  any-feat slot; named slots add their feat (feat.granted) and drop it when the slot goes; 'extra' means set aside.
+  Build shows the slots as grouped boxes or one row per slot (Menu → Look → Feat slots); an empty slot opens the feat
+  list filtered to its kind (removable), and a feat's card can change it or move it to another slot.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   menu → What's new lists every version. New installs start with it seen.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an

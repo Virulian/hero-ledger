@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.33.0', date: '2026-12-10', title: 'Feat slots', notes: [
+    'Build → Feats now shows a box for every feat slot you have, labelled with what gives it: Level 1, Level 3, your race’s bonus feat, Fighter 2 and so on.',
+    'Tap an empty box to pick its feat. A class bonus slot opens the list showing only the kind it takes (“✓ Combat feats only ×”); tap the × to see everything. A feat that isn’t the right kind gets a ▲, but it doesn’t stop you.',
+    'Feats your class or race hands you, like a wizard’s Scribe Scroll or a ranger’s Endurance, fill their box for you.',
+    'Your feats were placed into slots for you. Feats that don’t fit an open slot wait under “Not in a slot” with a ▲; tap one to move it, or keep it there if it came from an item or your GM.',
+    'Tap a feat to see it, change it, or move it to another slot. Menu → Look → Feat slots: Boxes (grouped by where they come from) or List (one row per slot).',
+  ] },
   { v: '0.32.0', date: '2026-12-10', title: 'A welcome, moving numbers and friendlier empty spots', notes: [
     'A first visit opens a welcome screen: make your own hero, or try one of the sample heroes (each with its crest). Menu → About → Show the welcome screen brings it back.',
     'Numbers on the Sheet count up or down when they change, with a short glow (blue going up, orange going down), and the HP bar slides. Menu → Look → Motion turns it off; it’s always off if your phone is set to reduce motion.',

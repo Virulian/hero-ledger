@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.32.0';
+const APP_VERSION = '0.33.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -20,7 +20,7 @@ const { ABILITIES, ABILITY_NAMES, signed } = R;
 
 // ---------- Storage ----------
 const DEFAULT_SETTINGS = () => ({ theme: 'auto', tab: 'sheet', open: {}, wake: false, dimAfter: 2, textSize: 'normal', gearSort: 'slot',
-  firstUse: Date.now(), lastBackup: 0, seenVersion: '', haptics: true, banner: 'full', classColours: true, headings: 'ribbon', topMark: 'menu', font: 'cinzel', motion: true, welcomed: true });
+  firstUse: Date.now(), lastBackup: 0, seenVersion: '', haptics: true, banner: 'full', classColours: true, headings: 'ribbon', topMark: 'menu', font: 'cinzel', motion: true, welcomed: true, featLayout: 'boxes' });
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
@@ -59,8 +59,10 @@ const char = () => { const m = master(); return (store.settings.pet && (m?.pets 
 let D, DL;
 // Recompute every number, plus how much buffs and conditions moved each one.
 const LOAD_NAMES = { light: 'Light load', medium: 'Medium load', heavy: 'Heavy load', over: 'Overloaded' };
+let featsReady = false;   // feat slots are filled in once the feat list (data/feats.js) has loaded
 function recalc() {
   const m = master(), c = char();
+  if (featsReady) R.placeFeats(c, featEntry);
   R.syncPets(m);
   if (c !== m) R.syncPet(m, c, R.compute(m));   // a companion's numbers follow its master
   D = R.compute(c); DL = R.effectDeltas(c, D);
@@ -1337,6 +1339,11 @@ function viewMenu() {
       ${FONTS.map(([k, t]) => `<button class="chip font-chip" data-act="font" data-v="${k}" aria-pressed="${(store.settings.font || 'cinzel') === k}">${t}</button>`).join('')}
     </div>
     <p class="hint" style="margin:6px 0 0">For character names, card titles and crests. Everything else keeps the plain font.</p>
+    <h3 class="lib-h">Feat slots</h3>
+    <div class="toolbar" style="margin:0">
+      ${[['boxes', 'Boxes'], ['list', 'List']].map(([k, t]) => `<button class="chip" data-act="feat-layout" data-v="${k}" aria-pressed="${(store.settings.featLayout || 'boxes') === k}">${t}</button>`).join('')}
+    </div>
+    <p class="hint" style="margin:6px 0 0">On Build: boxes grouped by what gives each slot, or one row per slot.</p>
     <h3 class="lib-h">Card headings</h3>
     <div class="toolbar" style="margin:0">
       ${[['ribbon', 'Ribbon'], ['tab', 'Tab'], ['plain', 'Plain']].map(([k, t]) => `<button class="chip" data-act="headings" data-v="${k}" aria-pressed="${(store.settings.headings || 'ribbon') === k}">${t}</button>`).join('')}
@@ -1896,6 +1903,11 @@ view.addEventListener('change', (e) => {
     if (from) { m.booksOff = [...(from.booksOff || [])]; touched(); render(); toast(`${m.name || 'This character'} now uses ${from.name || 'that character'}’s books.`); }
     return;
   }
+  if (el.dataset.featSlot) {
+    const f = char().feats.find((x) => x.id === el.dataset.featSlot);
+    if (f) { f.slot = el.value; touched(); render(); toast(`${f.name || 'Feat'} moved to ${slotName(el.value)}.`); }
+    return;
+  }
   if (el.dataset.path?.startsWith('pet.')) { setPath(char(), el.dataset.path, readInput(el)); touched(); render(); return; }   // level, increases: redraw
   if (!el.dataset.path || !(el.tagName === 'SELECT' || el.type === 'checkbox')) return;
   const path = el.dataset.path;
@@ -2129,7 +2141,13 @@ view.addEventListener('click', (e) => {
     case 'act-do': doAction(b.dataset.key); return;
     case 'pick-open': openPicker(b.dataset.list, b.dataset.then, b.dataset.slot); return;
     case 'feat-note': ui.featNote = b.dataset.id; render(); $(`[data-path="feats.#${b.dataset.id}.notes"]`)?.focus(); return;
-    case 'feat-add': { const f = R.addFeat(c, { name: '' }); touched(); render(); $(`[data-path="feats.#${f.id}.name"]`)?.focus(); return; }
+    case 'feat-add': { const f = R.addFeat(c, { name: '' }); touched(); ui.featOpen = f.id; render(); $(`[data-path="feats.#${f.id}.name"]`)?.focus(); return; }
+    case 'feat-layout': store.settings.featLayout = b.dataset.v; save(); render(); return;
+    case 'slot-tap':
+      if (b.dataset.id) { ui.featOpen = ui.featOpen === b.dataset.id ? null : b.dataset.id; render(); return; }
+      openPicker('feats', 'build', '', { featSlot: b.dataset.slot }); return;
+    case 'slot-change': { const f = c.feats.find((x) => x.id === b.dataset.id); if (f) openPicker('feats', 'build', '', { featSlot: f.slot, replace: f.id }); return; }
+    case 'feat-extra': openPicker('feats', 'build', '', { featSlot: 'extra' }); return;
     case 'trait-note': ui.traitNote = b.dataset.id; render(); $(`[data-path="traits.#${b.dataset.id}.notes"]`)?.focus(); return;
     case 'trait-add': { const t = R.addTrait(c, { n: '' }); touched(); render(); $(`[data-path="traits.#${t.id}.n"]`)?.focus(); return; }
     case 'trait-remove': {
@@ -2868,6 +2886,7 @@ async function loadDb(name) {
     list = [...list, ...arms.filter((e) => (name === 'weapons' ? e.k === 'magic' : e.magic))];
   }
   if (!DB[name]) { DB_BASE[name] = list; DB[name] = withHomebrew(name); }
+  if (name === 'feats' && !featsReady) { featsReady = true; featIndex = null; recalc(); }
   return DB[name];
 }
 async function openPicker(list, then, slot = '', target = null) {
@@ -2875,6 +2894,10 @@ async function openPicker(list, then, slot = '', target = null) {
   // A race's alternate traits: a small list made from the race list.
   if (list === 'racealt') DB.racealt = ((await loadDb('races')).find((e) => e.n === char().raceInfo?.n)?.alt || []);
   await loadDb(list);
+  if (drawerState?.type === 'pick' && list === 'feats' && target?.featSlot) {
+    drawerState.fslot = target.featSlot === 'extra' ? null : featSlotsNow(char()).find((s) => s.key === target.featSlot) || null;
+    drawerState.featOnly = !!(drawerState.fslot && (drawerState.fslot.types.length || drawerState.fslot.also.length));
+  }
   if (drawerState?.type === 'pick' && list === 'spells') drawerState.cls = R.spellClass(targetCaster(target) || {}, char(), spellClasses());
   if (drawerState?.type === 'pick') { drawerState.loading = false; renderDrawer(); setTimeout(() => $('#pick-q')?.focus(), 50); }
 }
@@ -3265,43 +3288,94 @@ function featPickRow(e, i, open) {
       ${e.pre ? `<p>Prerequisites: ${esc(e.pre)}</p>` : '<p>No prerequisites.</p>'}
       ${unmet.length ? `<p class="warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
       ${rule ? `<p class="auto-note">✓ ${esc(rule.says)}</p>` : ''}
-      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${have ? 'Add it again' : 'Add to my feats'}</button>${featLink(e.n)}</div>
+      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${drawerState.target?.replace ? 'Change to this' : drawerState.fslot ? `Put in ${esc(drawerState.fslot.label)}` : have ? 'Add it again' : 'Add to my feats'}</button>${featLink(e.n)}</div>
     </div>` : ''}</div>`;
 }
-function featsSection(c) {
-  if (c.feats.length && !DB.feats) loadDb('feats').then(() => { if (store.settings.tab === 'build') render(); });
-  const slots = R.featSlots(c, D.level);
-  const count = `<p class="calc">${c.feats.length} feat${c.feats.length === 1 ? '' : 's'} · level ${D.level} gives ${slots.level}${slots.race ? `, +${slots.race} from your race` : ''}${slots.cls ? `, +${slots.cls} class bonus feat${slots.cls === 1 ? '' : 's'}` : ''}${c.classes.some((x) => x.preset === 'custom') ? ', plus any class bonus feats' : ''}</p>`;
+// ---------- Feat slots (Build) ----------
+// Slots come from rules.js featSlotList: character level, race and class bonus feats, each with the kind of feat it takes.
+const featSlotsNow = (c) => R.featSlotList(c, featEntry);
+const slotFits = (slot, e) => !slot || (!slot.types.length && !slot.also.length) || e.t.some((t) => slot.types.includes(t))
+  || slot.also.some((n) => n.toLowerCase() === e.n.toLowerCase());
+const slotName = (key) => (key === 'extra' ? 'extra feats' : featSlotsNow(char()).find((s) => s.key === key)?.label || 'a slot');
+function featCard(c, f, slot, slots) {
   const skillList = c.skills.map((sk) => { const d = D.skills.find((x) => x.id === sk.id); return [R.skillChoice(sk), d ? d.name : sk.key]; });
+  const fixed = !!(f.granted || f.fromPet || (slot?.name && !slot.types.length));   // a slot that gives this very feat
+  const open = slots.filter((s) => !s.fixed && !(s.name && !s.types.length) && !c.feats.some((x) => x.slot === s.key) && s.key !== f.slot);
+  const slotRow = fixed ? `<p class="hint slot-note">Comes with ${esc(slot?.label || 'your class')}${f.fromPet ? '' : ' as a bonus feat'}.</p>`
+    : `<div class="slot-move"><label class="field"><span>Slot</span><select data-feat-slot="${f.id}">
+        ${slot ? `<option value="${esc(slot.key)}" selected>${esc(slot.label)} · ${esc(R.kindText(slot))}</option>` : `<option value="${esc(f.slot || '')}" selected>Not in a slot</option>`}
+        ${open.map((s) => `<option value="${esc(s.key)}">${esc(s.label)} · ${esc(R.kindText(s))}</option>`).join('')}
+        ${f.slot === 'extra' ? '' : '<option value="extra">Extra feat (not in a slot)</option>'}</select></label>
+      ${slot && featEntry(f.name) ? `<button class="btn small" data-act="slot-change" data-id="${f.id}">Change</button>` : ''}</div>`;
+  const e = featEntry(f.name), wrongKind = slot && e && !slotFits(slot, e);
+  const rule = R.featRule(f.name), unmet = e ? R.featUnmet(c, D, e) : [];
+  const p = (k) => `feats.#${f.id}.${k}`;
+  const choice = rule?.choice === 'skill'
+    ? `<div class="grid gap-top">${selectIn(p('choice'), 'Which skill?', { list: [['', 'Pick a skill'], ...skillList] })}</div>`
+    : rule?.choice === 'weapon'
+      ? `<label class="field gap-top"><span>Which weapon?</span><input type="text" data-path="${p('choice')}" data-kind="text" value="${esc(f.choice)}" list="feat-weapons" placeholder="e.g. longsword" autocomplete="off"></label>`
+      : '';
+  const choiceWarn = rule?.choice === 'weapon' && f.choice && !c.attacks.some((w) => R.weaponFeatMods({ feats: [f] }, w).length)
+    ? '<p class="hint warn-note">▲ None of your weapons has that name yet.</p>' : '';
+  return `<div class="sub-card feat-card slot-open">
+    <div class="head feat-head${e ? ' named' : ''}">${e ? `<b class="grow">${esc(f.name)}</b>` : textIn(p('name'), 'Feat', 'e.g. a feat from another book')}
+      ${fixed ? '' : `<button class="x" data-act="feat-remove" data-id="${f.id}" aria-label="Remove ${esc(f.name || 'feat')}">×</button>`}</div>
+    ${slotRow}
+    ${wrongKind ? `<p class="hint warn-note">▲ ${esc(slot.label)} takes ${esc(R.kindText(slot))}.</p>` : ''}
+    ${e || f.s ? `<p class="feat-sum">${esc(e?.s || f.s || '')}</p>` : ''}
+    ${offNote(e)}
+    ${rule ? `<p class="auto-note">✓ ${esc(rule.says)}</p>` : ''}
+    ${f.fx?.length && R.describeEffects(f.fx) ? `<p class="auto-note">✓ ${esc(R.describeEffects(f.fx))}</p>` : ''}
+    ${choice}${choiceWarn}
+    ${unmet.length ? `<p class="hint warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
+    ${e?.pre ? `<p class="hint">Prerequisites: ${esc(e.pre)}</p>` : ''}
+    ${!e || f.notes || ui.featNote === f.id ? `<div class="grid gap-top">${textIn(p('notes'), 'Notes', e ? 'e.g. taken at 3rd level' : 'what it does')}</div>` : ''}
+    ${e ? `<p class="feat-links">${e.hb ? '' : featLink(f.name, 'link')}${f.notes || ui.featNote === f.id ? '' : `${e.hb ? '' : ' · '}<button class="link" data-act="feat-note" data-id="${f.id}">Add a note</button>`}</p>` : ''}
+  </div>`;
+}
+function featFlag(c, f, slot) {
+  const e = featEntry(f.name);
+  if (f.granted || f.fromPet || slot?.name || !e) return '';
+  return R.featUnmet(c, D, e).length || (slot && !slotFits(slot, e)) ? '<span class="slot-flag" aria-label="needs a look">▲</span>' : '';
+}
+function featsSection(c) {
+  if (!featsReady) { loadDb('feats').then(() => { if (store.settings.tab === 'build') render(); }); return '<p class="calc">Loading your feat slots…</p>'; }
+  const slots = featSlotsNow(c), keys = new Set(slots.map((s) => s.key));
+  const inSlot = new Map(c.feats.filter((f) => keys.has(f.slot)).map((f) => [f.slot, f]));
+  const loose = c.feats.filter((f) => !keys.has(f.slot) || inSlot.get(f.slot) !== f);
   const weapons = [...new Set(c.attacks.map((w) => w.base || w.name).filter(Boolean))];
-  const rows = c.feats.map((f) => {
-    const e = featEntry(f.name), rule = R.featRule(f.name), unmet = e ? R.featUnmet(c, D, e) : [];
-    const p = (k) => `feats.#${f.id}.${k}`;
-    const choice = rule?.choice === 'skill'
-      ? `<div class="grid gap-top">${selectIn(p('choice'), 'Which skill?', { list: [['', 'Pick a skill'], ...skillList] })}</div>`
-      : rule?.choice === 'weapon'
-        ? `<label class="field gap-top"><span>Which weapon?</span><input type="text" data-path="${p('choice')}" data-kind="text" value="${esc(f.choice)}" list="feat-weapons" placeholder="e.g. longsword" autocomplete="off"></label>`
-        : '';
-    const choiceWarn = rule?.choice === 'weapon' && f.choice && !c.attacks.some((w) => R.weaponFeatMods({ feats: [f] }, w).length)
-      ? '<p class="hint warn-note">▲ None of your weapons has that name yet.</p>' : '';
-    return `<div class="sub-card feat-card">
-      <div class="head feat-head${e ? ' named' : ''}">${e ? `<b class="grow">${esc(f.name)}</b>` : textIn(p('name'), 'Feat', 'e.g. a feat from another book')}
-        <button class="x" data-act="feat-remove" data-id="${f.id}" aria-label="Remove ${esc(f.name || 'feat')}">×</button></div>
-      ${e || f.s ? `<p class="feat-sum">${esc(e?.s || f.s || '')}</p>` : ''}
-      ${offNote(e)}
-      ${rule ? `<p class="auto-note">✓ ${esc(rule.says)}</p>` : ''}
-      ${f.fx?.length && R.describeEffects(f.fx) ? `<p class="auto-note">✓ ${esc(R.describeEffects(f.fx))}</p>` : ''}
-      ${choice}${choiceWarn}
-      ${unmet.length ? `<p class="hint warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
-      ${e?.pre ? `<p class="hint">Prerequisites: ${esc(e.pre)}</p>` : ''}
-      ${!e || f.notes || ui.featNote === f.id ? `<div class="grid gap-top">${textIn(p('notes'), 'Notes', e ? 'e.g. taken at 3rd level' : 'what it does')}</div>` : ''}
-      ${e ? `<p class="feat-links">${e.hb ? '' : featLink(f.name, 'link')}${f.notes || ui.featNote === f.id ? '' : `${e.hb ? '' : ' · '}<button class="link" data-act="feat-note" data-id="${f.id}">Add a note</button>`}</p>` : ''}
-    </div>`;
-  }).join('');
-  return count + rows + `<datalist id="feat-weapons">${weapons.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
-    <div class="btn-row"><button class="btn small primary" data-act="pick-open" data-list="feats" data-then="build">+ Add from the feat list</button>
+  const list = store.settings.featLayout === 'list';
+  const card = (f, slot) => (ui.featOpen === f.id ? featCard(c, f, slot, slots) : '');
+  const cell = (s) => {
+    const f = inSlot.get(s.key), open = f && ui.featOpen === f.id;
+    const attrs = `data-act="slot-tap" data-slot="${esc(s.key)}"${f ? ` data-id="${f.id}" aria-expanded="${open}"` : ''}`;
+    if (list) return `<button class="slot-row${f ? '' : ' empty'}${open ? ' open' : ''}" ${attrs}><span class="src"><b>${esc(s.label)}</b>${esc(R.kindText(s))}</span>
+      <span class="feat">${f ? esc(f.name || 'Unnamed feat') : '+ Choose a feat'}</span>${f ? featFlag(c, f, s) : ''}</button>${f ? card(f, s) : ''}`;
+    return `<button class="slot-box${f ? '' : ' empty'}${open ? ' open' : ''}" ${attrs}><small>${esc(s.label)}</small>
+      <b>${f ? esc(f.name || 'Unnamed feat') : '+ Choose'}</b>${f ? featFlag(c, f, s) : ''}</button>`;
+  };
+  const groups = [];
+  for (const s of slots) { const g = groups.find((x) => x.key === s.group); if (g) g.slots.push(s); else groups.push({ key: s.group, label: s.groupLabel, note: s.note, slots: [s] }); }
+  const filled = slots.filter((s) => inSlot.has(s.key)).length;
+  const body = list
+    ? `<div class="slot-list">${slots.map(cell).join('')}</div>`
+    : groups.map((g) => {
+      const openF = g.slots.map((s) => inSlot.get(s.key)).find((f) => f && ui.featOpen === f.id);
+      return `<div class="slot-grp"><div class="slot-gh"><span>${esc(g.label)}</span><span>${g.slots.filter((s) => inSlot.has(s.key)).length} of ${g.slots.length}</span></div>
+        ${g.note ? `<p class="hint slot-gnote">${esc(g.note)}.</p>` : ''}
+        <div class="slot-grid">${g.slots.map(cell).join('')}</div>${openF ? featCard(c, openF, slots.find((s) => s.key === openF.slot), slots) : ''}</div>`;
+    }).join('');
+  const extras = loose.length ? `<div class="slot-grp"><div class="slot-gh"><span>Not in a slot</span><span>${loose.length}</span></div>
+    ${loose.some((f) => f.slot !== 'extra') ? '<p class="hint warn-note slot-gnote">▲ More feats than open slots that fit them. Move one into a slot, or keep it here if it came from an item, a story award or your GM.</p>' : ''}
+    <div class="${list ? 'slot-list' : 'slot-grid'}">${loose.map((f) => `<button class="${list ? 'slot-row' : 'slot-box'}${ui.featOpen === f.id ? ' open' : ''}" data-act="slot-tap" data-slot="" data-id="${f.id}" aria-expanded="${ui.featOpen === f.id}">
+      ${list ? `<span class="src"><b>${f.slot === 'extra' ? 'Extra' : 'No slot'}</b>${f.slot === 'extra' ? 'set aside' : 'needs a slot'}</span><span class="feat">${esc(f.name || 'Unnamed feat')}</span>`
+        : `<small>${f.slot === 'extra' ? 'Extra' : 'No slot'}</small><b>${esc(f.name || 'Unnamed feat')}</b>`}${featFlag(c, f, null)}</button>${list ? card(f, null) : ''}`).join('')}</div>
+    ${!list ? loose.filter((f) => ui.featOpen === f.id).map((f) => featCard(c, f, null, slots)).join('') : ''}</div>` : '';
+  return `<p class="calc">${filled} of ${slots.length} slot${slots.length === 1 ? '' : 's'} filled${loose.length ? ` · ${loose.length} not in a slot` : ''}</p>
+    ${body}${extras}<datalist id="feat-weapons">${weapons.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="btn-row gap-top"><button class="btn small" data-act="feat-extra">+ Extra feat from the list</button>
     <button class="btn small" data-act="feat-add">+ Make your own</button></div>
-    <p class="hint">✓ means the app adds the bonus for you. ▲ flags prerequisites you don’t meet yet; it doesn’t stop you. Class features and race requirements aren’t checked.</p>`;
+    <p class="hint">Tap an empty slot to pick its feat; the list shows only the kind that slot takes. Tap a feat to see, change or move it. ✓ the app adds the bonus. ▲ a prerequisite you don’t meet yet, or a feat that isn’t the kind its slot takes; it doesn’t stop you. Class features and race requirements aren’t checked.</p>`;
 }
 function pickMatches() {
   const st = drawerState, all = DB[st.list] || [];
@@ -3316,6 +3390,7 @@ function pickMatches() {
     : st.list === 'archetypes' ? `${e.n} ${e.c} ${e.s || ''} ${(e.rep || []).map((r) => r.n).join(' ')} ${(e.features || []).map((f) => `${f.n} ${f.s || ''}`).join(' ')}` : st.list === 'spells' ? `${e.n} ${e.s || ''} ${e.sch || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''} ${e.base || ''} ${e.s || ''}`).toLowerCase();
   const inSlot = (e) => (!st.slot || itemTag(e) === R.slotTag(st.slot)) && (st.list !== 'arms' || propFits(e, st.target))
     && (st.list !== 'spells' || !st.cls || e.lv[st.cls] !== undefined)
+    && (st.list !== 'feats' || !st.featOnly || slotFits(st.fslot, e))
     && (st.list !== 'racealt' || !st.target?.trait || replacesTrait(e, st.target.trait))
     && (st.list !== 'archetypes' || st.then === 'comp' || e.c === targetClass(st.target)?.preset);
   const found = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && words.every((w) => text(e).includes(w)));
@@ -3397,6 +3472,9 @@ function pickDrawer() {
     ${comp && st.list !== 'evolutions' ? `<p class="hint" style="margin-top:0">Anything you add goes to <b>${esc(char().name || 'this character')}</b>.${st.list === 'arms' ? ' These go on a weapon or armor: open it on the Build or Gear tab and add them there.' : ''}</p>` : ''}
     <input id="pick-q" type="search" placeholder="${L[1]}" value="${esc(st.q)}" autocomplete="off" aria-label="Search ${L[0].toLowerCase()}">
     ${st.slot ? `<div class="toolbar gap-top"><button class="chip" data-pick-slot aria-pressed="true">✓ ${esc(R.SLOT_NAMES[st.slot])} slot only ×</button></div>` : ''}
+    ${st.list === 'feats' && st.target?.featSlot ? `<p class="hint" style="margin:8px 0 0">${st.target.featSlot === 'extra' ? 'An extra feat, not in a slot: from an item, a story award or your GM.'
+      : st.fslot ? `For ${esc(st.fslot.label)}: ${esc(R.kindText(st.fslot))}.${st.fslot.note ? ' ' + esc(st.fslot.note) + '.' : ''}` : ''}</p>` : ''}
+    ${st.list === 'feats' && st.featOnly ? `<div class="toolbar gap-top"><button class="chip" data-pick-fslot aria-pressed="true">✓ ${esc(R.kindText(st.fslot))} only ×</button></div>` : ''}
     ${st.list === 'racealt' && st.target?.trait ? `<div class="toolbar gap-top"><button class="chip" data-pick-trait aria-pressed="true">✓ Replaces ${esc(st.target.name)} only ×</button></div>` : ''}
     ${st.list === 'spells' && st.cls ? `<div class="toolbar gap-top"><button class="chip" data-pick-cls aria-pressed="true">✓ ${esc(cap(st.cls))} spells only ×</button></div>` : ''}
     ${st.list === 'spells' && !st.cls && comp ? `<label class="field gap-top"><span>Spell list</span><select id="pick-cls-sel">
@@ -3420,6 +3498,7 @@ function pickClick(e) {
     st.filters = others.includes(k) ? others.filter((x) => x !== k) : [...others, k]; st.open = null; st.limit = PAGE; renderDrawer(); return true;
   }
   if (e.target.closest('[data-pick-slot]')) { st.slot = ''; st.open = null; renderDrawer(); return true; }
+  if (e.target.closest('[data-pick-fslot]')) { st.featOnly = false; st.open = null; renderDrawer(); return true; }
   if (e.target.closest('[data-pick-trait]')) { st.target = null; st.open = null; renderDrawer(); return true; }
   if (e.target.closest('[data-pick-cls]')) { st.cls = ''; st.open = null; renderDrawer(); return true; }
   if (e.target.closest('[data-hb-new]')) { homebrewEdit(st.list, null); return true; }
@@ -3577,8 +3656,12 @@ function addFromList(entry, then) {
   }
   if (drawerState?.list === 'feats') {
     const unmet = R.featUnmet(c, D, entry), rule = R.featRule(entry.n);
-    R.addFeat(c, { name: entry.n, ...(entry.hb ? { s: entry.s, fx: (entry.fx || []).map((x) => ({ ...x })) } : {}) });
+    const tg = drawerState.target || {};
+    if (tg.replace) R.removeFeat(c, tg.replace);
+    const nf = R.addFeat(c, { name: entry.n, slot: tg.featSlot || '', ...(entry.hb ? { s: entry.s, fx: (entry.fx || []).map((x) => ({ ...x })) } : {}) });
     closeDrawer(); touched(); render();
+    if (tg.featSlot) toast(`${entry.n} ${tg.featSlot === 'extra' ? 'added as an extra feat' : `put in ${slotName(nf.slot)}`}.${unmet.length ? ` ▲ Missing: ${unmet.join(', ')}.` : ''}`, 'Undo', () => restoreChar(before));
+    if (tg.featSlot) return;
     const extra = rule?.choice ? ` Pick the ${rule.choice} on Build.` : rule?.preset ? ' Its switch is on the Actions tab.' : rule || entry.fx?.length ? ' The app counts it for you.' : '';
     toast(`${entry.n} added.${extra}${unmet.length ? ` ▲ Missing: ${unmet.join(', ')}.` : ''}`, 'Undo', () => restoreChar(before));
     return;

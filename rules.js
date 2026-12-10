@@ -1842,6 +1842,87 @@ export function featSlots(c, level) {
   const race = c.raceInfo ? raceTraits(c).reduce((t, x) => t + x.feat, 0) : /^\s*human\b/i.test(c.race || '') ? 1 : 0;
   return { level: Math.floor((level + 1) / 2), race, cls: classBonusFeats(c) };
 }
+// ---------- Feat slots ----------
+// Every feat slot the character has, labelled with what gives it and the kind of feat it takes. The kind comes from the
+// class or race feature's description: "bonus combat feat" → types ['Combat']; "Gain Endurance as a bonus feat" → name.
+// Each slot: { key, group, groupLabel, label, types: [], also: [], name, note, kind }.
+// entryOf(name) finds a feat in the feat list (or null); a named feat not on the list makes an any-feat slot instead.
+const SLOT_TYPES = [['Combat', /\bcombat(?= feats?\b| or\b|,)/], ['Teamwork', /\bteamwork\b/], ['Metamagic', /\bmetamagic\b/],
+  ['Item Creation', /\bitem creation\b/], ['Style', /\bstyle(?= feats?\b| or\b)/], ['Grit', /\bgrit(?= feats?\b)|\bor grit\b/]];
+const SLOT_NAMED = [/^(?:gains?|receives?)\s+(?:the\s+)?(.+?)\s+(?:as a (?:free )?bonus feat|feat for free|free at)/i,
+  /^(.+?)\s+(?:as a bonus feat|bonus feat(?:;|$)|arrives free|comes free)/i];
+export function slotKind(text, entryOf = () => null) {
+  const t = String(text || '');
+  const m = SLOT_NAMED.map((r) => t.match(r)).find(Boolean), named = m && entryOf(m[1]);
+  if (named) return { name: named.n, types: [], also: [], note: '' };
+  const low = t.toLowerCase();
+  const types = SLOT_TYPES.filter(([, r]) => r.test(low)).map(([k]) => k);
+  const also = ['Spell Mastery', 'Elemental Fist'].filter((n) => t.includes(n));
+  return { name: '', types, also, note: /\blist\b|such as|requires|monk bonus/i.test(t) || (m && !named) ? t : '' };
+}
+const orList = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} or ${l[l.length - 1]}` : l[0] || '');
+export const kindText = (s) => (s.name ? s.name : s.types.length ? `${orList([...s.types, ...s.also])} feats` : 'any feat');
+export function featSlotList(c, entryOf = () => null) {
+  const out = [];
+  const add = (group, groupLabel, label, key, kind) => out.push({ group, groupLabel, label, key, types: [], also: [], name: '', note: '', ...kind });
+  if (c.pet) {
+    for (const f of c.feats.filter((x) => x.fromPet)) add('kind', 'Comes with its kind', f.name || 'Bonus feat', 'pet:' + f.fromPet, { fixed: true, name: f.name });
+    for (let i = 1; i <= num(c.pet.calc?.feats); i++) add('hd', 'Hit Dice · any feat', 'Feat ' + i, 'hd' + i, {});
+    return out;
+  }
+  const level = Math.max(1, (c.classes || []).reduce((t, cl) => t + Math.max(0, num(cl.level)), 0));
+  for (let L = 1; L <= level; L += 2) add('level', 'Character level · any feat', 'Level ' + L, 'lv' + L, {});
+  const raceName = c.raceInfo?.n || (c.race || '').trim() || 'Race';
+  if (c.raceInfo) {
+    for (const t of raceTraits(c)) for (let i = 0; i < num(t.feat); i++) {
+      const k = slotKind(t.s, entryOf), g = 'race:' + traitKey(t.n);
+      add(g, `${raceName} · ${kindText({ ...k })}`, t.n, `${g}:${i}`, k);
+    }
+  } else if (/^\s*human\b/i.test(c.race || '')) add('race:human', 'Human · any feat', 'Bonus feat', 'race:human:0', {});
+  for (const cl of c.classes || []) for (const f of classFeatures(cl).filter((x) => x.feat)) {
+    const L = num(cl.level), lvls = (f.lv || []).filter((x) => x <= L), at = lvls.length ? lvls : [f.from || 1];
+    const k = slotKind(f.s, entryOf), g = `cls:${cl.id}:${featureId(f)}`, name = cl.name || titleCase(cl.preset || 'Class');
+    for (const lv of at) for (let i = 0; i < num(f.feat); i++)
+      add(g, `${name} · ${k.name || (k.types.length ? kindText(k) : traitKey(f.n) === 'bonus feat' || traitKey(f.n) === 'bonus feats' ? 'bonus feats' : f.n.replace(/\s*\((ex|su|sp)\)/i, ''))}`,
+        `${name} ${lv}`, `${g}:${lv}${i ? ':' + i : ''}`, k);
+  }
+  return out;
+}
+// Put feats in slots. A feat already in a slot stays there. A feat with no slot (older sheets, feats added from the
+// compendium, a slot that went when a level did) goes to the first open slot that fits: a slot naming it, then a slot for
+// its type, then an any-feat slot. A slot that gives a named feat gets that feat added (granted) and loses it again when the
+// slot goes. Feats set aside as 'extra' are left alone. Leftovers keep slot '' and show as not in a slot.
+export function placeFeats(c, entryOf = () => null) {
+  const slots = featSlotList(c, entryOf), keys = new Set(slots.map((s) => s.key));
+  for (const f of c.feats.filter((x) => x.granted && !keys.has(x.granted))) removeFeat(c, f.id);
+  if (c.pet) for (const f of c.feats) if (f.fromPet) f.slot = 'pet:' + f.fromPet;
+  const taken = new Map();
+  for (const f of c.feats) if (keys.has(f.slot) && !taken.has(f.slot)) taken.set(f.slot, f);
+  const loose = c.feats.filter((f) => f.slot !== 'extra' && taken.get(f.slot) !== f);
+  const put = (f, s) => {
+    if (taken.get(f.slot) === f) taken.delete(f.slot);
+    f.slot = s.key; taken.set(s.key, f);
+    const i = loose.indexOf(f); if (i >= 0) loose.splice(i, 1);
+  };
+  const types = (f) => entryOf(f.name)?.t || [];
+  const fits = (s, f) => types(f).some((t) => s.types.includes(t)) || s.also.some((n) => featKey(n) === featKey(f.name));
+  for (const s of slots.filter((x) => x.name && !x.fixed)) {
+    if (taken.has(s.key)) continue;
+    // A feat you already have by that name moves into the slot that gives it (freeing the slot it was in).
+    const f = loose.find((x) => featKey(x.name) === featKey(s.name))
+      || c.feats.find((x) => featKey(x.name) === featKey(s.name) && !x.granted && !slots.find((y) => y.key === x.slot)?.name);
+    if (f) put(f, s);
+    else taken.set(s.key, addFeat(c, { name: s.name, slot: s.key, granted: s.key }));
+  }
+  for (const s of slots.filter((x) => x.types.length || x.also.length)) {
+    if (taken.has(s.key)) continue;
+    const f = loose.find((x) => fits(s, x));
+    if (f) put(f, s);
+  }
+  for (const s of slots.filter((x) => !x.name && !x.fixed && !x.types.length)) if (!taken.has(s.key) && loose.length) put(loose[0], s);
+  for (const f of loose) if (f.slot) f.slot = '';
+  return slots;
+}
 // Add a feat; feats with a switch also get that switch on the Effects and Actions tabs.
 export function addFeat(c, fields) {
   const f = newFeat(fields);

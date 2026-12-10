@@ -1031,6 +1031,38 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     [1, true, 7, true]);
 }
 
+// Feat slots: what gives each slot, the kind of feat it takes, and where feats go
+{
+  const book = Object.fromEntries([['Power Attack', 'Combat'], ['Cleave', 'Combat'], ['Weapon Focus', 'Combat'], ['Toughness', 'General'],
+    ['Iron Will', 'General'], ['Endurance', 'General'], ['Scribe Scroll', 'Item Creation'], ['Spell Mastery', 'General']].map(([n, t]) => [n.toLowerCase(), { n, t: [t] }]));
+  const entryOf = (n) => book[String(n).toLowerCase()] || null;
+  eq('Slot kinds read from the class and race descriptions',
+    [R.slotKind('Bonus combat feat at 1st and every even level', entryOf).types, R.slotKind('Gain Scribe Scroll as a bonus feat', entryOf).name,
+      R.slotKind('Bonus feat from the monk list at 1st, 2nd, then every 4 levels', entryOf).note !== '', R.slotKind('Exotic or martial weapon proficiency as a bonus feat', entryOf).name,
+      R.kindText(R.slotKind('Bonus metamagic, item creation or Spell Mastery feat at 5th and every 5 levels', entryOf))],
+    [['Combat'], 'Scribe Scroll', true, '', 'Metamagic, Item Creation or Spell Mastery feats']);
+  const f = R.normalize({ ...R.newCharacter('F'), race: 'Human', classes: [{ ...R.newClass('fighter'), level: 4 }] });
+  const slots = R.featSlotList(f, entryOf);
+  eq('A human fighter 4 has two level slots, a human slot and three fighter combat slots',
+    [slots.map((s) => s.label), slots.map((s) => R.kindText(s))],
+    [['Level 1', 'Level 3', 'Bonus feat', 'Fighter 1', 'Fighter 2', 'Fighter 4'], ['any feat', 'any feat', 'any feat', 'Combat feats', 'Combat feats', 'Combat feats']]);
+  for (const n of ['Toughness', 'Power Attack', 'Cleave', 'Iron Will', 'Weapon Focus']) R.addFeat(f, { name: n });
+  const where = (c) => Object.fromEntries(c.feats.map((x) => [x.name, R.featSlotList(c, entryOf).find((s) => s.key === x.slot)?.label || x.slot]));
+  R.placeFeats(f, entryOf);
+  eq('Feats with no slot go to the first open slot that fits: combat feats to the fighter slots, the rest to level slots',
+    where(f), { Toughness: 'Level 1', 'Power Attack': 'Fighter 1', Cleave: 'Fighter 2', 'Iron Will': 'Level 3', 'Weapon Focus': 'Fighter 4' });
+  f.classes[0].level = 2; R.placeFeats(f, entryOf);
+  eq('Losing levels: a feat whose slot went moves to an open slot, or stays out of a slot if none is open',
+    where(f), { Toughness: 'Level 1', 'Power Attack': 'Fighter 1', Cleave: 'Fighter 2', 'Iron Will': 'Bonus feat', 'Weapon Focus': '' });
+  const w = R.normalize({ ...R.newCharacter('W'), classes: [{ ...R.newClass('wizard'), level: 5 }] });
+  R.placeFeats(w, entryOf);
+  const wz = R.featSlotList(w, entryOf).find((s) => s.label === 'Wizard 5');
+  eq('A slot that gives a named feat adds it for you; a wizard 5 slot takes Metamagic, Item Creation or Spell Mastery',
+    [w.feats.map((x) => [x.name, !!x.granted]), wz && R.kindText(wz)], [[['Scribe Scroll', true]], 'Metamagic, Item Creation or Spell Mastery feats']);
+  w.classes = []; R.placeFeats(w, entryOf);
+  eq('A granted feat goes when the class that gave it goes', w.feats.length, 0);
+}
+
 // What's new: newest first, each with a title and notes
 {
   const v = CHANGES.map((ch) => ch.v.split('.').map(Number)), sorted = v.every((x, i) => !i || x[0] * 1e6 + x[1] * 1e3 + x[2] < v[i - 1][0] * 1e6 + v[i - 1][1] * 1e3 + v[i - 1][2]);
