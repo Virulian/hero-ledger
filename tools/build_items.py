@@ -95,6 +95,7 @@ for f, _, _ in BOOKS:
         page = html.unescape(page)
         addr[k + '_' + safe(page.split('=', 1)[1])] = page
 for f in sorted(os.listdir(os.path.join(items, 'magic'))):
+    if f.split('_', 1)[0] not in KIND: continue  # magic weapons and armor: tools/build_arms.py
     kind = KIND[f.split('_', 1)[0]]
     t = open(os.path.join(items, 'magic', f), encoding='utf-8').read()
     i = t.find('<h1 class="title">')

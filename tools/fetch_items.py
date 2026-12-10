@@ -1,5 +1,5 @@
 # Usage: python tools/fetch_items.py <feat download folder (has the book pages)> <item download folder>
-# Fetches armor and gear list pages, and the page of every wondrous item, ring, rod and staff the nine books link.
+# Fetches armor and gear list pages, and the page of every wondrous item, ring, rod, staff and magic weapon or armor the nine books link.
 import sys, os, re, time, html, urllib.request, urllib.parse
 books, out = sys.argv[1], sys.argv[2]
 os.makedirs(os.path.join(out, 'magic'), exist_ok=True)
@@ -25,7 +25,7 @@ for c in sorted(set(re.findall(r'EquipmentMisc\.aspx\?Category=(\w+)', t))): get
 links = []
 for f in sorted(os.listdir(books)):
     if not f.startswith('src_'): continue
-    for page, key in re.findall(r'href="(Magic(Wondrous|Rings|Rods|Staves)Display\.aspx\?(?:FinalName|ItemName)=[^"]+)"', open(os.path.join(books, f), encoding='utf-8').read()):
+    for page, key in re.findall(r'href="(Magic(Wondrous|Rings|Rods|Staves|Weapons|Armor)Display\.aspx\?(?:FinalName|ItemName)=[^"]+)"', open(os.path.join(books, f), encoding='utf-8').read()):
         links.append((html.unescape(page), key))
 seen, todo = set(), []
 for page, key in links:

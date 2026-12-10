@@ -1,0 +1,359 @@
+a:Adhesive	Sticky hands and feet give a 20 ft. climb speed and +2 on grapple, disarm, and similar maneuvers	armor
+a:Amorphous	+5 on Escape Artist and CMD vs. grapple; once a day turns gaseous	armor
+a:Animated	Loose it to defend you on its own for 4 rounds, freeing your hand	shield
+a:Arrow Catching	Draws ranged attacks toward you; +1 deflection against them	shield
+a:Arrow Deflection	Like Deflect Arrows: DC 20 Reflex save to deflect a ranged hit once a round	shield
+a:Balanced	Trade armor enhancement for an equal bonus on one chosen saving throw type	armor
+a:Bashing	Shield bashes deal damage as a weapon two sizes larger	shield
+a:Benevolent	Armor that rewards protecting and aiding allies	armor
+a:Bitter	Foes that bite or swallow you must save or become sickened	armor
+a:Blinding	Twice a day flashes light that blinds nearby foes (DC 14 Reflex)	shield
+a:Bolstering	+2 on saves against a creature you damaged, until your next turn	armor
+a:Brawling	+2 on unarmed attack and damage, and unarmed strikes count as magic	armor
+a:Burdenless	Carrying capacity increased by 50%	armor
+a:Calming	Swift action aura calms raging or emotion-affected opponents threatening you	armor
+a:Champion	For good challenge or smite users, bonus against your challenged or smitten foe	armor
+a:Clangorous	Immediate action when hit: deafening bang like a thunderstone	shield
+a:Creeping	No armor check penalty on Stealth; once a day a Stealth bonus	armor
+a:Dastard	For evil challenge or smite users, bonus against your challenged or smitten foe	armor
+a:Deathless	Soaks the first 10 points of positive or negative energy damage from each attack	armor
+a:Defiant	Against a chosen foe type, enhancement bonus is +2 better	any
+a:Delving	10 ft. burrow speed through soil, though not solid stone	armor
+a:Determination	Once a day, when reduced to 0 hit points or fewer, the item helps you fight on	any
+a:Energy Resistance	Absorbs the first 10 points of one energy type per attack	any
+a:Energy Resistance, Greater	Absorbs the first 30 points of one energy type per attack	any
+a:Energy Resistance, Improved	Absorbs the first 20 points of one energy type per attack	any
+a:Etherealness	Once a day on command, become ethereal like ethereal jaunt	armor
+a:Expeditious	Three times a day, swift action for +10 ft. on all movement for 1 round	armor
+a:Fortification	Chance to ignore critical hits and sneak attacks against you	any
+a:Ghost Touch	Bonuses count against incorporeal attackers, and it can be worn by them	any
+a:Glamered	On command, looks like ordinary clothes while keeping all properties	armor
+a:Grinding	Spikes damage creatures that grapple or entangle you	any
+a:Harmonizing	+5 on Perform checks and a counter-melody to your music	armor
+a:Hosteling	Command word stores your bonded animal inside the item	any
+a:Impervious	Double enhancement bonus to hardness, hit points, and break DC	any
+a:Invulnerability	Damage reduction 5/magic	armor
+a:Jarring	Up to 3 times a day, jolts a weapon that hits you in melee	any
+a:Jawbreaker	Bite attacks against you provoke an attack of opportunity first	shield
+a:Jousting	+5 competence on Ride checks	armor
+a:Martyring	Once a day, when you are crit, heal nearby allies	armor
+a:Merging	Melds with a held light or one-handed weapon, switching between attack and defense	shield
+a:Mirrored	Works as a mirror and helps against gaze attacks	any
+a:Poison-Resistant	+3 resistance bonus on saves against poison	any
+a:Putrid	Stench sickens nearby living creatures (DC 14 Fortitude)	armor
+a:Radiant	Glows like a torch; can be suppressed	any
+a:Rallying	Allies within 30 ft. gain a +4 morale bonus on saves	any
+a:Ramming	Enhancement bonus applies to shield bashes made as part of a charge	shield
+a:Reflecting	Once a day reflects a spell back at its caster like spell turning	shield
+a:Restful	Need only 2 hours of sleep and avoid fatigue from sleeping in it	armor
+a:Righteous	Once a day, righteous might for 10 rounds; aligned good	armor
+a:Sensing	Compensates when you are blinded or in darkness	armor
+a:Shadow	+5 competence on Stealth checks	armor
+a:Shadow, Greater	+15 competence on Stealth checks	armor
+a:Shadow, Improved	+10 competence on Stealth checks	armor
+a:Slick	+5 competence on Escape Artist checks	armor
+a:Slick, Greater	+15 competence on Escape Artist checks	armor
+a:Slick, Improved	+10 competence on Escape Artist checks	armor
+a:Spell Dodging	+4 bonus against spells and spell-like abilities that call for attack rolls	armor
+a:Spell Resistance	Grants spell resistance while worn	any
+a:Spell Storing	Stores one touch spell up to 3rd level to cast on foes that hit you in melee	armor
+a:Spiteful	For panache users: spend panache to strike back when a melee hit would drop you	armor
+a:Stanching	Reduces bleed damage you take	armor
+a:Titanic	Armor counts as one size larger and fits you normally	armor
+a:Trackless	−5 to Survival checks to track you and +5 on Stealth	armor
+a:Unbound	Once a day, righteous might for 10 rounds with DR 5/lawful	armor
+a:Undead Controlling	Control up to 26 HD of undead per day like control undead	any
+a:Unrighteous	Once a day, righteous might for 10 rounds; aligned evil	armor
+a:Vigilant	Once a day, righteous might for 10 rounds with DR 5/chaotic	armor
+a:Vouchsafing	DR 5/− while unconscious, nauseated, stunned, or pinned	armor
+a:Warding	Once a day, end all challenge, judgment, and smite effects on you	armor
+a:Wild	Keep armor and enhancement bonuses while in wild shape	any
+a:Wyrmsbreath	Keyed to one energy type; shield gains a dragon-breath attack	shield
+w:Adaptive	Bow acts at your Strength bonus, usable at lower Strength	ranged
+w:Advancing	After a melee hit, a swift-action 5-foot step (once a round)	melee
+w:Allying	Transfer some or all of the enhancement bonus to an ally's weapon	any
+w:Ambushing	Adds enhancement bonus to Stealth when sniping or prepared hiding	ranged
+w:Anarchic	Chaotic; +2d6 damage against lawful creatures	any
+w:Anchoring	Swift action to fix a target in place and stop its movement	any
+w:Answering	+4 enhancement for opportune parry and riposte, to a max of +5	melee
+w:Axiomatic	Lawful; +2d6 damage against chaotic creatures	any
+w:Bane	Against a chosen foe type, +2 enhancement and +2d6 damage	any
+w:Benevolent	Boosts your aid another attack bonus by the enhancement bonus	melee
+w:Blood-Hunting	Against bloodline users, +2 enhancement and +2d6 damage	any
+w:Bloodsong	Gains keen while you benefit from a raging song	melee
+w:Brawling	Enhancement bonus also applies to combat maneuver checks	melee
+w:Brilliant Energy	Glows; ignores armor and shield bonuses, but not against undead or constructs	any
+w:Called	Teleports to your hand as a swift action within 100 feet	any
+w:Conductive	Channels touch-attack abilities through the weapon	any
+w:Confounding	On a crit, spend panache for a free combat maneuver	any
+w:Conserving	Missed ammunition teleports back to your quiver	ranged
+w:Corrosive	On command, +1d6 acid damage on a hit	any
+w:Corrosive Burst	Corrosive, plus extra acid damage on a critical hit	any
+w:Countering	+2 CMD against disarm and sunder, with a chance to turn it back	any
+w:Courageous	Morale bonus on saves against fear equal to enhancement bonus	melee
+w:Cruel	Foes that are frightened, shaken, or panicked get sickened; temp hp on knocking out or killing	any
+w:Cunning	+4 on critical confirmation rolls when you know the target	any
+w:Dancing	Attacks on its own for 4 rounds after you loose it	any
+w:Deadly	All damage dealt becomes lethal damage	melee
+w:Defending	Shift some or all of the enhancement bonus to your AC	any
+w:Defiant	Stays in your hand when you are panicked, stunned, or unconscious	melee
+w:Designating (greater)	Hit foes are marked; allies gain +4 morale on attacks against them	ranged
+w:Designating (lesser)	Hit foes are marked; allies gain +2 morale on attacks against them	ranged
+w:Dispelling	Works like spell storing for dispel magic, with a bonus to the check	any
+w:Dispelling Burst	Stores dispel magic or greater dispel magic, releasable on a crit	any
+w:Disruption	Struck undead must save (DC 14 Will) or be destroyed	melee
+w:Distance	Doubles the range increment	ranged
+w:Distracting	Struck foes have trouble with concentration checks	any
+w:Distracting, Greater	Struck foes have greater trouble with concentration checks	any
+w:Dry Load	Cartridges work underwater and in airless places	ranged
+w:Dueling	+4 on initiative checks	melee
+w:Endless Ammunition	Creates a nonmagical arrow or bolt each time it is nocked	ranged
+w:Exclusionary	Damaged foe is excluded from your channel energy for a minute	any
+w:Exhausting	On a crit, forgo extra damage dice to make the target exhausted	melee
+w:Fate-Stealing	Steal grit or panache from struck creatures that have it	melee
+w:Flamboyant	Holds its own panache points for you to spend on deeds	melee
+w:Flamboyant, Greater	Holds 3 panache points for you to spend on deeds	melee
+w:Flaming	+1d6 fire on a hit, on command	any
+w:Flaming Burst	Flaming, plus extra fire damage on a critical hit	any
+w:Flying	Acts as dancing but can attack foes up to 30 feet away	melee
+w:Fortuitous	Grants extra attacks of opportunity	melee
+w:Frost	+1d6 cold on a hit, on command	any
+w:Furious	Gains extra power while you are raging	melee
+w:Furyborn	Grows stronger as you damage foes that refuse to die	melee
+w:Ghost Touch	Deals full damage to incorporeal creatures	any
+w:Glamered	On command, changes into another object of similar size	any
+w:Glorious	Glows like daylight when drawn; cannot be suppressed	any
+w:Grayflame	Swift action to channel energy into gray flame that sheds light	any
+w:Grounding	Safe against electricity and extra damage to air-subtype creatures	melee
+w:Guardian	Shift some or all of the enhancement bonus to your saving throws	melee
+w:Heartseeker	Ignores concealment miss chance against most living creatures	melee
+w:Holy	Good; +2d6 damage against evil creatures	any
+w:Huntsman	Enhancement bonus on Survival checks to track a creature it has hit	any
+w:Icy Burst	Frost, plus extra cold damage on a critical hit	any
+w:Igniting	Flaming, and a crit sets the target on fire with no save	any
+w:Impact	Deals damage as if one size category larger	melee
+w:Impervious	Immune to rust and rot; double enhancement to hardness, hp, and break DC	any
+w:Inspired	Reduces the cost of investigator inspiration for the weapon's attacks	any
+w:Invigorating	Dropping a living foe gives you a surge of vigor	melee
+w:Jurist	Inquisitor judgment grants bonus on Perception checks and CMD	any
+w:Keen	Doubles the threat range	melee
+w:Ki Focus	Use ki attacks through the weapon as if unarmed	melee
+w:Ki Intensifying	Use ki attacks through the weapon as if unarmed	any
+w:Liberating (UI)	Bonus on Sense Motive, doubled in some situations	melee
+w:Lifesurge	Bonus on saves and sustains your life energy in combat	melee
+w:Limning	Hit creatures hiding behind magic are outlined as by faerie fire	any
+w:Lucky	Holds 1 grit point for you to spend	ranged
+w:Lucky, Greater	Holds 3 grit points for you to spend	ranged
+w:Menacing	Flanking ally's bonus improves when you are adjacent to the foe	melee
+w:Merciful	+1d6 damage, but all damage is nonlethal; can be suppressed	any
+w:Mighty Cleaving	Cleave gives one additional attack if the first hits	melee
+w:Mimetic	Gain resistance 10 to an energy type the damaged creature resists	melee
+w:Negating	Briefly strips a damaged foe's DR/magic and alignment-based DR	any
+w:Neutralizing	Turns corrosive liquid to water; harms ooze-like or acid creatures	melee
+w:Nimble Shot	Firing does not provoke attacks of opportunity	ranged
+w:Nullifying	Suppresses a struck creature's spell resistance briefly	melee
+w:Ominous	Adds enhancement bonus to Intimidate checks; shadowy haze	melee
+w:Peaceful	Foes that took nonlethal damage become shaken after dealing lethal damage	any
+w:Phantom Ammunition	Ammo vanishes a round after firing, and wounds close up on a hit	ranged
+w:Phase Locking	Damaged creature is dimensionally anchored for 1 round	any
+w:Planar	Ignores 5 points of damage reduction on outsiders and extraplanar creatures	any
+w:Plummeting	Flying creature hit must make a Fly check or fall	ranged
+w:Prehensile	Whip can attach like a grappling hook as a swift action	melee
+w:Quenching	Douses small nonmagical fires; extra damage to fire-subtype creatures	melee
+w:Reliable	Lowers a firearm's misfire value	ranged
+w:Reliable (greater)	Lowers a firearm's misfire value even further	ranged
+w:Repositioning	+2 enhancement on combat maneuver checks to reposition	melee
+w:Returning	Flies back to your hand after a throw	any
+w:Sacred	Acts as a holy symbol and aids divine casters	any
+w:Seaborne	Bonus on Swim checks and works well underwater	melee
+w:Second Chance	Once a round, a missed shot can swerve for another attempt	ranged
+w:Seeking	Negates miss chances such as concealment	ranged
+w:Shock	+1d6 electricity on a hit, on command	any
+w:Shocking Burst	Shock, plus extra electricity damage on a critical hit	any
+w:Silencing	Makes no noise; can muffle a struck creature	any
+w:Slithering	Bends to reach around obstacles and through narrow gaps	melee
+w:Sneaky	Once a day, mark a foe as prey for sneak attack benefits	melee
+w:Speed	One extra attack at full bonus on a full attack	any
+w:Spell Storing	Stores a targeted spell up to 3rd level to release on a hit	any
+w:Spellstealing	Siphons protective magic from a target onto you	melee
+w:Spirit-Hunting	Strong against mystery and spirit users	any
+w:Stalking	Study a target to make your next strike more effective	any
+w:Thawing	Melts small frozen objects; extra damage to cold creatures	melee
+w:Throwing	Can be thrown with a 10 ft. range increment	melee
+w:Thundering	Critical hits deal extra sonic damage and may deafen	any
+w:Transformative	Changes into any other melee weapon of similar shape	melee
+w:Truthful	Ignores miss chance from illusions	melee
+w:Umbral	Cloaked in shadow; gains concealment-style stealth	melee
+w:Unholy	Evil; +2d6 damage against good creatures	any
+w:Unseen	Can be made invisible on command, scabbard included	melee
+w:Valiant	+1d6 damage against a cavalier's challenged foe	melee
+w:Vicious	Extra damage to the target, with some damage to you too	melee
+w:Vorpal	Natural 20 crit can sever the target's head	any
+w:Wounding	Causes bleed damage on a hit	melee
+ma:Absorbing Shield	+1 heavy steel shield; every 2 days disintegrates a touched object
+ma:Adamantine Breastplate	Adamantine breastplate giving DR 2/−
+ma:Armor of Insults	+1 studded leather; once a day verbal abuse forces foes to attack you
+ma:Avalanche Shield	+1 bashing heavy steel shield; bashes can entangle or petrify
+ma:Banded Mail of Luck	+3 banded mail; once a week force an attack roll to be rerolled
+ma:Battlement Shield	+2 tower shield; once a day becomes a 10 ft. masonry wall
+ma:Belligerent Shield	+1 animated bashing heavy steel shield that bashes foes when loosed
+ma:Boneless Leather	+1 leather; +5 Escape Artist and CMD, DR 5/piercing or slashing
+ma:Breastplate of Command	+2 breastplate; +2 on Charisma checks, +2 Leadership, allies resist fear
+ma:Breastplate of Vanishing	+1 mithral breastplate; hide inside an extradimensional space
+ma:Buccaneer's Breastplate	+1 breastplate; constant water walk, floats you up when underwater
+ma:Burglar's Buckler	+1 buckler with tools; +2 on Disable Device and Sleight of Hand
+ma:Caster's Shield	+1 light wooden shield; hold one scribed spell up to 3rd level
+ma:Caster's Shield, Greater	+3 light wooden shield; hold one scribed spell up to 5th level
+ma:Catskin Leather	+1 shadow leather; no check penalty, +5 Acrobatics, half fall damage
+mw:Adamantine Battleaxe	Masterwork adamantine battleaxe
+mw:Adamantine Dagger	Masterwork adamantine dagger
+mw:Alchemist's Bullet	+1 sling bullet that stores an alchemical splash weapon
+mw:Assassin's Dagger	+2 dagger; +1 to the DC of assassin death attack saves
+mw:Bastard's Sting	+2 adamantine bastard sword; +5 unholy for antipaladins, with a necrotic aura
+mw:Beaststrike Club	+1 club that can become an animal bite, claw, or other natural weapon
+mw:Blade of Binding	+1 greatsword; a hit can start a grapple, turning into a binding chain
+mw:Blade of the Rising Sun	+1 glorious undead bane katana; crit threats light foes up and hurt undead
+mw:Blade of the Sword-Saint	+3 ki intensifying katana; monks use it as if unarmed
+mw:Bloodletting Kukri	+1 kukri; crits cause bleed and you gain temp hp from bleeding
+mw:Bloodthirst Dagger	+2 wounding dagger; extra damage against foes bleeding from it
+mw:Boulderhead Mace	+1 heavy mace; once a day launches its head as a rolling boulder
+mw:Burrowing Bullet	+1 firearm bullet; burrows into the target and staggers it
+ma:Celestial Armor	+3 chainmail light enough to wear under clothes; feather fall once a day
+ma:Celestial Shield	+2 blinding heavy steel shield with no check penalty or spell failure; feather fall once a day
+ma:Clawhand Shield	Bone-and-ivory +2 mithral heavy steel shield with claws, not counted as metal
+mw:Cold Iron Masterwork Longsword	Masterwork cold iron longsword, +1 to attack only
+ma:Collapsible Tower	+2 heavy steel shield that becomes a +2 tower shield on command, 3 times a day
+mw:Courtesan's Ire	+1 fighting fan disguised by a glamer as a harmless courtly fan
+mw:Cutthroat's Apprentice	+1 dancing shortsword; quick-draw free action, dances 8 rounds instead of 4
+mw:Dagger of Doubling	+1 dagger that splits into two +1 daggers as a swift action
+mw:Dagger of Venom	+1 dagger; once a day applies a poison effect (DC 14) to a creature it hits
+ma:Darkwood Buckler	Masterwork darkwood buckler with no check penalty
+ma:Darkwood Shield	Masterwork darkwood heavy wooden shield, no check penalty
+mw:Dart of Recovery	+1 featherweight dart that deals no damage but delivers a dose of applied poison
+ma:Daystar Half-Plate	+1 half-plate; daylight at will, plus a once-a-day sun-themed power
+ma:Demon Armor	+4 plate that makes the wearer look like a demon, with fiendish powers
+mw:Demonsorrow Curve Blade	+3 cold curve blade with angel-shaped hilt, suited to fighting demons
+mw:Disarming Blade	+1 dueling rapier; after a successful disarm, moves the weapon 5 feet in any direction
+ma:Diviner's Blight	+4 leather armor; once a week the wearer can recite a command to curse divination
+mw:Dragon's Doom	+2 dragon bane halberd
+mw:Dragoncatch Guisarme	+1 dragon bane guisarme; can trip flying creatures that use wings
+ma:Dragonhide Plate	Full plate of dragonhide that druids can wear; otherwise masterwork full plate
+ma:Dragonslayer's Shield	+2 heavy steel shield; +2 on Reflex saves against dragon breath-type effects
+mw:Duelist's Comate	+2 countering dueling rapier; 3 times a day a surprise pommel attack as a swift action
+mw:Dust Bolt	+1 water-outsider bane bolt; target begins dying of thirst (DC 14 Fort negates)
+mw:Dustburst Bullet	+1 sling bullet that bursts into a choking dust cloud on a hit
+mw:Dwarfbond Hammer	+1 warhammer; +2 returning and thrown for extra 1d8 damage in a dwarf's hands
+ma:Dwarven Plate	Adamantine full plate giving DR 3/−
+mw:Dwarven Thrower	+2 warhammer, +3 returning and throwable in a dwarf's hands
+mw:Earthenflail	+1 heavy flail ignoring hardness under 20; can suppress that as a swift action
+ma:Elven Chain	Very light mithral chainmail treated as light armor, 20% spell failure
+ma:Elysian Shield	+2 ghost touch tower shield; immune to create spawn, plus a once-a-day power
+ma:Enchanted Eelskin	+1 slick leather armor; gains shadow-like benefits when immersed in water
+ma:Equestrian Plate	+2 full plate; as a move action extends protection over your mount
+mw:Everflowing Aspergillum	+1 battle aspergillum with endless holy water, swung as a full-round action
+mw:Fighter's Fork	+1 trident; swift action to lengthen into a two-handed reach weapon or shorten
+mw:Firedrake Pistol	+1 flaming pistol carved like a dragon; can alter how ordinary ammunition fires
+mw:Flame Tongue	+1 flaming burst longsword; once a day shoots a 4d6 fire ray (30 ft)
+ma:Folding Plate	Brooch that unfolds on command into heavy plate armor
+ma:Force Tower	+1 arrow deflection ghost touch mithral tower shield; immune to magic missile
+ma:Forsaken Banded Mail	+1 banded mail; wearer cannot cast divine spells
+ma:Fortress Shield	+1 tower shield that becomes an enclosing iron cube (hardness 10) as a full-round action
+mw:Frost Brand	+3 frost greatsword; sheds light in cold and protects you from fire
+mw:Frostbite Sling	+1 frost sling; 3 times a day hurls a magical snowball ranged touch attack
+ma:Full Plate of the Corpse	+2 full plate styled like a decayed corpse; hides you from mindless undead
+mw:Ghoul's Lament	+1 ghost touch disrupting warhammer; 3 times a day power against undead
+ma:Giant-Hide Armor	+3 hide armor from giant skin; price varies by giant type
+mw:Gloom Blade	Short sword: +1 in dim light, +2 in darkness
+mw:Guarding Blade	+1 dancing short sword that defends you if you fall unconscious or die
+ma:Hamatula Hide	+2 spiked hide armor at half weight; fire resistance and spikes while raging
+mw:Headsman's Blade	+1 keen greatsword; once a day can attempt to assassinate a foe
+mw:Heartswood Spear	+2 undead bane spear; deals extra damage to undead
+mw:Hellscourge	+1 unholy scorpion whip; +5 Intimidate and punishes shaken creatures it hits
+mw:Hero's Blade	+2 longsword holding 6 hero points the wielder can spend
+ma:Hero's Hauberk	+1 adamantine chain shirt whose DR stacks with your other DR
+mw:Holy Avenger	+2 cold iron longsword; +5 holy in a paladin's hands, with spell resistance aura
+mw:Hurricane Quarterstaff	+1/+1 quarterstaff; once a day spins up a gust of wind
+mw:Hushing Arrow	+1 arrow that silences the target (DC 13 Will) for 5 rounds
+ma:Invincible Armor	+2 impervious moderate fortification full plate that shifts appearance
+mw:Javelin of Lightning	Javelin that becomes a 5d6 lightning bolt (DC 14 Reflex half) and is consumed
+mw:Lance of Jousting	+1 lance; hit on a mounted foe can unseat the rider
+mw:Lash of the Howler	+1 vicious scorpion whip; hits can leave a quill in the target (DC 14 Reflex)
+mw:Launcher of Distraction	+1 heavy wrist launcher; twice a day fires silently or fakes a crossbow sound
+mw:Life Drinker	+1 greataxe; bestows 2 negative levels on a damaged target, with drawbacks for the wielder
+ma:Lion's Shield	+2 heavy steel shield; 3 times a day its lion head bites on its own
+ma:Living Steel Heavy Shield	Nonmagical living steel heavy steel shield that can damage metal weapons hitting it
+ma:Lockpick Shield	+2 light steel shield with extending tools that pick locks or disable traps
+mw:Luck Blade	+2 short sword; +1 luck bonus on saves and a once-a-day wish-linked luck power
+mw:Mace of Smiting	+1 adamantine heavy mace; bonus enhancement and ×4 crits against constructs
+mw:Mace of Terror	+2 heavy mace; on command makes you look horrifying to frighten foes
+ma:Maelstrom Shield	+1 bashing heavy steel shield; shield bash gains a sea-themed effect
+ma:Mail of Malevolence	Chainmail that is only mundane unless worn by a moderately evil wearer
+mw:Masterwork Silver Dagger	Masterwork alchemical silver dagger, +1 to attack only
+mw:Mind's Eye Blade	+2 dagger; damaged creatures' minds reject the wielder
+ma:Mistmail	+1 chain shirt; once a day turns into concealing fog (20% miss) for 3 minutes
+ma:Mithral Full Plate of Speed	+1 mithral full plate; haste for up to 10 rounds a day on command
+ma:Mithral Heavy Shield	Light mithral heavy shield, 5% spell failure, no check penalty
+ma:Mithral Shirt	Light mithral chain shirt, 10% spell failure, +6 max Dex, no check penalty
+ma:Morlock Hide	+1 shadow leather armor that scars the wearer's skin and hides the armor
+ma:Murderer's Blackcloth	+1 shadow padded armor; boosts a rogue's sneak attack bleed damage
+mw:Nine Lives Stealer	+2 longsword that can drain life nine times before losing the power
+mw:Oathbow	+2 composite longbow (+2 Str); once a day swear to slay a target for bonuses
+ma:Otyugh Hide	+1 hide armor with a putrid stench that repulses nearby creatures
+mw:Pistol of the Infinite Sky	+5 pistol with starry engraving and extra powers
+ma:Plate Armor of the Deep	+1 full plate with fish motif; grants underwater benefits to the wearer
+mw:Polarity Hammer	+1/+1 meteor hammer that can attract or repel metal objects
+ma:Prismatic Plate	+3 full plate that shifts colors; swift action to change the dominant color
+mw:Prying Star	+1 shuriken that is imperceptible to a target who cannot sense the thrower
+mw:Quarterstaff of Vaulting	+1/+1 darkwood quarterstaff that aids Acrobatics and extends for pole vaulting
+ma:Quick Block Buckler	+3 arrow deflection buckler; immediate action to block a melee attack with +2 enhancement
+mw:Rapier of Battlefield Movement	+2 rapier; +5 Acrobatics to move through threatened areas or enemy spaces
+mw:Rapier of Puncturing	+2 wounding rapier; 3 times a day a touch attack dealing 1d6 Con damage
+mw:Reaver's Scythe	+2 keen unholy scythe; creature dropped to −1 HP or less must save or suffer
+ma:Rhino Hide	+2 hide armor, −1 check penalty; +2d6 damage on a charge
+mw:Ricochet Hammer	+1 returning light hammer that can rebound to strike more foes
+ma:Scarab Breastplate	+3 breastplate; half damage from vermin swarms and a +2 resistance bonus
+mw:Scimitar of the Spellthief	+1 keen heartseeking spellstealing scimitar for fighting spellcasters
+mw:Screaming Bolt	+2 bolt that screams, shaking nearby enemies (DC 14 Will) for 1 round
+mw:Searing Arrow	+1 flaming arrow that keeps burning for 1d6 fire per round for 3 rounds
+mw:Serpent's Fang	+1 dagger with a snake hilt and a snake-themed poison power
+mw:Shatterspike	Longsword with barbs for sundering; acts as Improved Sunder for those lacking it
+mw:Shieldsplitter Lance	+1 keen lance; shield of a struck foe takes the same damage
+mw:Shifter's Sorrow	+1/+1 silvered double sword; +2d6 vs shapechangers and forces them to revert
+mw:Silent Sentry Crossbow	+2 endless ammunition light crossbow, easy to conceal
+mw:Sizzling Arrow	+1 corrosive arrow that keeps dealing 1d6 acid per round for 3 rounds
+mw:Slaying Arrow	+1 arrow keyed to a creature type; target takes 50 damage on a failed DC 20 Fort save
+mw:Sleep Arrow	+1 arrow that deals nonlethal damage and can knock the target out
+ma:Soothsayer's Raiment	+1 chainmail granting an oracle mystery revelation
+mw:Sparkwake Starknife	+1 shock starknife; once a day thrown as an 8th-level lightning bolt
+ma:Spell Ward Tower Shield	+2 spell resistance (13) tower shield; +4 Reflex vs spells, with a once-a-day power
+mw:Spider's Fang	+2 keen wounding punching dagger; twice a day poisons with a free action
+ma:Spined Shield	+1 heavy steel shield acting as a spiked shield; fires spines 3 times a day
+mw:Spirit Blade	+3 ghost touch dagger; casts dispel magic once a day
+mw:Spirit Caller	+1 ghost touch mere club that traps incorporeal undead on a failed DC 16 Will save
+ma:Stalking	+2 studded leather tied to one favored terrain type
+mw:Summoner's Sorrow	+2 cold iron glaive; +2d6 vs summoned creatures and can dispel them
+mw:Sun Blade	Bastard sword wielded like a short sword, with sunlight effects
+mw:Swashbuckler's Rapier	+1 rapier; spend 1 panache for the bane ability against a humanoid subtype
+mw:Swift Obsidian Greataxe	+1 keen greataxe; +10 ft speed on a charge, and a once-a-day ally speed boost
+mw:Sword of Life Stealing	+2 longsword; crit bestows a negative level and you gain 1d6 temp HP
+mw:Sword of Subtlety	+1 short sword; +4 attack and damage on sneak attacks
+mw:Sword of the Planes	Longsword +1 on the Material Plane, +2 on elemental planes
+mw:Sylvan Scimitar	+3 scimitar; outdoors in temperate climate grants Cleave and +1d6 damage
+mw:Tangle Bolt	+1 seeking bolt that turns to goo and entangles the target
+ma:Tempest Shield	+1 bashing heavy steel shield; shield bash includes a free bull rush
+mw:Ten-Ring Sword	+2 nine-ring broadsword with a slot for an extra magic ring
+ma:Tireless Tracking Hide	+1 hide armor; hustle for 8 hours without fatigue
+mw:Tracer Bullet	+1 bullet dealing no damage; outlines target with faerie fire and −2 AC vs ranged
+mw:Trident of Fish Command	+1 trident; charms up to 14 HD of aquatic animals (DC 16 Will)
+mw:Trident of Stability	+1 trident with a footrest bar that acts as an immovable rod
+mw:Trident of Warning	Trident that detects aquatic predators within 680 feet
+mw:Triton's Trident	+1 monstrous humanoid bane trident; hydraulic push 3 times a day
+mw:Undercutting Axe	+1 giant-bane battleaxe; once a day a maximized ray of enfeeblement after a hit
+mw:Valor's Minion	+2 holy bastard sword, stronger for devoted wielders
+mw:Void Scythe	+1 brilliant energy scythe with a negative-energy blade, no light
+ma:Volcanic Shield	+1 bashing heavy steel shield; shield bashes are flaming, can belch smoke
+mw:Warbringer	+3 keen vicious falchion; confirmed crit grants rage for 1 round
+ma:Warden of the Woods	+3 greenwood splint mail that flexes with movement
+ma:Winged Shield	+3 heavy wooden shield; once a day flies and carries you
+ma:Wyrmslayer's Shield	+4 heavy steel shield; +6 morale on Will saves vs frightful presence
+ma:Zombie Skin Shield	+1 light steel shield; once a day animates its skin as a zombie for 5 minutes

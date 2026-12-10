@@ -238,7 +238,7 @@ export const GEAR_PRESETS = {
 export const GEAR_KINDS = [['item', 'Item'], ['armor', 'Armor (worn on the body)'], ['shield', 'Shield'], ['ammo', 'Ammunition'], ['consumable', 'Uses up (torches, rations…)']];
 export function newGear(preset = {}) {
   const g = { id: uid(), name: 'New item', kind: 'item', qty: 1, weight: 0, carried: true, worn: false, slot: '', notes: '',
-    cat: 'light', ac: 0, enh: 0, maxDex: '', acp: 0, asf: 0, mw: false, fits: [], fitsAuto: true, effects: [], on: false,
+    cat: 'light', ac: 0, enh: 0, maxDex: '', acp: 0, asf: 0, mw: false, fits: [], fitsAuto: true, effects: [], on: false, props: [], material: '',
     ...JSON.parse(JSON.stringify(preset)) };
   if (Array.isArray(preset.fits)) g.fitsAuto = false; else g.fits = guessFits(g);
   return g;
@@ -250,10 +250,69 @@ export function gearFromEntry(e) {
   const fits = e.k === 'armor' ? ['armor'] : e.k === 'shield' || e.k === 'rod' || e.k === 'staff' ? ['held'] : e.slot ? [e.slot === 'held' ? 'held' : e.slot] : null;
   const g = newGear({ name: e.n, kind, weight: num(e.wt), qty: num(e.qty) || 1, notes: e.s || '', base: e.n,
     ...(kind === 'armor' || kind === 'shield' ? { cat: e.cat || '', ac: num(e.ac), maxDex: e.maxDex === '' || e.maxDex == null ? '' : num(e.maxDex), acp: num(e.acp), asf: num(e.asf) } : {}),
-    ...(fits ? { fits } : {}), effects: (e.fx || []).map((x) => ({ ...x })) });
+    ...(fits ? { fits } : {}), effects: (e.fx || []).map((x) => ({ ...x })),
+    enh: num(e.enh), mw: !!e.mw, props: (e.props || []).map(newProp), material: MATERIALS[e.mat] ? e.mat : '' });
   if (kind === 'armor' && !g.cat) g.cat = 'light';
   return g;
 }
+
+// ---------- Magic arms: special abilities and materials ----------
+// A special ability is copied onto the weapon or armor when added, so the sheet doesn't need the list:
+// { n name, b bonus it costs (+1..+5), gp flat price, dmg extra damage text, keen, fx bonuses while worn, s summary, u page }.
+export const MATERIALS = {
+  '': { name: 'Ordinary', for: ['weapon', 'armor', 'shield'] },
+  adamantine: { name: 'Adamantine', for: ['weapon', 'armor', 'shield'], mw: true,
+    note: { weapon: 'Ignores hardness under 20; gets past DR/adamantine', armor: 'DR 1/— (light), 2/— (medium), 3/— (heavy)', shield: 'Hardness 20' } },
+  coldIron: { name: 'Cold iron', for: ['weapon'], note: { weapon: 'Gets past DR/cold iron (fey, demons)' } },
+  silver: { name: 'Alchemical silver', for: ['weapon'], dmg: -1, note: { weapon: '−1 damage; gets past DR/silver (devils, lycanthropes)' } },
+  darkwood: { name: 'Darkwood', for: ['weapon', 'shield'], mw: true, half: true, acp: 2, note: { weapon: 'Half weight', shield: 'Half weight; check penalty 2 lower' } },
+  mithral: { name: 'Mithral', for: ['weapon', 'armor', 'shield'], mw: true, half: true, acp: 3, maxDex: 2, asf: 10, lighter: true,
+    note: { weapon: 'Half weight; counts as silver', armor: 'Half weight; counts one category lighter except for proficiency', shield: 'Half weight' } },
+  dragonhide: { name: 'Dragonhide', for: ['armor', 'shield'], mw: true, note: { armor: 'No metal (druids can wear it)', shield: 'No metal' } },
+};
+const LIGHTER = { heavy: 'medium', medium: 'light', light: 'light' };
+const material = (x) => MATERIALS[x.material] || MATERIALS[''];
+// Armor and shield numbers after material and magic: what the sheet uses.
+export function armorNumbers(g) {
+  const m = material(g), magic = num(g.enh) > 0 || (g.props || []).length > 0;
+  const maxDex = g.maxDex === '' || g.maxDex == null ? '' : num(g.maxDex) + (m.maxDex || 0);
+  // Masterwork takes 1 off the check penalty; mithral (3) and darkwood (2) already include it.
+  const acpCut = m.acp || (g.mw || m.mw || magic ? 1 : 0);
+  return { ac: num(g.ac) + num(g.enh), maxDex, acp: Math.max(0, num(g.acp) - acpCut), asf: Math.max(0, num(g.asf) - (m.asf || 0)),
+    cat: m.lighter && g.kind === 'armor' ? LIGHTER[g.cat] || g.cat : g.cat, weight: m.half ? num(g.weight) / 2 : num(g.weight) };
+}
+export const itemWeight = (x) => (material(x).half ? num(x.weight) / 2 : num(x.weight));
+// The bonus a weapon or armor counts as for price and the +10 limit.
+export const bonusTotal = (x) => num(x.enh) + (x.props || []).reduce((t, p) => t + num(p.b), 0);
+// Price of the magic and material on top of the plain item (weapons ×2,000 per bonus squared, armor ×1,000).
+export function magicPrice(x, isWeapon) {
+  const t = bonusTotal(x), m = material(x);
+  return (t > 0 ? t * t * (isWeapon ? 2000 : 1000) : 0) + (x.props || []).reduce((s, p) => s + num(p.gp), 0)
+    + (t > 0 || m.mw || x.mw ? (isWeapon ? 300 : 150) : 0);
+}
+export function magicWarnings(x) {
+  const out = [], t = bonusTotal(x);
+  if ((x.props || []).some((p) => num(p.b) > 0) && num(x.enh) < 1) out.push('Special abilities need at least a +1 enhancement bonus');
+  if (t > 10) out.push(`Adds up to +${t}; the most is +10`);
+  if (num(x.enh) > 5) out.push('Enhancement goes up to +5');
+  return out;
+}
+export const materialNote = (x, kind) => material(x).note?.[kind] || '';
+// Keen doubles the threat range: 20 -> 19-20, 19-20 -> 17-20, 18-20 -> 15-20.
+export function keenCrit(crit) {
+  const m = String(crit || '20/×2').match(/^(\d+)(?:-20)?\/(.*)$/);
+  if (!m) return crit;
+  const lo = 21 - 2 * (21 - Number(m[1]));
+  return `${lo}-20/${m[2]}`;
+}
+export function newProp(e) {
+  const p = { n: e.n, b: num(e.b), gp: num(e.gp) };
+  for (const k of ['dmg', 's', 'u']) if (e[k]) p[k] = e[k];
+  if (e.keen) p.keen = true;
+  if (e.fx && e.fx.length) p.fx = e.fx.map((x) => ({ ...x }));
+  return p;
+}
+const cleanProps = (a) => (Array.isArray(a) ? a.filter((p) => p && typeof p.n === 'string').map(newProp) : []);
 
 // ---------- Worn slots ----------
 // Where gear is worn or held. 'both' means held in both hands (a two-handed weapon). Armor and shields
@@ -343,16 +402,15 @@ export function gearStats(c, strScore, sizeKey) {
   const mods = [];
   let maxDex = null, maxDexBy = '', acp = 0, asf = 0, cat = '';
   for (const g of worn) {
-    const bonus = num(g.ac) + num(g.enh);
-    if (bonus) mods.push({ target: 'ac', type: g.kind === 'shield' ? 'shield' : 'armor', value: bonus, label: g.name || (g.kind === 'shield' ? 'Shield' : 'Armor') });
-    if (g.maxDex !== '' && g.maxDex != null && (maxDex === null || num(g.maxDex) < maxDex)) { maxDex = num(g.maxDex); maxDexBy = g.name; }
-    // Masterwork (and any magic armor) has a check penalty 1 lower.
-    acp += Math.max(0, num(g.acp) - (g.mw || num(g.enh) > 0 ? 1 : 0));
-    asf += num(g.asf);
-    if (g.kind === 'armor' && CAT_RANK[g.cat] > CAT_RANK[cat]) cat = g.cat;
+    const A = armorNumbers(g);
+    if (A.ac) mods.push({ target: 'ac', type: g.kind === 'shield' ? 'shield' : 'armor', value: A.ac, label: g.name || (g.kind === 'shield' ? 'Shield' : 'Armor') });
+    if (A.maxDex !== '' && (maxDex === null || A.maxDex < maxDex)) { maxDex = A.maxDex; maxDexBy = g.name; }
+    acp += A.acp;
+    asf += A.asf;
+    if (g.kind === 'armor' && CAT_RANK[A.cat] > CAT_RANK[cat]) cat = A.cat;
   }
-  const items = gear.filter((g) => g.carried !== false).reduce((t, g) => t + num(g.qty) * num(g.weight), 0);
-  const weapons = (c.attacks || []).filter((w) => w.carried !== false).reduce((t, w) => t + num(w.weight), 0);
+  const items = gear.filter((g) => g.carried !== false).reduce((t, g) => t + num(g.qty) * itemWeight(g), 0);
+  const weapons = (c.attacks || []).filter((w) => w.carried !== false).reduce((t, w) => t + itemWeight(w), 0);
   const coins = coinWeight(c.money);
   const weight = round1(items + weapons + coins);
   const cap = carrying(strScore, sizeKey, !!c.quadruped);
@@ -372,6 +430,7 @@ export function itemMods(c) {
   for (const g of c.gear || []) {
     if (!itemActive(g)) continue;
     for (const e of g.effects || []) if (num(e.value) && e.target) out.push({ target: e.target, type: e.type || 'untyped', value: num(e.value), label: g.name || 'Item' });
+    for (const p of g.props || []) for (const e of p.fx || []) out.push({ target: e.target, type: e.type || 'untyped', value: num(e.value), label: `${g.name || 'Item'} (${p.n.toLowerCase()})` });
   }
   return out;
 }
@@ -562,7 +621,7 @@ export function spendAction(c, type) {
 }
 export function newAttack(fields = {}) {
   return { id: uid(), name: '', kind: 'melee', ability: 'str', enh: 0, mw: false, proficient: true, misc: 0,
-    dice: '1d8', dmgAbility: 'str', dmgMult: 1, dmgMisc: 0, crit: '20/×2', notes: '', weight: '', ammoId: '', slot: '', ...fields };
+    dice: '1d8', dmgAbility: 'str', dmgMult: 1, dmgMisc: 0, crit: '20/×2', notes: '', weight: '', ammoId: '', slot: '', props: [], material: '', ...fields };
 }
 // Something grabbed in a pinch: −4 to hit (not proficient), damage like a similar weapon.
 export const improvisedWeapon = () => newAttack({ name: 'Improvised weapon', dice: '1d4', proficient: false,
@@ -601,7 +660,8 @@ export function attackFromEntry(e, size = 'M', c = null) {
     /composite/i.test(e.n) ? 'Composite: add your Str bonus up to its rating with Damage other' : ''].filter(Boolean).join(' · ');
   return newAttack({ name: e.n, base: e.n, kind: ranged ? 'ranged' : 'melee', ability: ranged ? 'dex' : 'str',
     dice: /^\d+d\d+/.test(d1) ? d1 : '', dmgAbility, dmgMult: e.c === 'two' ? 1.5 : 1,
-    crit, weight: wt, notes, proficient: c ? isProficient(c, e) : true });
+    crit, weight: wt, notes: [e.s, notes].filter(Boolean).join(' · '), proficient: c ? isProficient(c, e) : true,
+    enh: num(e.enh), mw: !!e.mw, props: (e.props || []).map(newProp), material: MATERIALS[e.mat] ? e.mat : '', ...(e.base ? { base: e.base } : {}) });
 }
 
 export const heldWeapons = (c) => (c.attacks || []).filter((w) => HAND_SLOTS.includes(w.slot));
@@ -1194,12 +1254,12 @@ export function compute(c) {
   D.attacks = (c.attacks || []).map((w) => {
     const kind = w.kind === 'ranged' ? 'ranged' : 'melee';
     const ab = w.ability || (kind === 'melee' ? 'str' : 'dex');
-    const enh = num(w.enh);
+    const enh = num(w.enh), mat = material(w), props = w.props || [];
     const hit = combine([
       base('BAB', D.bab.total),
       fixed(ab.toUpperCase().slice(0, 1) + ab.slice(1), M(ab)),
       fixed('Size', size.mod),
-      { label: enh ? `Weapon +${enh}` : 'Masterwork', value: Math.max(enh, w.mw ? 1 : 0), type: 'enhancement' },
+      { label: enh ? `Weapon +${enh}` : 'Masterwork', value: Math.max(enh, w.mw || mat.mw || props.length ? 1 : 0), type: 'enhancement' },
       fixed('Not proficient', w.proficient === false ? -4 : 0),
       ...weaponFeatMods(c, w).filter((m) => m.hit).map((m) => fixed(m.label, m.hit)),
       { label: 'Weapon other', value: num(w.misc), type: 'untyped' },
@@ -1213,15 +1273,17 @@ export function compute(c) {
       fixed(dmgAb ? `${dmgAb.toUpperCase().slice(0, 1) + dmgAb.slice(1)}${mult !== 1 ? ' ×' + mult : ''}` : '', abDmg),
       { label: `Weapon +${enh}`, value: enh, type: 'enhancement' },
       { label: 'Weapon other', value: num(w.dmgMisc), type: 'untyped' },
+      fixed(mat.name, mat.dmg || 0),
       ...weaponFeatMods(c, w).filter((m) => m.dmg).map((m) => fixed(m.label, m.dmg)),
       ...pick('damage', 'damage.' + kind).map((m) => (m.scale && mult !== 1
         ? { ...m, value: Math.floor(m.value * mult), label: `${m.label} ×${mult}` } : m)),
     ]);
     const dice = (w.dice || '').trim();
+    const extra = props.filter((p) => p.dmg).map((p) => ' + ' + p.dmg).join('');
     return {
       id: w.id, name: w.name || 'Weapon', kind, hit, dmg, attacks: iter(hit.total),
-      damageText: dice ? dice + (dmg.total ? ' ' + signed(dmg.total) : '') : signed(dmg.total),
-      crit: w.crit || '20/×2', notes: w.notes || '',
+      damageText: (dice ? dice + (dmg.total ? ' ' + signed(dmg.total) : '') : signed(dmg.total)) + extra,
+      crit: props.some((p) => p.keen) ? keenCrit(w.crit || '20/×2') : w.crit || '20/×2', notes: w.notes || '',
     };
   });
 
@@ -1339,7 +1401,8 @@ export function normalize(c) {
     ? c.skills.filter((s) => skillDef(s.key)).map((s) => ({ id: uid(), sub: '', ranks: 0, cs: false, misc: 0, ...s }))
     : fresh.skills;
   for (const def of SKILLS) if (!out.skills.some((s) => s.key === def.key)) out.skills.push({ id: uid(), key: def.key, sub: '', ranks: 0, cs: false, misc: 0 });
-  out.attacks = Array.isArray(c.attacks) ? c.attacks.map((w) => ({ id: uid(), proficient: true, slot: '', ...w })) : [];
+  out.attacks = Array.isArray(c.attacks) ? c.attacks.map((w) => ({ id: uid(), proficient: true, slot: '', ...w, props: cleanProps(w.props),
+    material: MATERIALS[w.material] ? w.material : '' })) : [];
   for (const w of out.attacks) if (!HAND_SLOTS.includes(w.slot)) w.slot = '';
   out.buffs = Array.isArray(c.buffs) ? c.buffs.map((b) => ({ id: uid(), preset: 'custom', name: 'Effect', active: false, effects: [], notes: '',
     rounds: '', trackerId: '', cl: '', durRounds: '', ...b })) : [];
@@ -1351,7 +1414,8 @@ export function normalize(c) {
   out.hiddenActions = Array.isArray(c.hiddenActions) ? c.hiddenActions.filter((k) => typeof k === 'string') : [];
   out.conditions = c.conditions && typeof c.conditions === 'object' ? { ...c.conditions } : {};
   out.gear = Array.isArray(c.gear) ? c.gear.map((g) => ({ ...newGear(), ...g, id: g.id || uid(),
-    effects: Array.isArray(g.effects) ? g.effects.filter((e) => e && typeof e.target === 'string') : [] })) : [];
+    effects: Array.isArray(g.effects) ? g.effects.filter((e) => e && typeof e.target === 'string') : [],
+    props: cleanProps(g.props), material: MATERIALS[g.material] ? g.material : '' })) : [];
   // Before slots, armor and shields were just "worn": give them their natural slot.
   for (const g of out.gear) {
     if (g.worn && !g.slot) g.slot = defaultSlot(g) || 'body';

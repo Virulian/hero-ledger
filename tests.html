@@ -581,6 +581,42 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Old gear gets an empty bonus list', R.normalize({ gear: [{ name: 'Rope' }] }).gear[0].effects, []);
 }
 
+// Magic weapons and armor: special abilities, materials
+{
+  const h = R.normalize({ ...R.newCharacter('Arms'), classes: [{ ...R.newClass('fighter'), level: 1 }] });
+  h.abilities.str.base = 14;
+  const sword = R.newAttack({ name: 'Longsword', dice: '1d8', crit: '19-20/×2' });
+  h.attacks.push(sword);
+  const plain = R.compute(h).attacks[0];
+  sword.enh = 1; sword.props = [R.newProp({ n: 'Flaming', b: 1, dmg: '1d6 fire' }), R.newProp({ n: 'Keen', b: 1, keen: true })];
+  const magic = R.compute(h).attacks[0];
+  eq('+1 adds to hit and damage', [magic.attacks[0] - plain.attacks[0], magic.damageText], [1, '1d8 +3 + 1d6 fire']);
+  eq('Keen doubles the threat range', [magic.crit, R.keenCrit('20/×3'), R.keenCrit('18-20/×2')], ['17-20/×2', '19-20/×3', '15-20/×2']);
+  eq('A +1 flaming keen sword counts as +3', [R.bonusTotal(sword), R.magicPrice(sword, true)], [3, 18300]);
+  eq('Abilities without +1 are flagged', R.magicWarnings({ enh: 0, props: [{ n: 'Flaming', b: 1 }] }).length, 1);
+  eq('More than +10 is flagged', R.magicWarnings({ enh: 5, props: [{ n: 'Vorpal', b: 5 }, { n: 'Keen', b: 1 }] }).some((w) => /\+11/.test(w)), true);
+  sword.enh = 0; sword.props = []; sword.material = 'silver';
+  eq('Silver takes 1 off damage', R.compute(h).attacks[0].damageText, '1d8 +1');
+  sword.material = 'mithral'; sword.weight = 4;
+  eq('Mithral weapons: masterwork, half weight', [R.compute(h).attacks[0].attacks[0] - plain.attacks[0], R.itemWeight(sword)], [1, 2]);
+  const chain = R.newGear({ name: 'Chainmail', kind: 'armor', cat: 'medium', ac: 6, maxDex: 2, acp: 5, asf: 30, weight: 40, material: 'mithral' });
+  eq('Mithral chainmail is light, +4 Dex, −2, 20%', R.armorNumbers(chain), { ac: 6, maxDex: 4, acp: 2, asf: 20, cat: 'light', weight: 20 });
+  chain.material = ''; chain.enh = 1;
+  eq('Magic armor: masterwork check penalty', [R.armorNumbers(chain).ac, R.armorNumbers(chain).acp], [7, 4]);
+  const shield = R.newGear({ name: 'Heavy wooden shield', kind: 'shield', ac: 2, acp: 2, weight: 10, material: 'darkwood' });
+  eq('Darkwood shield: no penalty, half weight', [R.armorNumbers(shield).acp, R.armorNumbers(shield).weight], [0, 5]);
+  chain.props = [R.newProp({ n: 'Shadow', gp: 3750, fx: [{ target: 'skill.stealth', type: 'competence', value: 5 }] })];
+  h.gear.push(chain); R.equip(h, chain, 'armor');
+  const st = (x) => x.skills.find((k) => k.key === 'stealth').total;
+  const withShadow = st(R.compute(h));
+  chain.props = [];
+  eq('Shadow armor counts +5 Stealth while worn', withShadow - st(R.compute(h)), 5);
+  const back = R.normalize(JSON.parse(JSON.stringify({ ...h, attacks: [{ ...sword, props: [{ n: 'Frost', b: 1, dmg: '1d6 cold' }, { bad: 1 }], material: 'nope' }] })));
+  eq('Abilities and material survive saving', [back.attacks[0].props.length, back.attacks[0].material, back.gear[0].material], [1, '', '']);
+  const fromList = R.attackFromEntry({ n: 'Flame Tongue', base: 'Longsword', c: 'one', p: 'martial', dM: '1d8', crit: '19-20', enh: 1, s: 'Once a day, a fiery ray', props: [{ n: 'Flaming burst', b: 2, dmg: '1d6 fire' }] });
+  eq('A specific weapon from the list', [fromList.enh, fromList.props[0].n, fromList.base, /fiery/.test(fromList.notes)], [1, 'Flaming burst', 'Longsword', true]);
+}
+
 // Sharing: packing a character into a link, and the QR code maker
 {
   const S = await import('./share.js'), Q = await import('./qr.js');

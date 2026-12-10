@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.12)
+## What it does (v0.13)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -59,15 +59,21 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Magic items count while worn: resistance cloaks, protection rings, natural armor amulets, bracers of armor, ability
   belts and headbands, and items with a plain always-on bonus (such as +5 competence on Stealth). Bonuses of the same
   type don't stack, so a cloak and a resistance number typed on Build don't add up. Any item can be given bonuses by hand.
+- Magic weapons and armor: give a weapon or armor special abilities from a list (flaming, keen, shadow, fortification…)
+  and a material (mithral, adamantine, darkwood, cold iron, silver, dragonhide). Extra damage shows in the attack line,
+  keen widens the critical range, armor abilities with a plain bonus count while worn, and mithral and darkwood change
+  the armor's numbers and weight. Warns when abilities lack a +1 or go past +10, and shows what the magic costs.
+  Specific magic weapons (flame tongue, frost brand…) are in the weapon list and magic armor and shields (elven chain,
+  mithral shirt…) in the gear list.
 - Share a character as a link or QR code (menu → Share). The whole character is packed into the part of
   the link after `#`, which browsers never send to the server; opening the link offers to add it.
 
 ## Files
 - `rules.js`: rules math only (no UI). `tests.html` checks it; open it in a browser.
 - `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
-- `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js`, `feats.js` and `items.js` are
-  built from the Archives of Nethys tables and pages with `tools/` scripts; rule numbers and game terms only, and
-  feat and item summaries in our own words.
+- `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js`, `feats.js`, `items.js` and
+  `arms.js` are built from the Archives of Nethys tables and pages with `tools/` scripts; rule numbers and game terms only, and
+  feat, item and magic arms summaries in our own words.
 - `app.js`, `index.html`, `style.css`: the app.
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline and install support.
 - `tools/make_icons.py`: redraws the icons (needs Pillow).
