@@ -256,6 +256,13 @@ export function armorNumbers(g) {
     cat: m.lighter && g.kind === 'armor' ? LIGHTER[g.cat] || g.cat : g.cat, weight: m.half ? num(g.weight) / 2 : num(g.weight) };
 }
 export const itemWeight = (x) => (material(x).half ? num(x.weight) / 2 : num(x.weight));
+// Armor, shields and weapons are made for their owner's size, and the lists give Medium weights: a Small suit of armor
+// or weapon weighs half, a Large one twice (Tiny armor a tenth, Huge armor five times; weapons halve or double each size).
+const ARMOR_WEIGHT = { F: 0.1, D: 0.1, T: 0.1, S: 0.5, M: 1, L: 2, H: 5, G: 8, C: 12 };
+const WEAPON_WEIGHT = { F: 0.125, D: 0.125, T: 0.25, S: 0.5, M: 1, L: 2, H: 4, G: 8, C: 16 };
+export const sizeWeightMult = (x, sizeKey = 'M') => ((x.kind === 'armor' || x.kind === 'shield' ? ARMOR_WEIGHT
+  : x.kind === 'melee' || x.kind === 'ranged' ? WEAPON_WEIGHT : {})[sizeKey] ?? 1);
+export const sizedWeight = (x, sizeKey = 'M') => itemWeight(x) * sizeWeightMult(x, sizeKey);
 // The bonus a weapon or armor counts as for price and the +10 limit.
 export const bonusTotal = (x) => num(x.enh) + (x.props || []).reduce((t, p) => t + num(p.b), 0);
 // Price of the magic and material on top of the plain item (weapons ×2,000 per bonus squared, armor ×1,000).
@@ -369,9 +376,9 @@ const CAT_RANK = { '': 0, light: 1, medium: 2, heavy: 3 };
 export const slowedSpeed = (base) => base - 5 * Math.floor(base / 15);
 const round1 = (n) => Math.round(n * 100) / 100;
 
-// Armor, shields and load. strScore and sizeKey are the current (buffed) values.
+// Armor, shields and load. strScore and sizeKey are the current (buffed) values; weights go by the character's own size.
 export function gearStats(c, strScore, sizeKey) {
-  const gear = c.gear || [];
+  const gear = c.gear || [], own = sizeOf(c.size).key;
   const worn = gear.filter((g) => g.worn && (g.kind === 'armor' || g.kind === 'shield'));
   const mods = [];
   let maxDex = null, maxDexBy = '', acp = 0, asf = 0, cat = '';
@@ -383,8 +390,8 @@ export function gearStats(c, strScore, sizeKey) {
     asf += A.asf;
     if (g.kind === 'armor' && CAT_RANK[A.cat] > CAT_RANK[cat]) cat = A.cat;
   }
-  const items = gear.filter((g) => g.carried !== false).reduce((t, g) => t + num(g.qty) * itemWeight(g), 0);
-  const weapons = (c.attacks || []).filter((w) => w.carried !== false).reduce((t, w) => t + itemWeight(w), 0);
+  const items = gear.filter((g) => g.carried !== false).reduce((t, g) => t + num(g.qty) * sizedWeight(g, own), 0);
+  const weapons = (c.attacks || []).filter((w) => w.carried !== false && !w.natural).reduce((t, w) => t + sizedWeight(w, own), 0);
   const coins = coinWeight(c.money);
   const weight = round1(items + weapons + coins);
   const cap = carrying(strScore, sizeKey, !!c.quadruped);
@@ -763,7 +770,7 @@ export function trackerMax(t, c) {
   const cls = (c.classes || []).find((x) => x.id === t.classId);
   const fk = t.fromClass?.split('|')[1];
   const lvl = cls ? num(cls.level) + (fk && !fk.includes(':') ? stackLevels(c, cls, fk) : 0) : (c.classes || []).reduce((s, x) => s + num(x.level), 0);
-  const ab = t.ability && c.abilities[t.ability] ? mod(abilityBase(c, t.ability)) : 0;
+  const ab = t.ability && c.abilities[t.ability] ? mod(steadyScore(c, t.ability)) : 0;
   const feats = trackerFeatBonus(c, t).reduce((x, f) => x + f.value, 0);
   return Math.max(0, num(t.base) + ab + Math.floor(lvl * num(t.perLevel)) + feats + favoredUses(c, t));
 }
@@ -1356,6 +1363,14 @@ export function raceAb(c) {
   return out;
 }
 // An ability score before effects: base + race + item (what prerequisites and skill ranks look at).
+// An ability score without spells, conditions or other switches: what uses a day go by. A worn headband or belt, the
+// Item bonus box, racial, class and trait bonuses count; a bull's strength or a rage doesn't.
+export function steadyScore(c, a) {
+  const level = (c.classes || []).reduce((t, cl) => t + Math.max(0, num(cl.level)), 0);
+  const ms = [...collectMods(c), ...featMods(c, level), ...raceMods(c), ...traitMods(c), ...classMods(c), ...favoredMods(c), ...itemMods(c),
+    ...(c.pet?.calc?.mods || [])].filter((m) => m.target === a);
+  return combine([base('Base score', num(c.abilities[a]?.base)), fixed('Race', num(raceAb(c)[a])), ...ms]).total;
+}
 export const abilityBase = (c, a) => num(c.abilities[a]?.base) + num(raceAb(c)[a]) + num(c.abilities[a]?.enh);
 // Always-on racial bonuses, labeled with the trait.
 function raceMods(c) {

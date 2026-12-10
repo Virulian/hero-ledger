@@ -216,6 +216,18 @@ c = geared(); c.gear = [{ ...preset('Heavy armor', 'Full plate'), worn: true }];
 eq('Full plate run x3', D.run, 3); eq('Full plate max Dex 1', D.maxDex, 1);
 
 // Load from carried weight
+{
+  const k = R.newCharacter('Kit'), shirt = R.newGear({ name: 'Chain shirt', kind: 'armor', weight: 25 }), rope = R.newGear({ name: 'Rope', weight: 10 });
+  const sword = { ...R.newAttack(), name: 'Short sword', kind: 'melee', weight: 2 }, bite = { ...R.newAttack(), name: 'Bite', kind: 'melee', natural: true, weight: 5 };
+  k.gear = [shirt, rope]; k.attacks = [sword, bite];
+  const wt = (size) => { k.size = size; return R.compute(k).gear.weight; };
+  eq('Armor and weapons weigh by their wearer’s size: Small half, Large double; other gear and natural attacks don’t change',
+    [wt('M'), wt('S'), wt('L'), R.sizedWeight(shirt, 'S'), R.sizedWeight(rope, 'S')], [37, 23.5, 64, 12.5, 10]);
+  shirt.material = 'mithral';
+  eq('…and mithral still halves it', [wt('S'), R.sizedWeight(shirt, 'S')], [17.25, 6.25]);
+  k.size = 'S'; k.buffs = [{ ...R.buffFromPreset('enlarge'), active: true }];
+  eq('…by the character’s own size, not an enlarge person', R.compute(k).gear.weight, 17.25);
+}
 c = geared(); c.gear = [R.newGear({ name: 'Rocks', weight: 1, qty: 90 })]; D = R.compute(c);
 eq('Str 16: 90 lb is medium load', D.gear.load, 'medium');
 eq('Medium load: max Dex 3', D.maxDex, 3);
@@ -309,6 +321,14 @@ eq('Rage while raging: Con buff ignored', R.trackerMax(tr, barb), 14);
 const pal = R.newCharacter('Pal'); pal.classes = [{ ...R.newClass('fighter'), level: 2 }, { ...R.newClass('paladin'), level: 5 }]; pal.abilities.cha.base = 15;
 eq('Lay on hands: half paladin level + Cha', R.trackerMax(R.newTracker(pal, 'layOnHands'), pal), 4);
 eq('Channel 3 + Cha (no cleric: total level)', R.trackerMax(R.newTracker(pal, 'channel'), pal), 5);
+pal.gear = [{ ...R.newGear({ name: 'Headband of Alluring Charisma +2', fits: ['head'], effects: [{ target: 'cha', value: 2, type: 'enhancement' }] }), slot: 'head' }];
+eq('A worn headband counts toward uses a day (Cha 17: +3)', R.trackerMax(R.newTracker(pal, 'channel'), pal), 6);
+pal.gear[0].slot = '';
+eq('…but not once it is taken off', R.trackerMax(R.newTracker(pal, 'channel'), pal), 5);
+pal.buffs = [{ ...R.buffFromPreset('eaglesSplendor'), active: true }];
+eq('…and a spell like eagle’s splendor doesn’t add uses', [R.compute(pal).abilities.cha.score, R.trackerMax(R.newTracker(pal, 'channel'), pal)], [19, 5]);
+pal.buffs = []; pal.abilities.cha.enh = 4;
+eq('…while the Item bonus box does', R.trackerMax(R.newTracker(pal, 'channel'), pal), 7);
 
 // Rest
 c = wizard(); c.hp.damage = 12; c.hp.nonlethal = 50; c.hp.temp = 5;
@@ -893,7 +913,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     pip: 'lv5 hp43 ac20 init4 F4 R8 W5 bab3 cmb1 cmd15 | Rapier 4/0, Shortbow 7/0 | cl5 0:6/0 1:4/5 2:3/3 | Bardic Performance (rounds)=16',
     kaelen: 'lv10 hp89 ac19 init8 F9 R6 W9 bab7 cmb10 cmd24 | Longsword 12/4, Composite longbow 9/0 | cl10 0:4/4 1:6/6 2:4/4 3:4/4 4:3/3 | ',
     rusk: 'lv6 hp51 ac20 init2 F9 R5 W12 bab4 cmb6 cmd18 | Scimitar 7/3, Sling 6/2 | cl6 0:4/4 1:5/5 2:4/4 3:3/3 | Orc Ferocity=1, Wand of cure light wounds charges=20',
-    tibbet: 'lv6 hp51 ac14 init8 F5 R5 W6 bab4 cmb3 cmd15 | Light crossbow 7/0, Dagger 5/0 | cl6 0:6/0 1:4/6 2:3/4 | Summon Monster I=7, Bond Senses (rounds)=6, Wand of mage armor charges=25',
+    tibbet: 'lv6 hp51 ac14 init8 F5 R5 W6 bab4 cmb3 cmd15 | Light crossbow 7/0, Dagger 5/0 | cl6 0:6/0 1:4/6 2:3/4 | Summon Monster I=8, Bond Senses (rounds)=6, Wand of mage armor charges=25',
   };
   const wantPet = { rusk: 'Ember lv6 hp45 ac19 F7 R8 W3 bab4 cmb7 cmd20 | Bite 8 1d6 +4 | 16/17/15/2/12/6 | Perception 8, Stealth 8',
     tibbet: 'Bramblejack lv5 hp37 ac20 F5 R3 W4 bab5 cmb10 cmd22 | Claw ×4 11 1d6 +5 | 21/14/13/7/10/11 | Acrobatics 10, Intimidate 8, Perception 16, Stealth 10' };

@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.24)
+## What it does (v0.24.1)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -16,9 +16,11 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   Changed numbers on the sheet get a ▲ or ▼ mark.
 - Gear tab: inventory with weights, worn armor and shields (AC, max Dex, check penalty, spell failure,
   slower speed), carried load with its penalties, money with gain/spend and change-making, and ammunition
-  you can count down from the Sheet. A starter list covers the standard armor, shields, ammo and kit.
+  you can count down from the Sheet. A starter list covers the standard armor, shields, ammo and kit. Armor, shields
+  and weapons weigh by their wearer's size (half for Small, double for Large): the weight box keeps the Medium weight.
 - Daily tab: a Rest button (heals, refills uses and slots, ends buffs, eases fatigue, with Undo), daily-use
-  counters worked out from level and ability (rage, channel energy, ki, bombs, wand charges, your own), and
+  counters worked out from level and ability (rage, channel energy, ki, bombs, wand charges, your own; a worn headband
+  or belt counts, a spell like eagle's splendor doesn't), and
   spell lists for prepared or spontaneous casters with bonus spells, save DCs and concentration.
 - XP with slow/medium/fast tracks, and an Add a level button that picks the class (yours first, then
   multiclass options) and records the HP you rolled.

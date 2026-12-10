@@ -5,7 +5,7 @@ import * as Samples from './samples.js';
 import * as Report from './report.js';
 import * as HB from './homebrew.js';
 
-const APP_VERSION = '0.24.0';
+const APP_VERSION = '0.24.1';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -416,12 +416,17 @@ function armorText(g) {
   if (magic) bits.push(magic);
   return bits.join(', ');
 }
+// Armor, shields and weapons: the weight box holds the Medium weight; say what it counts as for this character's size.
+function sizeWeightNote(x) {
+  const k = char().size, m = R.sizeWeightMult(x, k);
+  return m === 1 ? '' : `<p class="hint">Made for a ${esc(sizeName(k).toLowerCase())} wearer, it counts as ${lb(R.sizedWeight(x, k))} (${m < 1 ? `${m === 0.5 ? 'half' : `×${m}`}` : `×${m}`} the Medium weight).</p>`;
+}
 function gearMeta(g) {
   const bits = [];
   if (isArmor(g)) bits.push((g.kind === 'shield' ? 'shield' : `${R.armorNumbers(g).cat || 'light'} armor`) + ' · ' + armorText(g));
   else if (g.kind === 'ammo') bits.push('ammunition');
-  const wt = R.itemWeight(g);
-  bits.push(R.num(g.qty) > 1 ? `${R.num(g.qty)} × ${lb(wt)} = ${lb(R.num(g.qty) * wt)}` : lb(R.num(g.qty) * wt));
+  const wt = R.sizedWeight(g, char().size), x = R.sizeWeightMult(g, char().size);
+  bits.push((R.num(g.qty) > 1 ? `${R.num(g.qty)} × ${lb(wt)} = ${lb(R.num(g.qty) * wt)}` : lb(R.num(g.qty) * wt)) + (x !== 1 ? ` (${sizeName(char().size)})` : ''));
   if (g.carried === false) bits.push('left behind');
   const fx = R.describeEffects(g.effects || []);
   if (fx) bits.push(R.itemActive(g) ? fx : `${fx} when ${g.fits.length ? 'worn' : 'on'}`);
@@ -439,7 +444,8 @@ function gearEditor(g) {
   return `<div class="sub-card gear-editor">
     <div class="grid">${textIn(p('name'), 'Name')}</div>
     <div class="grid g3 gap-top">${selectIn(p('kind'), 'Kind', { list: R.GEAR_KINDS.map(([k, t]) => [k, t.replace(/ \(.*/, '')]) })}
-      ${numIn(p('qty'), counted(g) ? 'How many' : 'Quantity', { min: 0 })}${numIn(p('weight'), 'Weight each (lb)', { min: 0 })}</div>
+      ${numIn(p('qty'), counted(g) ? 'How many' : 'Quantity', { min: 0 })}${numIn(p('weight'), R.sizeWeightMult(g, char().size) !== 1 ? 'Weight each (lb, Medium)' : 'Weight each (lb)', { min: 0 })}</div>
+      ${sizeWeightNote(g)}
     <h3 class="lib-h">Worn in</h3>
     <div class="toolbar tag-chips">${R.TAGS.map(([k, t]) => `<button class="chip" data-act="gear-fit" data-id="${g.id}" data-tag="${k}" aria-pressed="${g.fits.includes(k)}">${t}</button>`).join('')}</div>
     <p class="hint" style="margin-top:4px">${g.fitsAuto ? 'Guessed from the name and kind until you change them. ' : ''}Tags decide which slots offer this item first, and how your pack is sorted.</p>
@@ -1075,8 +1081,9 @@ function viewBuild() {
       <div class="grid g3 gap-top">
         ${numIn(p('misc'), 'Attack other')}${numIn(p('dmgMisc'), 'Damage other')}${textIn(p('crit'), 'Critical', '19-20/×2')}
       </div>
-      <div class="grid g2 gap-top">${numIn(p('weight'), 'Weight (lb)', { min: 0, placeholder: '0' })}
+      <div class="grid g2 gap-top">${numIn(p('weight'), R.sizeWeightMult(w, c.size) !== 1 ? 'Weight (lb, Medium)' : 'Weight (lb)', { min: 0, placeholder: '0' })}
         ${selectIn(p('ammoId'), 'Uses ammo', { list: [['', 'None'], ...c.gear.filter((g) => g.kind === 'ammo').map((g) => [g.id, g.name])] })}</div>
+      ${w.natural ? '' : sizeWeightNote(w)}
       <div class="grid gap-top">${textIn(p('notes'), 'Notes', 'range, special, etc.')}</div>
       <div class="btn-row gap-top" style="gap:16px">${checkIn(p('mw'), 'Masterwork')}${checkIn(p('proficient'), 'Proficient')}</div>
       ${magicBlock(w, 'weapon')}
