@@ -2,7 +2,7 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.15.1';
+const APP_VERSION = '0.16.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -45,7 +45,7 @@ function recalc() {
   D.gear.loadName = LOAD_NAMES[D.gear.load];
 }
 recalc();
-const ui = { spellOpen: null, skillEdit: false, skillFilter: 'all', fxEdit: null, library: false, gearEdit: null, trkEdit: null, trkLib: false, cstEdit: null };
+const ui = { fcOpen: null, classOpen: null, spellOpen: null, skillEdit: false, skillFilter: 'all', fxEdit: null, library: false, gearEdit: null, trkEdit: null, trkLib: false, cstEdit: null };
 
 // Remove an item from a list now, with Undo on the toast instead of an "are you sure?" pop-up.
 function deleteCharacter(c) {
@@ -60,6 +60,7 @@ function removeWithUndo(list, item, label, extraUndo) {
   toast(`Deleted ${label}.`, 'Undo', () => { list.splice(Math.min(i, list.length), 0, item); extraUndo?.(); touched(); render(); });
 }
 function touched() {
+  R.syncClasses(char());
   char().updated = Date.now();
   save();
   recalc();
@@ -490,8 +491,9 @@ function casterEditor(k, K) {
       ${selectIn(p('style'), 'Casting', { list: [['prepared', 'Prepared'], ['spontaneous', 'Spontaneous']] })}
       ${numIn(p('cl'), 'Caster level', { optional: true, placeholder: String(K.cl) })}</div>
     <h3 class="lib-h">Spells per day from your class table</h3>
-    <div class="grid g5">${R.SPELL_LEVELS.map((L) => numIn(`${p('perDay')}.${L}`, String(L), { optional: true, min: 0, placeholder: '–' })).join('')}</div>
-    <p class="hint">Leave a level blank if you can't cast it yet. Bonus spells from a high ${ABILITY_NAMES[k.ability]} are added for you.</p>
+    <div class="grid g5">${R.SPELL_LEVELS.map((L) => numIn(`${p('perDay')}.${L}`, String(L), { optional: true, min: 0, placeholder: String(K.levels[L].table ?? '–') })).join('')}</div>
+    <p class="hint">${K.levels.some((l) => l.fromTable) ? `Grey numbers come from the ${esc(casterClassName(c, k))} table at your class level; type a number to use your own instead.`
+      : 'Leave a level blank if you can\'t cast it yet.'} Bonus spells from a high ${ABILITY_NAMES[k.ability]} are added for you.</p>
     <h3 class="lib-h">${prep ? 'Spells prepared today' : 'Spells known'}</h3>
     ${spells || '<p class="hint" style="margin-top:0">No spells yet.</p>'}
     <div class="btn-row gap-top">
@@ -732,6 +734,54 @@ function viewEffects() {
 const sec = (id, title, body) =>
   `<details class="sec" data-sec="${id}" ${store.settings.open[id] ? 'open' : ''}><summary>${title}</summary><div class="body">${body}</div></details>`;
 
+// A custom class whose name matches one from the class list (e.g. a typed-in "Skald").
+const listClassFor = (cl) => {
+  if (cl?.preset !== 'custom') return '';
+  const n = String(cl.name || '').toLowerCase().trim();
+  return Object.keys(R.CLASSES).find((k) => k === n || R.CLASSES[k].name.toLowerCase() === n) || '';
+};
+const casterClassName = (c, k) => c.classes.find((x) => x.id === k.classId)?.name || 'class';
+// What the app does for a class feature, as small tags.
+function featureTags(f, cl) {
+  const t = [];
+  if (f.fx?.length) t.push('counted');
+  if (f.sw?.length) t.push(`switch on Effects`);
+  if (f.uses) t.push('counter on Daily');
+  if (f.feat) t.push(`bonus feat${(f.lv || []).filter((x) => x <= R.num(cl.level)).length > 1 ? 's' : ''}`);
+  return t.map((x) => `<span class="tag cls">${x}</span>`).join(' ');
+}
+const ordinal = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
+// The features a class has at its level, folded away under one line.
+// Favored class bonuses taken in this class: +1 HP, +1 skill rank or the race's option, each a count.
+function favoredBlock(c, cl) {
+  const fc = cl.fc || R.newFc(), taken = R.fcTaken(cl), L = R.num(cl.level);
+  const opts = R.fcOptions(c, cl), o = R.fcOption(c, cl), p = (f) => `classes.#${cl.id}.fc.${f}`;
+  const said = [fc.hp && `+${fc.hp} HP`, fc.skill && `+${fc.skill} skill rank${fc.skill === 1 ? '' : 's'}`, fc.alt && `${fc.alt}× race option`].filter(Boolean).join(', ');
+  const gives = o && R.num(fc.alt) ? (o.t ? ` (now ${signed(R.fcAmount(o, fc.alt))}${o.t === 'speed' ? ' ft' : ''}, counted)` : o.f ? ` (now +${R.fcAmount(o, fc.alt)} on the ${esc(o.f.replace(/\s*\((ex|su|sp)\)/i, ''))} counter)` : '') : '';
+  return `<details class="class-feats" ${ui.fcOpen === cl.id ? 'open' : ''} data-fc-open="${cl.id}">
+    <summary>Favored class bonus <span class="muted">${said ? `· ${esc(said)}` : '· none'}</span>${taken > L ? ` <span class="tag warn">▲ ${taken} for ${L} level${L === 1 ? '' : 's'}</span>` : ''}</summary>
+    <div class="grid ${o ? 'g3' : 'g2'} gap-top">${numIn(p('hp'), '+1 HP', { min: 0 })}${numIn(p('skill'), '+1 skill rank', { min: 0 })}${o ? numIn(p('alt'), 'Race option', { min: 0 }) : ''}</div>
+    ${opts.length > 1 ? `<div class="grid gap-top">${selectIn(p('pick'), 'Race option', { list: opts.map((x, i) => [i, x.s]), kind: 'num' })}</div>` : ''}
+    ${o ? `<p class="calc">${esc(c.raceInfo.n)} option: ${esc(o.s)}${gives}</p>` : c.raceInfo ? '' : '<p class="hint">Choose your race from the list on Build to see its favored class option.</p>'}
+    <p class="hint">Count how many times you took each one in this class; the app adds the HP and ranks. Already counted them in Other HP or Extra skill ranks? Take them out there.</p>
+  </details>`;
+}
+function classFeatureList(cl) {
+  const e = R.classEntry(cl);
+  if (!e) return '';
+  const fs = R.classFeatures(cl), L = R.num(cl.level);
+  const next = e.features.filter((f) => (f.lv?.[0] || 1) > L).sort((a, b) => a.lv[0] - b.lv[0])[0];
+  return `<details class="class-feats" ${ui.classOpen === cl.id ? 'open' : ''} data-class-feats="${cl.id}">
+    <summary>Class features at level ${L} <span class="muted">(${fs.length})</span></summary>
+    <div class="trait-list">${fs.map((f) => {
+      const up = (f.lv || []).filter((x) => x > f.from && x <= L);
+      return `<div class="trait-line"><div><b>${esc(f.n)}</b> <span class="muted">${ordinal(f.from)}${up.length ? `, better at ${up.map(ordinal).join(', ')}` : ''}</span> ${featureTags(f, cl)}</div>
+        ${f.s ? `<div class="muted sm-text">${esc(f.s)}</div>` : ''}</div>`;
+    }).join('') || '<p class="hint">No features at this level.</p>'}</div>
+    ${next ? `<p class="hint">Next: ${esc(next.n)} at ${ordinal(next.lv[0])} level.</p>` : ''}
+    <div class="btn-row"><a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a></div>
+  </details>`;
+}
 const PRESET_LIST = [...Object.entries(R.CLASSES).map(([k, v]) => [k, v.name]).sort((a, b) => a[1].localeCompare(b[1])), ['custom', 'Custom / other']];
 const BAB_LIST = [['full', 'Full (+1 per level)'], ['3/4', 'Three-quarter'], ['1/2', 'Half']];
 const SAVE_LIST = [['good', 'Good'], ['poor', 'Poor']];
@@ -763,8 +813,11 @@ function viewBuild() {
           ${numIn(`classes.#${cl.id}.ranks`, 'Skill ranks / level', { min: 0 })}</div>
         <div class="grid g3 gap-top">${selectIn(`classes.#${cl.id}.fort`, 'Fort', { list: SAVE_LIST })}
           ${selectIn(`classes.#${cl.id}.ref`, 'Reflex', { list: SAVE_LIST })}${selectIn(`classes.#${cl.id}.will`, 'Will', { list: SAVE_LIST })}</div>
-        <p class="hint">Tick this class's class skills yourself on the Skills tab (Edit ranks).</p>`
-      : `<p class="calc">d${cl.hd} · ${BAB_LIST.find((b) => b[0] === cl.bab)[1].toLowerCase()} BAB · good saves: ${['fort', 'ref', 'will'].filter((s) => cl[s] === 'good').map((s) => ({ fort: 'Fort', ref: 'Reflex', will: 'Will' }[s])).join(', ') || 'none'} · ${cl.ranks} + Int ranks/level</p>`}
+        <p class="hint">Tick this class's class skills yourself on the Skills tab (Edit ranks).</p>
+        ${favoredBlock(c, cl)}
+        ${listClassFor(cl) ? `<div class="btn-row gap-top"><button class="btn small primary" data-act="class-use-list" data-id="${cl.id}">Use the ${esc(R.CLASSES[listClassFor(cl)].name)} from the class list</button></div>
+          <p class="hint">Brings its features, daily uses and spells per day. Your level stays; its numbers replace the ones above.</p>` : ''}`
+      : `${classFeatureList(cl)}${favoredBlock(c, cl)}<p class="calc">d${cl.hd} · ${BAB_LIST.find((b) => b[0] === cl.bab)[1].toLowerCase()} BAB · good saves: ${['fort', 'ref', 'will'].filter((s) => cl[s] === 'good').map((s) => ({ fort: 'Fort', ref: 'Reflex', will: 'Will' }[s])).join(', ') || 'none'} · ${cl.ranks} + Int ranks/level</p>`}
     </div>`).join('') + `<div class="btn-row"><button class="btn small primary" data-act="level-up">▲ Add a level</button><button class="btn small" data-act="class-add">+ Add a class</button></div>
     <p class="calc">BAB <b>${out('bab.total', 'signed')}</b> · Fort <b>${out('saves.fort.total', 'signed')}</b> · Ref <b>${out('saves.ref.total', 'signed')}</b> · Will <b>${out('saves.will.total', 'signed')}</b></p>`;
 
@@ -780,8 +833,8 @@ function viewBuild() {
       ${esc(raceAbText(c) || '(none chosen yet)')} are added for you.` : `<p class="hint">Score = your permanent score (racial and level-up increases included).`) + ` Item bonus = an enhancement item such as a belt or headband. Spells, rage and conditions go on the Effects tab instead.</p>`;
 
   const hp = `
-    <div class="grid g2">${numIn('hp.rolled', 'Hit dice total', { min: 0 })}${numIn('hp.misc', 'Favored class, other')}</div>
-    <p class="hint">Hit dice total = what you rolled (or took) for every level, before Con. The app adds Con × level for you, and Toughness once it’s in your feats.</p>
+    <div class="grid g2">${numIn('hp.rolled', 'Hit dice total', { min: 0 })}${numIn('hp.misc', 'Other HP')}</div>
+    <p class="hint">Hit dice total = what you rolled (or took) for every level, before Con. The app adds Con × level for you, Toughness once it’s in your feats, and favored class HP from each class card. Other HP is for anything else.</p>
     <p class="calc">Max HP <b>${out('hp.max')}</b></p>`;
 
   const defense = `
@@ -795,7 +848,7 @@ function viewBuild() {
     <div class="grid g3 gap-top">${numIn('misc.fort', 'Fort other')}${numIn('misc.ref', 'Reflex other')}${numIn('misc.will', 'Will other')}</div>
     <div class="grid g3 gap-top">${numIn('misc.resistance', 'Resistance (all saves)', { min: 0 })}${numIn('misc.cmb', 'CMB other')}${numIn('misc.cmd', 'CMD other')}</div>
     <div class="gap-top">${checkIn('cmbUsesDex', 'CMB uses Dex')}</div>
-    <p class="hint">Extra skill ranks covers favored-class ranks and the like${char().raceInfo ? ' (race ranks are counted for you)' : ', and a human’s bonus rank'}. Tiny and smaller creatures, and anyone with Agile Maneuvers in their feats, use Dex for CMB automatically.</p>`;
+    <p class="hint">Extra skill ranks covers anything the app doesn’t count (favored class ranks are set on each class card)${char().raceInfo ? ' (race ranks are counted for you)' : ', and a human’s bonus rank'}. Tiny and smaller creatures, and anyone with Agile Maneuvers in their feats, use Dex for CMB automatically.</p>`;
 
   const P = R.weaponProfs(c);
   const profRow = `<div class="sub-card"><div class="small-note">Proficient with${c.weaponProf.auto ? ' (from your class)' : ''}</div>
@@ -1039,6 +1092,16 @@ function ask({ title, body = '', buttons }) {
   if (askResolve) askResolve(null);
   return new Promise((res) => { askResolve = res; openDrawer({ type: 'ask', title, body, buttons }); });
 }
+// The favored class bonus for the new level: defaults to what this class has been taking.
+function fcLevelChoice(c, pickId, st) {
+  const cl = c.classes.find((x) => x.id === pickId) || (pickId.startsWith('new:') ? { preset: pickId.slice(4), fc: R.newFc() } : null);
+  const fc = cl?.fc || R.newFc(), o = cl ? R.fcOption(c, cl) : null;
+  const usual = ['hp', 'skill', 'alt'].filter((k) => R.num(fc[k])).sort((a, b) => R.num(fc[b]) - R.num(fc[a]))[0] || '';
+  const v = st.fcb ?? usual;
+  const list = [['', 'None (not my favored class)'], ['hp', '+1 hit point'], ['skill', '+1 skill rank'], ...(o ? [['alt', `Race option: ${o.s}`]] : [])];
+  return `<label class="field gap-top"><span>Favored class bonus</span><select id="lv-fcb">${list.map(([k, t]) =>
+    `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+}
 function levelUpDrawer() {
   const c = char(), st = drawerState;
   const have = c.classes.filter((x) => x.preset !== 'custom' || x.name).map((x) => [x.id, `${x.name} ${R.num(x.level)} → ${R.num(x.level) + 1}`, x.hd]);
@@ -1057,7 +1120,7 @@ function levelUpDrawer() {
     <label class="field gap-top"><span>Hit points rolled (d${pick[2]}, before Con)</span>
       <input id="lv-hp" type="number" inputmode="numeric" min="1" max="${pick[2]}" value="${esc(st.hp ?? avg)}"></label>
     <p class="hint">${first ? 'First level takes the full hit die.' : `Average is ${avg}.`} Con is added for you.</p>
-    <label class="check gap-top"><input id="lv-fcb" type="checkbox" ${st.fcb ? 'checked' : ''}> Favored class bonus: +1 HP</label>
+    ${fcLevelChoice(c, pick[0], st)}
     <div class="btn-row gap-top"><button class="btn primary" data-lv-go="${pick[0]}">▲ Add the level</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
 }
 function renderDrawer() {
@@ -1116,7 +1179,8 @@ function addLevel(pick) {
   if (pick.startsWith('new:')) { cl = R.newClass(pick.slice(4)); c.classes.push(cl); }
   else { cl = c.classes.find((x) => x.id === pick); cl.level = R.num(cl.level) + 1; }
   c.hp.rolled = R.num(c.hp.rolled) + rolled;
-  if ($('#lv-fcb').checked) c.hp.misc = R.num(c.hp.misc) + 1;
+  const fcb = $('#lv-fcb').value;
+  if (fcb) { cl.fc = { ...R.newFc(), ...(cl.fc || {}) }; cl.fc[fcb] = R.num(cl.fc[fcb]) + 1; }
   closeDrawer(); touched(); render();
   toast(`${cl.name} ${cl.level}: now level ${D.level}, ${D.hp.max} max HP.`, 'Undo', () => {
     store.characters[store.characters.findIndex((x) => x.id === before.id)] = before; touched(); render();
@@ -1146,9 +1210,8 @@ $('#drawer').addEventListener('input', (e) => {
   }
   if (drawerState?.type !== 'levelup') return;
   if (e.target.id === 'lv-hp') drawerState.hp = e.target.value;
-  if (e.target.id === 'lv-fcb') drawerState.fcb = e.target.checked;
 });
-$('#drawer').addEventListener('change', (e) => { if (e.target.id === 'lv-fcb' && drawerState) drawerState.fcb = e.target.checked; });
+$('#drawer').addEventListener('change', (e) => { if (e.target.id === 'lv-fcb' && drawerState) drawerState.fcb = e.target.value; });
 $('#drawer').addEventListener('click', (e) => {
   const a = e.target.closest('[data-ask]');
   if (a && askResolve) {
@@ -1284,6 +1347,8 @@ view.addEventListener('change', (e) => {
 view.addEventListener('toggle', (e) => {
   const d = e.target;
   if (d.dataset && d.dataset.sec) { store.settings.open[d.dataset.sec] = d.open; save(); }
+  if (d.dataset && d.dataset.fcOpen) ui.fcOpen = d.open ? d.dataset.fcOpen : ui.fcOpen === d.dataset.fcOpen ? null : ui.fcOpen;
+  if (d.dataset && d.dataset.classFeats) ui.classOpen = d.open ? d.dataset.classFeats : ui.classOpen === d.dataset.classFeats ? null : ui.classOpen;
 }, true);
 
 view.addEventListener('click', (e) => {
@@ -1311,6 +1376,14 @@ view.addEventListener('click', (e) => {
     }
     case 'skill-remove': c.skills = c.skills.filter((x) => x.id !== b.dataset.id); break;
     case 'class-add': c.classes.push(R.newClass('fighter')); break;
+    case 'class-use-list': {
+      const cl = c.classes.find((x) => x.id === b.dataset.id), k = listClassFor(cl);
+      if (!k) return;
+      Object.assign(cl, { ...R.newClass(k), id: cl.id, level: cl.level });
+      for (const cst of c.casters) if (cst.classId === cl.id) cst.name = cst.name || cl.name;
+      toast(`${cl.name} now comes from the class list.`);
+      break;
+    }
     case 'class-remove': c.classes = c.classes.filter((x) => x.id !== b.dataset.id); break;
     case 'attack-add':
       c.attacks.push(R.newAttack());
@@ -2191,7 +2264,7 @@ function featPickRow(e, i, open) {
 function featsSection(c) {
   if (c.feats.length && !DB.feats) loadDb('feats').then(() => { if (store.settings.tab === 'build') render(); });
   const slots = R.featSlots(c, D.level);
-  const count = `<p class="calc">${c.feats.length} feat${c.feats.length === 1 ? '' : 's'} · level ${D.level} gives ${slots.level}${slots.race ? `, +${slots.race} for being human` : ''}, plus any class bonus feats</p>`;
+  const count = `<p class="calc">${c.feats.length} feat${c.feats.length === 1 ? '' : 's'} · level ${D.level} gives ${slots.level}${slots.race ? `, +${slots.race} from your race` : ''}${slots.cls ? `, +${slots.cls} class bonus feat${slots.cls === 1 ? '' : 's'}` : ''}${c.classes.some((x) => x.preset === 'custom') ? ', plus any class bonus feats' : ''}</p>`;
   const skillList = c.skills.map((sk) => { const d = D.skills.find((x) => x.id === sk.id); return [R.skillChoice(sk), d ? d.name : sk.key]; });
   const weapons = [...new Set(c.attacks.map((w) => w.base || w.name).filter(Boolean))];
   const rows = c.feats.map((f) => {

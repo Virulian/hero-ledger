@@ -1,0 +1,463 @@
+Alchemist|Alchemy (Su)	Craft (alchemy) bonus equal to level, identify potions, and brews extracts that hold spells	
+Alchemist|Bomb (Su)	Throwable bombs; daily count is level plus Int; damage grows with level	uses 0 + 1/level + int
+Alchemist|Brew Potion (Ex)	Free Brew Potion feat; can brew potions of formulae up to 3rd level	
+Alchemist|Mutagen (Su)	Drink a mutagen for +4 to a chosen physical stat and +2 natural armor, lasting 10 min per level, with a mental penalty	
+Alchemist|Throw Anything (Ex)	Free Throw Anything feat; adds Int modifier to splash weapon damage	
+Alchemist|Discovery (Su)	Gain a new alchemical discovery every two levels	
+Alchemist|here	Pointer to the full list of discoveries; no rules of its own	
+Alchemist|Poison Resistance (Ex)	Bonus on saves against poison: +2, +4 at 5th, +6 at 8th, immune at 10th	
+Alchemist|Poison Use (Ex)	Never poison yourself while applying poison to a weapon	
+Alchemist|Swift Alchemy (Ex)	Make alchemical items in half the time; apply poison as a move action	
+Alchemist|Swift Poisoning (Ex)	Poisons a blade with just a swift action	
+Alchemist|Persistent Mutagen (Su)	Mutagen lasts 1 hour per level	
+Alchemist|Instant Alchemy (Ex)	Make alchemical items as a full-round action; apply poison as an immediate action	
+Alchemist|Grand Discovery (Su)	Learn two discoveries plus one grand discovery	
+Antipaladin|Aura of Evil (Ex)	Evil aura strength equals level; paladins smiting you deal extra damage	
+Antipaladin|Detect Good (Sp)	Detect good at will; focus on one target to learn its aura strength	
+Antipaladin|Smite Good (Su)	Daily smite on a good target: Cha to attack, level to damage, bypass DR, deflection to AC vs target; more uses at 4th, 7th, ...	
+Antipaladin|Unholy Resilience (Su)	Add Cha bonus to all saving throws	
+Antipaladin|Touch of Corruption (Su)	Touch of fiendish flame: 1d6 damage per two levels or heals undead; uses per day are half level plus Cha	uses 0 + 0.5/level + cha
+Antipaladin|Aura of Cowardice (Su)	Enemies within 10 ft take −4 on saves against fear and lose fear immunity	
+Antipaladin|Plague Bringer (Ex)	Immune to the effects of disease, though can still carry and spread it	
+Antipaladin|Cruelty (Su)	Pick a cruelty at 3rd and every 3 levels; adds a rider effect to touch of corruption	
+Antipaladin|Channel Negative Energy (Su)	Channel negative energy using two touch of corruption uses; level counts as cleric level	
+Antipaladin|Spells	Cast a few divine antipaladin spells, Charisma-based, like a paladin's progression	
+Antipaladin|Fiendish Boon (Sp)	Fiendish boon: either a weapon spirit adding +1 enhancement per three levels past 5th or a fiendish servant	
+Antipaladin|Aura of Despair (Su)	Enemies within 10 ft take −2 on all saves; does not stack with aura of cowardice	
+Antipaladin|Aura of Vengeance (Su)	Spend two smite uses to share smite good with allies within 10 ft for a minute	
+Antipaladin|Aura of Sin (Su)	Your weapons count as evil for overcoming DR, as do attacks against enemies within 10 ft	
+Antipaladin|Aura of Depravity (Su)	DR 5/good; enemies within 10 ft take −4 on saves against compulsion	
+Antipaladin|Unholy Champion (Su)	DR 10/good; smite can banish good outsiders; channel and touch deal maximum damage	
+Antipaladin|Code of Conduct	Must stay chaotic evil or lose class features; good acts allowed only to serve dark ends	
+Antipaladin|Associates	Avoid good allies unless planning to ruin them; followers must be chaotic evil	
+Arcanist|Spells	Casts arcane spells from the sorcerer/wizard list, prepared but not used up; Int-based	
+Arcanist|Spellbooks	Needs a spellbook to prepare; gains two new spells per level	
+Arcanist|Arcane Reservoir (Su)	Pool of magic points fueling exploits and spell boosts; refills daily at 3 + half level, max 3 + level	uses 3 + 1/level
+Arcanist|Arcanist Exploits	Learn a new exploit at 1st and every two levels; most spend reservoir points	
+Arcanist|Cantrips	Prepare a number of 0-level spells that are not used up when cast	
+Arcanist|Consume Spells (Su)	Burn an unused spell slot as a move action to add its level to the reservoir; uses per day equal Cha (min 1)	
+Arcanist|Greater Exploits	Choose greater exploits from 11th level on in place of normal exploits	
+Arcanist|Magical Supremacy (Su)	Cast prepared spells by spending reservoir points (1 + spell level) at +2 caster level and +2 DC	
+Barbarian|Fast Movement (Ex)	+10 ft land speed in light or medium armor and light load	speed +10 untyped
+Barbarian|Rage (Ex)	Rage for 4 + Con rounds, +2 per level; +4 Str and Con, +2 Will, −2 AC; improves at 11th and 20th	uses 2 + 2/level + con rounds ; sw(Raging) str +4+2*min(1,floor(L/11))+2*floor(L/20) morale & con +4+2*min(1,floor(L/11))+2*floor(L/20) morale & save.will +2+min(1,floor(L/11))+floor(L/20) morale & ac -2 untyped
+Barbarian|Rage Powers (Ex)	Gain a rage power at 2nd and every two levels after	
+Barbarian|Barbarian Rage Power	Pointer to the full list of rage powers; no rules of its own	
+Barbarian|Uncanny Dodge (Ex)	Cannot be caught flat-footed or lose Dex to AC against unseen attackers	
+Barbarian|Trap Sense (Ex)	Bonus on Reflex saves and dodge to AC against traps: +1 at 3rd, +1 more every three levels	
+Barbarian|Improved Uncanny Dodge (Ex)	Cannot be flanked; sneak-attacking by flanking requires four more rogue levels than your class level	
+Barbarian|Damage Reduction (Ex)	DR 1/− at 7th, rising by 1 every three levels after	
+Barbarian|Greater Rage (Ex)	Rage bonuses rise to +6 Str and Con and +3 Will (folded into the Rage code)	
+Barbarian|Indomitable Will (Ex)	+4 on Will saves against enchantment spells while raging	
+Barbarian|Tireless Rage (Ex)	No longer fatigued after rage ends	
+Barbarian|Mighty Rage (Ex)	Rage bonuses rise to +8 Str and Con and +4 Will (folded into the Rage code)	
+Bard|Spells	Casts arcane spells from the bard list without preparing; Charisma-based, spells known are limited	
+Bard|Bardic Knowledge (Ex)	Add half level (min 1) to Knowledge checks and use them untrained	
+Bard|Bardic Performance	Performance for 4 + Cha rounds per day, +2 per level; unlocks the specific performances below	uses 2 + 2/level + cha rounds
+Bard|Countersong (Su)	Perform check can replace allies' saves against sonic or language-dependent effects	
+Bard|Distraction (Su)	Perform check can replace allies' saves against visual illusions (pattern or figment)	
+Bard|Fascinate (Su)	Fascinate creatures within 90 ft so they stand still and watch; one more target per three levels	
+Bard|Inspire Courage (Su)	Allies get +1 morale on saves vs charm and fear, and +1 competence on attack and damage; +1 more at 5th, 11th, 17th	sw(Inspire Courage) attack +1+min(1,floor(L/5))+min(1,floor(L/11))+min(1,floor(L/17)) competence & damage +1+min(1,floor(L/5))+min(1,floor(L/11))+min(1,floor(L/17)) competence
+Bard|Inspire Competence (Su)	One ally gets +2 competence on a chosen skill, rising by +1 every four levels	
+Bard|Suggestion (Sp)	Make a suggestion to a creature you have fascinated, without spending extra performance rounds	
+Bard|Dirge of Doom (Su)	Nearby enemies are shaken as long as the performance lasts	
+Bard|Inspire Greatness (Su)	Target gains 2 bonus HD, temp HP, +2 competence on attack and +1 competence on Fortitude; more targets every 3 levels	sw(Inspire Greatness) attack +2 competence & save.fort +1 competence
+Bard|Soothing Performance (Su)	Performance acts as mass cure serious wounds and clears fatigued, sickened and shaken	
+Bard|Frightening Tune (Sp)	Enemies within 30 ft must save or become frightened and flee	
+Bard|Inspire Heroics (Su)	Ally gets +4 morale on saves and +4 dodge to AC; more targets every three levels	sw(Inspire Heroics) save +4 morale & ac +4 dodge
+Bard|Mass Suggestion (Sp)	Suggestion that hits any number of fascinated creatures at once	
+Bard|Deadly Performance (Su)	One enemy dies from the performance on a failed Will save, else staggered	
+Bard|Cantrips	Prepare or know 0-level spells that are never used up	
+Bard|Versatile Performance (Ex)	Treat chosen Perform skills as stand-ins for associated skills; new type at 2nd and every four levels	
+Bard|Well-Versed (Ex)	+4 to resist other bards’ performances, sonic effects and language-based effects	
+Bard|Lore Master (Ex)	Take 10 on Knowledge checks you have ranks in; take 20 once per day, more uses at 11th and 17th	
+Bard|Jack-of-All-Trades (Ex)	Use any skill untrained; all skills class skills at 16th; take 10 on any skill at 19th	
+Bloodrager|Bloodline	Choose a bloodline that powers bloodrage with bonus feats and bonus spells	
+Bloodrager|Bloodrage (Su)	Bloodrage for 4 + Con rounds, +2 per level; +4 Str and Con, +2 Will, −2 AC; improves at 11th and 20th	uses 2 + 2/level + con rounds ; sw(Bloodraging) str +4+2*min(1,floor(L/11))+2*floor(L/20) morale & con +4+2*min(1,floor(L/11))+2*floor(L/20) morale & save.will +2+min(1,floor(L/11))+floor(L/20) morale & ac -2 untyped
+Bloodrager|Fast Movement (Ex)	+10 ft land speed in light or medium armor and light load	speed +10 untyped
+Bloodrager|Uncanny Dodge (Ex)	Cannot be caught flat-footed or lose Dex to AC against unseen attackers	
+Bloodrager|Blood Sanctuary (Su)	+2 on saves against spells cast by yourself or allies	
+Bloodrager|Blood Casting (Su)	Cast spells while bloodraging, though only bloodrager spells	
+Bloodrager|Eschew Materials	Free Eschew Materials feat	
+Bloodrager|Spells	Cast a few arcane spells from the bloodrager list without preparing; Charisma-based	
+Bloodrager|Improved Uncanny Dodge (Ex)	Cannot be flanked; sneak-attacking by flanking requires four more levels in the attacking class	
+Bloodrager|Damage Reduction (Ex)	DR 1/− at 7th, rising by 1 every three levels after	
+Bloodrager|Greater Bloodrage (Su)	Bloodrage bonuses rise to +6 Str and Con and +3 Will, and apply a 2nd-level spell on yourself (folded into code)	
+Bloodrager|Indomitable Will (Ex)	+4 on Will saves against enchantment spells while bloodraging	
+Bloodrager|Tireless Bloodrage (Su)	No longer fatigued after bloodrage ends	
+Bloodrager|Mighty Bloodrage (Su)	Bloodrage bonuses rise to +8 Str and Con and +4 Will; self-applied spell can be any level (folded into code)	
+Brawler|Brawler’s Cunning (Ex)	Int counts as 13 for combat feat prerequisites	
+Brawler|Martial Flexibility (Ex)	Move action to borrow a combat feat you lack for 1 minute; 3 + half level daily; more feats at 6th and later	uses 3 + 0.5/level
+Brawler|Martial Training (Ex)	Brawler levels count as fighter and monk levels for feat purposes	
+Brawler|Unarmed Strike	Free Improved Unarmed Strike; full Str to unarmed damage; unarmed damage dice scale with level	
+Brawler|Bonus Combat Feats	Bonus combat feat at 2nd and every three levels after; may swap at 5th and later	feat 1
+Brawler|Brawler’s Flurry (Ex)	Flurry as a full attack using two-weapon fighting with unarmed or close weapons; improves at 8th and 15th	
+Brawler|Maneuver Training (Ex)	Pick a combat maneuver for +1 to checks and CMD; new maneuver every four levels and old ones grow	
+Brawler|AC Bonus (Ex)	Dodge bonus to AC and CMD in light or no armor: +1 at 4th, +1 more at 9th, 13th, 18th	sw(Light or no armor) ac +1+min(1,floor(L/9))+min(1,floor(L/13))+min(1,floor(L/18)) dodge & cmd +1+min(1,floor(L/9))+min(1,floor(L/13))+min(1,floor(L/18)) dodge
+Brawler|Knockout (Ex)	Declared strike that can knock a foe unconscious on a failed Fort save; 1/day, 2 at 10th, 3 at 16th	
+Brawler|Brawler’s Strike (Ex)	Unarmed strikes count as magic, then cold iron/silver, an alignment, and adamantine as levels rise	
+Brawler|Close Weapon Mastery (Ex)	Close weapons deal damage as a brawler four levels lower	
+Brawler|Awesome Blow (Ex)	Awesome blow maneuver: hurl a foe 10 ft and knock it prone	
+Brawler|Improved Awesome Blow (Ex)	Awesome blow as an attack, against any size, with critical confirmation	
+Cavalier|Challenge (Ex)	Challenge a foe 1/day (more at higher levels): extra damage equal to level against it, −2 AC against others	sw(Challenge) damage.melee +L untyped & ac -2 untyped
+Cavalier|Mount (Ex)	Gain a loyal mount that works like a druid's animal companion	
+Cavalier|Medium Cavaliers	List of Medium mount choices	
+Cavalier|Small Cavaliers	List of Small mount choices, plus mount rules (combat trained, no armor check penalty on Ride)	
+Cavalier|Order (Ex)	Join an order that grants skills, a challenge effect, and edicts to follow	
+Cavalier|Tactician (Ex)	Bonus teamwork feat that you can lend to allies for a few rounds, a few times per day	
+Cavalier|Cavalier’s Charge (Ex)	+4 (not +2) on mounted charge attacks and no AC penalty after charging	
+Cavalier|Expert Trainer (Ex)	Bonus to Handle Animal with mounts equal to half level; faster mount training	
+Cavalier|Banner (Ex)	Banner gives allies +2 morale vs fear and +1 on charge attacks; +1 more every five levels	
+Cavalier|Bonus Feat	Bonus combat feat at 6th, 12th, 18th	feat 1
+Cavalier|Greater Tactician (Ex)	Extra teamwork feat, and tactician becomes a swift action	
+Cavalier|Mighty Charge (Ex)	Mounted charge doubles weapon threat range and gives a free combat maneuver	
+Cavalier|Demanding Challenge (Ex)	Challenged target takes −2 AC against attacks from everyone but you	
+Cavalier|Greater Banner (Ex)	Banner gives allies +2 morale against charm/compulsion and can grant a reroll save	
+Cavalier|Master Tactician (Ex)	Another teamwork feat, and tactician grants two feats at once	
+Cavalier|Supreme Charge (Ex)	Mounted charge deals double damage (triple with lance) and crits can stun	
+Cleric|Aura (Ex)	Aura of an alignment-aligned cleric for detect evil purposes	
+Cleric|Spells	Casts divine spells from the cleric list, prepared daily; Wis-based	
+Cleric|Channel Energy (Su)	Positive or negative energy burst that heals or harms; 3 + Cha uses per day, dice grow with level	uses 3 + cha
+Cleric|Domains	Two domains from your deity, each with powers and a bonus spell slot per spell level	
+Cleric|Orisons	Prepare 0-level spells that are never used up	
+Cleric|Spontaneous Casting	Convert prepared spells into cure (or inflict) spells of the same level	
+Cleric|Chaotic, Evil, Good, and Lawful Spells	Spells with an alignment that clashes with yours or your deity’s are off limits	
+Cleric|Bonus Languages	Can learn Celestial, Abyssal and Infernal as bonus languages	
+Druid|Spells	Casts divine spells from the druid list, prepared daily; Wis-based	
+Druid|Spontaneous Casting	Convert prepared spells into summon nature's ally spells of the same level	
+Druid|Chaotic, Evil, Good, and Lawful Spells	Spells with an alignment that clashes with yours or your deity’s are off limits	
+Druid|Orisons	Prepare 0-level spells that are never used up	
+Druid|Bonus Languages	Bonus language Sylvan, plus free secret language Druidic	
+Druid|Nature Bond (Ex)	Choose an animal companion or a domain; effective cleric level equals druid level	
+Druid|Animal Choices	Animal companion list and its advancement rules	
+Druid|druidic herbalism	Link to druidic herbalism rules; no rules of its own	
+Druid|Nature Sense (Ex)	+2 on Knowledge (nature) and Survival	skill.k_nature +2 untyped ; skill.survival +2 untyped
+Druid|Wild Empathy (Ex)	Improve an animal's attitude with a check of d20 + level + Cha	
+Druid|Woodland Stride (Ex)	Move through natural undergrowth at full speed without harm	
+Druid|Trackless Step (Ex)	Leave no trail in natural terrain and cannot be tracked	
+Druid|Resist Nature's Lure (Ex)	+4 on saves against fey abilities and plant-targeting effects	
+Druid|Wild Shape (Su)	Turn into a Small or Medium animal; more uses per day and larger or stranger forms as levels rise	
+Druid|Venom Immunity (Ex)	Immune to all poisons	
+Druid|A Thousand Faces (Su)	Change appearance at will as alter self while in normal form	
+Druid|Timeless Body (Ex)	No aging penalties and cannot be magically aged	
+Fighter|Bonus Feats	Bonus combat feat at 1st and every even level; can swap one every four levels	feat 1
+Fighter|Bravery (Ex)	+1 on Will saves against fear, +1 more every four levels after 2nd	sw(Vs fear) save.will +1+floor((L-2)/4) untyped
+Fighter|Armor Training (Ex)	Reduce armor check penalty and raise max Dex by 1, +1 more every four levels; move normally in medium, then heavy armor	
+Fighter|Weapon Training (Ex)	Pick a weapon group for +1 attack and damage, with another group every four levels and old ones rising	
+Fighter|here	Link to the weapon group list; no rules of its own	
+Fighter|Armor Mastery (Ex)	DR 5/− while wearing armor or using a shield	
+Fighter|Weapon Mastery (Ex)	Pick a weapon: auto-confirm crits, +1 to its crit multiplier, and cannot be disarmed with it	
+Gunslinger|Gunsmith	Gain a starting firearm only you can use properly, plus Gunsmithing feat	
+Gunslinger|Grit (Ex)	Pool of grit points (Wis mod) fueling deeds; regained by crits and killing blows in combat	uses 0 + wis
+Gunslinger|Critical Hit with a Firearm	Regain 1 grit when you confirm a firearm crit in combat on a worthy target	
+Gunslinger|Killing Blow with a Firearm	Regain 1 grit when a firearm attack drops a worthy foe to 0 HP or fewer in combat	
+Gunslinger|Deeds	Spend grit for firearm tricks; new deeds unlock at 1st, 3rd, 7th, 11th, 15th, 19th	
+Gunslinger|Nimble (Ex)	+1 dodge to AC in light or no armor; +1 more every 4 levels (6th, 10th, 14th, 18th)	sw(Light/no armor) ac +floor((L+2)/4) dodge
+Gunslinger|Bonus Feats	Bonus combat or grit feat at 4th level and every 4 levels after	feat 1
+Gunslinger|Gun Training (Ex)	Pick a firearm type: add Dex mod to damage with it and gain the matching bonus; more types at 9th, 13th, 17th	
+Gunslinger|True Grit (Ex)	Two chosen grit deeds cost 1 less grit (minimum 0) to perform	
+Hunter|Spells	Divine spontaneous-style casting from the druid and ranger lists, druid spells up to 6th level	
+Hunter|Orisons	Knows a set of 0-level spells usable at will without using slots	
+Hunter|Chaotic, Evil, Good, and Lawful Spells	Cannot cast spells opposed to own or deity's alignment	
+Hunter|Animal Companion (Ex)	Gains a loyal animal companion as a druid does, using hunter level	
+Hunter|Animal Focus (Su)	Swift action to take an animal's aspect for a bonus or ability that scales with level; applies to companion too	
+Hunter|Nature Training (Ex)	Hunter levels count as druid and ranger levels for companion-related feats and options	
+Hunter|Wild Empathy (Ex)	Improve an animal's attitude with a check of d20 + hunter level + Cha mod	
+Hunter|Precise Companion (Ex)	Bonus feat of Precise Shot or Outflank, ignoring prerequisites; companion gets it too	
+Hunter|Track (Ex)	Add half level to Survival checks made to follow tracks	
+Hunter|Hunter Tactics (Ex)	Animal companion automatically shares her teamwork feats without meeting prerequisites	
+Hunter|Teamwork Feat	A bonus teamwork feat at 3rd, then again every third level	feat 1
+Hunter|Improved Empathic Link (Su)	Empathic link with companion; can also see through its eyes as a swift action	
+Hunter|Woodland Stride (Ex)	She and her companion move through natural undergrowth at full speed without harm	
+Hunter|Bonus Tricks (Ex)	The companion picks up one more trick at 7th, then every sixth level	
+Hunter|Second Animal Focus (Su)	Animal focus now grants two aspects to her and two to her companion	
+Hunter|Swift Tracker (Ex)	Track at normal speed with no penalty, and a smaller penalty at double speed	
+Hunter|Raise Animal Companion (Sp)	Casts raise animal companion as a spell-like ability, with a permanent negative level cost	
+Hunter|Speak with Master (Ex)	Hunter and companion can talk to each other as if sharing a language	
+Hunter|Greater Empathic Link (Su)	Empathic link reaches 10 miles; telepathy with companion within 1 mile	
+Hunter|One with the Wild (Ex)	Animals matching her current foci treat her as friendly or fear her	
+Hunter|Master Hunter (Ex)	Track at full speed with no penalty; instant kill-style strike on studied quarry once a day	
+Inquisitor|Spells	Divine spontaneous casting from the inquisitor list, Wisdom-based	
+Inquisitor|Domain	Gains one cleric domain from her deity, using inquisitor level for its powers	
+Inquisitor|Judgment (Su)	Swift-action judgment gives a typed bonus; more uses per day at 4th, 7th, 10th and every 3 levels	
+Inquisitor|Destruction	Judgment: sacred bonus to weapon damage, +1 at 1st and +1 more every 3 levels	sw(Judgment: Destruction) damage 1+floor(L/3) sacred
+Inquisitor|Healing	Judgment: fast healing 1, rising as she levels	
+Inquisitor|Justice	Judgment: sacred bonus to attack rolls, +1 more every 5 levels, doubled on confirming crits at 10th	sw(Judgment: Justice) attack 1+floor(L/5) sacred
+Inquisitor|Piercing	Judgment: sacred bonus to concentration and caster level checks to beat spell resistance	
+Inquisitor|Protection	Judgment: sacred bonus to AC, +1 more every 5 levels, doubled against crit confirms at 10th	sw(Judgment: Protection) ac 1+floor(L/5) sacred
+Inquisitor|Purity	Judgment: sacred bonus on all saves, +1 more every 5 levels, doubled vs curses, diseases, poisons at 10th	sw(Judgment: Purity) save 1+floor(L/5) sacred
+Inquisitor|Resiliency	Judgment: DR 1/magic, +1 every 5 levels, becoming an alignment type at 10th	
+Inquisitor|Resistance	Judgment: 2 energy resistance to one chosen type, +2 every 5 levels	
+Inquisitor|Smiting	Judgment: weapons count as magic, gaining an alignment type at 6th and more types later	
+Inquisitor|Monster Lore (Ex)	Add Wis mod to Knowledge checks to identify creature abilities and weaknesses	
+Inquisitor|Orisons	Knows a set of 0-level spells castable at will	
+Inquisitor|Stern Gaze (Ex)	Morale bonus on Intimidate and Sense Motive equal to half level (min +1)	skill.intimidate max(1,floor(L/2)) morale ; skill.sense max(1,floor(L/2)) morale
+Inquisitor|Cunning Initiative (Ex)	Add Wis mod to initiative; also gains at-will detect alignment spells	
+Inquisitor|Track (Ex)	Add half level to Survival checks to follow or identify tracks	
+Inquisitor|Solo Tactics (Ex)	Allies count as having her teamwork feats for her own teamwork bonuses	
+Inquisitor|Teamwork Feat	Bonus teamwork feat at 3rd level and every 3 levels after	feat 1
+Inquisitor|Bane (Su)	Swift action to give a weapon bane against a chosen creature type for 2d6 extra damage	
+Inquisitor|Second Judgment (Ex)	Judgment now picks two judgments at once for one use; can swap one as a swift action	
+Inquisitor|Stalwart (Ex)	Successful Fort or Will save against a partial-effect attack avoids it entirely	
+Inquisitor|Greater Bane (Su)	Bane's extra damage increases to 4d6	
+Inquisitor|Exploit Weakness (Ex)	Crits ignore the target's damage reduction, and she can exploit other weaknesses	
+Inquisitor|Third Judgment (Ex)	Judgment now picks three judgments at once for one use	
+Inquisitor|Slayer (Ex)	Judgment gets one chosen type treated as 5 levels higher	
+Inquisitor|True Judgment (Su)	Judgment can become a death-style strike on a foe, with a save	
+Inquisitor|Chaotic, Evil, Good, and Lawful Spells	Cannot cast spells opposed to own or deity's alignment	
+Investigator|Alchemy (Su)	Competence bonus on Craft (alchemy) equal to level; makes extracts like an alchemist	
+Investigator|Inspiration (Ex)	Pool of inspiration points to add d6 to skill checks, attacks and ability checks	uses 0 + 0.5/level + int
+Investigator|Trapfinding	Add half level to Perception for traps and Disable Device, and can disarm magic traps	
+Investigator|Poison Lore (Ex)	Never poisons self; can study a poison to identify it and check for tampering	
+Investigator|Poison Resistance (Ex)	Save bonus vs poison: +2 at 2nd, +4 at 5th, +6 at 8th, immune at 11th	sw(Vs poison) save min(6,2*floor((L+1)/3)) untyped
+Investigator|Investigator Talent (Ex or Su)	A new talent at 3rd, then one at every odd level	
+Investigator|Keen Recollection	Can attempt any Knowledge check untrained	
+Investigator|Trap Sense (Ex)	+1 Reflex and +1 dodge AC vs traps, +1 more every 3 levels	sw(Vs traps) save.ref floor(L/3) untyped & ac floor(L/3) dodge
+Investigator|Studied Combat (Ex)	Move action to study a foe, gaining bonuses against it for several rounds	
+Investigator|Studied Strike (Ex)	Extra precision damage vs studied target: +1d6 at 4th, +1d6 more every 2 levels	
+Investigator|Swift Alchemy (Ex)	Craft alchemical items in half time and apply poison as a move action	
+Investigator|True Inspiration (Ex)	Use inspiration on any skill or ability check free; can reroll or add extra dice	
+Magus|Spells	Prepared arcane spells from the magus list, Int-based, cast in light armor without failure	
+Magus|Spellbooks	Prepares spells from a spellbook; can always prepare read magic	
+Magus|Arcane Pool (Su)	Points (half level + Int mod) to give weapon enhancement bonuses or special abilities	uses 0 + 0.5/level + int
+Magus|Cantrips	Prepares 0-level spells daily, usable repeatedly	
+Magus|Spell Combat (Ex)	Cast a spell and attack in a full attack, taking two-weapon-style penalties	
+Magus|Spellstrike (Su)	Deliver a touch spell through a weapon strike as part of a melee attack	
+Magus|Magus Arcana	Choose an arcana at 3rd level and every 3 levels after	
+Magus|Spell Recall (Su)	Spend arcane pool points to recall a spell already cast that day	
+Magus|Bonus Feats	Bonus combat, item creation or metamagic feat at 5th, 11th, 17th	feat 1
+Magus|Knowledge Pool (Su)	Spend arcane pool points when preparing to treat spells from the wizard list as known	
+Magus|Medium Armor (Ex)	Proficient with medium armor and casts in it without arcane failure	
+Magus|Improved Spell Combat (Ex)	+2 concentration with spell combat; weapon-wielding hand can hold other things for casting	
+Magus|Fighter Training (Ex)	Half magus level counts as fighter levels for feat prerequisites	
+Magus|Improved Spell Recall (Su)	Spell recall costs fewer arcane pool points	
+Magus|Heavy Armor (Ex)	Proficient with heavy armor and casts in it without arcane failure	
+Magus|Greater Spell Combat (Ex)	Spell combat concentration bonus equals double the attack penalty	
+Magus|Counterstrike (Ex)	Gets an attack of opportunity against foes who cast defensively within reach	
+Magus|Greater Spell Access (Su)	Learns 14 extra wizard spells as magus spells	
+Magus|True Magus (Su)	Spell combat no longer needs concentration checks; extra benefits when casting and striking	
+Monk|AC Bonus (Ex)	Add Wis bonus to AC and CMD when unarmored; +1 at 4th and +1 more every 4 levels	sw(Unarmored) ac +floor(L/4)+wis untyped & cmd +floor(L/4)+wis untyped
+Monk|Flurry of Blows (Ex)	Full attack with extra attacks at a penalty, improving with level	
+Monk|Unarmed Strike	Improved Unarmed Strike for free; unarmed damage dice grow with level	
+Monk|Bonus Feat	Bonus feat from the monk list at 1st, 2nd, then every 4 levels	feat 1
+Monk|Stunning Fist (Ex)	Stunning Fist for free; more effects to pick from at 4th and each fourth level after	
+Monk|Evasion (Ex)	Successful Reflex save against half-damage effects means no damage	
+Monk|Fast Movement (Ex)	Enhancement bonus to speed, +10 ft per 3 levels, lost in armor or heavy load	sw(No armor) speed min(60,10*floor(L/3)) enhancement
+Monk|Maneuver Training (Ex)	Uses monk level instead of base attack bonus for CMB	
+Monk|Still Mind (Ex)	+2 on saves against enchantment spells and effects	sw(Vs enchantment) save +2 untyped
+Monk|Slow Fall (Ex)	Reduce fall damage by 10 ft at 4th, plus 10 ft more every 2 levels	
+Monk|High Jump (Ex)	Monk level added to jumps with Acrobatics, and every jump gets a running start	
+Monk|Purity of Body (Ex)	Immune to all diseases	
+Monk|Wholeness of Body (Su)	Spend 2 ki to heal own HP equal to monk level	
+Monk|Improved Evasion (Ex)	Evasion plus only half damage on a failed Reflex save	
+Monk|Diamond Body (Su)	Immune to all poisons	
+Monk|Abundant Step (Su)	Spend 2 ki to teleport like dimension door as a move action	
+Monk|Diamond Soul (Ex)	Spell resistance equal to monk level + 10	
+Monk|Quivering Palm (Su)	Once per day, set up lethal vibrations in a foe to kill it later with a failed save	
+Monk|Timeless Body (Ex)	No aging penalties to ability scores and cannot be magically aged	
+Monk|Tongue of the Sun and Moon (Ex)	Can speak with any living creature	
+Monk|Empty Body (Su)	Spend 3 ki to become ethereal for 1 minute	
+Monk|Perfect Self	Becomes an outsider with DR 10/chaotic	
+Ninja|Poison Use	Trained with poison; never poisons self when applying it	
+Ninja|Sneak Attack	Extra precision damage vs flat-footed or flanked foes, +1d6 at 1st and every odd level	
+Ninja|Ninja Tricks	Choose a ninja trick at 2nd level and every 2 levels after	
+Ninja|No Trace (Ex)	Harder to track (+1 DC) and gains a bonus to hide her presence; improves every 3 levels	
+Ninja|Uncanny Dodge (Ex)	Cannot be caught flat-footed and keeps Dex bonus vs invisible attackers	
+Ninja|Light Steps (Ex)	Full-round move at double speed ignoring difficult terrain, walking on unstable surfaces	
+Ninja|Improved Uncanny Dodge (Ex)	Cannot be flanked except by attackers four or more rogue/ninja levels higher	
+Ninja|Master Tricks	From 10th level, may take master tricks in place of ninja tricks	
+Ninja|Hidden Master (Su)	Standard action to cast greater invisibility on self, undetectable even by see invisibility	
+Oracle|Spells	Divine spontaneous casting from the cleric list, Cha-based	
+Oracle|Mystery	Chooses a mystery granting bonus spells, class skills and revelations	
+Oracle|Oracle's Curse (Ex)	Chosen curse gives a benefit and a hindrance, growing as she levels	
+Oracle|Orisons	Knows a set of 0-level spells castable at will	
+Oracle|Revelation	New mystery power at 1st, 3rd, then every 4 levels	
+Oracle|Final Revelation	Capstone power determined by her mystery	
+Paladin|Aura of Good (Ex)	Good aura of strength equal to paladin level	
+Paladin|Detect Evil (Sp)	Detect evil at will, with study to learn aura strength	
+Paladin|Smite Evil (Su)	Swift action: add Cha to attack and level to damage vs an evil foe; more uses at 4th and every 3 levels	
+Paladin|Divine Grace (Su)	Add Cha mod to all saving throws	
+Paladin|Lay On Hands (Su)	Heal by touch; uses per day equal to half level + Cha mod	uses 0 + 0.5/level + cha
+Paladin|Aura of Courage (Su)	Immune to fear; allies within 10 ft get +4 morale vs fear	
+Paladin|Divine Health (Ex)	Immune to all diseases	
+Paladin|Mercy (Su)	Choose a mercy at 3rd level and every 3 levels after to add to lay on hands	
+Paladin|Channel Positive Energy (Su)	Burn two lay on hands uses to channel positive energy as a cleric would	
+Paladin|Spells	Prepared divine spells from the paladin list from 4th level, Cha-based	
+Paladin|Divine Bond (Sp)	Bond with a weapon (enhancement bonus, grows with level) or a loyal mount	
+Paladin|Medium Paladins	List of mount options for medium-sized paladins	
+Paladin|Small Paladins	List of mount options for small paladins; mount works as a druid's companion	
+Paladin|Aura of Resolve (Su)	Immune to charm; allies within 10 ft get +4 morale vs charm	
+Paladin|Aura of Justice (Su)	Spend 2 smite uses to let nearby allies smite evil	
+Paladin|Aura of Faith (Su)	Her and nearby allies' attacks count as good-aligned for beating DR	
+Paladin|Aura of Righteousness (Su)	DR 5/evil; immune to compulsion; allies within 10 ft get +4 morale vs compulsion	
+Paladin|Holy Champion (Su)	DR 10/evil; smite on an evil outsider also banishes it	
+Paladin|Code of Conduct	Must be lawful good and follow a code, or lose class features	
+Paladin|Associates	Must avoid evil or code-breaking allies; rare exceptions allowed for a greater good	
+Ranger|Favored Enemy (Ex)	Pick a creature type: +2 on Bluff, Knowledge, Perception, Sense Motive, Survival and weapon damage vs it; more picks and +2 more over time	
+Ranger|Track (Ex)	Adds half class level (min 1) to Survival checks to follow tracks	
+Ranger|Wild Empathy (Ex)	Improve an animal's attitude with a check of d20 + level + Cha mod	
+Ranger|Combat Style Feat (Ex)	Bonus feat from the chosen archery or two-weapon combat style list, even without prerequisites	feat 1
+Ranger|Endurance	Gain Endurance as a bonus feat	feat 1
+Ranger|Favored Terrain (Ex)	Pick a terrain: +2 on initiative, Geography, Perception, Stealth, Survival there; +2 more per 5 levels, more terrains	
+Ranger|Hunter's Bond (Ex)	Share favored enemy bonuses with allies as a move action, or bond with an animal companion	
+Ranger|Spells	Prepare and cast a few divine spells from the ranger list using Wisdom	
+Ranger|Woodland Stride (Ex)	Move through natural undergrowth at full speed without harm	
+Ranger|Swift Tracker (Ex)	Track at normal speed with no penalty; only −10 instead of −20 at double speed	
+Ranger|Evasion (Ex)	Successful Reflex save vs half-damage effects means no damage	
+Ranger|Quarry (Ex)	Mark a target as a standard action; take 10 on tracking it and gain +2 to hit with automatic threat confirmation	
+Ranger|Camouflage (Ex)	Can use Stealth to hide in favored terrain even without cover or concealment	
+Ranger|Improved Evasion (Ex)	Evasion improves: half damage on a failed Reflex save, none on a success	
+Ranger|Hide in Plain Sight (Ex)	Can use Stealth while observed in favored terrain	
+Ranger|Improved Quarry (Ex)	Mark quarry as a free action, take 20 tracking it, and quarry attack bonus improves	
+Ranger|Master Hunter (Ex)	Track at full speed without penalty; once per favored enemy a full-bonus attack that kills or paralyzes unless it saves	
+Rogue|Sneak Attack	Extra precision damage vs flat-footed or flanked foes: +1d6 at 1st, +1d6 every 2 levels	
+Rogue|Trapfinding	Half level (min 1) added to Perception to find traps and Disable Device; can disarm magic traps	
+Rogue|Evasion (Ex)	Successful Reflex save vs half-damage effects means no damage	
+Rogue|Rogue Talents	Choose a rogue talent at 2nd and every 2 levels after	
+Rogue|here	Link text to the full rogue talent list	
+Rogue|Trap Sense (Ex)	+1 Reflex vs traps and +1 dodge AC vs traps at 3rd; +1 more every 3 levels	sw(Vs traps) save.ref +floor(L/3) untyped & ac +floor(L/3) dodge
+Rogue|Uncanny Dodge (Ex)	Can't be caught flat-footed and keeps Dex to AC against unseen attackers	
+Rogue|Improved Uncanny Dodge (Ex)	Can't be flanked except by attackers with 4+ more rogue levels	
+Rogue|Advanced Talents	From 10th level, may take an advanced talent in place of a rogue talent	
+Rogue|Master Strike (Ex)	Each sneak attack can also put the target to sleep, paralyze it, or kill it, unless it saves	
+Samurai|Challenge (Ex)	Once per day challenge a foe for extra melee damage; more daily uses and bigger bonus as you level	
+Samurai|Mount (Ex)	Gains a loyal mount that acts as a druid animal companion at samurai level	
+Samurai|Order (Ex)	Pledge to an order that grants skills, a challenge penalty and special abilities	
+Samurai|Resolve (Ex)	Pool of daily resolve uses (1 at 1st, +1 every 3 levels, plus Cha) spent on other abilities	
+Samurai|Determined	Spend resolve to remove fatigued, shaken or sickened (worse conditions from 8th)	
+Samurai|Resolute	Spend resolve to roll a Fortitude or Will save twice and take the better	
+Samurai|Unstoppable	Spend resolve to stabilize and stay conscious (staggered) when dropped below 0 hp	
+Samurai|Weapon Expertise (Ex)	Katana, longbow, naginata or wakizashi: draw free, plus bonuses with that weapon	
+Samurai|Mounted Archer (Ex)	Smaller penalty for ranged attacks while the mount moves	
+Samurai|Banner (Ex)	Allies within 60 ft of your banner get +2 morale on saves vs fear and +1 on attacks when charging	
+Samurai|Bonus Feat	Bonus combat feat at 6th, 12th and 18th level	feat 1
+Samurai|Greater Resolve (Ex)	Spend resolve to turn a confirmed critical hit against you into a normal hit	
+Samurai|Honorable Stand (Ex)	Fight your challenged target to the bitter end for bonuses; once per day, more later	
+Samurai|Demanding Challenge (Ex)	Challenged foe takes a −2 penalty to AC against your allies' attacks while it threatens you	
+Samurai|Greater Banner (Ex)	Banner also gives allies +2 morale on saves vs charm and compulsion, and more	
+Samurai|True Resolve (Ex)	Spend all your resolve to avoid death	
+Samurai|Last Stand (Ex)	Once per day with a challenge, weapon attacks deal minimum damage to you	
+Shaman|Spells	Prepare and cast divine spells from the shaman list using Wisdom	
+Shaman|Orisons	Prepare a set number of 0-level spells that can be cast repeatedly	
+Shaman|Spirit (Su)	Bond to a spirit that grants spells, abilities and a spirit power; improves at 8th and 16th	
+Shaman|Spirit Animal (Ex)	Gains a spirit animal familiar that grants bonuses and spell help, like a witch's familiar	
+Shaman|Spirit Magic	Spontaneously cast spells from the spirit's bonus list using one slot per spell level	
+Shaman|Hex	Learn hexes at 2nd and several later levels	
+Shaman|Wandering Spirit (Su)	Take on another spirit's powers daily; improves at 12th and 20th	
+Shaman|Wandering Hex	Temporarily gain a hex from one of your spirits each day	
+Shaman|Manifestation (Su)	At 20th, become the pinnacle of your spirit with a powerful capstone	
+Shifter|Bonus Languages	May choose Sylvan and Aklo as bonus languages	
+Shifter|Shifter Aspect (Su)	Take an animal's minor form for minutes per day; grows in uses and aspects with level	
+Shifter|Shifter Claws (Su)	Claws grow out as a swift action and work as natural weapons, at will	
+Shifter|Wild Empathy (Ex)	Improve an animal's attitude with a check of d20 + level + Cha mod	
+Shifter|Defensive Instinct (Ex)	Adds Wisdom bonus to AC and CMD when lightly kitted; increases at later levels	
+Shifter|Track (Ex)	Adds half level to Survival checks to follow tracks	
+Shifter|Woodland Stride (Ex)	Move through natural undergrowth at full speed without harm	
+Shifter|Wild Shape (Su)	Turn into the major form of an aspect, like beast shape II	
+Shifter|Trackless Step (Ex)	Moves through natural terrain without leaving tracks	
+Shifter|Shifter's Fury (Ex)	Make a full attack with one natural weapon repeatedly	
+Shifter|Chimeric Aspect (Su)	Take the minor forms of two aspects at once	
+Shifter|Greater Chimeric Aspect (Su)	Take the minor forms of three aspects at once	
+Shifter|A Thousand Faces (Su)	Change appearance at will like alter self, in normal form	
+Shifter|Timeless Body (Ex)	No aging penalties to ability scores and cannot be magically aged	
+Shifter|Final Aspect (Su)	Gain a fifth aspect and use all minor forms, and major forms, at will	
+Skald|Bardic Knowledge (Ex)	Half class level (min 1) added to all Knowledge checks, usable untrained	
+Skald|Cantrips	Know a set of 0-level spells that can be cast repeatedly	
+Skald|Spells	Cast arcane spells from the bard list spontaneously using Charisma	
+Skald|Raging Song (Su)	Rounds per day of raging song: 3 + Cha at 1st, +2 per level after	uses 1 + 2/level + cha rounds
+Skald|Inspired Rage (Su)	Allies get morale bonus to Str, Con and Will saves but −1 AC; bonus increases at later levels	
+Skald|Song of Marching (Su)	Spend a round of song to let allies hustle without fatigue	
+Skald|Song of Strength (Su)	Allies add half your level to Strength checks and Strength-based skills	
+Skald|Dirge of Doom (Su)	Enemies within 30 ft become shaken while you perform	
+Skald|Song of the Fallen (Su)	Briefly revive a dead ally to keep fighting, like raise dead	
+Skald|Scribe Scroll	Gain Scribe Scroll as a bonus feat	feat 1
+Skald|Versatile Performance (Ex)	Use a Perform skill in place of listed skills; adds more skills at later levels	
+Skald|Well-Versed (Ex)	+4 on saves vs bardic performance, sonic and language-dependent effects	
+Skald|Rage Powers (Ex)	Learn a rage power every 3 levels from 3rd; it also affects allies under inspired rage	
+Skald|Uncanny Dodge (Ex)	Can't be caught flat-footed and keeps Dex to AC against unseen attackers	
+Skald|Spell Kenning (Su)	Once per day cast a spell from another list as if known; more uses at 11th and 17th	
+Skald|Lore Master (Ex)	Take 10 on Knowledge checks you have ranks in; take 20 once per day, more uses at 13th and 19th	
+Skald|Improved Uncanny Dodge (Ex)	Can't be flanked except by attackers with 4+ more levels	
+Skald|Damage Reduction (Ex)	DR 1/− at 9th level; +1 at 14th and 19th	
+Skald|Master Skald (Su)	Inspired rage no longer penalizes allies' AC or limits their abilities	
+Slayer|Studied Target (Ex)	Study a foe as a move action: +1 on Bluff, Knowledge, Perception, Sense Motive, Survival, attacks and damage; +1 more every 5 levels	
+Slayer|Track (Ex)	Adds half level (min 1) to Survival checks to follow tracks	
+Slayer|Slayer Talents	Choose a slayer talent at 2nd and every 2 levels after	
+Slayer|Sneak Attack	Extra precision damage vs flat-footed or flanked foes: +1d6 at 3rd, +1d6 every 3 levels	
+Slayer|Stalker (Ex)	Studied target bonus also applies to Disguise, Intimidate and Stealth against it	
+Slayer|Advanced Talents	From 10th level, may take an advanced talent in place of a slayer talent	
+Slayer|Swift Tracker (Ex)	Track at normal speed with no penalty; only −10 instead of −20 at double speed	
+Slayer|Slayer's Advance (Ex)	Once per day move up to double speed as a move action with Stealth at −10; more uses at 17th	
+Slayer|Quarry (Ex)	Mark a target as a standard action; take 10 on tracking it and gain +2 to hit with automatic threat confirmation	
+Slayer|Improved Quarry (Ex)	Mark quarry as a free action, take 20 tracking it, and quarry attack bonus improves	
+Slayer|Master Slayer (Ex)	Full-bonus attack on a studied target that kills, paralyzes or incapacitates it unless it saves	
+Sorcerer|Spells	Cast arcane spells spontaneously from the sorcerer/wizard list using Charisma	
+Sorcerer|Bloodline	Pick a bloodline granting spells, bonus feats, a class skill and powers at 1st, 3rd, 9th, 15th, 20th	
+Sorcerer|Cantrips	Know a set of 0-level spells that can be cast repeatedly	
+Sorcerer|Eschew Materials	Gain Eschew Materials as a bonus feat	feat 1
+Summoner|Spells	Cast arcane spells spontaneously from the summoner list using Charisma	
+Summoner|Cantrips	Know a set of 0-level spells that can be cast repeatedly	
+Summoner|Eidolon	Summon and customize an eidolon, a bonded outsider that grows with level	
+Summoner|Life Link (Su)	Sacrifice your hp to keep the eidolon from being sent away when it takes lethal damage	
+Summoner|Bond Senses (Su)	Share the eidolon's senses as a standard action for rounds per day equal to level	uses 0 + 1/level rounds
+Summoner|Shield Ally (Ex)	+2 shield bonus to AC and +2 on saves while within the eidolon's reach	sw(Within eidolon reach) ac +2 shield & save +2 untyped
+Summoner|Maker’s Call (Su)	Call the eidolon to your side as a standard action, like dimension door	
+Summoner|Transposition (Su)	Use maker's call to swap places with your eidolon	
+Summoner|Aspect (Su)	Divert up to 2 evolution points from the eidolon to yourself	
+Summoner|Greater Shield Ally (Su)	Any ally within the eidolon's reach gets +2 shield AC and +2 on saves	
+Summoner|Life Bond (Su)	While the eidolon has hp, the summoner is shielded from damage that would drop him	
+Summoner|Merge Forms (Su)	Merge with the eidolon and gear for protection and its abilities	
+Summoner|Greater Aspect (Su)	Divert up to 6 evolution points to yourself with the aspect ability	
+Summoner|Twin Eidolon (Su)	Take on the eidolon's form, evolutions and abilities as a standard action	
+Swashbuckler|Panache (Ex)	Pool of panache points refreshed daily, spent on deeds and regained by daring feats	uses 0 + cha
+Swashbuckler|Deeds	Gain new panache deeds at 1st, 3rd, 7th, 11th, 15th and 19th	
+Swashbuckler|Swashbuckler Finesse (Ex)	Weapon Finesse effects with light or one-handed piercing weapons; Cha stands in for Int prerequisites	
+Swashbuckler|Charmed Life (Ex)	Three times a day add Cha mod to a saving throw as an immediate action; more uses at higher levels	uses 3 + 0.25/level
+Swashbuckler|Nimble (Ex)	+1 dodge bonus to AC in light or no armor; +1 more every 4 levels	sw(Light or no armor) ac +1+floor((L-3)/4) dodge
+Swashbuckler|Bonus Feats	Bonus combat feat at 4th and every 4 levels after	feat 1
+Swashbuckler|Swashbuckler Weapon Training (Ex)	+1 attack and damage with light or one-handed piercing weapons, plus Improved Critical; +1 more every 4 levels	sw(Piercing weapon) attack.melee +1+floor((L-5)/4) untyped & damage.melee +1+floor((L-5)/4) untyped
+Swashbuckler|Swashbuckler Weapon Mastery (Ex)	Threats with light or one-handed piercing weapons auto-confirm; critical multiplier increases	
+Vigilante|Dual Identity (Ex)	Keep a social identity and a vigilante identity, switching between them	
+Vigilante|Seamless Guise (Ex)	Behave convincingly as your current identity when suspected	
+Vigilante|Social Talent	Learn a social talent at 1st and every 2 levels after	
+Vigilante|Vigilante Specialization (Ex)	Choose avenger (full BAB and combat focus) or stalker (sneak attack and skills)	
+Vigilante|Vigilante Talent	Learn a vigilante talent at 2nd and every 2 levels after	
+Vigilante|Unshakable (Ex)	Add class level to the DC of Intimidate checks against you	
+Vigilante|Startling Appearance (Ex)	Attack a foe unaware of you to hit with bonus effects such as flat-footed	
+Vigilante|Frightening Appearance (Ex)	Surprised foes you attack can be frightened with an Intimidate check	
+Vigilante|Stunning Appearance (Ex)	Surprised foes you hit can be left stunned	
+Vigilante|Vengeance Strike (Ex)	Study a target up to 5 rounds, then make a devastating strike that can kill outright	
+Warpriest|Spells	Prepare and cast divine spells from the cleric list using Wisdom	
+Warpriest|Aura (Ex)	Gives off an alignment aura that matches the deity’s	
+Warpriest|Blessings (Su)	Choose two blessings from your deity's domains; each gives minor and major powers	
+Warpriest|Focus Weapon	Gain Weapon Focus as a bonus feat with any weapon	feat 1
+Warpriest|Orisons	Prepare a set number of 0-level spells that can be cast repeatedly	
+Warpriest|Sacred Weapon (Su)	Weapon deals scaling sacred-weapon damage and can be given enhancement bonuses	
+Warpriest|Spontaneous Casting	Swap prepared spells for cure or inflict spells depending on alignment	
+Warpriest|Chaotic, Evil, Good, and Lawful Spells	Can't cast spells opposed to your own or your deity's alignment	
+Warpriest|Bonus Languages	May choose Abyssal, Celestial and Infernal as bonus languages	
+Warpriest|Fervor (Su)	Half level + Wis uses a day: a healing or harming touch, or a swift-action self spell	uses 0 + 0.5/level + wis
+Warpriest|Bonus Feats	Bonus combat feat at 3rd and every 3 levels after	feat 1
+Warpriest|Channel Energy (Su)	Release positive or negative energy to heal or harm, 3 + Cha times per day	
+Warpriest|Sacred Armor (Su)	Swift action: armor gains +1 enhancement at 7th, +1 more every 3 levels	sw(Sacred armor) ac +1+floor((L-7)/3) enhancement
+Warpriest|Aspect of War (Su)	Once daily swift action: level as BAB, DR 10/− and extra movement	
+Witch|Spells	Prepare and cast arcane spells from the witch list using Intelligence	
+Witch|Cantrips	Prepare a set number of 0-level spells that can be cast repeatedly	
+Witch|Hex	Learn a hex at 1st, 2nd and every 2 levels after	
+Witch|Witch's Familiar (Ex)	Bonded familiar that grants skill bonuses and extra spells	
+Witch|Patron Spells	Choose a patron granting extra spells known at set levels	
+Witch|here	Link text to the full hex list	
+Witch|Major Hex	From 10th level, pick a major hex whenever you gain a hex	
+Witch|Grand Hex	From 18th level, pick a grand hex whenever you gain a hex	
+Wizard|Spells	Prepare and cast arcane spells from the sorcerer/wizard list using Intelligence	
+Wizard|Bonus Languages	May choose Draconic as a bonus language	
+Wizard|Arcane Bond (Ex or Sp)	Bond with a familiar or a bonded object for spell and skill benefits	
+Wizard|Arcane School	Specialize in a school for extra spells and powers, or stay a universalist	
+Wizard|Cantrips	Prepare a set number of 0-level spells that can be cast repeatedly	
+Wizard|Scribe Scroll	Gain Scribe Scroll as a bonus feat	feat 1
+Wizard|Bonus Feats	Bonus metamagic, item creation or Spell Mastery feat at 5th and every 5 levels	feat 1
+Wizard|Spellbooks	Must study a spellbook daily to prepare spells; starts with read magic and chosen spells	
+Inquisitor|Detect Alignment (Sp)	Detect chaos, evil, good or law at will, one at a time	
+Inquisitor|Discern Lies (Sp)	Discern lies as the spell for rounds a day equal to inquisitor level, as an immediate action	uses 0 + 1/level rounds
+Monk|Ki Pool (Su)	Half level + Wis ki points: extra flurry attack, +20 ft speed or +4 dodge AC; unarmed strikes beat more DR at 7th, 10th, 16th	uses 0 + 0.5/level + wis
+Ninja|Ki Pool (Su)	Half level + Cha ki points: extra attack on a full attack, +20 ft speed or +4 dodge AC; jumps count a running start	uses 0 + 0.5/level + cha
+Summoner|Summon Monster I (Sp)	Summon monster 3 + Cha times a day while the eidolon is away; creatures stay 1 min/level; spell level rises every 2 levels	uses 3 + cha

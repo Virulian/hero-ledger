@@ -530,7 +530,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Defensive Combat Training adds nothing when BAB = level', d.cmd.parts.some((p) => p.label === 'Defensive Combat Training' && p.value), false);
   R.addFeat(f, { name: 'Fleet' });
   eq('Fleet: +5 ft unarmored', R.compute(f).speed.total, 35);
-  eq('Slots: level 4 human', R.featSlots(f, 4), { level: 2, race: 1 });
+  eq('Slots: level 4 human', R.featSlots(f, 4), { level: 2, race: 1, cls: 3 });
   // Prerequisites
   const e = (q) => ({ n: 'X', q });
   eq('Meets Str 13, BAB +1', R.featUnmet(f, d, e({ ab: { str: 13 }, bab: 1 })), []);
@@ -673,6 +673,64 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Typed-in race without the list still gets the human feat', R.featSlots({ race: 'Human', raceInfo: null }, 1).race, 1);
   R.setRace(hum, null);
   eq('Clearing the race removes its switches and adjustments', [R.compute(hum).abilities.str.score, hum.buffs.filter((b) => b.fromRace).length], [10, 0]);
+}
+
+// Classes: the class list, features, spells per day from the tables, favored class bonuses
+{
+  eq('Every class from the books is in the list', Object.keys(R.CLASSES).length, 34);
+  eq('Skald from the list', ['hd', 'bab', 'fort', 'ref', 'will', 'ranks'].map((k) => R.CLASSES.skald[k]), [8, '3/4', 'good', 'poor', 'good', 4]);
+  eq('Inquisitor class skills include Knowledge (arcana)', R.CLASSES.inquisitor.skills.includes('k_arcana'), true);
+  const mk = (preset, level, extra = {}) => R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass(preset), level }], ...extra });
+
+  const bar = mk('barbarian', 11); bar.abilities.con.base = 14; R.syncClasses(bar);
+  const rage = bar.trackers.find((t) => t.fromClass), raging = bar.buffs.find((b) => b.name === 'Raging');
+  eq('Barbarian 11: rage rounds counter', [rage.name, R.trackerMax(rage, bar)], ['Rage (rounds)', 2 + 2 + 22]);
+  eq('Raging switch has greater rage numbers and spends the rage counter', [raging.effects.find((e) => e.target === 'str').value, raging.trackerId], [6, rage.id]);
+  eq('Fast movement counts by itself', R.compute(bar).speed.total, 40);
+  raging.active = true;
+  eq('Raging adds +6 Str', R.compute(bar).abilities.str.score, 16);
+  bar.classes[0].level = 1; R.syncClasses(bar);
+  eq('Level going down rescales the switch', bar.buffs.find((b) => b.name === 'Raging').effects.find((e) => e.target === 'str').value, 4);
+
+  const bard = mk('bard', 5, { trackers: [R.newTracker(null, 'performance')], buffs: [{ ...R.buffFromPreset('inspireCourage'), active: false }] });
+  eq('Bard: own performance counter is taken over, not doubled', bard.trackers.filter((t) => /performance/i.test(t.name)).length, 1);
+  eq('Bard: own Inspire Courage keeps the class from adding another', bard.buffs.filter((b) => /inspire courage/i.test(b.name)).length, 1);
+  eq('Class switches arrive with level', bard.buffs.filter((b) => b.fromClass).map((b) => b.name), []);
+  bard.classes[0].level = 15; R.syncClasses(bard);
+  eq('Inspire greatness and heroics at 15th', bard.buffs.filter((b) => b.fromClass).map((b) => b.name).sort(), ['Inspire Greatness', 'Inspire Heroics']);
+  bard.classes = [R.newClass('fighter')]; R.syncClasses(bard);
+  eq('Dropping the class keeps a counter the player made', [bard.trackers.length, bard.trackers[0].fromClass, bard.buffs.filter((b) => b.fromClass).length], [1, undefined, 0]);
+
+  const monk = mk('monk', 4); monk.abilities.wis.base = 14; R.syncClasses(monk);
+  eq('Monk 4: unarmored AC bonus adds Wis', monk.buffs.find((b) => b.name === 'Unarmored').effects.map((e) => e.value), [3, 3]);
+  eq('Monk 4: ki pool half level + Wis', R.trackerMax(monk.trackers.find((t) => /ki pool/i.test(t.name)), monk), 4);
+  eq('Monk 4: bonus feats at 1st and 2nd', R.featSlots(monk, 4).cls, 2);
+
+  const wiz = mk('wizard', 3); wiz.abilities.int.base = 16;
+  wiz.casters = [R.newCaster(wiz, wiz.classes[0].id)];
+  let K = R.casterStats(wiz.casters[0], wiz, R.compute(wiz));
+  eq('Wizard 3 spells per day from the table (with Int bonus)', [0, 1, 2, 3].map((L) => K.levels[L].perDay), [4, 3, 2, 0]);
+  eq('Table numbers are marked as such', [K.levels[1].fromTable, K.levels[1].base], [true, 2]);
+  wiz.casters[0].perDay[1] = 5;
+  K = R.casterStats(wiz.casters[0], wiz, R.compute(wiz));
+  eq('A typed number wins over the table', [K.levels[1].base, K.levels[1].fromTable, K.levels[2].base], [5, false, 1]);
+  eq('Sorcerer 4 spells known from the table', [0, 1, 2].map((L) => R.tableKnown({ preset: 'sorcerer', level: 4 }, L)), [6, 3, 1]);
+  eq('Custom classes have no table', R.tableSpells({ preset: 'custom', level: 4 }, 1), null);
+
+  const hum = mk('monk', 8); hum.abilities.wis.base = 10;
+  hum.raceInfo = R.raceFromEntry({ n: 'Human', ab: 'any', size: 'M', speed: 30, traits: [] });
+  const D0 = R.compute(hum);
+  hum.classes[0].fc = { hp: 2, skill: 2, alt: 4, pick: 0 }; R.syncClasses(hum);
+  const D1 = R.compute(hum);
+  eq('Favored class: +1 HP and +1 rank picks add up', [D1.hp.max - D0.hp.max, D1.ranks.available - D0.ranks.available, D1.ranks.favored], [2, 2, 2]);
+  eq('Human monk option: +1/4 ki point each pick', [R.fcOption(hum, hum.classes[0]).f, R.trackerMax(hum.trackers.find((t) => /ki pool/i.test(t.name)), hum)], ['Ki Pool (Su)', 4 + 1]);
+  eq('Taken count', R.fcTaken(hum.classes[0]), 8);
+  const elf = mk('barbarian', 5); elf.raceInfo = R.raceFromEntry({ n: 'Elf', ab: { dex: 2 }, size: 'M', speed: 30, traits: [] });
+  elf.classes[0].fc = { hp: 0, skill: 0, alt: 4, pick: 0 };
+  const s4 = R.compute(elf).speed.total; elf.classes[0].fc.alt = 5;
+  eq('Speed options count in whole 5 ft steps', [s4, R.compute(elf).speed.total], [40, 45]);
+  const back = R.normalize(JSON.parse(JSON.stringify(hum)));
+  eq('Favored class counts survive saving', back.classes[0].fc, { hp: 2, skill: 2, alt: 4, pick: 0 });
 }
 
 // Sharing: packing a character into a link, and the QR code maker

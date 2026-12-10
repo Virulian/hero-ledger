@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.15)
+## What it does (v0.16)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -76,6 +76,15 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   familiarity, a bonus feat and extra skill ranks are counted too. Tap Swap next to a trait to see only the
   alternate racial traits that replace it, from those books,
   the Advanced Player's Guide and the Ultimate books.
+- Class list: all 34 classes from the books (the unchained and occult classes come later). Each class card on Build
+  lists the features you have at your level with a summary in our own words and what the app does with each:
+  always-on bonuses are counted (fast movement, nature sense), situational ones become switches on the Effects tab
+  that scale with level (rage, inspire courage, judgments), daily pools become counters on the Daily tab (ki,
+  grit, lay on hands, channel energy), and bonus feats raise the feat count. A counter or switch you already made
+  is taken over instead of doubled. A custom class named after one in the list can switch to it in one tap.
+- Spells per day fill in from the class table at your class level; type a number to use your own instead.
+- Favored class bonus on each class card: count +1 HP, +1 skill rank or your race's option, and the app adds them
+  (race options that raise a bonus or a daily pool are counted too). Adding a level asks which one you take.
 - Share a character as a link or QR code (menu → Share). The whole character is packed into the part of
   the link after `#`, which browsers never send to the server; opening the link offers to add it.
 
@@ -83,8 +92,9 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - `rules.js`: rules math only (no UI). `tests.html` checks it; open it in a browser.
 - `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
 - `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js`, `feats.js`, `items.js`,
-  `arms.js`, `spells.js` and `races.js` are built from the Archives of Nethys tables and pages with `tools/` scripts; rule numbers and game terms only, and
-  feat, item, magic arms, spell and racial trait summaries in our own words.
+  `arms.js`, `spells.js`, `races.js` and `classes.js` are built from the Archives of Nethys tables and pages with `tools/` scripts;
+  rule numbers and game terms only, and feat, item, magic arms, spell, racial trait, class feature and favored class
+  option summaries in our own words. `classes.js` is loaded at start, since the rules math needs it.
 - `app.js`, `index.html`, `style.css`: the app.
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline and install support.
 - `tools/make_icons.py`: redraws the icons (needs Pillow).
@@ -107,9 +117,14 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 9. ~~Feats as their own list, with switches for their bonuses~~ (0.11)
 10. ~~Spell details: range, duration, save and your own notes~~ (0.14)
 11. ~~Races from a list: ability adjustments, size, speed, languages, and racial traits with their bonuses counted~~ (0.15)
-12. Classes as a whole: every class from the books, with class features by level, their bonuses and daily uses
-13. Traits from a list, with their bonuses counted
-14. Companion sheet: animal companion, familiar or eidolon
+12. ~~Classes as a whole: every class from the books, with class features by level, their bonuses and daily uses,
+    spells per day from the class tables, and favored class options~~ (0.16)
+13. Archetypes
+14. Prestige classes
+15. Traits from a list, with their bonuses counted
+16. Companion sheet: animal companion, familiar or eidolon
+
+Left out for now: the unchained and occult classes (books outside the ten); added once the class framework settles.
 
 On hold: an opt-in dice roller for players who want one.
 

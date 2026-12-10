@@ -1,5 +1,6 @@
 // rules.js: the rules math. Pure functions, no DOM, so tests.html can check it.
 // Mechanics follow the open (OGL) first-edition rules. All text here is our own wording.
+import CLASS_LIST from './data/classes.js';
 
 export const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 export const ABILITY_NAMES = {
@@ -76,49 +77,10 @@ export const SKILLS = [
 ];
 export const skillDef = (key) => SKILLS.find((s) => s.key === key);
 
-// Class presets: hit die, BAB progression, good/poor saves, skill ranks per level, class skills.
-// 'knowledge' in a skill list means every Knowledge skill.
-const K = (...subs) => subs.map((s) => 'k_' + s);
-export const CLASSES = {
-  barbarian:  { name: 'Barbarian',  hd: 12, bab: 'full', fort: 'good', ref: 'poor', will: 'poor', ranks: 4,
-    skills: ['acrobatics', 'climb', 'craft', 'handle', 'intimidate', ...K('nature'), 'perception', 'ride', 'survival', 'swim'] },
-  bard:       { name: 'Bard',       hd: 8,  bab: '3/4',  fort: 'poor', ref: 'good', will: 'good', ranks: 6,
-    skills: ['acrobatics', 'appraise', 'bluff', 'climb', 'craft', 'diplomacy', 'disguise', 'escape', 'intimidate', 'knowledge', 'linguistics', 'perception', 'perform', 'profession', 'sense', 'sleight', 'spellcraft', 'stealth', 'umd'] },
-  cleric:     { name: 'Cleric',     hd: 8,  bab: '3/4',  fort: 'good', ref: 'poor', will: 'good', ranks: 2,
-    skills: ['appraise', 'craft', 'diplomacy', 'heal', ...K('arcana', 'history', 'nobility', 'planes', 'religion'), 'linguistics', 'profession', 'sense', 'spellcraft'] },
-  druid:      { name: 'Druid',      hd: 8,  bab: '3/4',  fort: 'good', ref: 'poor', will: 'good', ranks: 4,
-    skills: ['climb', 'craft', 'fly', 'handle', 'heal', ...K('geography', 'nature'), 'perception', 'profession', 'ride', 'spellcraft', 'survival', 'swim'] },
-  fighter:    { name: 'Fighter',    hd: 10, bab: 'full', fort: 'good', ref: 'poor', will: 'poor', ranks: 2,
-    skills: ['climb', 'craft', 'handle', 'intimidate', ...K('dungeoneering', 'engineering'), 'profession', 'ride', 'survival', 'swim'] },
-  monk:       { name: 'Monk',       hd: 8,  bab: '3/4',  fort: 'good', ref: 'good', will: 'good', ranks: 4,
-    skills: ['acrobatics', 'climb', 'craft', 'escape', 'intimidate', ...K('history', 'religion'), 'perception', 'perform', 'profession', 'ride', 'sense', 'stealth', 'swim'] },
-  paladin:    { name: 'Paladin',    hd: 10, bab: 'full', fort: 'good', ref: 'poor', will: 'good', ranks: 2,
-    skills: ['craft', 'diplomacy', 'handle', 'heal', ...K('nobility', 'religion'), 'profession', 'ride', 'sense', 'spellcraft'] },
-  ranger:     { name: 'Ranger',     hd: 10, bab: 'full', fort: 'good', ref: 'good', will: 'poor', ranks: 6,
-    skills: ['climb', 'craft', 'handle', 'heal', 'intimidate', ...K('dungeoneering', 'geography', 'nature'), 'perception', 'profession', 'ride', 'spellcraft', 'stealth', 'survival', 'swim'] },
-  rogue:      { name: 'Rogue',      hd: 8,  bab: '3/4',  fort: 'poor', ref: 'good', will: 'poor', ranks: 8,
-    skills: ['acrobatics', 'appraise', 'bluff', 'climb', 'craft', 'diplomacy', 'disable', 'disguise', 'escape', 'intimidate', ...K('dungeoneering', 'local'), 'linguistics', 'perception', 'perform', 'profession', 'sense', 'sleight', 'stealth', 'swim', 'umd'] },
-  sorcerer:   { name: 'Sorcerer',   hd: 6,  bab: '1/2',  fort: 'poor', ref: 'poor', will: 'good', ranks: 2,
-    skills: ['appraise', 'bluff', 'craft', 'fly', 'intimidate', ...K('arcana'), 'profession', 'spellcraft', 'umd'] },
-  wizard:     { name: 'Wizard',     hd: 6,  bab: '1/2',  fort: 'poor', ref: 'poor', will: 'good', ranks: 2,
-    skills: ['appraise', 'craft', 'fly', 'knowledge', 'linguistics', 'profession', 'spellcraft'] },
-  alchemist:  { name: 'Alchemist',  hd: 8,  bab: '3/4',  fort: 'good', ref: 'good', will: 'poor', ranks: 4,
-    skills: ['appraise', 'craft', 'disable', 'fly', 'heal', ...K('arcana', 'nature'), 'perception', 'profession', 'sleight', 'spellcraft', 'survival', 'umd'] },
-  cavalier:   { name: 'Cavalier',   hd: 10, bab: 'full', fort: 'good', ref: 'poor', will: 'poor', ranks: 4,
-    skills: ['bluff', 'climb', 'craft', 'diplomacy', 'handle', 'intimidate', 'profession', 'ride', 'sense', 'swim'] },
-  gunslinger: { name: 'Gunslinger', hd: 10, bab: 'full', fort: 'good', ref: 'good', will: 'poor', ranks: 4,
-    skills: ['acrobatics', 'bluff', 'climb', 'craft', 'handle', 'heal', 'intimidate', ...K('engineering', 'local'), 'perception', 'profession', 'ride', 'sleight', 'survival', 'swim'] },
-  inquisitor: { name: 'Inquisitor', hd: 8,  bab: '3/4',  fort: 'good', ref: 'poor', will: 'good', ranks: 6,
-    skills: ['bluff', 'climb', 'craft', 'diplomacy', 'disguise', 'heal', 'intimidate', ...K('dungeoneering', 'nature', 'planes', 'religion'), 'perception', 'profession', 'ride', 'sense', 'spellcraft', 'stealth', 'survival', 'swim'] },
-  magus:      { name: 'Magus',      hd: 8,  bab: '3/4',  fort: 'good', ref: 'poor', will: 'good', ranks: 2,
-    skills: ['climb', 'craft', 'fly', 'intimidate', ...K('arcana', 'dungeoneering', 'planes'), 'profession', 'ride', 'spellcraft', 'swim', 'umd'] },
-  oracle:     { name: 'Oracle',     hd: 8,  bab: '3/4',  fort: 'poor', ref: 'poor', will: 'good', ranks: 4,
-    skills: ['craft', 'diplomacy', 'heal', ...K('history', 'planes', 'religion'), 'profession', 'sense', 'spellcraft'] },
-  summoner:   { name: 'Summoner',   hd: 8,  bab: '3/4',  fort: 'poor', ref: 'poor', will: 'good', ranks: 2,
-    skills: ['craft', 'fly', 'handle', 'knowledge', 'linguistics', 'profession', 'ride', 'spellcraft', 'umd'] },
-  witch:      { name: 'Witch',      hd: 6,  bab: '1/2',  fort: 'poor', ref: 'poor', will: 'good', ranks: 2,
-    skills: ['craft', 'fly', 'heal', 'intimidate', ...K('arcana', 'history', 'nature', 'planes'), 'profession', 'spellcraft', 'umd'] },
-};
+// Classes from the class list (data/classes.js, built by tools/build_classes.py): hit die, BAB progression, good/poor saves,
+// skill ranks per level, class skills (Knowledge skills as k_*), and the list entry (level table, spells, features) as list.
+export const CLASSES = Object.fromEntries(CLASS_LIST.map((e) => [e.k, { name: e.n, hd: e.hd, bab: e.bab, fort: e.fort, ref: e.ref, will: e.will,
+  ranks: e.ranks, skills: e.skills, list: e }]));
 // Weapon proficiencies by class: groups (simple, martial, firearm) and named weapons.
 const WP = {
   barbarian: ['simple martial'], fighter: ['simple martial'], paladin: ['simple martial'], ranger: ['simple martial'],
@@ -131,6 +93,13 @@ const WP = {
   druid: ['', 'club, dagger, dart, quarterstaff, scimitar, scythe, sickle, shortspear, sling, spear'],
   monk: ['', 'club, heavy crossbow, light crossbow, dagger, handaxe, javelin, kama, nunchaku, quarterstaff, sai, shortspear, short sword, shuriken, siangham, sling, spear'],
   wizard: ['', 'club, dagger, heavy crossbow, light crossbow, quarterstaff'],
+  antipaladin: ['simple martial'], bloodrager: ['simple martial'], hunter: ['simple martial'], skald: ['simple martial'], slayer: ['simple martial'],
+  swashbuckler: ['simple martial'], vigilante: ['simple martial'], samurai: ['simple martial', 'katana, naginata, wakizashi'],
+  warpriest: ['simple martial', 'your deity’s favored weapon'], arcanist: ['simple'], shaman: ['simple'],
+  brawler: ['simple', 'handaxe, short sword, close weapons (fighter group)'],
+  investigator: ['simple', 'hand crossbow, rapier, sap, shortbow, short sword, sword cane'],
+  ninja: ['simple', 'kama, katana, kusarigama, nunchaku, sai, shortbow, short sword, shuriken, siangham, wakizashi'],
+  shifter: ['', 'club, dagger, dart, quarterstaff, scimitar, scythe, sickle, shortspear, sling, spear'],
 };
 for (const [k, [groups, names = '']] of Object.entries(WP)) CLASSES[k].weapons = { groups: groups ? groups.split(' ') : [], names };
 
@@ -466,12 +435,10 @@ export function gainCoins(money, coin, amount) {
 
 // ---------- Spellcasting ----------
 // Defaults per casting class: key ability and whether spells are prepared or cast on the fly.
-export const CASTER_DEFAULTS = {
-  wizard: ['int', 'prepared'], witch: ['int', 'prepared'], magus: ['int', 'prepared'], alchemist: ['int', 'prepared'],
-  cleric: ['wis', 'prepared'], druid: ['wis', 'prepared'], ranger: ['wis', 'prepared'], inquisitor: ['wis', 'spontaneous'],
-  paladin: ['cha', 'prepared'], sorcerer: ['cha', 'spontaneous'], bard: ['cha', 'spontaneous'], oracle: ['cha', 'spontaneous'],
-  summoner: ['cha', 'spontaneous'],
-};
+// Casting ability and style for each class that casts (from the list); alchemists and investigators prepare extracts,
+// arcanists prepare a list each day and cast from it with slots, like a spontaneous caster.
+export const CASTER_DEFAULTS = { ...Object.fromEntries(CLASS_LIST.filter((e) => e.cast?.ab).map((e) => [e.k, [e.cast.ab, e.cast.style]])),
+  alchemist: ['int', 'prepared'], investigator: ['int', 'prepared'], arcanist: ['int', 'spontaneous'] };
 export const SPELL_LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 // Extra spells per day from a high casting ability (none for level 0).
 export const bonusSpells = (abilityMod, level) => (level > 0 && abilityMod >= level ? Math.floor((abilityMod - level) / 4) + 1 : 0);
@@ -530,20 +497,32 @@ export function spellDuration(dur, cl) {
 // Does the spell allow a save (so its DC matters)?
 export const spellHasSave = (sv) => !!sv && !/^\s*(none|no)\b/i.test(sv);
 
+// A class's spells per day (or spells known) at spell level L from its level table; null when it has none there.
+function classTable(cls, key, L) {
+  const e = CLASSES[cls?.preset]?.list, lvl = Math.min(20, num(cls?.level));
+  if (!e?.[key] || lvl < 1) return null;
+  const v = e[key][lvl - 1]?.[L - (e[key + 'From'] ?? 1)];
+  return v === '' || v == null ? null : num(v);
+}
+export const tableSpells = (cls, L) => classTable(cls, 'spd', L);
+export const tableKnown = (cls, L) => classTable(cls, 'known', L);
 // Everything the spell list needs for one caster: caster level, DCs and slots per spell level.
+// Spells per day come from the class table unless the player typed a number for that level.
 export function casterStats(k, c, D) {
   const cls = (c.classes || []).find((x) => x.id === k.classId);
   const cl = k.cl !== '' && k.cl != null ? num(k.cl) : cls ? num(cls.level) : D.level;
   const ab = D.abilities[k.ability] || D.abilities.int;
   const levels = SPELL_LEVELS.map((L) => {
-    const has = k.perDay[L] !== '' && k.perDay[L] != null;
+    const typed = k.perDay[L] !== '' && k.perDay[L] != null, table = tableSpells(cls, L);
+    const has = typed || table !== null;
     const spells = (k.spells || []).filter((sp) => num(sp.level) === L);
     const bonus = has ? bonusSpells(ab.mod, L) : 0;
-    const perDay = has ? num(k.perDay[L]) + bonus : 0;
+    const base = typed ? num(k.perDay[L]) : table ?? 0;
+    const perDay = has ? base + bonus : 0;
     const prepared = spells.reduce((t, sp) => t + num(sp.prepared), 0);
     const used = L === 0 ? 0 : k.style === 'prepared' ? spells.reduce((t, sp) => t + Math.min(num(sp.cast), num(sp.prepared)), 0) : Math.min(perDay, num(k.used[L]));
     const left = k.style === 'prepared' ? Math.max(0, prepared - used) : Math.max(0, perDay - used);
-    return { level: L, has, base: has ? num(k.perDay[L]) : 0, bonus, perDay, used, left, prepared, overPrepared: k.style === 'prepared' && L > 0 && prepared > perDay,
+    return { level: L, has, base, fromTable: !typed && table !== null, table, known: tableKnown(cls, L), bonus, perDay, used, left, prepared, overPrepared: k.style === 'prepared' && L > 0 && prepared > perDay,
       dc: 10 + L + ab.mod, tooLow: ab.score < 10 + L, spells };
   });
   return { cl, abilityMod: ab.mod, concentration: cl + ab.mod, levels };
@@ -771,7 +750,7 @@ export function trackerMax(t, c) {
   const lvl = cls ? num(cls.level) : (c.classes || []).reduce((s, x) => s + num(x.level), 0);
   const ab = t.ability && c.abilities[t.ability] ? mod(abilityBase(c, t.ability)) : 0;
   const feats = trackerFeatBonus(c, t).reduce((x, f) => x + f.value, 0);
-  return Math.max(0, num(t.base) + ab + Math.floor(lvl * num(t.perLevel)) + feats);
+  return Math.max(0, num(t.base) + ab + Math.floor(lvl * num(t.perLevel)) + feats + favoredUses(c, t));
 }
 
 // ---------- Rest ----------
@@ -1088,6 +1067,101 @@ function skillRanks(c, name) {
     && (!defs[0].multi || !sub || /^any/.test(sub) || (s.sub || '').toLowerCase() === sub));
   return Math.max(0, ...entries.map((s) => num(s.ranks)));
 }
+// ---------- Class features ----------
+// Each class from the list brings its features (data/classes.js): a summary, the levels it arrives or improves at, and what
+// the app does for it: fx always-on bonuses (a value, or 20 values by class level), sw switches on the Effects tab,
+// uses a daily counter { base, perLevel, ability, rounds }, feat bonus feats each time it shows up in the level table.
+export const classEntry = (cl) => CLASSES[cl?.preset]?.list || null;
+const featureKey = (n) => String(n || '').toLowerCase().replace(/\s*\((ex|su|sp)\)/g, '').trim();
+const atLevel = (v, L) => (Array.isArray(v) ? num(v[Math.min(20, Math.max(1, L)) - 1]) : num(v));
+// A feature bonus at the class's level, plus an ability's bonus (never a penalty) when the feature adds one (a monk's Wis to AC).
+const fxValue = (c, cl, v, ab) => atLevel(v, num(cl.level)) + (ab ? Math.max(0, mod(abilityBase(c, ab))) : 0);
+// The features a class has at its current level, with the level each arrived at.
+export function classFeatures(cl) {
+  const e = classEntry(cl), L = num(cl?.level);
+  if (!e || L < 1) return [];
+  return e.features.map((f) => ({ ...f, from: f.lv?.length ? f.lv[0] : 1 })).filter((f) => f.from <= L);
+}
+function classMods(c) {
+  const out = [];
+  for (const cl of c.classes || []) for (const f of classFeatures(cl)) for (const [target, v, type, ab] of f.fx || []) {
+    out.push({ target, type, value: fxValue(c, cl, v, ab), label: `${cl.name} (${f.n.replace(/\s*\((ex|su|sp)\)/i, '').toLowerCase()})` });
+  }
+  return out;
+}
+// Bonus feats from class levels (fighter bonus feats and the like): one each time the feature shows up so far.
+export const classBonusFeats = (c) => (c.classes || []).reduce((t, cl) => t + classFeatures(cl).filter((f) => f.feat)
+  .reduce((n, f) => n + f.feat * Math.max(1, (f.lv || []).filter((x) => x <= num(cl.level)).length), 0), 0);
+// Keep the class features' switches (Effects tab) and counters (Daily tab) in step with the classes and their levels.
+// A counter the player already made for the feature (same name, or the same preset) is taken over instead of doubled, and
+// is only untagged, never deleted, if the class goes. A switch the player already has (same name) stops the class adding one.
+// Switches that last rounds (rage, inspire courage) spend the class's rounds counter while on.
+const plainName = (n) => String(n || '').toLowerCase().replace(/\s*\((ex|su|sp|rounds?)\)/g, '').trim().replace(/s$/, '');
+export function syncClasses(c) {
+  const sw = [], uses = [];
+  for (const cl of c.classes || []) for (const f of classFeatures(cl)) {
+    for (const w of f.sw || []) sw.push({ key: `${cl.id}|${featureKey(f.n)}|${w.n}`, cl, f, w });
+    if (f.uses) uses.push({ key: `${cl.id}|${featureKey(f.n)}`, cl, f });
+  }
+  c.trackers = c.trackers.filter((t) => !t.fromClass || uses.some((x) => x.key === t.fromClass) || t.adopted);
+  for (const t of c.trackers) if (t.fromClass && t.adopted && !uses.some((x) => x.key === t.fromClass)) { delete t.fromClass; delete t.adopted; }
+  for (const { key, cl, f } of uses) {
+    if (c.trackers.some((t) => t.fromClass === key)) continue;
+    const mine = c.trackers.find((t) => !t.fromClass && !t.fromRace && (plainName(t.name) === plainName(f.n)
+      || (t.key && TRACKER_PRESETS[t.key]?.cls === cl.preset && plainName(TRACKER_PRESETS[t.key].name) === plainName(f.n))));
+    if (mine) { mine.fromClass = key; mine.adopted = true; if (!mine.classId) mine.classId = cl.id; continue; }
+    const u = f.uses;
+    c.trackers.push({ ...newTracker(c), name: f.n.replace(/\s*\((ex|su|sp)\)/i, '') + (u.rounds ? ' (rounds)' : ''), base: u.base, ability: u.ability || '',
+      perLevel: u.perLevel, classId: cl.id, notes: f.s || '', fromClass: key });
+  }
+  // The rounds counter a switch spends: its own feature's, or for a bard's inspire performances, bardic performance.
+  const roundsFor = (cl, f) => {
+    const own = f.uses?.rounds ? `${cl.id}|${featureKey(f.n)}` : /^inspire/i.test(f.n)
+      ? uses.find((x) => x.cl === cl && x.f.uses.rounds && /performance/i.test(x.f.n))?.key : '';
+    return own ? c.trackers.find((t) => t.fromClass === own)?.id || '' : '';
+  };
+  c.buffs = c.buffs.filter((b) => !b.fromClass || sw.some((x) => x.key === b.fromClass));
+  for (const { key, cl, f, w } of sw) {
+    const effects = w.fx.map(([target, v, type, ab]) => ({ target, value: fxValue(c, cl, v, ab), type }));
+    const b = c.buffs.find((x) => x.fromClass === key);
+    if (b) { b.effects = effects; continue; }
+    if (c.buffs.some((x) => !x.fromClass && [w.n, f.n].some((n) => plainName(x.name) === plainName(n)))) continue;
+    c.buffs.push({ id: uid(), preset: 'custom', name: w.n, active: false, rounds: '', trackerId: roundsFor(cl, f), cl: '', durRounds: '', effects,
+      notes: `${cl.name}: ${f.n.replace(/\s*\((ex|su|sp)\)/i, '')}`, fromClass: key });
+  }
+}
+
+// ---------- Favored class ----------
+// Each class counts the favored class bonuses taken in it: hp (+1 HP), skill (+1 skill rank), alt (the race's option; pick
+// says which when the race has more than one for the class). The race option's bonus or extra uses are worked out here.
+export const newFc = () => ({ hp: 0, skill: 0, alt: 0, pick: 0 });
+export const fcTaken = (cl) => num(cl?.fc?.hp) + num(cl?.fc?.skill) + num(cl?.fc?.alt);
+export function fcOptions(c, cl) {
+  const e = classEntry(cl), r = c?.raceInfo?.n;
+  return (e && r && e.fco?.[r]) || [];
+}
+export const fcOption = (c, cl) => { const o = fcOptions(c, cl); return o[Math.min(o.length - 1, num(cl?.fc?.pick))] || null; };
+// What the race option adds after being taken n times: a for every d picks (speed counts in whole 5 ft steps).
+export function fcAmount(o, n) {
+  const v = Math.floor(num(n) * num(o.a) / Math.max(1, num(o.d)));
+  return o.t === 'speed' ? Math.floor(v / 5) * 5 : v;
+}
+function favoredMods(c) {
+  const out = [];
+  for (const cl of c.classes || []) {
+    const o = fcOption(c, cl);
+    if (o?.t && num(cl.fc?.alt)) out.push({ target: o.t, type: o.y, value: fcAmount(o, cl.fc.alt), label: `${cl.name} favored class` });
+  }
+  return out;
+}
+// Extra uses for a class counter from its favored class option (a monk's +1/4 ki point, say).
+export function favoredUses(c, t) {
+  if (!t.fromClass) return 0;
+  const [id, key] = t.fromClass.split('|');
+  const cl = (c.classes || []).find((x) => x.id === id), o = fcOption(c, cl);
+  return o?.f && featureKey(o.f) === key ? fcAmount(o, cl.fc.alt) : 0;
+}
+
 // ---------- Races ----------
 // c.raceInfo: the race picked from the list (data/races.js), kept on the sheet so it doesn't need the list.
 // { n, u, ab: { con: 2, ... } or 'any' (+2 to one ability: pick, and pick2 with Dual Talent), size, speed, steady (armor and
@@ -1170,7 +1244,7 @@ export function setRace(c, info, included = false) {
 // Feats a character gets from level and race (class bonus feats come on top).
 export function featSlots(c, level) {
   const race = c.raceInfo ? raceTraits(c).reduce((t, x) => t + x.feat, 0) : /^\s*human\b/i.test(c.race || '') ? 1 : 0;
-  return { level: Math.floor((level + 1) / 2), race };
+  return { level: Math.floor((level + 1) / 2), race, cls: classBonusFeats(c) };
 }
 // Add a feat; feats with a switch also get that switch on the Effects and Actions tabs.
 export function addFeat(c, fields) {
@@ -1248,7 +1322,7 @@ export function isClassSkill(entry, classes) {
   return classes.some((cl) => {
     const p = CLASSES[cl.preset];
     if (!p) return false;
-    return p.skills.includes(entry.key) || (entry.key.startsWith('k_') && p.skills.includes('knowledge'));
+    return p.skills.includes(entry.key);
   });
 }
 
@@ -1259,7 +1333,7 @@ export function compute(c) {
   const babBase = classes.reduce((t, cl) => t + babFor(cl.bab, num(cl.level)), 0);
   const acro = (c.skills || []).find((s) => s.key === 'acrobatics');
   const eff = collectEffects(c, { bab: babBase, acrobaticsRanks: num(acro?.ranks), cl: casterLevel(c) });
-  const mods = [...collectMods(c), ...featMods(c, level), ...raceMods(c), ...itemMods(c), ...eff.mods];
+  const mods = [...collectMods(c), ...featMods(c, level), ...raceMods(c), ...classMods(c), ...favoredMods(c), ...itemMods(c), ...eff.mods];
   const pick = (...targets) => mods.filter((m) => targets.includes(m.target));
   const baseIdx = Math.max(0, SIZES.findIndex((s) => s.key === sizeOf(c.size).key));
   const size = SIZES[Math.min(SIZES.length - 1, Math.max(0, baseIdx + eff.flags.sizeStep))];
@@ -1290,7 +1364,8 @@ export function compute(c) {
   const hp = combine([
     base('Hit dice (rolled)', num(c.hp.rolled)),
     fixed(`Con ${signed(M('con'))} × ${level} levels`, conHp),
-    fixed('Favored class, feats, other', num(c.hp.misc)),
+    fixed('Favored class', (c.classes || []).reduce((t, cl) => t + num(cl.fc?.hp), 0)),
+    fixed('Other (feats, extra)', num(c.hp.misc)),
     ...pick('hp'),
   ]);
   const max = Math.max(level, hp.total);
@@ -1437,9 +1512,10 @@ export function compute(c) {
   });
   const intForRanks = mod(abilityBase(c, 'int'));
   const raceRanks = raceTraits(c).reduce((t, x) => t + x.ranks, 0) * level;
+  const favoredRanks = classes.reduce((t, cl) => t + num(cl.fc?.skill), 0);
   const available = classes.reduce((t, cl) => t + Math.max(1, num(cl.ranks) + intForRanks) * num(cl.level), 0)
-    + num(c.extraRanks) + raceRanks;
-  D.ranks = { used: c.skills.reduce((t, e) => t + num(e.ranks), 0), available, race: raceRanks };
+    + num(c.extraRanks) + raceRanks + favoredRanks;
+  D.ranks = { used: c.skills.reduce((t, e) => t + num(e.ranks), 0), available, race: raceRanks, favored: favoredRanks };
 
   return D;
 }
@@ -1479,8 +1555,8 @@ export function newSkills() {
 export function newClass(preset = 'fighter') {
   const p = CLASSES[preset];
   return p
-    ? { id: uid(), preset, name: p.name, level: 1, hd: p.hd, bab: p.bab, fort: p.fort, ref: p.ref, will: p.will, ranks: p.ranks }
-    : { id: uid(), preset: 'custom', name: 'Custom', level: 1, hd: 8, bab: '3/4', fort: 'poor', ref: 'poor', will: 'poor', ranks: 2 };
+    ? { id: uid(), preset, name: p.name, level: 1, hd: p.hd, bab: p.bab, fort: p.fort, ref: p.ref, will: p.will, ranks: p.ranks, fc: newFc() }
+    : { id: uid(), preset: 'custom', name: 'Custom', level: 1, hd: 8, bab: '3/4', fort: 'poor', ref: 'poor', will: 'poor', ranks: 2, fc: newFc() };
 }
 
 export function newCharacter(name = 'New hero') {
@@ -1522,7 +1598,8 @@ export function normalize(c) {
   for (const k of ['hp', 'speed', 'defense', 'misc']) out[k] = { ...fresh[k], ...(c[k] || {}) };
   out.abilities = {};
   for (const a of ABILITIES) out.abilities[a] = { ...fresh.abilities[a], ...((c.abilities || {})[a] || {}) };
-  out.classes = Array.isArray(c.classes) ? c.classes.map((cl) => ({ ...newClass(cl.preset), ...cl, id: cl.id || uid() })) : fresh.classes;
+  out.classes = Array.isArray(c.classes) ? c.classes.map((cl) => ({ ...newClass(cl.preset), ...cl, id: cl.id || uid(),
+    fc: { ...newFc(), ...(cl.fc || {}) } })) : fresh.classes;
   out.skills = Array.isArray(c.skills) && c.skills.length
     ? c.skills.filter((s) => skillDef(s.key)).map((s) => ({ id: uid(), sub: '', ranks: 0, cs: false, misc: 0, ...s }))
     : fresh.skills;
@@ -1573,5 +1650,6 @@ export function normalize(c) {
     out.schema = 2;
   }
   out.id = c.id || uid();
+  syncClasses(out);
   return out;
 }

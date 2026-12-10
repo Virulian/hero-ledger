@@ -1,0 +1,535 @@
+Aasimar|Bard	Treat bard level as +1/6 higher for one performance's effects	
+Aasimar|Cavalier	+1/4 damage against the cavalier's challenge target	
+Aasimar|Cleric	+1/2 damage vs undead with positive energy, or vs evil outsiders with Alignment Channel	
+Aasimar|Inquisitor	+1/2 on Intimidate, Knowledge and Sense Motive vs outsiders	
+Aasimar|Oracle	+1/6 oracle level for one revelation's effects	
+Aasimar|Paladin	+1/6 to the morale save bonus from paladin auras	
+Aasimar|Sorcerer	+1/4 caster level for good-descriptor spells	
+Catfolk|Alchemist	1/6 of a bonus discovery	
+Catfolk|Bard	+1/2 to the bardic knowledge bonus	
+Catfolk|Bloodrager	+1 ft base speed (matters per 5 ft), stacks with fast movement	speed +1/1 untyped
+Catfolk|Cavalier	+1/4 to the banner bonus	
+Catfolk|Druid	+1 hit point for the animal companion	
+Catfolk|Hunter	1/6 of a bonus teamwork feat	
+Catfolk|Inquisitor	+1/2 to the track bonus	
+Catfolk|Investigator	+1 inspiration bonus on one skill (max +2), different skill each level	
+Catfolk|Monk	+1/2 damage with claw attacks and claw blades	
+Catfolk|Oracle	Learn one extra spell known, at least one level below the highest castable	
+Catfolk|Ranger	+1/2 to crit confirmation with a chosen weapon (max +4)	
+Catfolk|Rogue	+1/2 on Bluff to feint and Sleight of Hand to pickpocket	
+Catfolk|Shaman	+1/6 shaman level for one hex's effects	
+Catfolk|Shifter	+1/5 damage with shifter claws	
+Catfolk|Slayer	+1/3 extra sneak attack damage after dice are totaled	
+Changeling|Oracle	+1/2 oracle level for the curse's effects	
+Changeling|Rogue	1/6 of a new rogue talent	
+Dhampir|Alchemist	+10 minutes mutagen duration	
+Dhampir|Cleric	+1 caster level for channeling feats that affect undead	
+Dhampir|Fighter	+2 on rolls to stabilize when dying	
+Dhampir|Inquisitor	+1/2 on Intimidate to demoralize humanoids	
+Dhampir|Oracle	+1/2 damage on negative energy spells	
+Dhampir|Rogue	+1/2 on Stealth and Perception in dim light or darkness	
+Dhampir|Shifter	+1 on wild empathy with bats, rats and wolves	
+Drow|Alchemist	+10 minutes mutagen duration	
+Drow|Antipaladin	+1/4 cruelty known or usable	
+Drow|Bard	+1/2 on Bluff and Disguise to pass as an elf or half-elf	
+Drow|Bloodrager	+1/2 on concentration checks when hurt while casting	
+Drow|Cleric	+1/2 daily use of one chosen 1st-level domain power	
+Drow|Druid	+1 wild empathy with underground animals and magical beasts	
+Drow|Fighter	+1/3 CMB with disarm or reposition (max +4)	
+Drow|Inquisitor	1/4 of a teamwork feat	
+Drow|Paladin	+1/2 sacred bonus on saves vs shadow or darkness spells	
+Drow|Ranger	+1/3 initiative in one favored terrain	
+Drow|Rogue	+1/2 on Bluff to feint and pass secret messages	
+Drow|Shifter	+1/2 on Climb checks	skill.climb +1/2 untyped
+Drow|Sorcerer	Learn one extra curse, evil or pain spell, below top level	
+Drow|Summoner	+1 hit point or skill rank for the eidolon	
+Drow|Warpriest	+1/2 damage dealt or healed by fervor	
+Duergar|Cleric	+1/2 on checks to craft magic items	
+Duergar|Fighter	+1 CMD vs bull rush or trip	
+Duergar|Inquisitor	+1/6 judgment use per day	uses +1/6
+Dwarf|Alchemist	+1/4 natural armor while using a mutagen	
+Dwarf|Arcanist	+1/4 level for arcane barrier and arcane weapon exploits	
+Dwarf|Barbarian	+1 rage round per day	uses +1/1
+Dwarf|Bard	−1% arcane spell failure in medium armor; medium armor proficiency at 10%	
+Dwarf|Bloodrager	+1 bloodrage round per day	uses +1/1
+Dwarf|Brawler	Unarmed strikes cut 1 hardness from clay, stone or metal objects	
+Dwarf|Cavalier	+1/2 damage against the cavalier's challenge target	
+Dwarf|Cleric	+1/2 daily use of one chosen 1st-level domain power	
+Dwarf|Druid	+1/2 daily use of one chosen 1st-level domain power	
+Dwarf|Fighter	+1 CMD vs bull rush or trip	
+Dwarf|Gunslinger	−1/4 misfire chance for one firearm type (minimum 1)	
+Dwarf|Hunter	+1/2 wild empathy with underground animals and magical beasts	
+Dwarf|Inquisitor	+1/2 inquisitor level for one judgment type	
+Dwarf|Investigator	+1/4 Perception underground, +1/2 trap sense vs stone traps	
+Dwarf|Magus	+1/6 daily use of a once-per-day arcana	
+Dwarf|Monk	Unarmed strikes cut 1 hardness from clay, stone or metal objects	
+Dwarf|Oracle	−1 nonproficiency penalty for one weapon; 0 grants proficiency	
+Dwarf|Paladin	+1 on concentration checks for paladin spells	
+Dwarf|Paladin #2	+1/2 Knowledge vs a chosen type; 6 picks add smite damage	
+Dwarf|Ranger	+1/2 wild empathy with underground animals and magical beasts	
+Dwarf|Rogue	+1/2 Disable Device and trap sense vs stone traps	
+Dwarf|Shaman	+1/4 natural armor for the spirit animal	
+Dwarf|Shifter	+1/2 wild empathy with underground animals and magical beasts	
+Dwarf|Skald	−1% arcane spell failure in heavy armor; heavy armor proficiency at 10%	
+Dwarf|Slayer	+1/3 Knowledge (dungeoneering) and Survival underground	
+Dwarf|Sorcerer	+1/2 damage on acid and earth spells	
+Dwarf|Summoner	+1/4 natural armor for the eidolon	
+Dwarf|Swashbuckler	+1/4 level for precise strike with light or heavy pick	
+Dwarf|Vigilante	+1/2 to social grace's bonus on Craft skills	
+Dwarf|Warpriest	+1/3 blessing use per day, only for weapon or armor blessings	
+Dwarf|Witch	+1/4 natural armor for the familiar	
+Dwarf|Wizard	+200 gp crafting progress per 8 hours with one item creation feat	
+Elf|Alchemist	Add one extract formula, below the highest level you can make	
+Elf|Arcanist	+1 point in the arcane reservoir	uses +1/1
+Elf|Barbarian	+1 ft base speed (matters per 5 ft), stacks with fast movement	speed +1/1 untyped
+Elf|Bard	+1 CMD vs disarm or sunder	
+Elf|Bloodrager	+1 ft base speed (matters per 5 ft), stacks with fast movement	speed +1/1 untyped
+Elf|Brawler	+1 ft base speed (matters per 5 ft)	speed +1/1 untyped
+Elf|Cavalier	+1 hit point for the mount	
+Elf|Cleric	+1/2 daily use of one chosen 1st-level domain power	
+Elf|Druid	+1/3 natural armor while in wild shape	
+Elf|Fighter	+1 CMD vs disarm or sunder	
+Elf|Gunslinger	+1/3 crit confirmation with firearms (max +5)	
+Elf|Hunter	+1/2 crit confirmation with a chosen elf-style weapon (max +4)	
+Elf|Inquisitor	Learn one extra spell known, below the highest castable level	
+Elf|Investigator	+1/3 point in the inspiration pool	uses +1/3
+Elf|Magus	1/6 of a new magus arcana	
+Elf|Monk	+1 ft base speed (matters per 5 ft), stacks with fast movement	speed +1/1 untyped
+Elf|Oracle	+1/6 oracle level for one revelation's effects	
+Elf|Paladin	+1/2 hit point of lay on hands healing or harm	
+Elf|Ranger	+1/2 crit confirmation with a chosen elf-style weapon (max +4)	
+Elf|Rogue	+1 daily cast of a minor or major magic talent spell	
+Elf|Shaman	+5 ft range on a chosen hex (max +30 ft)	
+Elf|Shifter	+1 ft base speed, only effective in 5 ft steps	speed +1/1 untyped
+Elf|Skald	+1/4 to the well-versed bonus (max +8)	
+Elf|Slayer	+1/4 studied target bonus on Perception and Survival, later Stealth	
+Elf|Sorcerer	+1/2 daily use of one chosen 1st-level bloodline power	
+Elf|Sorcerer #2	+1/3 caster level for spell duration in a chosen terrain	
+Elf|Summoner	−1 round to summon the eidolon (minimum 1)	
+Elf|Swashbuckler	+1/4 point in the panache pool	uses +1/4
+Elf|Vigilante	+1/3 Acrobatics, Climb and Stealth in forests	
+Elf|Warpriest	+1/2 blessing use per day, limited to certain domains	
+Elf|Witch	Familiar learns one extra spell, below your top level	
+Elf|Witch #2	+1/2 Spellcraft vs cursed items, Sense Motive vs enchantment or possession	
+Fetchling|Alchemist	+1 Craft (alchemy) for poisons, +1/4 to poison DCs	
+Fetchling|Arcanist	+2% effect of shadow illusions vs nonbelievers (max 100%)	
+Fetchling|Barbarian	+1 cold or electricity resistance while raging (max 15)	
+Fetchling|Bard	+1 on Disguise when using disguise self	
+Fetchling|Cleric	+1/2 negative energy damage from channeling and inflict spells	
+Fetchling|Druid	Companion gains 1 cold or electricity resistance per pick (max 10)	
+Fetchling|Fighter	+1/2 crit confirmation with a chosen slashing weapon (max +4)	
+Fetchling|Gunslinger	+1/4 grit point	uses +1/4
+Fetchling|Hunter	Companion gains DR/magic, +1/2 per extra pick (max 10)	
+Fetchling|Inquisitor	+1 Knowledge (planes) to identify creatures	
+Fetchling|Magus	+1/4 arcane pool point	uses +1/4
+Fetchling|Monk	+1/2 Escape Artist and Stealth in dim light or darkness	
+Fetchling|Oracle	+1/3 oracle level for racial spell-like abilities	
+Fetchling|Paladin	+1/4 to the morale bonus vs fear for allies' saves	
+Fetchling|Ranger	+1/2 Perception and Survival on the Plane of Shadow	
+Fetchling|Rogue	+1/2 Stealth and Sleight of Hand in dim light or darkness	
+Fetchling|Slayer	+1/4 dodge to AC against the studied target	
+Fetchling|Sorcerer	+1/2 cold or electricity resistance (max 10)	
+Fetchling|Summoner	Eidolon gains 1 cold or electricity resistance per pick (max 10)	
+Gathlain|Alchemist	+10 minutes mutagen duration	
+Gathlain|Barbarian	+1/4 damage reduction, cold iron bypasses it if you had none	
+Gathlain|Bard	Add one druid spell to spells known, below your top level	
+Gathlain|Bloodrager	+1 bloodrage round per day	uses +1/1
+Gathlain|Cavalier	+1/2 Knowledge (nature, nobility) on fey courts and courtiers	
+Gathlain|Druid	+1/2 on wild empathy checks	
+Gathlain|Hunter	Companion gains DR/cold iron, +1/3 per level (max 5)	
+Gathlain|Investigator	+1/3 on inspiration rolls for Bluff and Knowledge	
+Gathlain|Oracle	Add one enchantment spell known from the sorcerer/wizard list	
+Gathlain|Ranger	+1/4 damage on the animal companion's natural attacks	
+Gathlain|Rogue	+1/2 Bluff for secret messages or distractions, Sleight of Hand to pickpocket	
+Gathlain|Shaman	Add one druid spell to spells known, below your top level	
+Gathlain|Shifter	+1 Knowledge (nature) about plants and flying animals	
+Gathlain|Skald	+1/2 Acrobatics vs attacks of opportunity and Perform for raging song	
+Gathlain|Sorcerer	+1/2 level for a fey or verdant bloodline power (max +4)	
+Gathlain|Summoner	+1/4 evolution point, for spell-like or anti-spell evolutions	
+Ghoran|Druid	+1/3 caster level for durations of spells on plants	
+Ghoran|Hunter	+1 skill rank for the plant companion	
+Ghoran|Ranger	+1/4 initiative and Survival in a favored terrain	
+Ghoran|Rogue	+1/2 sneak attack damage vs a chosen enemy type (max +3)	
+Ghoran|Shaman	Add one druid spell to spells known, below your top level	
+Ghoran|Shifter	+1/5 natural armor in a major wild shape form	
+Ghoran|Sorcerer	+1/3 level for durations of spells also on the druid list	
+Gillman|Bard	+1/2 Bluff to fool, +1/2 Sense Motive vs enchantments	
+Gillman|Fighter	+1 CMD vs two chosen combat maneuvers	
+Gillman|Investigator	+1/3 point in the inspiration pool	uses +1/3
+Gillman|Monk	+1 ft swim speed (matters per 5 ft)	
+Gillman|Rogue	1/6 of a new rogue talent	
+Gillman|Sorcerer	Learn one extra spell known, below the highest castable level	
+Gnome|Alchemist	+1/2 bomb per day	uses +1/2
+Gnome|Arcanist	+1/6 arcane reservoir point per day	uses +1/6
+Gnome|Barbarian	+1/2 to trap sense	
+Gnome|Bard	+1 bardic performance round per day	uses +1/1
+Gnome|Bloodrager	+1/4 level for bloodline power effects	
+Gnome|Brawler	+1/4 martial flexibility use per day	uses +1/4
+Gnome|Cavalier	+1 ft mounted speed (matters per 5 ft), mount keeps it	
+Gnome|Cleric	+1/2 channeled healing vs animals, fey and plants	
+Gnome|Druid	1 energy resistance (acid, cold, electricity, fire) per pick, max 10	
+Gnome|Druid #2	Companion gains 1/4 DR/cold iron (max 5)	
+Gnome|Fighter	+1 CMD vs dirty trick or steal	
+Gnome|Gunslinger	−5 minutes to repair a broken firearm with Gunsmithing (max −50)	
+Gnome|Hunter	Companion gains DR/magic, +1/2 per level (max 10)	
+Gnome|Inquisitor	+1 on concentration checks for inquisitor spells	
+Gnome|Investigator	Add one extract formula, below the highest level you can make	
+Gnome|Magus	Add a weapon special ability to the arcane pool list	
+Gnome|Magus #2	Add 1/2 of an illusion spell from the sorcerer/wizard list to the spellbook	
+Gnome|Monk	+1 to the ki Acrobatics boost (needs 5th level)	
+Gnome|Oracle	+1/2 oracle level for the curse's effects	
+Gnome|Paladin	+1/2 hit point of lay on hands healing or harm	
+Gnome|Ranger	Companion gains DR/magic, +1/2 per extra pick (max 10)	
+Gnome|Rogue	+1/2 Disable Device and UMD with glyphs, symbols and scrolls	
+Gnome|Rogue #2	+1/4 to Perception and Disable Device DCs of your traps	
+Gnome|Shaman	1/6 of a new shaman hex	
+Gnome|Shifter	1 energy resistance (acid, cold, electricity, fire) per pick, max 10 each	
+Gnome|Skald	+1 on concentration checks for skald spells	
+Gnome|Slayer	1/6 of a new slayer talent	
+Gnome|Sorcerer	+1/2 daily use of one chosen 1st-level bloodline power	
+Gnome|Summoner	+1 hit point for the eidolon	
+Gnome|Swashbuckler	+1/4 charmed life use per day	uses +1/4
+Gnome|Vigilante	+1/2 Bluff for lies true to your current identity	
+Gnome|Warpriest	+1/2 channeled healing vs animals, fey and plants	
+Gnome|Witch	1/6 of a new witch hex	
+Goblin|Alchemist	+1 fire resistance, not stacking with other sources	
+Goblin|Barbarian	+1/2 crit confirmation with unarmed or natural attacks (max +4)	
+Goblin|Bard	+1 bardic performance round per day	uses +1/1
+Goblin|Cavalier	+1 hit point for the mount	
+Goblin|Druid	+1 hit point for the animal companion	
+Goblin|Gunslinger	+1/3 crit confirmation with firearms (max +5)	
+Goblin|Oracle	+1 on concentration for fire-descriptor spells	
+Goblin|Ranger	+1/2 damage vs dogs, horses and similar creatures	
+Goblin|Rogue	+1 sneak attack damage in the surprise round or before the target acts	
+Goblin|Sorcerer	Learn one extra fire-descriptor spell, below the highest castable level	
+Goblin|Summoner	+1/4 evolution point, for fire-related evolutions	
+Grippli|Alchemist	+1/4 toxic skin use per day	
+Grippli|Barbarian	+1/5 armor bonus from hide or bone armor (max +3)	
+Grippli|Bard	+5 ft range on one bardic performance	
+Grippli|Druid	+1/2 on concentration checks, doubled in forest or swamp	
+Grippli|Gunslinger	+1/4 attack on utility shots and dead shots	
+Grippli|Oracle	Add one poison or water druid spell known, below your top level	
+Grippli|Ranger	+1 racial on Swim; at +8 gain a 15 ft swim speed	skill.swim +1/1 racial
+Grippli|Rogue	+1/2 Perception in forest or swamp	
+Grippli|Shaman	Add one druid spell to spells known, below your top level	
+Grippli|Shifter	+1 Survival to follow tracks through swamps	
+Grippli|Skald	+1 raging song round per day	uses +1/1
+Grippli|Slayer	+1/3 damage with bone weapons (max +4)	
+Grippli|Swashbuckler	+1/2 on several skills when using derring-do	
+Half-Elf|Alchemist	+1 ft thrown splash weapon range, effective per 5 ft	
+Half-Elf|Arcanist	+1/3 caster level for enchantment spell durations	
+Half-Elf|Barbarian	+1/4 to trap sense Reflex and dodge bonuses vs traps	
+Half-Elf|Bard	+1 bardic performance round per day	uses +1/1
+Half-Elf|Bloodrager	+1/4 to the blood sanctuary bonus	
+Half-Elf|Brawler	+1 CMD vs trip or overrun	
+Half-Elf|Cavalier	+1 ft mount base speed, effective per 5 ft	
+Half-Elf|Cleric	+1/3 damage or healing with channel energy	
+Half-Elf|Cleric #2	+1/4 on caster level checks to remove afflictions	
+Half-Elf|Druid	+1/2 daily use of a domain power; +1 companion skill rank	
+Half-Elf|Fighter	+1 CMD vs disarm or overrun	
+Half-Elf|Gunslinger	+1/4 grit point	uses +1/4
+Half-Elf|Hunter	+1 ft companion base speed, effective per 5 ft	
+Half-Elf|Inquisitor	+1/4 daily change of teamwork feat	uses +1/4
+Half-Elf|Investigator	+1/4 on all inspiration rolls	
+Half-Elf|Magus	+1/4 arcane pool point	uses +1/4
+Half-Elf|Monk	+1/2 Escape Artist and Acrobatics on narrow surfaces	
+Half-Elf|Oracle	Learn one extra spell known, below the highest castable level	
+Half-Elf|Oracle #2	+1/2 daily use of one chosen revelation	
+Half-Elf|Paladin	+1 ft to paladin auras, effective per 5 ft	
+Half-Elf|Ranger	+1 skill rank for the animal companion	
+Half-Elf|Ranger #2	+1 round companion bond duration	
+Half-Elf|Rogue	+1/2 Bluff to feint, Diplomacy to gather information	
+Half-Elf|Shaman	Add one cleric spell to spells known, below your top level	
+Half-Elf|Shifter	+1/2 Survival for wilderness travel and natural hazards	
+Half-Elf|Skald	+1 raging song round per day	uses +1/1
+Half-Elf|Slayer	+1/2 Bluff to feint, Diplomacy to gather information	
+Half-Elf|Sorcerer	+1/2 daily use of one chosen 1st-level bloodline power	
+Half-Elf|Summoner	+1/4 evolution point for the eidolon	
+Half-Elf|Swashbuckler	+1/4 charmed life use per day	uses +1/4
+Half-Elf|Vigilante	+1/2 to seamless guise's Disguise bonus	
+Half-Elf|Warpriest	+1/3 damage or healing with channel energy	
+Half-Elf|Witch	Familiar learns one extra spell, below your top level	
+Half-Orc|Alchemist	+1/2 bomb damage	
+Half-Orc|Alchemist #2	+1/2 Strength checks to break objects and sunder while mutagen-boosted	
+Half-Orc|Arcanist	+1 concentration when taking damage casting arcanist spells	
+Half-Orc|Barbarian	+1 rage round per day	uses +1/1
+Half-Orc|Bard	+1 bardic performance round per day	uses +1/1
+Half-Orc|Bard #2	+1/2 Bluff and Sense Motive for secret messages, Linguistics for handwriting	
+Half-Orc|Bloodrager	+1 bloodrage round per day	uses +1/1
+Half-Orc|Brawler	+1/4 level for unarmed strike damage	
+Half-Orc|Cavalier	+1 hit point for the mount	
+Half-Orc|Cleric	+1/2 daily use of one chosen 1st-level domain power	
+Half-Orc|Druid	+1/3 natural armor while in wild shape	
+Half-Orc|Fighter	+2 on rolls to stabilize when dying	
+Half-Orc|Fighter #2	+1/2 DR/− against nonlethal damage (max 10)	
+Half-Orc|Gunslinger	+1/3 attack with the pistol whip deed	
+Half-Orc|Hunter	+1 hit point for the animal companion	
+Half-Orc|Inquisitor	+1/2 Intimidate and Knowledge to identify creatures	
+Half-Orc|Investigator	+1/3 to crit confirmation with studied combat (max +5)	
+Half-Orc|Magus	+1/2 fire damage on the magus's fire spells	
+Half-Orc|Monk	+1 CMD vs grapple and +1/2 stunning attack per day	
+Half-Orc|Oracle	Learn one extra oracle spell known, one level below the highest	
+Half-Orc|Paladin	+1/3 to crit confirmation while smiting evil (max +5)	
+Half-Orc|Ranger	+1 hit point for the ranger's animal companion	
+Half-Orc|Rogue	+1/3 to crit confirmation with sneak attack (max +5)	
+Half-Orc|Shaman	Learn one extra cleric spell, one level below the highest	
+Half-Orc|Shifter	+1/3 to crit confirmation with shifter claws (max +5)	
+Half-Orc|Skald	+1 raging song round per day	uses +1/1
+Half-Orc|Slayer	+1/3 to crit confirmation with sneak attack (max +5)	
+Half-Orc|Sorcerer	+1/2 fire damage on the sorcerer's fire spells	
+Half-Orc|Summoner	+1 hit point for the summoner's eidolon	
+Half-Orc|Swashbuckler	+1/3 to crit confirmation with precise strike (max +5)	
+Half-Orc|Vigilante	Add 1/2 to the DC increase from unshakable	
+Half-Orc|Warpriest	+2 on rolls to stabilize when dying	
+Half-Orc|Witch	+1 skill rank for the witch's familiar	
+Halfling|Alchemist	Add one extract formula to the formula book, one level below the highest	
+Halfling|Arcanist	Gain 1/6 of a new arcanist exploit	
+Halfling|Barbarian	+1/2 trap sense, or +1/3 to the surprise accuracy rage power	
+Halfling|Barbarian #2	+1 ft range increment on thrown weapons (needs 5 picks to matter)	
+Halfling|Bard	+1/2 on secret-message Bluff, gather-info Diplomacy, child-disguise Disguise	
+Halfling|Bloodrager	+1/4 dodge to AC while bloodraging against larger creatures	
+Halfling|Brawler	+1 CMD vs grapple or overrun	
+Halfling|Cavalier	+1/2 effective level for attack-of-opportunity damage vs a challenged foe	
+Halfling|Cavalier #2	Mount gets +1/2 on saves against fear	
+Halfling|Cleric	+1/2 daily uses of one 1st-level domain power	
+Halfling|Druid	+1/4 luck bonus on the animal companion's saves	
+Halfling|Fighter	+1 CMD vs trip or grapple	
+Halfling|Gunslinger	+1/4 to nimble dodge (max +2) or the dodge deed's AC bonus	
+Halfling|Hunter	Animal companion gets +1/4 luck bonus on saves	
+Halfling|Inquisitor	+1/4 daily change of the latest teamwork feat	
+Halfling|Investigator	Add one extract formula to the formula book, one level below the highest	
+Halfling|Magus	Gain 1/6 of a new magus arcana	
+Halfling|Monk	+1 CMD vs grapple and +1/2 stunning attack per day	
+Halfling|Monk #2	+1/4 CMD vs trip and damage to prone targets with Strength	
+Halfling|Oracle	+1/2 to the oracle's level for curse effects	
+Halfling|Paladin	+1/2 hit point to lay on hands	
+Halfling|Ranger	+1/4 dodge to AC against favored enemies	
+Halfling|Rogue	+1/2 crit confirmation with sling, dagger or halfling weapon (max +4)	
+Halfling|Shaman	+1/2 effective level for spirit animal natural armor, Int and abilities	
+Halfling|Shifter	+1/4 AC from defensive instinct against Large or bigger foes	
+Halfling|Skald	+1/2 crit confirmation with dagger, sling or halfling weapon (max +4)	
+Halfling|Slayer	+1/4 dodge to AC against the studied target	
+Halfling|Sorcerer	+1/2 daily uses of one 1st-level bloodline power	
+Halfling|Summoner	+1 skill rank for the summoner's eidolon	
+Halfling|Swashbuckler	+1/4 daily use of charmed life	uses +1/4
+Halfling|Vigilante	Gain 1/6 of a new social talent	
+Halfling|Warpriest	+1/4 effective level for sacred weapon damage	
+Halfling|Witch	+1/4 caster level for patron spells' effects	
+Hobgoblin|Alchemist	+1/2 bombs per day	uses +1/2
+Hobgoblin|Cavalier	+1/2 on Intimidate and Ride checks	
+Hobgoblin|Cleric	+1/2 negative energy spell damage, including inflict spells	
+Hobgoblin|Fighter	+1/2 crit confirmation with a chosen weapon (max +4)	
+Hobgoblin|Gunslinger	+1/4 grit point	uses +1/4
+Hobgoblin|Inquisitor	+1 on concentration checks to cast inquisitor spells	
+Hobgoblin|Monk	+1/4 on grapple and trip maneuver checks	
+Hobgoblin|Ranger	+1/4 to one favored enemy bonus (max +1 each)	
+Human|Alchemist	Add one extract formula to the formula book, one level below the highest	
+Human|Arcanist	Add one arcanist spell to the spellbook, one level below the highest	
+Human|Barbarian	+1/2 trap sense, or +1/3 to the superstitious rage power	
+Human|Bard	Learn one extra bard spell known, one level below the highest	
+Human|Bloodrager	+1 bloodrage round per day	uses +1/1
+Human|Brawler	+1 CMD vs two chosen combat maneuvers	
+Human|Cavalier	+1/4 to the cavalier's banner bonus	
+Human|Cleric	+1 caster level checks to beat outsiders' spell resistance	
+Human|Druid	+1/2 on Diplomacy and Intimidate to shift attitudes	
+Human|Fighter	+1 CMD vs two chosen combat maneuvers	
+Human|Gunslinger	+1/4 grit point	uses +1/4
+Human|Hunter	+1 skill rank for the hunter's animal companion	
+Human|Inquisitor	Learn one extra inquisitor spell known, one level below the highest	
+Human|Inquisitor #2	+1/2 Perception to see through magical disguise or find invisible foes	
+Human|Investigator	Add one extract formula to the formula book, one level below the highest	
+Human|Magus	+1/4 arcane pool point	uses +1/4
+Human|Monk	+1/4 ki pool point	uses +1/4
+Human|Oracle	Learn one extra oracle spell known, one level below the highest	
+Human|Paladin	+1 energy resistance to one kind (max +10)	
+Human|Ranger	+1 hit point or skill rank for the ranger's animal companion	
+Human|Rogue	Gain 1/6 of a new rogue talent	
+Human|Shaman	Learn one extra cleric spell, one level below the highest	
+Human|Shifter	+1/3 minute of minor form per day	
+Human|Skald	Add one skald spell known, one level below the highest	
+Human|Slayer	Gain 1/6 of a new slayer talent	
+Human|Sorcerer	Learn one extra sorcerer spell known, one level below the highest	
+Human|Summoner	+1 hit point or skill rank for the summoner's eidolon	
+Human|Swashbuckler	+1/4 panache point	uses +1/4
+Human|Vigilante	+1/2 to seamless guise's Disguise bonus	
+Human|Warpriest	Gain 1/6 of a new bonus combat feat	
+Human|Witch	Add one witch spell to the familiar, one level below the highest	
+Ifrit|Alchemist	+1/2 bomb damage	
+Ifrit|Bard	+1/6 more creatures affected by fascinate	
+Ifrit|Cleric	+1/2 Knowledge (planes) on the Plane of Fire and fire creatures	
+Ifrit|Gunslinger	+1/2 to the gunslinger initiative deed's initiative bonus	
+Ifrit|Inquisitor	+1/2 Intimidate vs fire creatures and Knowledge (planes) on Fire	
+Ifrit|Oracle	+1/6 to oracle level for one revelation	
+Ifrit|Rogue	+1/2 Acrobatics to jump and +1/2 Intimidate to demoralize	
+Kitsune|Arcanist	+1/3 caster level for duration of enchantment spells	
+Kitsune|Bard	+1/2 Bluff to lie and +1/2 Diplomacy to gather information	
+Kitsune|Brawler	+1/4 daily use of martial flexibility	uses +1/4
+Kitsune|Cavalier	+1/4 to the cavalier's banner bonus	
+Kitsune|Druid	+1/2 on Diplomacy and Intimidate to shift attitudes	
+Kitsune|Fighter	+1/3 damage vs flanked or flat-footed foes	
+Kitsune|Oracle	Reduce one weapon's nonproficiency penalty by 1	
+Kitsune|Rogue	Gain 1/6 of a new rogue talent	
+Kitsune|Shaman	Learn one extra enchantment spell from the sorcerer/wizard list	
+Kitsune|Shifter	+1/4 minute of minor form per day	
+Kitsune|Sorcerer	+1/4 to the DC of enchantment spells	
+Kitsune|Swashbuckler	+1/4 panache point	uses +1/4
+Kobold|Alchemist	+1/2 bombs per day	uses +1/2
+Kobold|Barbarian	+1/4 damage with racial natural attacks while raging	
+Kobold|Bard	+1/2 effective level for fascinate	
+Kobold|Cavalier	+5 ft to the mount's speed when charging or withdrawing (max 15)	
+Kobold|Cleric	+1 channel energy damage to foes denied Dexterity	
+Kobold|Druid	+1/2 to wild empathy	
+Kobold|Fighter	+1/2 damage vs flanked or flat-footed foes	
+Kobold|Gunslinger	+1/4 to nimble dodge bonus (max +4)	
+Kobold|Inquisitor	+1/2 Survival to track in total darkness	
+Kobold|Magus	+1/2 on concentration checks to cast defensively	
+Kobold|Monk	+1/3 to the monk's AC bonus	
+Kobold|Oracle	+1/4 to armor or natural armor from self-cast oracle spells	
+Kobold|Paladin	+1/4 to the deflection bonus from smite evil	
+Kobold|Ranger	+1/4 more allies for hunter's bond	
+Kobold|Rogue	+1/2 to the rogue's trap sense AC bonus	
+Kobold|Shifter	+1/4 Stealth in minor or major form	
+Kobold|Sorcerer	+1/2 damage of one chosen energy type on the sorcerer's spells	
+Kobold|Summoner	+1/4 to the shield ally bonus (max +2)	
+Kobold|Witch	+5 ft to the familiar's Alertness range (max +20)	
+Merfolk|Bard	Gain 1/6 of a new bardic masterpiece	
+Merfolk|Druid	+1 hit point for the druid's animal companion	
+Merfolk|Monk	+1/4 on grapple and trip maneuver checks	
+Merfolk|Oracle	Learn one extra oracle spell known, one level below the highest	
+Merfolk|Ranger	+1 hit point for the ranger's animal companion	
+Merfolk|Skald	Add one skald spell known, one level below the highest	
+Merfolk|Sorcerer	+1/2 caster level for range of water-descriptor spells	
+Nagaji|Alchemist	+1 Craft (alchemy) for poison and +1/3 poison DC	
+Nagaji|Cavalier	+1 ft to the mount's speed (matters at 5 picks)	
+Nagaji|Fighter	+1 CMD vs grapple or trip	
+Nagaji|Monk	+1/4 ki pool point	uses +1/4
+Nagaji|Oracle	+1/6 to oracle level for one revelation	
+Nagaji|Paladin	+1/2 minute to divine bond duration	
+Nagaji|Ranger	+1 skill rank for a snake animal companion	
+Nagaji|Slayer	Gain 1/6 of a new slayer talent	
+Nagaji|Sorcerer	+1/2 caster level for duration of certain sorcerer spells	
+Nagaji|Summoner	+1 hit point for the summoner's eidolon	
+Orc|Alchemist	+10 minutes to mutagen duration	
+Orc|Barbarian	+1 rage round per day	uses +1/1
+Orc|Cavalier	+1 CMB for bull rush or overrun vs a challenged target	
+Orc|Druid	+1/2 damage to the animal companion's natural attacks	
+Orc|Fighter	+2 to Constitution for the purpose of dying from negative hit points	
+Orc|Ranger	+1 hit point for the ranger's animal companion	
+Orc|Shifter	+1/5 damage with shifter claws	
+Oread|Bard	+5 ft to bardic performance range (max +30)	
+Oread|Cleric	+1/2 Knowledge (planes) on the Plane of Earth and earth creatures	
+Oread|Druid	+1/2 Knowledge (nature) on plants and burrowing animals	
+Oread|Fighter	+1 CMD vs bull rush or drag	
+Oread|Monk	+1/3 crit confirmation with unarmed strikes (max +5)	
+Oread|Paladin	+1/4 to the aura of courage and resolve bonus	
+Oread|Ranger	+1/4 natural armor for the animal companion	
+Ratfolk|Alchemist	Gain 1/6 of a new discovery	
+Ratfolk|Arcanist	+1/3 daily use of consume magic items	uses +1/3
+Ratfolk|Barbarian	+1/4 to swarming's flanking bonus while raging	
+Ratfolk|Bard	+1/6 to inspire competence and inspire greatness targets	
+Ratfolk|Druid	+1 wild empathy vs underground animals and magical beasts	
+Ratfolk|Fighter	+1 CMD vs bull rush or grapple	
+Ratfolk|Gunslinger	+1/2 initiative while holding grit	
+Ratfolk|Hunter	+1 skill rank for a badger, dire rat or riding rat companion	
+Ratfolk|Inquisitor	+1/2 Sense Motive and Knowledge (dungeoneering) to identify creatures	
+Ratfolk|Investigator	+1 to inspiration bonus on one skill (max +2)	
+Ratfolk|Monk	+1 ft to Stealth movement speed without penalty (matters at 5 picks)	
+Ratfolk|Ranger	+1 CMD to the animal companion while adjacent to the ranger	
+Ratfolk|Rogue	+1/2 Escape Artist	skill.escape +1/2 untyped
+Ratfolk|Shifter	+1 wild empathy vs underground animals and magical beasts	
+Ratfolk|Summoner	+1 to eidolon's saves against poison	
+Ratfolk|Swashbuckler	+1/4 to AC bonus from cover	
+Samsaran|Monk	+1/2 on saves against death attacks	
+Samsaran|Oracle	Learn one extra oracle spell known, one level below the highest	
+Samsaran|Rogue	Gain 1/6 of a new rogue talent	
+Strix|Barbarian	+1 rage round per day	uses +1/1
+Strix|Bloodrager	+1 bloodrage round per day	uses +1/1
+Strix|Brawler	+1/4 effective level for unarmed strike damage	
+Strix|Druid	+1/2 Knowledge (nature) on weather and flying animals	
+Strix|Fighter	+1/4 to the strix hatred attack bonus	
+Strix|Hunter	+1 hit point for the hunter's animal companion	
+Strix|Monk	+1/4 ki pool point	uses +1/4
+Strix|Oracle	Learn one extra oracle spell known, one level below the highest	
+Strix|Ranger	+1/2 round to hunter's bond companion bonus duration	
+Strix|Shaman	+1/2 effective level for spirit animal natural armor, Int and abilities	
+Strix|Slayer	+1/4 studied target bonus on Perception and Survival	
+Suli|Magus	+1/4 arcane pool point	uses +1/4
+Suli|Monk	+1/2 damage to elemental assault	
+Svirfneblin|Alchemist	Add one extract formula to the formula book, one level below the highest	
+Svirfneblin|Oracle	Learn one extra oracle spell known, one level below the highest	
+Sylph|Cleric	+1/2 Knowledge (planes) on the Plane of Air and air creatures	
+Sylph|Druid	+1/2 Knowledge (nature) on weather and flying animals	
+Sylph|Inquisitor	+1/2 Stealth while motionless and on opposed Perception	
+Sylph|Oracle	+1/6 to oracle level for one revelation	
+Sylph|Rogue	+1/2 Acrobatics to jump and +1/2 Sense Motive	
+Sylph|Sorcerer	+1/6 class level for one air or djinni bloodline power (max +2)	
+Sylph|Witch	+1/2 Stealth and Perception for the witch's familiar	
+Tengu|Barbarian	+1/3 to the superstitious rage power bonus	
+Tengu|Bard	+1/3 Perform for countersong and distraction	
+Tengu|Brawler	+1/2 insight to beak secondary attack rolls (max +3)	
+Tengu|Cleric	+1/2 Diplomacy to gather info and Knowledge (local, religion) on local faith	
+Tengu|Fighter	+1 CMD vs grapple or trip	
+Tengu|Hunter	+1 skill rank for the hunter's animal companion	
+Tengu|Monk	+1/4 ki pool point	uses +1/4
+Tengu|Oracle	+1/2 to oracle level for curse effects	
+Tengu|Rogue	+1/2 crit confirmation with a swordtrained weapon (max +4)	
+Tengu|Slayer	+1/4 on Disguise, Knowledge (local) and Perception	
+Tengu|Sorcerer	+1/2 daily uses of one 1st-level bloodline power	
+Tengu|Swashbuckler	+1/2 to derring-do skill checks	
+Tiefling|Alchemist	+1/2 bomb damage	
+Tiefling|Cleric	+1 caster level checks to beat outsiders' spell resistance	
+Tiefling|Druid	+1 wild empathy vs fiendish animals	
+Tiefling|Inquisitor	+1/2 on Intimidate and Knowledge to identify creatures	
+Tiefling|Magus	+1/4 arcane pool point	uses +1/4
+Tiefling|Paladin	+1 hit point healed by lay on hands on herself	
+Tiefling|Rogue	+1/2 sneak attack damage vs outsiders	
+Tiefling|Shifter	+1 wild empathy vs fiendish creatures	
+Tiefling|Sorcerer	+1/2 daily corrupting touch use, or +1 claws round	
+Tiefling|Summoner	+1 hit point or skill rank for the summoner's eidolon	
+Tiefling|Witch	Familiar gains 1 point of cold, electricity or fire resistance (max 5)	
+Undine|Bard	+1 Perform for countersong vs aquatic or water creatures	
+Undine|Cleric	+1 caster level checks vs aquatic or water creatures' spell resistance	
+Undine|Druid	+1 wild empathy vs aquatic animals and magical beasts	
+Undine|Monk	+1 CMD vs grapple and +1/3 stunning attack per day	
+Undine|Shifter	+1 wild empathy vs aquatic animals and magical beasts	
+Undine|Sorcerer	+1 caster level checks to cast spells underwater	
+Undine|Summoner	+5 ft to life link range with an aquatic eidolon	
+Vanara|Alchemist	+1/2 bomb damage	
+Vanara|Arcanist	+1/4 effective level for two arcanist exploits	
+Vanara|Bard	+1/2 to bardic knowledge	
+Vanara|Brawler	Gain 1/5 of a new Fleet feat	
+Vanara|Cavalier	+1/2 level for tactician duration	
+Vanara|Druid	+1/2 wild empathy and +1/2 Handle Animal	
+Vanara|Fighter	+1 CMD vs reposition or trip	
+Vanara|Hunter	+1 minute of animal focus per day	
+Vanara|Monk	+1 Acrobatics to jump	
+Vanara|Ranger	+1/4 dodge to AC against favored enemies	
+Vanara|Rogue	Gain 1/6 of a new rogue talent	
+Vanara|Shaman	Learn one extra cleric spell, one level below the highest	
+Vanara|Shifter	+1/2 Acrobatics to jump and +1/2 wild empathy	
+Vanara|Summoner	+1/4 to the eidolon's evolution pool	
+Vanara|Witch	+1/4 caster level for patron spells (max +2)	
+Vine Leshy|Alchemist	+1/4 natural armor while using a mutagen	
+Vine Leshy|Bard	+1/3 Perform (oratory) after 10 minutes of storytelling	
+Vine Leshy|Druid	+1/2 to wild or plant empathy	
+Vine Leshy|Oracle	Add one druid spell to the oracle list (nature or wood mystery)	
+Vine Leshy|Ranger	+1/2 Knowledge (nature) in favored terrain	
+Vine Leshy|Rogue	+1/2 Climb and Stealth in forests	
+Vine Leshy|Shaman	Add one druid spell to the shaman list (nature or wood spirit)	
+Vishkanya|Bard	+1 bardic performance round per day	uses +1/1
+Vishkanya|Rogue	+1 CMD vs grapple or reposition	
+Wayang|Barbarian	+1/4 weapon damage vs foes in dim light or darkness	
+Wayang|Bard	Learn one illusion spell known, one level below the highest	
+Wayang|Cleric	+1/2 damage with channel energy and positive or negative damage spells	
+Wayang|Druid	+1/2 daily uses of one 1st-level domain power	
+Wayang|Fighter	+1/4 Stealth and damage vs flat-footed foes	
+Wayang|Monk	+1/6 to the monk's AC bonus	
+Wayang|Oracle	Learn one illusion spell known, one level below the highest	
+Wayang|Paladin	+1/3 hit point to channel energy and lay on hands	
+Wayang|Ranger	Gain 1/6 of an extra favored terrain	
+Wayang|Rogue	Gain 1/6 of a new rogue talent	
+Wayang|Shaman	Add one shadow or darkness spell from the sorcerer/wizard list	
+Wayang|Slayer	+1/4 studied target bonus on Bluff and Perception	
+Wayang|Sorcerer	+1/2 damage to shadow illusion spells	
+Wayang|Summoner	+1 skill rank for the summoner's eidolon	
+Wayang|Witch	Add one shadow or darkness spell from the sorcerer/wizard list	
