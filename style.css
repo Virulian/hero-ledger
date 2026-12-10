@@ -505,3 +505,9 @@ button.slot-item { width: 100%; background: none; border: 0; border-bottom: 1px 
 /* Problem report preview (Menu) */
 .report-preview { white-space: pre-wrap; word-break: break-word; font-size: 12px; max-height: 240px; overflow: auto;
   background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 6px 0 0; }
+/* Companions: the paw button at the top, and rows on the master's Build tab */
+.tabs button[hidden] { display: none; }
+.pet-btn[aria-pressed="true"] { color: var(--blue); border-color: var(--blue); }
+.pet-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
+.pet-row:first-child { border-top: 0; }
+.pet-row .list-btn { flex: 1; border-top: 0; }

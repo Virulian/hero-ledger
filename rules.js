@@ -705,7 +705,8 @@ const signedStr = (n) => (n >= 0 ? '+' : '') + n;
 export function builtinActions(c, D) {
   const A = [];
   const add = (key, type, name, sub, act = { kind: 'none' }) => A.push({ key, type, name, sub, do: act, builtin: true });
-  const held = heldWeapons(c);
+  const natural = (c.attacks || []).filter((w) => w.natural);   // bites and claws are always ready
+  const held = [...natural, ...heldWeapons(c)];
   const atk = (w) => (D.attacks || []).find((a) => a.id === w.id);
   for (const w of held) {
     const a = atk(w); if (!a) continue;
@@ -723,10 +724,13 @@ export function builtinActions(c, D) {
   add('totalDefense', 'standard', 'Total defense', '+4 dodge AC until your next turn; no attacks', { kind: 'buff', preset: 'totalDefense' });
   add('aid', 'standard', 'Aid another', '+2 to an ally’s attack or AC (hit AC 10)');
   add('move', 'move', 'Move', `${D.speed.total} ft`);
-  add('draw', 'move', 'Draw or swap a weapon', D.bab.total >= 1 ? 'Free as part of a move' : 'Or improvise one', { kind: 'draw' });
+  if (!c.pet) add('draw', 'move', 'Draw or swap a weapon', D.bab.total >= 1 ? 'Free as part of a move' : 'Or improvise one', { kind: 'draw' });
   if ((c.conditions || {}).prone) add('stand', 'move', 'Stand up', 'You’re prone', { kind: 'cond', k: 'prone', on: false });
   add('item', 'move', 'Get an item out', 'From your pack or a pouch');
-  if (held.length) {
+  if (natural.length > 1) {
+    add('fullAttack', 'full', 'Full attack', natural.map((w) => atk(w)).filter(Boolean).map((a) => `${a.name} ${signedStr(a.attacks[0])}`).join(', '),
+      { kind: 'attack', id: natural[0].id, full: true });
+  } else if (held.length) {
     const a = atk(held[0]);
     if (a) add('fullAttack', 'full', 'Full attack', `${a.attacks.map(signedStr).join('/')} with ${a.name}`, { kind: 'attack', id: held[0].id, full: true });
   }
@@ -793,6 +797,7 @@ export function rest(c) {
   const cond = c.conditions || {};
   if (cond.exhausted) { delete cond.exhausted; cond.fatigued = true; out.push('exhausted is now fatigued'); }
   else if (cond.fatigued) { delete cond.fatigued; out.push('no longer fatigued'); }
+  for (const p of c.pets || []) { const r = rest(p); if (r.length) out.push(`${p.name || 'companion'}: ${r.join(', ')}`); }
   return out;
 }
 
@@ -1204,7 +1209,7 @@ export function archClashWith(cl, e) {
 const archBits = (cl, k) => (cl?.arch || []).flatMap((a) => [a[k], ...(a.features || []).filter((f) => (f.lv?.[0] || 1) <= num(cl.level)).map((f) => f[k])]).filter((x) => x !== undefined);
 export function classSkillsOf(cl) {
   const p = CLASSES[cl?.preset];
-  if (!p) return [];
+  if (!p) return Array.isArray(cl?.cs) ? cl.cs : [];
   const rem = new Set(archBits(cl, 'csRem').flat());
   return [...new Set([...p.skills.filter((k) => !rem.has(k)), ...archBits(cl, 'csAdd').flat()])];
 }
@@ -1464,7 +1469,176 @@ export function addTrait(c, e) { const t = charTrait({ ...e, id: '' }); c.traits
 export function removeTrait(c, id) { c.traits = (c.traits || []).filter((t) => t.id !== id); syncTraits(c); }
 
 // Feats a character gets from level and race (class bonus feats come on top).
+// ---------- Companions and familiars ----------
+// A companion is a small character kept on its master (c.pets). syncPet works out its numbers from the master; the
+// usual compute() then does the rest, so its sheet, effects and attacks work like a hero's.
+// Animal companion table, by effective druid level 1–20: [Hit Dice, feats, natural armor, Str/Dex bonus, bonus tricks].
+export const COMPANION_TABLE = [[2, 1, 0, 0, 1], [3, 2, 0, 0, 1], [3, 2, 2, 1, 2], [4, 2, 2, 1, 2], [5, 3, 2, 1, 2],
+  [6, 3, 4, 2, 3], [6, 3, 4, 2, 3], [7, 4, 4, 2, 3], [8, 4, 6, 3, 4], [9, 5, 6, 3, 4], [9, 5, 6, 3, 4], [10, 5, 8, 4, 5],
+  [11, 6, 8, 4, 5], [12, 6, 8, 4, 5], [12, 6, 10, 5, 6], [13, 7, 10, 5, 6], [14, 7, 10, 5, 6], [15, 8, 12, 6, 7],
+  [15, 8, 12, 6, 7], [16, 8, 12, 6, 7]];
+const COMPANION_SPECIAL = [[1, 'Link', 'You get +4 on wild empathy and Handle Animal checks with it, and can push it as a free action.'],
+  [1, 'Share spells', 'Spells you cast on yourself can also affect it while it is within 5 feet.'],
+  [3, 'Evasion', 'A successful Reflex save against an effect that halves damage means no damage.'],
+  [4, 'Ability score increase', '+1 to one ability score (again at 9th, 14th and 20th).'],
+  [6, 'Devotion', '+4 morale bonus on Will saves against enchantments (switch on the Effects tab).'],
+  [9, 'Multiattack', 'Multiattack as a bonus feat with three or more natural attacks; otherwise a second attack at −5 with its one natural weapon.'],
+  [15, 'Improved evasion', 'Even a failed Reflex save against an effect that halves damage means only half damage.']];
+const FAMILIAR_SPECIAL = [[1, 'Alertness', 'While it is within arm’s reach you have the Alertness feat (switch on your Effects tab).'],
+  [1, 'Improved evasion', 'No damage on a successful Reflex save for half, and half on a failed one.'],
+  [1, 'Share spells', 'Spells with a target of “you” can target it instead, as touch spells.'],
+  [1, 'Empathic link', 'You share emotions with it up to 1 mile away.'],
+  [3, 'Deliver touch spells', 'It can deliver your touch spells for you.'], [5, 'Speak with master', 'You and it can talk privately.'],
+  [7, 'Speak with animals of its kind', ''], [11, 'Spell resistance', 'Spell resistance equal to your level + 5.'],
+  [13, 'Scry on familiar', 'Once a day you can scry on it.']];
+// Classes whose levels count toward a companion: [levels added, first level it counts]. Rangers count 3 fewer.
+export const COMPANION_CLASSES = { druid: [0, 1], hunter: [0, 1], ranger: [-3, 4], cavalier: [0, 1], samurai: [0, 1], paladin: [0, 5] };
+export const FAMILIAR_CLASSES = ['wizard', 'witch', 'sorcerer'];
+const ANIMAL_SKILLS = ['acrobatics', 'climb', 'escape', 'fly', 'intimidate', 'perception', 'stealth', 'survival', 'swim'];
+const FAMILIAR_SKILLS = ['acrobatics', 'climb', 'fly', 'perception', 'stealth', 'swim'];
+export const PET_KINDS = { animal: 'Animal companion', familiar: 'Familiar' };
+
+export function newPet(kind, e, name = '') {
+  const p = newCharacter(name || e.n.split(',')[0].split(' (')[0]);
+  p.classes = [{ ...newClass('custom'), preset: kind, name: PET_KINDS[kind] }];
+  p.pet = { kind, base: e, lvl: '', inc: [], tricks: '', hpRoll: '' };
+  p.speed.base = num(e.spd);
+  return normalize(p);
+}
+// The level a companion goes by: from the master's classes, unless the player set it.
+export function petLevel(m, p) {
+  if (p.pet.lvl !== '' && p.pet.lvl != null) return Math.max(0, Math.min(20, num(p.pet.lvl)));
+  const cls = (m.classes || []).filter((cl) => num(cl.level) > 0);
+  if (p.pet.kind === 'familiar') return cls.filter((cl) => FAMILIAR_CLASSES.includes(cl.preset)).reduce((t, cl) => t + num(cl.level), 0);
+  return Math.min(20, cls.reduce((t, cl) => {
+    const r = COMPANION_CLASSES[cl.preset];
+    return t + (r && num(cl.level) >= r[1] ? num(cl.level) + r[0] : 0);
+  }, 0));
+}
+const capFirst = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+// Natural attacks from the creature's entry, as attack rows. Keeps each row's id (and anything else the player
+// changed except the numbers that come from the entry).
+function naturalAttacks(p, list, ability) {
+  const total = list.reduce((t, a) => t + a.count, 0);
+  const keep = p.attacks.filter((w) => !w.fromPet);
+  const rows = list.map((a, i) => {
+    const key = `nat|${a.n}|${i}`, old = p.attacks.find((w) => w.fromPet === key);
+    return { ...newAttack(), ...(old || {}), name: capFirst(a.n) + (a.count > 1 ? ` ×${a.count}` : ''), kind: 'melee', ability,
+      dice: a.dice || '1', dmgAbility: 'str', dmgMult: total === 1 ? 1.5 : a.sec ? 0.5 : 1, sec: !!a.sec, natural: true,
+      notes: [a.extra ? 'plus ' + a.extra : '', a.sec ? 'secondary' : '', a.count > 1 ? `${a.count} attacks` : ''].filter(Boolean).join(' · '),
+      proficient: true, crit: '20/×2', fromPet: key };
+  });
+  p.attacks = [...rows, ...keep];
+}
+// Switches and bonus feats a companion gets, tagged so they can be taken away again.
+function petExtras(p, sw, feats) {
+  p.buffs = p.buffs.filter((b) => !b.fromPet || sw.some((x) => x.key === b.fromPet));
+  for (const w of sw) {
+    const b = p.buffs.find((x) => x.fromPet === w.key);
+    if (b) { b.effects = w.effects; continue; }
+    p.buffs.push({ id: uid(), preset: 'custom', name: w.n, active: false, rounds: '', trackerId: '', cl: '', durRounds: '', effects: w.effects, notes: w.notes, fromPet: w.key });
+  }
+  p.feats = [...feats.map((f) => ({ ...newFeat(), ...(p.feats.find((x) => x.fromPet === f.key) || {}), name: f.name, choice: f.choice || '', fromPet: f.key })),
+    ...p.feats.filter((f) => !f.fromPet)];
+}
+const skillKeyByName = (n) => SKILLS.find((s) => s.name.toLowerCase() === String(n).toLowerCase().trim())?.key || '';
+// Base attack bonus and base saves from class levels alone (no ability scores or buffs), as a familiar borrows them.
+const classBab = (c) => (c.classes || []).filter((cl) => num(cl.level) > 0).reduce((t, cl) => t + babFor(cl.bab, num(cl.level)), 0);
+const classSave = (c, s) => (c.classes || []).filter((cl) => num(cl.level) > 0).reduce((t, cl) => t + saveFor(cl[s], num(cl.level), isPrestige(cl)), 0);
+
+export function syncPet(m, p, MD = compute(m)) {
+  const P = p.pet, e = P.base || {}, L = petLevel(m, p);
+  const ab = Object.fromEntries(ABILITIES.map((a) => [a, num(e.ab?.[a])]));
+  const cl = p.classes[0] || newClass('custom');
+  P.calc = { kind: P.kind, L, mods: [] };
+  const C = P.calc;
+  if (P.kind === 'familiar') {
+    const hd = Math.max(MD.level, num(e.hd) || 1), step = Math.ceil(Math.max(1, L) / 2);
+    p.classes = [{ ...cl, preset: 'familiar', name: 'Familiar', level: hd, hd: 8, bab: '3/4', fort: 'good', ref: 'good', will: 'poor', ranks: 2, cs: FAMILIAR_SKILLS }];
+    ab.int = 5 + step;
+    p.size = e.size || 'T';
+    C.over = { bab: classBab(m), saves: { fort: Math.max(2, classSave(m, 'fort')), ref: Math.max(2, classSave(m, 'ref')), will: Math.max(0, classSave(m, 'will')) },
+      hp: Math.floor(MD.hp.max / 2) };
+    C.hd = hd; C.nat = num(e.nat) + step; C.feats = 0;
+    C.special = FAMILIAR_SPECIAL.filter(([lv]) => Math.max(1, L) >= lv);
+    // Skills: the better of its own ranks or the master's, in each skill.
+    for (const s of p.skills) {
+      const mine = Math.max(0, ...(m.skills || []).filter((x) => x.key === s.key && (x.sub || '') === (s.sub || '')).map((x) => num(x.ranks)));
+      const tot = e.skills?.[s.key];
+      let own = 0;
+      if (tot != null) {
+        const sz = sizeOf(p.size), def = skillDef(s.key);
+        const raw = tot - mod(def.ability === 'int' ? ab.int : ab[def.ability]) - num(e.racial?.[s.key]) - (s.key === 'fly' ? sz.fly : s.key === 'stealth' ? sz.stealth : 0);
+        own = Math.min(num(e.hd) || 1, Math.max(0, raw >= 4 ? raw - 3 : raw));
+      }
+      s.ranks = Math.max(mine, own);
+    }
+    const better = mod(ab.dex) > mod(ab.str) ? 'dex' : 'str';
+    naturalAttacks(p, e.atk || [], better);
+    const feats = (e.feats || []).map((f, i) => {
+      const m2 = String(f).match(/^(.*?)\s*\((.*)\)\s*$/), name = m2 ? m2[1] : f;
+      return { key: `feat|${i}`, name, choice: m2 && featKey(name) === 'skill focus' ? skillKeyByName(m2[2]) : m2 ? m2[2] : '' };
+    });
+    petExtras(p, [], feats);
+    for (const [k, v] of Object.entries(e.racial || {})) C.mods.push({ target: 'skill.' + k, type: 'racial', value: v, label: 'Racial' });
+  } else {
+    const row = COMPANION_TABLE[Math.min(20, Math.max(1, L)) - 1], [hd, feats, nat, sd, tricks] = row;
+    const adv = e.adv && Math.max(1, L) >= e.adv.lv ? e.adv : null;
+    p.classes = [{ ...cl, preset: 'animal', name: PET_KINDS.animal, level: hd, hd: 8, bab: '3/4', fort: 'good', ref: 'good', will: 'poor', ranks: 2, cs: ANIMAL_SKILLS }];
+    p.size = adv?.size || e.size || 'M';
+    C.over = null;
+    C.hd = hd; C.nat = num(e.nat) + num(adv?.nat) + nat; C.tricks = tricks; C.adv = adv ? adv.lv : 0; C.advNext = e.adv && !adv ? e.adv.lv : 0;
+    C.incAllowed = [4, 9, 14, 20].filter((x) => Math.max(1, L) >= x).length;
+    C.special = COMPANION_SPECIAL.filter(([lv]) => Math.max(1, L) >= lv);
+    if (sd) for (const a of ['str', 'dex']) C.mods.push({ target: a, type: 'untyped', value: sd, label: 'Companion level' });
+    if (adv) for (const [a, v] of Object.entries(adv.ab || {})) if (v) C.mods.push({ target: a, type: 'untyped', value: v, label: `${adv.lv}th-level advancement` });
+    for (const a of P.inc || []) if (ABILITIES.includes(a)) C.mods.push({ target: a, type: 'untyped', value: 1, label: 'Ability score increase' });
+    for (const [k, v] of Object.entries(e.skillMods || {})) C.mods.push({ target: 'skill.' + k, type: 'racial', value: v, label: 'Racial' });
+    const list = adv?.atk || e.atk || [];
+    naturalAttacks(p, list, 'str');
+    const natCount = list.reduce((t, a) => t + a.count, 0);
+    const bonus = Math.max(1, L) >= 9 && natCount >= 3 ? [{ key: 'multiattack', name: 'Multiattack' }] : [];
+    petExtras(p, Math.max(1, L) >= 6 ? [{ key: 'devotion', n: 'Against an enchantment (Devotion)', effects: [{ target: 'save.will', value: 4, type: 'morale' }],
+      notes: 'Animal companion: Devotion' }] : [], bonus);
+    C.feats = feats + bonus.length;
+    p.hp.rolled = P.hpRoll !== '' && P.hpRoll != null ? num(P.hpRoll) : Math.floor(hd * 4.5);
+  }
+  if (C.nat) C.mods.push({ target: 'ac', type: 'natural', value: C.nat, label: 'Natural armor' });
+  for (const a of ABILITIES) p.abilities[a].base = ab[a];
+  C.noInt = e.ab && e.ab.int == null && P.kind === 'animal';
+  return p;
+}
+// Problems with a companion worth a ▲: no class level to count, too many ability increases, and so on.
+export function petFlags(m, p) {
+  const C = p.pet.calc || {}, out = [];
+  if (!C.L) out.push(p.pet.kind === 'familiar' ? 'None of your classes grants a familiar; set its level on its Build tab' : 'None of your classes grants an animal companion; set its level on its Build tab');
+  const inc = (p.pet.inc || []).filter((x) => ABILITIES.includes(x)).length;
+  if (p.pet.kind === 'animal' && inc > (C.incAllowed || 0)) out.push(`${inc} ability increases; it gets ${C.incAllowed || 0} at this level`);
+  return out;
+}
+export function addPet(m, kind, e) { const p = newPet(kind, e); m.pets = [...(m.pets || []), p]; syncPet(m, p); syncPets(m); return p; }
+export function removePet(m, id) { m.pets = (m.pets || []).filter((p) => p.id !== id); syncPets(m); }
+export function petCompute(m, p) { syncPets(m); syncPet(m, p, compute(m)); return compute(p); }
+// The master's side: a familiar's gift (a skill bonus, saves, hit points…) and the Alertness switch.
+function petMasterMods(c) {
+  return (c.pets || []).filter((p) => p.pet?.kind === 'familiar').flatMap((p) => (p.pet.base?.fx || [])
+    .map(([target, value, type]) => ({ target, value, type, label: `Familiar (${p.name || p.pet.base.n})` })));
+}
+export function syncPets(m) {
+  const want = (m.pets || []).filter((p) => p.pet?.kind === 'familiar');
+  const rk = (k) => Math.max(0, ...(m.skills || []).filter((s) => s.key === k).map((s) => num(s.ranks)));
+  m.buffs = m.buffs.filter((b) => !b.fromPet || want.some((p) => b.fromPet === 'alert|' + p.id));
+  for (const p of want) {
+    const effects = ['perception', 'sense'].map((k) => ({ target: 'skill.' + k, value: rk(k) >= 10 ? 4 : 2, type: 'untyped' }));
+    const b = m.buffs.find((x) => x.fromPet === 'alert|' + p.id);
+    if (b) { b.effects = effects; continue; }
+    m.buffs.push({ id: uid(), preset: 'custom', name: `${p.name || 'Familiar'} within reach (Alertness)`, active: false, rounds: '', trackerId: '', cl: '',
+      durRounds: '', effects, notes: 'Familiar: you have Alertness while it is within arm’s reach.', fromPet: 'alert|' + p.id });
+  }
+}
+
 export function featSlots(c, level) {
+  if (c.pet) return { level: num(c.pet.calc?.feats), race: 0, cls: 0 };
   const race = c.raceInfo ? raceTraits(c).reduce((t, x) => t + x.feat, 0) : /^\s*human\b/i.test(c.race || '') ? 1 : 0;
   return { level: Math.floor((level + 1) / 2), race, cls: classBonusFeats(c) };
 }
@@ -1554,7 +1728,9 @@ export function compute(c) {
   const babBase = classes.reduce((t, cl) => t + babFor(cl.bab, num(cl.level)), 0);
   const acro = (c.skills || []).find((s) => s.key === 'acrobatics');
   const eff = collectEffects(c, { bab: babBase, acrobaticsRanks: num(acro?.ranks), cl: casterLevel(c) });
-  const mods = [...collectMods(c), ...featMods(c, level), ...raceMods(c), ...traitMods(c), ...classMods(c), ...favoredMods(c), ...itemMods(c), ...eff.mods];
+  const mods = [...collectMods(c), ...featMods(c, level), ...raceMods(c), ...traitMods(c), ...classMods(c), ...favoredMods(c), ...itemMods(c), ...eff.mods,
+    ...(c.pet?.calc?.mods || []), ...petMasterMods(c)];
+  const over = c.pet?.calc?.over;   // a familiar borrows its master's BAB, saves and hit points
   const pick = (...targets) => mods.filter((m) => targets.includes(m.target));
   const baseIdx = Math.max(0, SIZES.findIndex((s) => s.key === sizeOf(c.size).key));
   const size = SIZES[Math.min(SIZES.length - 1, Math.max(0, baseIdx + eff.flags.sizeStep))];
@@ -1575,15 +1751,16 @@ export function compute(c) {
   D.carry = G.cap;
 
   // BAB and base saves
-  D.bab = combine(classes.length
+  D.bab = combine(over ? [base('Master’s base attack', over.bab)] : classes.length
     ? classes.map((cl) => base(`${cl.name || 'Class'} ${cl.level}`, babFor(cl.bab, num(cl.level))))
     : [base('No class levels', 0)]);
-  const baseSave = (s) => classes.map((cl) => base(`${cl.name || 'Class'} ${cl.level}`, saveFor(cl[s], num(cl.level), isPrestige(cl))));
+  const baseSave = (s) => (over ? [base(over.saves[s] > (s === 'will' ? 0 : 2) ? 'Master’s base save' : 'Familiar base save', over.saves[s])]
+    : classes.map((cl) => base(`${cl.name || 'Class'} ${cl.level}`, saveFor(cl[s], num(cl.level), isPrestige(cl)))));
 
   // Hit points
   const conHp = M('con') * level;
-  const hp = combine([
-    base('Hit dice (rolled)', num(c.hp.rolled)),
+  const hp = combine(over ? [base('Half the master’s hit points', over.hp), ...pick('hp')] : [
+    base(c.pet ? `Hit dice (${level}d8, average)` : 'Hit dice (rolled)', num(c.hp.rolled)),
     fixed(`Con ${signed(M('con'))} × ${level} levels`, conHp),
     fixed('Favored class', (c.classes || []).reduce((t, cl) => t + num(cl.fc?.hp), 0)),
     fixed('Other (feats, extra)', num(c.hp.misc)),
@@ -1682,6 +1859,7 @@ export function compute(c) {
       fixed('Size', size.mod),
       { label: enh ? `Weapon +${enh}` : 'Masterwork', value: Math.max(enh, w.mw || mat.mw || props.length ? 1 : 0), type: 'enhancement' },
       fixed('Not proficient', w.proficient === false ? -4 : 0),
+      fixed('Secondary natural attack', w.sec ? (hasFeat(c, 'Multiattack') ? -2 : -5) : 0),
       ...weaponFeatMods(c, w).filter((m) => m.hit).map((m) => fixed(m.label, m.hit)),
       { label: 'Weapon other', value: num(w.misc), type: 'untyped' },
       ...pick('attack', 'attack.' + kind),
@@ -1702,7 +1880,7 @@ export function compute(c) {
     const dice = (w.dice || '').trim();
     const extra = props.filter((p) => p.dmg).map((p) => ' + ' + p.dmg).join('');
     return {
-      id: w.id, name: w.name || 'Weapon', kind, hit, dmg, attacks: iter(hit.total),
+      id: w.id, name: w.name || 'Weapon', kind, hit, dmg, attacks: w.natural ? [hit.total] : iter(hit.total),
       damageText: (dice ? dice + (dmg.total ? ' ' + signed(dmg.total) : '') : signed(dmg.total)) + extra,
       crit: props.some((p) => p.keen) ? keenCrit(w.crit || '20/×2') : w.crit || '20/×2', notes: w.notes || '',
     };
@@ -1808,6 +1986,7 @@ export function newCharacter(name = 'New hero') {
     trackers: [],
     feats: [],
     traits: [],
+    pets: [],
     xp: 0,
     xpTrack: 'medium',
     updated: Date.now(),
@@ -1860,6 +2039,8 @@ export function normalize(c) {
   out.trackers = Array.isArray(c.trackers) ? c.trackers.map((t) => ({ ...newTracker(), ...t, id: t.id || uid() })) : [];
   out.feats = Array.isArray(c.feats) ? c.feats.filter((f) => f && typeof f.name === 'string').map((f) => ({ ...newFeat(), ...f, id: f.id || uid() })) : [];
   out.traits = Array.isArray(c.traits) ? c.traits.filter((t) => t && typeof t.n === 'string').map(charTrait) : [];
+  out.pets = Array.isArray(c.pets) && !c.pet ? c.pets.filter((p) => p && p.pet?.kind && PET_KINDS[p.pet.kind]).map((p) => ({ ...normalize({ ...p, pets: [] }),
+    pet: { lvl: '', inc: [], tricks: '', hpRoll: '', ...p.pet, inc: Array.isArray(p.pet.inc) ? p.pet.inc.filter((a) => ABILITIES.includes(a)) : [] } })) : [];
   out.xp = num(c.xp);
   out.xpTrack = XP_TRACKS[c.xpTrack] ? c.xpTrack : 'medium';
   // Version 1 kept armor and shield as plain numbers on the Build tab; turn them into worn gear.

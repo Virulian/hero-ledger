@@ -892,8 +892,10 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     amara: 'lv8 hp75 ac21 init4 F9 R3 W13 bab6 cmb7 cmd18 | Heavy mace 8/2, Light crossbow 6/0 | cl8 0:4/4 1:7/7 2:6/6 3:5/5 4:4/4 | Channel Energy=6, Wand of cure light wounds charges=32',
     pip: 'lv5 hp43 ac20 init4 F4 R8 W5 bab3 cmb1 cmd15 | Rapier 4/0, Shortbow 7/0 | cl5 0:6/0 1:4/5 2:3/3 | Bardic Performance (rounds)=16',
     kaelen: 'lv10 hp89 ac19 init8 F9 R6 W9 bab7 cmb10 cmd24 | Longsword 12/4, Composite longbow 9/0 | cl10 0:4/4 1:6/6 2:4/4 3:4/4 4:3/3 | ',
+    rusk: 'lv6 hp51 ac20 init2 F9 R5 W12 bab4 cmb6 cmd18 | Scimitar 7/3, Sling 6/2 | cl6 0:4/4 1:5/5 2:4/4 3:3/3 | Orc Ferocity=1, Wand of cure light wounds charges=20',
   };
-  eq('Five sample characters', S.SAMPLES.map((r) => r.key), Object.keys(want));
+  const wantPet = { rusk: 'Ember lv6 hp45 ac19 F7 R8 W3 bab4 cmb7 cmd20 | Bite 8 1d6 +4 | 16/17/15/2/12/6 | Perception 8, Stealth 8' };
+  eq('Six sample characters', S.SAMPLES.map((r) => r.key), Object.keys(want));
   for (const r of S.SAMPLES) {
     const { c, missing } = await S.buildSample(r);
     const D = R.compute(c), sl = R.featSlots(c, D.level);
@@ -907,8 +909,59 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       c.trackers.map((t) => `${t.name}=${R.trackerMax(t, c)}`).join(', ')].join(' | ');
     eq(`${r.name}: key numbers`, got, want[r.key]);
     eq(`${r.name}: survives saving`, JSON.stringify(R.compute(R.normalize(JSON.parse(JSON.stringify(c)))).ac), JSON.stringify(D.ac));
+    for (const p of c.pets) {
+      const PD = R.petCompute(c, p);
+      eq(`${r.name}'s ${p.name}: ranks and feats fit, no ▲, switches off`,
+        [PD.ranks.used <= PD.ranks.available, p.feats.length === R.featSlots(p, PD.level).level, R.petFlags(c, p), p.buffs.filter((b) => b.active).length], [true, true, [], 0]);
+      eq(`${r.name}'s ${p.name}: key numbers`, `${p.name} lv${PD.level} hp${PD.hp.max} ac${PD.ac.total} F${PD.saves.fort.total} R${PD.saves.ref.total} W${PD.saves.will.total} bab${PD.bab.total} cmb${PD.cmb.total} cmd${PD.cmd.total} | `
+        + PD.attacks.map((a) => `${a.name} ${a.attacks.join('/')} ${a.damageText}`).join(', ') + ` | ${R.ABILITIES.map((a) => PD.abilities[a].score).join('/')} | `
+        + PD.skills.filter((x) => x.ranks).map((x) => `${x.name} ${x.total}`).join(', '), wantPet[r.key]);
+    }
   }
   eq('Clerics get domain slots in their spells per day (8th level: 5/4/4/3)', R.CLASSES.cleric.list.spd[7].slice(1, 5), [5, 4, 4, 3]);
+}
+
+// Companions and familiars: numbers worked out from the master
+{
+  const DB = (await import('./data/companions.js')).default;
+  const by = (l, n) => DB[l].find((e) => e.n === n);
+  eq('Companion lists load', [DB.animals.length > 70, DB.familiars.length > 70, !!by('animals', 'Wolf'), !!by('familiars', 'Cat')], [true, true, true, true]);
+  const line = (D) => `hp${D.hp.max} ac${D.ac.total} F${D.saves.fort.total} R${D.saves.ref.total} W${D.saves.will.total} bab${D.bab.total} cmb${D.cmb.total} cmd${D.cmd.total} ${D.size.key} | `
+    + D.attacks.map((a) => `${a.name} ${a.attacks.join('/')} ${a.damageText}`).join(', ');
+  const m = R.newCharacter('Druid'); m.classes = [R.newClass('druid')]; m.classes[0].level = 6; R.syncClasses(m);
+  const wolf = R.addPet(m, 'animal', by('animals', 'Wolf'));
+  eq('Wolf for a 6th-level druid: 6 HD, +2 Str/Dex, +4 natural armor', line(R.petCompute(m, wolf)), 'hp39 ac19 F7 R8 W3 bab4 cmb6 cmd19 M | Bite 6 1d6 +3');
+  eq('…3 feats, 3 bonus tricks, a Devotion switch', [R.featSlots(wolf, 6).level, wolf.pet.calc.tricks, wolf.buffs.map((b) => b.name)], [3, 3, ['Against an enchantment (Devotion)']]);
+  m.classes[0].level = 7;
+  eq('…at 7th it advances: Large, Str +8, bite 1d8 (one natural attack: 1½ Str)', line(R.petCompute(m, wolf)), 'hp51 ac19 F9 R7 W3 bab4 cmb11 cmd23 L | Bite 9 1d8 +9');
+  wolf.pet.inc = ['str', 'dex'];
+  eq('Too many ability increases get a ▲', R.petFlags(m, wolf), ['2 ability increases; it gets 1 at this level']);
+  wolf.pet.lvl = 1;
+  eq('A level set by hand wins (1st: 2 HD, no Str/Dex bonus; its two increases still count)', line(R.petCompute(m, wolf)).split(' |')[0], 'hp13 ac15 F5 R6 W1 bab1 cmb3 cmd16 M');
+  const r = R.newCharacter('Ranger'); r.classes = [R.newClass('ranger')]; r.classes[0].level = 7;
+  const r2 = R.newCharacter('Paladin'); r2.classes = [R.newClass('paladin')]; r2.classes[0].level = 4;
+  const r3 = R.newCharacter('Both'); r3.classes = [R.newClass('druid'), R.newClass('ranger')]; r3.classes[0].level = 3; r3.classes[1].level = 5;
+  eq('Effective druid level: ranger −3, paladin from 5th, classes stack', [r, r2, r3].map((x) => R.petLevel(x, R.newPet('animal', by('animals', 'Wolf')))), [4, 0, 5]);
+  const h = R.newCharacter('Cavalier'); h.classes = [R.newClass('cavalier')]; h.classes[0].level = 4;
+  const horse = R.addPet(h, 'animal', by('animals', 'Horse'));
+  eq('Horse: hooves are secondary (−5, ½ Str), no extra attacks for BAB', line(R.petCompute(h, horse)), 'hp30 ac17 F7 R6 W2 bab3 cmb8 cmd20 L | Bite 6 1d4 +4, Hoof ×2 1 1d6 +2');
+  const w = R.newCharacter('Wizard'); w.classes = [R.newClass('wizard')]; w.classes[0].level = 5; w.abilities.con.base = 14; w.hp.rolled = 22; R.syncClasses(w);
+  w.skills.find((x) => x.key === 'perception').ranks = 5;
+  const before = R.compute(w).skills.find((x) => x.key === 'stealth').total;
+  const cat = R.addPet(w, 'familiar', by('familiars', 'Cat'));
+  const MD = R.compute(w);
+  eq('A cat familiar gives its master +3 Stealth, and an Alertness switch', [MD.skills.find((x) => x.key === 'stealth').total - before, w.buffs.map((b) => b.name)], [3, ['Cat within reach (Alertness)']]);
+  eq('Cat for a 5th-level wizard: half the HP, master’s BAB, better saves, Dex to hit', line(R.petCompute(w, cat)), 'hp16 ac17 F1 R4 W5 bab2 cmb2 cmd8 T | Claw ×2 6 1d2 −4, Bite 6 1d3 −4');
+  const CD = R.compute(cat);
+  eq('…Int 8 at 5th, uses the better of its or the master’s ranks', [CD.abilities.int.score, CD.skills.find((x) => x.key === 'perception').ranks, CD.skills.find((x) => x.key === 'stealth').total], [8, 5, 14]);
+  const toad = R.addPet(w, 'familiar', by('familiars', 'Toad'));
+  eq('A toad adds 3 hit points to its master', R.compute(w).hp.max - MD.hp.max, 3);
+  R.removePet(w, toad.id); R.removePet(w, cat.id);
+  eq('Removing a familiar takes its gift and switch away', [R.compute(w).skills.find((x) => x.key === 'stealth').total, w.buffs.length], [before, 0]);
+  const back = R.normalize(JSON.parse(JSON.stringify(m)));
+  eq('Companions survive saving', [back.pets.length, back.pets[0].pet.base.n, back.pets[0].pet.inc], [1, 'Wolf', ['str', 'dex']]);
+  const fresh = R.normalize(JSON.parse(JSON.stringify(R.newCharacter('x'))));
+  eq('A character without companions has an empty list', fresh.pets, []);
 }
 
 // Problem reports: the error log kept on the phone, and the report text

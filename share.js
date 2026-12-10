@@ -56,6 +56,7 @@ export function compact(c) {
   const { id, updated, ...rest } = c;
   const out = walk(rest);
   out.skills = out.skills.filter((s) => s.ranks || s.cs || s.misc || s.sub);
+  if (Array.isArray(out.pets)) out.pets = out.pets.map((p) => ({ ...p, skills: (p.skills || []).filter((s) => s.ranks || s.cs || s.misc || s.sub) }));
   out.id = id;
   return out;
 }

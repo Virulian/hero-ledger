@@ -1,4 +1,4 @@
-// Sample characters that ship with the app: five original builds (our own names and stories, Open Game Content rules only)
+// Sample characters that ship with the app: six original builds (our own names and stories, Open Game Content rules only)
 // for trying the app out and for testing. Each is a short recipe; buildSample() turns it into a full character from the
 // rules lists, so a sample always matches the current lists and rules. tests.html checks each one's key numbers.
 import * as R from './rules.js';
@@ -9,7 +9,8 @@ const list = async (n) => (LISTS[n] ||= (await import(`./data/${n}.js`)).default
 // Recipe fields: ab base scores (point buy 20, level-up increases added, before racial adjustments); pick the ability that
 // gets a +2-to-any race bonus; alt alternate racial traits; classes in the order taken (fc 'hp' = favored class hit points
 // every level); skills ranks by key (or 'key:sub'); feats [name, choice, notes]; traits [name, pick] (pick 'class:<preset>'
-// means that class); weapons/gear [name, { enh, mat, qty, wear, notes }]; spells per class, by level: [name, prepared].
+// means that class); weapons/gear [name, { enh, mat, qty, wear, notes }]; spells per class, by level: [name, prepared];
+// pet { kind, n (from the companion lists), name, inc (ability increases), tricks, skills, feats }.
 export const SAMPLES = [
   {
     key: 'brannoc', name: 'Brannoc Ironvein', blurb: 'Dwarf two-handed fighter 6: big axe, heavy armor, Power Attack',
@@ -97,6 +98,26 @@ export const SAMPLES = [
       2: ['Mirror Image', 'Blur', "Bull's Strength", 'Scorching Ray'],
       3: ['Haste', 'Fireball', 'Displacement', 'Lightning Bolt'],
       4: ['Stoneskin', 'Dimension Door', 'Black Tentacles'] } }],
+  },
+  {
+    key: 'rusk', name: 'Rusk Ashgrove', blurb: 'Half-orc druid 6 with a wolf companion: wild shape, nature spells, a second sheet',
+    race: 'Half-Orc', pick: 'wis', alignment: 'N', deity: 'Gozreh', ab: { str: 14, dex: 14, con: 14, int: 10, wis: 16, cha: 8 },
+    classes: [{ c: 'druid', lv: 6, fc: 'hp' }],
+    skills: { k_nature: 6, perception: 6, survival: 6, handle: 6 },
+    feats: [['Spell Focus', '', 'Conjuration'], 'Augment Summoning', 'Natural Spell'],
+    traits: ['Resilient', 'Indomitable Faith'],
+    weapons: [['Scimitar', { enh: 1, wear: true }], ['Sling']],
+    gear: [['Hide', { enh: 1, wear: true }], ['Heavy wooden', { enh: 1, wear: true }], ['Headband of Inspired Wisdom +2', { wear: true }],
+      ['Cloak of Resistance +1', { wear: true }], ['Backpack (common)'], ['Wand of cure light wounds', { charges: 20 }]],
+    money: { gp: 980 },
+    notes: 'Sample character. Rusk keeps the old grove at the edge of the burned lands, and Ember keeps Rusk.',
+    spells: [{ cls: 'druid', lv: {
+      0: ['Create Water', 'Detect Magic', 'Guidance', 'Stabilize'],
+      1: ['Entangle', 'Faerie Fire', 'Cure Light Wounds', 'Produce Flame', 'Longstrider'],
+      2: ['Barkskin', 'Flaming Sphere', "Bull's Strength", 'Resist Energy'],
+      3: ['Call Lightning', 'Spike Growth', 'Cure Moderate Wounds'] } }],
+    pet: { kind: 'animal', n: 'Wolf', name: 'Ember', inc: ['str'], tricks: 'attack, come, defend, down, guard, heel, seek, track',
+      skills: { perception: 4, stealth: 2 }, feats: ['Power Attack', ['Weapon Focus', 'Bite'], 'Toughness'] },
   },
 ];
 
@@ -188,6 +209,26 @@ export async function buildSample(r) {
       k.spells.push(sp);
     }
     c.casters.push(k);
+  }
+  // A companion from the companion lists, with its own skills, feats and tricks.
+  if (r.pet) {
+    const db = (await import('./data/companions.js')).default;
+    const e = need(r.pet.kind === 'familiar' ? db.familiars : db.animals, r.pet.n, r.pet.kind);
+    if (e) {
+      const p = R.addPet(c, r.pet.kind, e);
+      if (r.pet.name) p.name = r.pet.name;
+      p.pet.inc = [...(r.pet.inc || [])]; p.pet.tricks = r.pet.tricks || '';
+      for (const [key, ranks] of Object.entries(r.pet.skills || {})) {
+        const s = p.skills.find((x) => x.key === key);
+        if (s) s.ranks = ranks; else missing.push(`companion skill: ${key}`);
+      }
+      for (const f of r.pet.feats || []) {
+        const [n, choice = '', notes = ''] = Array.isArray(f) ? f : [f];
+        if (need(feats, n, 'companion feat')) R.addFeat(p, { name: n, choice, notes });
+      }
+      R.syncPet(c, p);
+      for (const b of p.buffs) b.active = false;
+    }
   }
   for (const b of c.buffs) b.active = false;   // switches start off (Power Attack, Arcane Strike…)
   c.updated = Date.now();

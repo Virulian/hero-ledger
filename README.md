@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.20)
+## What it does (v0.21)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -85,9 +85,17 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Report a problem (menu): describe it, optionally include the character as a link, and send it through the phone's
   share sheet (or copy it). The app adds its version, the phone and browser, the tab you were on and the last few errors
   it hit, which it keeps on the phone only. Nothing is uploaded.
-- Five sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
-  elf evoker 7, a human cleric 8 of Sarenrae, a gnome arcane duelist bard 5 and a half-elf fighter 1 / wizard 5 /
-  eldritch knight 4. Each is built fresh from the rules lists, as a new copy.
+- Animal companions, mounts and familiars (Build → Companions & familiars), from 79 companions and 80 familiars in our
+  books. Each gets its own sheet (the paw at the top switches) with Sheet, Actions, Effects and Skills tabs. A companion's
+  Hit Dice, saves, Str/Dex bonus, natural armor, feats, tricks and its 4th- or 7th-level advancement follow its master's
+  effective druid level (druid, hunter, ranger −3, cavalier, samurai, paladin from 5th; or set it by hand). A familiar
+  takes half its master's hit points, their base attack and better saves, and the better of its own or their skill ranks;
+  its Intelligence and natural armor grow with the master's level, and the master gets its gift (+3 Stealth for a cat…)
+  and an Alertness switch. Natural attacks are counted: one attack adds 1½ Str, secondary ones −5 and ½ Str, no extra
+  attacks for a high base attack. Eidolons come next.
+- Six sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
+  elf evoker 7, a human cleric 8 of Sarenrae, a gnome arcane duelist bard 5, a half-elf fighter 1 / wizard 5 /
+  eldritch knight 4 and a half-orc druid 6 with a wolf. Each is built fresh from the rules lists, as a new copy.
 - Character traits and drawbacks (238, nearly all from Ultimate Campaign) on the Build tab. Steady bonuses are counted
   (trait bonuses don't stack with each other), "always a class skill" is ticked for you, situational ones become switches
   on the Effects tab and once-a-day ones get a daily counter. ▲ flags more traits than you get (two, plus one per
@@ -119,7 +127,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - `report.js`: the problem report text and the small error log kept on the phone.
 - `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
 - `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js`, `feats.js`, `items.js`,
-  `arms.js`, `spells.js`, `races.js`, `classes.js`, `archetypes.js` and `traits.js` are built from the Archives of Nethys tables and pages with `tools/` scripts;
+  `arms.js`, `spells.js`, `races.js`, `classes.js`, `archetypes.js`, `traits.js` and `companions.js` are built from the Archives of Nethys tables and pages with `tools/` scripts;
   rule numbers and game terms only, and feat, item, magic arms, spell, racial trait, class feature and favored class
   option and archetype summaries in our own words. `classes.js` (base and prestige classes; prestige requirement checks
   are ours, in `tools/prestige_requirements.tsv`) is loaded at start, since the rules math needs it.
@@ -150,7 +158,7 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 13. ~~Archetypes: pick one or more per class, with clashes flagged~~ (0.17)
 14. ~~Prestige classes: requirements checked, spellcasting advanced, levels stacked~~ (0.18)
 15. ~~Traits from a list, with their bonuses counted~~ (0.19)
-16. Companion sheet: animal companion, familiar or eidolon
+16. ~~Companion sheet: animal companion and familiar~~ (0.21); the eidolon next (0.22)
 17. Book choices: turn books on or off in settings, removing their entries from every list, maybe with a
     finer choice per book (its classes, items, races and so on); then add more books one at a time
 

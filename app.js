@@ -4,7 +4,7 @@ import * as Share from './share.js';
 import * as Samples from './samples.js';
 import * as Report from './report.js';
 
-const APP_VERSION = '0.20.1';
+const APP_VERSION = '0.21.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -44,12 +44,17 @@ addEventListener('pagehide', saveNow);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveNow(); });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-const char = () => store.characters.find((c) => c.id === store.activeId);
+const master = () => store.characters.find((c) => c.id === store.activeId);
+// The sheet on screen: the character, or one of its companions (store.settings.pet holds the companion's id).
+const char = () => { const m = master(); return (store.settings.pet && (m?.pets || []).find((p) => p.id === store.settings.pet)) || m; };
 let D, DL;
 // Recompute every number, plus how much buffs and conditions moved each one.
 const LOAD_NAMES = { light: 'Light load', medium: 'Medium load', heavy: 'Heavy load', over: 'Overloaded' };
 function recalc() {
-  D = R.compute(char()); DL = R.effectDeltas(char(), D);
+  const m = master(), c = char();
+  R.syncPets(m);
+  if (c !== m) R.syncPet(m, c, R.compute(m));   // a companion's numbers follow its master
+  D = R.compute(c); DL = R.effectDeltas(c, D);
   D.worth = +R.worthGp(char().money).toFixed(2);
   D.gear.loadName = LOAD_NAMES[D.gear.load];
 }
@@ -70,7 +75,7 @@ function removeWithUndo(list, item, label, extraUndo) {
 }
 function touched() {
   R.syncClasses(char());
-  char().updated = Date.now();
+  char().updated = master().updated = Date.now();
   save();
   recalc();
 }
@@ -123,12 +128,17 @@ const out = (path, fmt = 'plain') => {
 };
 
 // ---------- Header ----------
+const PAW = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="4.2" ry="3.6"/><circle cx="6" cy="10.5" r="1.7"/><circle cx="9.5" cy="6.5" r="1.7"/><circle cx="14.5" cy="6.5" r="1.7"/><circle cx="18" cy="10.5" r="1.7"/></svg>';
 function renderTop() {
-  const c = char(), hp = D.hp;
+  const c = char(), m = master(), hp = D.hp;
   const low = hp.status !== 'ok' || hp.current <= hp.max / 4;
+  const order = [m, ...(m.pets || [])], next = order[(order.indexOf(c) + 1) % order.length];
+  const line = c.pet ? `${c.pet.base?.n || ''} · ${R.PET_KINDS[c.pet.kind].toLowerCase()} of ${m.name || 'your character'}`
+    : `${classLine(c)}${c.classes.filter((x) => R.num(x.level) > 0).length > 1 ? ` · level ${D.level}` : ''}`;
   $('#top').innerHTML = `
     <div class="who"><div class="name">${esc(c.name || 'Unnamed hero')}</div>
-      <div class="line">${esc(classLine(c))}${c.classes.filter((x) => R.num(x.level) > 0).length > 1 ? ` · level ${D.level}` : ''}${D.size.key !== 'M' ? ` · ${D.size.name}` : ''}</div></div>
+      <div class="line">${esc(line)}${D.size.key !== 'M' ? ` · ${D.size.name}` : ''}</div></div>
+    ${order.length > 1 ? `<button class="icon-btn pet-btn" data-act="pet-flip" aria-label="Switch to ${esc(next.name || 'your character')}" ${c.pet ? 'aria-pressed="true"' : ''}>${PAW}</button>` : ''}
     <button class="icon-btn" data-act="build" aria-label="Build: class, abilities, weapons, feats" ${store.settings.tab === 'build' ? 'aria-current="page"' : ''}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></button>
     <button class="icon-btn" data-act="menu" aria-label="Menu: characters, backup, settings" ${store.settings.tab === 'menu' ? 'aria-current="page"' : ''}>
@@ -217,7 +227,7 @@ function viewSheet() {
     <div class="gap-top">${attacks}</div>
   </section>
 
-  <section class="card">
+  ${c.pet ? petCard(c) : `<section class="card">
     <div class="card-head"><h2>Load</h2><button class="link" data-tab-go="gear">Gear ›</button></div>
     <div class="grid g3">
       <div class="stat mini ${D.gear.load !== 'light' ? 'warn' : ''}"><span class="lbl">Carrying</span><span class="big">${+D.gear.weight.toFixed(1)}</span><span class="sm">lb · ${D.gear.loadName.toLowerCase()}</span></div>
@@ -226,7 +236,68 @@ function viewSheet() {
     </div>
     ${loadNote()}
   </section>
-  ${xpCard()}`;
+  ${xpCard()}`}`;
+}
+
+// ---------- Companions and familiars ----------
+const atkText = (list) => (list || []).map((a) => `${a.count > 1 ? a.count + ' ' : ''}${a.count > 1 ? (a.n === 'hoof' ? 'hooves' : /s$/.test(a.n) ? a.n : a.n + 's') : a.n} (${a.dice}${a.extra ? ' plus ' + a.extra : ''})${a.sec ? ', secondary' : ''}`).join(', ');
+const abLine = (ab, delta = false) => ABILITIES.filter((a) => ab?.[a] !== undefined).map((a) => `${a.charAt(0).toUpperCase() + a.slice(1)} ${ab[a] == null ? '—' : delta ? signed(ab[a]) : ab[a]}`).join(', ');
+function advText(adv) {
+  return [adv.size ? `grows to ${SIZE_NAME(adv.size)}` : '', adv.nat ? `+${adv.nat} natural armor` : '', adv.atk ? atkText(adv.atk) : '',
+    adv.ab ? abLine(adv.ab, true) : '', adv.sq || '', adv.sa || ''].filter(Boolean).join('; ');
+}
+function petCard(c) {
+  const P = c.pet, C = P.calc || {}, m = master(), e = P.base || {}, adv = C.adv ? e.adv : null;
+  const flags = R.petFlags(m, c);
+  const qual = [e.senses, e.sq, adv?.sq].filter(Boolean).join(', ');
+  return `<section class="card">
+    <div class="card-head"><h2>${esc(R.PET_KINDS[P.kind])}</h2><button class="link" data-act="pet-flip" data-id="${m.id}">${esc(m.name || 'Master')} ›</button></div>
+    <p class="calc">${esc(e.n || '')} · ${P.kind === 'familiar' ? `master level ${C.L}` : `effective druid level ${C.L}`} · ${C.hd} Hit Dice${C.tricks ? ` · ${C.tricks} bonus tricks` : ''}</p>
+    ${flags.map((f) => `<p class="hint warn-note">▲ ${esc(f)}.</p>`).join('')}
+    <p><b>Speed</b> ${esc(e.speed || '—')}${qual ? ` · ${esc(qual)}` : ''}</p>
+    ${e.sa || adv?.sa ? `<p><b>Special attacks</b> ${esc([e.sa, adv?.sa].filter(Boolean).join('; '))}</p>` : ''}
+    ${e.cmd ? `<p><b>CMD</b> ${esc(e.cmd)}</p>` : ''}
+    ${P.kind === 'familiar' ? `<p><b>You get</b> ${esc(e.bonus || '')}${e.fx ? ' <span class="tag cls">✓ counted on your sheet</span>' : ''}</p>` : ''}
+    ${P.tricks ? `<p><b>Tricks</b> ${esc(P.tricks)}</p>` : ''}
+    ${C.advNext ? `<p class="hint">At level ${C.advNext}: ${esc(advText(e.adv))}.</p>` : ''}
+    <div class="gap-top">${(C.special || []).map(([, n, t]) => `<p class="small-note"><b>${esc(n)}.</b> ${esc(t)}</p>`).join('')}</div>
+  </section>`;
+}
+function petsSection(c) {
+  const rows = (c.pets || []).map((p) => `<div class="pet-row">
+    <button class="list-btn" data-act="pet-flip" data-id="${p.id}"><span class="grow"><div>${esc(p.name)}</div>
+      <small>${esc(R.PET_KINDS[p.pet.kind])} · ${esc(p.pet.base?.n || '')} · level ${R.petLevel(c, p)}</small></span><span class="go">Open ›</span></button>
+    <button class="x" data-act="pet-remove" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">×</button></div>`).join('');
+  return rows + `<div class="btn-row gap-top"><button class="btn small primary" data-act="pick-open" data-list="animals" data-then="pet">+ Animal companion or mount</button>
+    <button class="btn small primary" data-act="pick-open" data-list="familiars" data-then="pet">+ Familiar</button></div>
+    <p class="hint">A companion gets its own sheet: tap the paw at the top to switch. Its level comes from your druid, hunter, ranger, cavalier, samurai or paladin levels (wizard, witch or sorcerer for a familiar); you can set it yourself on its Build tab.</p>`;
+}
+function petBuild(c) {
+  const P = c.pet, C = P.calc || {}, m = master(), e = P.base || {};
+  const auto = R.petLevel(m, { pet: { ...P, lvl: '' } });
+  const incN = Math.max(C.incAllowed || 0, (P.inc || []).length);
+  return `<div class="grid">${textIn('name', 'Name')}</div>
+    <div class="sub-card gap-top"><div class="head"><span class="grow"><b>${esc(e.n || '')}</b>
+      <small class="muted"> ${esc((e.src || []).map((x) => { const [b, pg] = x.split(' '); return `${BOOK_NAMES[b] || b} p. ${pg}`; }).join(' · '))}</small></span>
+      <button class="btn small" data-act="pick-open" data-list="${P.kind === 'familiar' ? 'familiars' : 'animals'}" data-then="pet-swap">Change</button></div>
+      <p class="small-note">Starts: ${esc(SIZE_NAME(e.size))} · ${esc(e.speed || '')}${e.nat ? ` · +${e.nat} natural armor` : ''} · ${esc(atkText(e.atk) || 'no attacks')} · ${esc(abLine(e.ab))}</p>
+      ${e.adv ? `<p class="small-note">At level ${e.adv.lv}: ${esc(advText(e.adv))}${C.adv ? ' <span class="tag cls">✓ has it</span>' : ''}</p>` : ''}</div>
+    <div class="grid g2 gap-top">${numIn('pet.lvl', P.kind === 'familiar' ? 'Master level' : 'Effective druid level', { optional: true, min: 0, placeholder: `${auto} from ${m.name || 'your classes'}` })}
+      ${P.kind === 'animal' ? numIn('pet.hpRoll', 'Hit dice total', { optional: true, min: 0, placeholder: `${Math.floor(R.num(C.hd) * 4.5)} (average)` }) : '<div></div>'}</div>
+    <p class="hint">Leave the level empty and it follows ${esc(m.name || 'your character')}’s classes. Set it for archetypes, Boon Companion and the like.</p>
+    ${P.kind === 'animal' ? `
+      ${incN ? `<div class="grid g2 gap-top">${Array.from({ length: incN }, (_, i) => selectIn(`pet.inc.${i}`, `Ability increase ${i + 1}`, { list: [['', 'Choose…'], ...AB_LIST.map(([k]) => [k, ABILITY_NAMES[k]])] })).join('')}</div>`
+        : '<p class="hint">Its first +1 ability score increase comes at level 4.</p>'}
+      <div class="grid gap-top">${textIn('pet.tricks', `Tricks (${C.tricks || 0} bonus, plus any you teach)`, 'attack, come, defend, down, guard, heel…')}</div>
+      <div class="gap-top">${checkIn('quadruped', 'Four-legged (carries more)')}</div>`
+    : '<p class="hint">A familiar’s Hit Dice, base attack, saves and skill ranks come from you; its Intelligence and natural armor grow with your level.</p>'}`;
+}
+function petAbilities() {
+  return `<div class="ab-row ab-head"><span></span><span>Score</span><span>Item bonus</span><span>Mod</span></div>` + ABILITIES.map((a) => `
+    <div class="ab-row"><div class="key">${a.toUpperCase()}</div><div class="res"><b>${out(`abilities.${a}.score`)}</b></div>
+      ${numIn(`abilities.${a}.enh`, `${ABILITY_NAMES[a]} item bonus`, { min: 0, placeholder: '0', bare: true })}
+      <div class="res"><b>${out(`abilities.${a}.mod`, 'signed')}</b></div></div>`).join('')
+    + '<p class="hint">Scores come from the creature, its level and its increases. Tap a score on the Sheet tab to see how it adds up.</p>';
 }
 
 function ammoLine(attackId) {
@@ -641,8 +712,8 @@ function viewSkills() {
     ${filters.map(([k, t]) => `<button class="chip" data-act="skill-filter" data-f="${k}" aria-pressed="${ui.skillFilter === k}">${t}</button>`).join('')}
   </div>
   <div class="toolbar">
-    <button class="btn small ${ui.skillEdit ? 'primary' : ''}" data-act="skill-edit">${ui.skillEdit ? 'Done editing' : 'Edit ranks'}</button>
-    <span class="ranks-meter ${over ? 'over' : ''}">Ranks <b data-out="ranks.used" data-fmt="plain">${D.ranks.used}</b> of <b>${D.ranks.available}</b></span>
+    ${c.pet?.kind === 'familiar' ? `<span class="hint">A familiar uses its own ranks or ${esc(master().name || 'yours')}’s, whichever is better, in each skill.</span>` : `<button class="btn small ${ui.skillEdit ? 'primary' : ''}" data-act="skill-edit">${ui.skillEdit ? 'Done editing' : 'Edit ranks'}</button>
+    <span class="ranks-meter ${over ? 'over' : ''}">Ranks <b data-out="ranks.used" data-fmt="plain">${D.ranks.used}</b> of <b>${D.ranks.available}</b></span>`}
   </div>
   <section class="card skills">${body || '<p class="hint">Nothing matches this filter.</p>'}</section>
   <p class="hint">Rank budget = (class ranks + Int modifier, at least 1) per level, plus extra ranks set on the Build tab.
@@ -857,7 +928,7 @@ function viewBuild() {
     <div class="grid g2 gap-top">${selectIn('xpTrack', 'XP speed', { list: [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast']] })}
       ${numIn('xp', 'XP total', { min: 0 })}</div>`;
 
-  const classes = c.classes.map((cl) => `
+  const classes = c.pet ? '' : c.classes.map((cl) => `
     <div class="sub-card">
       <div class="head">
         ${selectIn(`classes.#${cl.id}.preset`, 'Class', { list: PRESET_LIST })}
@@ -915,7 +986,7 @@ function viewBuild() {
     <label class="field gap-top"><span>Also proficient with</span><input type="text" id="prof-names" value="${esc(P.names)}" placeholder="whip, longsword" autocomplete="off"></label>
     ${!P.known && c.weaponProf.auto ? '<p class="hint warn-note">▲ A custom class doesn’t say what it’s proficient with: tap the chips to set it.</p>' : ''}
     ${!c.weaponProf.auto ? '<button class="link" data-act="prof-reset">Go back to your class’s list</button>' : ''}</div>`;
-  const attacks = profRow + c.attacks.map((w) => {
+  const attacks = (c.pet ? '' : profRow) + c.attacks.map((w) => {
     const a = D.attacks.find((x) => x.id === w.id);
     const p = (f) => `attacks.#${w.id}.${f}`;
     return `<div class="sub-card">
@@ -951,7 +1022,10 @@ function viewBuild() {
 
   const notes = `<label class="field"><span>Notes</span><textarea data-path="notes" data-kind="text" rows="5">${esc(c.notes)}</textarea></label>`;
 
-  return sec('identity', 'Identity', identity) + sec('classes', 'Classes & levels', classes) +
+  if (c.pet) return sec('pet', R.PET_KINDS[c.pet.kind], petBuild(c)) + sec('abilities', 'Ability scores', petAbilities()) +
+    sec('defense', 'Armor class', defense) + sec('attacks', 'Attacks', attacks) + sec('feats', 'Feats', feats) +
+    sec('other', 'Other bonuses', other) + sec('notes', 'Notes', notes);
+  return sec('identity', 'Identity', identity) + sec('classes', 'Classes & levels', classes) + sec('pets', 'Companions & familiars', petsSection(c)) +
     sec('abilities', 'Ability scores', abilities) + sec('hp', 'Hit points', hp) +
     sec('defense', 'Armor class', defense) + sec('attacks', 'Weapons & attacks', attacks) + sec('feats', 'Feats', feats) +
     sec('traits', 'Traits & drawbacks', traits) + sec('other', 'Other bonuses', other) + sec('notes', 'Notes', notes);
@@ -1147,7 +1221,9 @@ $('#view').addEventListener('touchend', (e) => {
 // ---------- Rendering ----------
 const VIEWS = { sheet: viewSheet, actions: viewActions, effects: viewEffects, gear: viewGear, daily: viewDaily, skills: viewSkills, build: viewBuild, menu: viewMenu };
 function render() {
-  const tab = VIEWS[store.settings.tab] ? store.settings.tab : 'sheet';
+  const pet = !!char().pet;
+  const tab = VIEWS[store.settings.tab] && !(pet && ['gear', 'daily'].includes(store.settings.tab)) ? store.settings.tab : 'sheet';
+  document.querySelectorAll('#tabs [data-tab="gear"], #tabs [data-tab="daily"]').forEach((b) => { b.hidden = pet; });
   renderTop();
   $('#view').innerHTML = (['sheet', 'actions', 'effects'].includes(tab) && !char().combat.on
     ? '<button class="btn combat-start" data-act="combat-start">⚔ Start combat</button>' : '') + VIEWS[tab]();
@@ -1390,6 +1466,7 @@ $('#top').addEventListener('click', (e) => {
   if (e.target.closest('[data-act="hp"]')) openDrawer({ type: 'hp' });
   else if (e.target.closest('[data-act="menu"]')) goTab(store.settings.tab === 'menu' ? 'sheet' : 'menu');
   else if (e.target.closest('[data-act="build"]')) goTab(store.settings.tab === 'build' ? 'sheet' : 'build');
+  else if (e.target.closest('[data-act="pet-flip"]')) flipPet();
 });
 
 function readInput(el) {
@@ -1442,6 +1519,7 @@ view.addEventListener('change', (e) => {
     if (cl) { cl.adv = Array.isArray(cl.adv) ? cl.adv : []; cl.adv[+el.dataset.i] = el.value; touched(); render(); }
     return;
   }
+  if (el.dataset.path?.startsWith('pet.')) { setPath(char(), el.dataset.path, readInput(el)); touched(); render(); return; }   // level, increases: redraw
   if (!el.dataset.path || !(el.tagName === 'SELECT' || el.type === 'checkbox')) return;
   const path = el.dataset.path;
   setPath(char(), path, readInput(el));
@@ -1513,7 +1591,7 @@ view.addEventListener('click', (e) => {
       c.attacks.push(R.newAttack());
       break;
     case 'attack-remove': { const w = c.attacks.find((x) => x.id === b.dataset.id); removeWithUndo(c.attacks, w, w.name || 'the weapon'); return; }
-    case 'switch': store.activeId = b.dataset.id; recalc(); save(); goTab('sheet'); return;
+    case 'switch': store.activeId = b.dataset.id; store.settings.pet = ''; recalc(); save(); goTab('sheet'); return;
     case 'char-new': {
       const n = R.newCharacter('New hero');
       store.characters.push(n); store.activeId = n.id; recalc();
@@ -1521,6 +1599,12 @@ view.addEventListener('click', (e) => {
       save(); goTab('build'); return;
     }
     case 'sample-add': addSample(b.dataset.key); return;
+    case 'pet-flip': flipPet(b.dataset.id); return;
+    case 'pet-remove': {
+      const m = master(), b4 = JSON.parse(JSON.stringify(m)), p = (m.pets || []).find((x) => x.id === b.dataset.id);
+      R.removePet(m, b.dataset.id); touched(); render();
+      toast(`${p?.name || 'Companion'} removed.`, 'Undo', () => restoreMaster(b4)); return;
+    }
     case 'bug-send': sendBugReport('send'); return;
     case 'bug-copy': sendBugReport('copy'); return;
     case 'bug-clear': Report.clearErrors(localStorage); render(); toast('Error log cleared.'); return;
@@ -1807,7 +1891,24 @@ function buffTimer(b) {
   return '';
 }
 function restoreChar(before) {
-  store.characters[store.characters.findIndex((x) => x.id === before.id)] = before; touched(); render();
+  if (before.pet) { const m = master(), i = (m.pets || []).findIndex((x) => x.id === before.id); if (i >= 0) m.pets[i] = before; }
+  else store.characters[store.characters.findIndex((x) => x.id === before.id)] = before;
+  touched(); render();
+}
+// Undo for adding, changing or removing a companion: put the master back as it was.
+function restoreMaster(before) {
+  store.characters[store.characters.findIndex((x) => x.id === before.id)] = before;
+  if (!(before.pets || []).some((p) => p.id === store.settings.pet)) store.settings.pet = '';
+  touched(); render();
+}
+// Flip between the character and its companions (the paw button at the top), or open one by id.
+function flipPet(id) {
+  const m = master(), order = [m, ...(m.pets || [])], c = char();
+  const next = id ? order.find((x) => x.id === id) || m : order[(order.indexOf(c) + 1) % order.length];
+  store.settings.pet = next === m ? '' : next.id;
+  if (next.pet && ['gear', 'daily'].includes(store.settings.tab)) store.settings.tab = 'sheet';
+  recalc(); save(); render(); $('#view').scrollTo(0, 0);
+  toast(next === m ? `Back to ${m.name || 'your character'}.` : `${next.name}: ${R.PET_KINDS[next.pet.kind].toLowerCase()}.`);
 }
 function toggleBuff(c, b) {
   if (b.active) { b.active = false; b.rounds = ''; touched(); render(); return; }
@@ -2177,11 +2278,18 @@ const PICK_FILTERS = {
     ['mine', 'I’m proficient', (e) => R.isProficient(char(), e)]],
   spells: [...R.SPELL_LEVELS.map((L) => [`L${L}`, `Level ${L}`, (e) => spellLevelFor(e) === L]),
     ['save', 'No save', (e) => !R.spellHasSave(e.sv)], ['quick', 'Swift or immediate', (e) => /swift|immediate/i.test(e.ct || '')]],
+  animals: [['core', 'Core Rulebook', (e) => e.src.some((x) => x.startsWith('Core'))], ['animal', 'Animals', (e) => e.type === 'animal'],
+    ['vermin', 'Vermin', (e) => e.type === 'vermin'], ['plant', 'Plants', (e) => e.type === 'plant'],
+    ['mount', 'Large (carries a Medium rider)', (e) => ['L', 'H'].includes(e.size) || ['L', 'H'].includes(e.adv?.size)],
+    ['fly', 'Flies', (e) => /\bfly\b/.test(e.speed || '')], ['swim', 'Swims', (e) => /\bswim\b/.test(e.speed || '')]],
+  familiars: [['core', 'Core Rulebook', (e) => e.src.some((x) => x.startsWith('Core'))], ['counted', 'Counted for you', (e) => !!e.fx],
+    ['fly', 'Flies', (e) => /\bfly\b/.test(e.speed || '')], ['swim', 'Swims', (e) => /\bswim\b/.test(e.speed || '')]],
   arms: [['b1', '+1', (e) => e.b === 1], ['b2', '+2', (e) => e.b === 2], ['b3', '+3', (e) => e.b === 3], ['b4', '+4 or more', (e) => e.b >= 4],
     ['gp', 'Priced in gold', (e) => !e.b], ['auto', 'Counted for you', (e) => !!(e.dmg || e.keen || e.fx)]],
 };
 async function loadDb(name) {
   if (DB[name]) return DB[name];
+  if (name === 'animals' || name === 'familiars') { DB[name] = (await import('./data/companions.js')).default[name]; return DB[name]; }
   let list = (await import(`./data/${name}.js`)).default;
   if (name === 'racealt') return DB.racealt || [];
   if (name === 'weapons') list = list.filter((e) => ['light', 'one', 'two', 'ranged'].includes(e.c) || e.p === 'firearm');
@@ -2570,6 +2678,7 @@ function pickMatches() {
     : st.list === 'items' ? `${e.n} ${e.s || ''} ${e.cat || ''} ${e.slot || ''} ${ITEM_KIND_NAMES[e.k] || ''} ${e.base || ''} ${e.mat || ''}`
     : st.list === 'arms' ? `${e.n} ${e.s || ''} ${e.dmg || ''}` : st.list === 'races' ? `${e.n} ${e.traits.map((t) => `${t.n} ${t.s || ''}`).join(' ')}`
     : st.list === 'racealt' ? `${e.n} ${e.s || ''} ${e.rep.join(' ')}`
+    : st.list === 'animals' || st.list === 'familiars' ? `${e.n} ${e.sq || ''} ${e.sa || ''} ${e.bonus || ''} ${e.speed || ''} ${e.senses || ''}`
     : st.list === 'traits' ? `${e.n} ${e.s || ''} ${R.TRAIT_CATS[e.c]} ${e.req || ''}`
     : st.list === 'archetypes' ? `${e.n} ${e.s || ''} ${(e.rep || []).map((r) => r.n).join(' ')} ${(e.features || []).map((f) => `${f.n} ${f.s || ''}`).join(' ')}` : st.list === 'spells' ? `${e.n} ${e.s || ''} ${e.sch || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''} ${e.base || ''} ${e.s || ''}`).toLowerCase();
   const inSlot = (e) => (!st.slot || itemTag(e) === R.slotTag(st.slot)) && (st.list !== 'arms' || propFits(e, st.target))
@@ -2595,6 +2704,7 @@ function pickList() {
     if (st.list === 'racealt') return altPickRow(e, i, open);
     if (st.list === 'archetypes') return archPickRow(e, i, open);
     if (st.list === 'traits') return traitPickRow(e, i, open);
+    if (st.list === 'animals' || st.list === 'familiars') return petPickRow(e, i, open);
     const prof = R.isProficient(c, e);
     return `<div class="pick-row ${open ? 'open' : ''}">
       <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
@@ -2617,6 +2727,7 @@ function pickDrawer() {
   const L = { feats: ['Feats', 'Search names, what they do, prerequisites'], items: ['Gear and magic items', 'Search names, what they do, slots'],
     weapons: ['Weapons', 'Search names, specials, groups'], traits: ['Traits & drawbacks', 'Search names, what they do, races, deities'], races: ['Races', 'Search names and racial traits'],
     archetypes: [`Archetypes for ${esc(targetClass(st.target)?.name || 'your class')}`, 'Search names, what they do, what they replace'],
+    animals: ['Animal companions & mounts', 'Search names, speeds, abilities'], familiars: ['Familiars', 'Search names and what you gain'],
     racealt: [st.target?.trait ? `Swap ${esc(st.target.name)} for…` : `Alternate traits for ${esc(char().raceInfo?.n || 'your race')}`, 'Search names, what they do, what they replace'], spells: [`Spells for ${esc(targetCaster(st.target)?.name || 'your list')}`, 'Search names, what they do, schools'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'] }[st.list];
   return `<div class="grab"></div><h3>${L[0]}</h3>
     <input id="pick-q" type="search" placeholder="${L[1]}" value="${esc(st.q)}" autocomplete="off" aria-label="Search ${L[0].toLowerCase()}">
@@ -2646,8 +2757,40 @@ function pickClick(e) {
   if (a) { addFromList(DB[st.list][Number(a.dataset.pickAdd)], a.dataset.then || st.then); return true; }
   return false;
 }
+function petPickRow(e, i, open) {
+  const fam = drawerState.list === 'familiars', swap = drawerState.then === 'pet-swap';
+  const line = [SIZE_NAME(e.size), e.speed, fam ? e.bonus : atkText(e.atk)].filter(Boolean).join(' · ');
+  const url = fam ? `MonsterDisplay.aspx?ItemName=${encodeURIComponent(e.mon)}` : `DruidCompanions.aspx?ItemName=${encodeURIComponent(e.n)}`;
+  return `<div class="pick-row ${open ? 'open' : ''}">
+    <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b><small>${esc(line)}</small></span>
+      ${fam && e.fx ? '<span class="tag cls">✓ counted</span>' : ''}</button>
+    ${open ? `<div class="pick-body">
+      ${fam ? `<p>You get: <b>${esc(e.bonus)}</b></p>` : ''}
+      <p>${esc(SIZE_NAME(e.size))} ${esc(e.type || e.ctype || 'animal')} · ${esc(e.speed || '')}${e.nat ? ` · +${e.nat} natural armor` : ''}</p>
+      <p>Attacks: ${esc(atkText(e.atk) || 'none')}</p><p>${esc(abLine(e.ab))}</p>
+      ${[e.senses, e.sq].filter(Boolean).length ? `<p>${esc([e.senses, e.sq].filter(Boolean).join(', '))}</p>` : ''}${e.sa ? `<p>Special attacks: ${esc(e.sa)}</p>` : ''}
+      ${e.adv ? `<p>At level ${e.adv.lv}: ${esc(advText(e.adv))}</p>` : ''}
+      <p class="muted">${e.src.map((x) => { const [b, pg] = x.split(' '); return `${esc(BOOK_NAMES[b] || b)} p. ${esc(pg)}`; }).join(' · ')}</p>
+      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${swap ? 'Change to this' : fam ? 'Add as my familiar' : 'Add as my companion'}</button>
+        <a class="btn small" href="https://aonprd.com/${url}" target="_blank" rel="noopener">Full rules ↗</a></div>
+    </div>` : ''}</div>`;
+}
 function addFromList(entry, then) {
   const c = char(), before = JSON.parse(JSON.stringify(c));
+  if (drawerState?.list === 'animals' || drawerState?.list === 'familiars') {
+    const kind = drawerState.list === 'familiars' ? 'familiar' : 'animal', m = master(), b4 = JSON.parse(JSON.stringify(m));
+    if (then === 'pet-swap' && c.pet) {
+      const was = c.pet.base?.n || '';
+      if (!c.name || c.name === was.split(',')[0].split(' (')[0]) c.name = entry.n.split(',')[0].split(' (')[0];
+      c.pet.base = entry; c.speed.base = R.num(entry.spd);
+      closeDrawer(); touched(); render();
+      toast(`Now ${entry.n}.`, 'Undo', () => restoreMaster(b4)); return;
+    }
+    const p = R.addPet(m, kind, entry);
+    store.settings.pet = p.id; closeDrawer(); touched(); goTab('sheet');
+    toast(`${p.name} added as your ${R.PET_KINDS[kind].toLowerCase()}. The paw at the top switches back.`, 'Undo', () => restoreMaster(b4));
+    return;
+  }
   if (drawerState?.list === 'races') { chooseRace(entry, before); return; }
   if (drawerState?.list === 'archetypes') {
     const cl = targetClass(drawerState.target);
