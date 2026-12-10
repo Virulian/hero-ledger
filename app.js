@@ -2,7 +2,7 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.11.0';
+const APP_VERSION = '0.12.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -45,7 +45,7 @@ function recalc() {
   D.gear.loadName = LOAD_NAMES[D.gear.load];
 }
 recalc();
-const ui = { skillEdit: false, skillFilter: 'all', fxEdit: null, library: false, gearEdit: null, gearLib: false, trkEdit: null, trkLib: false, cstEdit: null };
+const ui = { skillEdit: false, skillFilter: 'all', fxEdit: null, library: false, gearEdit: null, trkEdit: null, trkLib: false, cstEdit: null };
 
 // Remove an item from a list now, with Undo on the toast instead of an "are you sure?" pop-up.
 function deleteCharacter(c) {
@@ -269,6 +269,8 @@ function gearMeta(g) {
   else if (g.kind === 'ammo') bits.push('ammunition');
   bits.push(R.num(g.qty) > 1 ? `${R.num(g.qty)} × ${lb(g.weight)} = ${lb(R.num(g.qty) * R.num(g.weight))}` : lb(R.num(g.qty) * R.num(g.weight)));
   if (g.carried === false) bits.push('left behind');
+  const fx = R.describeEffects(g.effects || []);
+  if (fx) bits.push(R.itemActive(g) ? fx : `${fx} when ${g.fits.length ? 'worn' : 'on'}`);
   return bits.join(' · ');
 }
 function gearEditor(g) {
@@ -287,6 +289,18 @@ function gearEditor(g) {
     <div class="toolbar tag-chips">${R.TAGS.map(([k, t]) => `<button class="chip" data-act="gear-fit" data-id="${g.id}" data-tag="${k}" aria-pressed="${g.fits.includes(k)}">${t}</button>`).join('')}</div>
     <p class="hint" style="margin-top:4px">${g.fitsAuto ? 'Guessed from the name and kind until you change them. ' : ''}Tags decide which slots offer this item first, and how your pack is sorted.</p>
     ${armorFields}
+    <h3 class="lib-h">Bonuses ${g.fits.length ? 'while worn' : 'while on'}</h3>
+    ${(g.effects || []).map((e, i) => `
+      <div class="fx-line">
+        ${selectIn(p(`effects.${i}.target`), 'Changes', { list: TARGET_LIST })}
+        ${selectIn(p(`effects.${i}.type`), 'Bonus type', { list: TYPE_LIST })}
+        <div class="field amt">${numIn(p(`effects.${i}.value`), 'Amount')}</div>
+        <button class="x" data-act="gear-fx-del" data-id="${g.id}" data-i="${i}" aria-label="Remove this bonus">×</button>
+      </div>`).join('')}
+    ${listMatch(g) ? `<p class="auto-note">The list's ${esc(listMatch(g).n)} gives ${esc(R.describeEffects(listMatch(g).fx))}.
+      <button class="link" data-act="gear-fx-list" data-id="${g.id}">Use that</button></p>` : ''}
+    <button class="link" data-act="gear-fx-add" data-id="${g.id}">+ Add a bonus</button>
+    ${!g.fits.length ? `<div class="gap-top">${checkIn(p('on'), 'On (for items with no slot, like an ioun stone)')}</div>` : ''}
     <div class="gap-top">${checkIn(p('carried'), 'Carried (counts toward load)')}</div>
     <div class="grid gap-top">${textIn(p('notes'), 'Notes')}</div>
     ${isArmor(g) ? '<p class="hint">Small characters’ armor weighs half. Armor proficiency penalties are not tracked; add them as a custom effect if needed.</p>' : ''}
@@ -302,7 +316,9 @@ const weaponMeta = (w) => `${w.kind === 'ranged' ? 'Ranged' : 'Melee'} weapon${R
 function dollSlot(k, cont, clashes, misfits) {
   const list = cont[k], clash = clashes.includes(k), odd = misfits.includes(k);
   const both = list.some(({ thing }) => thing.slot === 'both');
-  const arm = k === 'armor' && list[0]?.kind === 'gear' && isArmor(list[0].thing) ? `<small>${esc(armorText(list[0].thing))}</small>` : '';
+  const fx = list.filter(({ kind }) => kind === 'gear').map(({ thing }) => R.describeEffects(thing.effects || [])).filter(Boolean).join('; ');
+  const arm = k === 'armor' && list[0]?.kind === 'gear' && isArmor(list[0].thing) ? `<small>${esc(armorText(list[0].thing))}</small>`
+    : fx ? `<small>${esc(fx)}</small>` : '';
   return `<button class="slot ${list.length ? 'on' : ''} ${clash || odd ? 'clash' : ''} ${k === 'armor' ? 'big' : ''}" data-act="slot-open" data-slot="${k}">
     <small>${R.SLOT_NAMES[k]}${both ? ' · both hands' : ''}</small>
     <span>${list.length ? list.map(({ thing }) => esc(thingName(thing))).join(' + ') : 'Empty'}</span>${arm}
@@ -339,10 +355,11 @@ function slotDrawer() {
   return `<div class="grab"></div><h3>${R.SLOT_NAMES[k]}</h3>
     ${cur || '<p class="hint">Nothing here.</p>'}
     <h3 class="lib-h">Fits here${here.length ? ': put on instead, or as well' : ''}</h3>
-    <div class="lib">${good.map(opt).join('') || `<p class="hint">Nothing in your pack is tagged ${R.TAG_NAMES[R.slotTag(k)]}. Tag items in their details, or add one from the list on this tab.</p>`}</div>
+    <div class="lib">${good.map(opt).join('') || `<p class="hint">Nothing in your pack is tagged ${R.TAG_NAMES[R.slotTag(k)]}. Tag items in their details, or add one from the list on the Gear tab.</p>`}</div>
     ${other.length ? `<details class="sec more-classes" ${good.length ? '' : 'open'}><summary>Something else (${other.length})</summary>
       <p class="hint">Not usually worn here. You can, and the slot will be marked ▲.</p><div class="lib">${other.map(opt).join('')}</div></details>` : ''}
-    <div class="btn-row gap-top"><button class="btn" data-slot-new="1">+ New item here</button><button class="btn ghost" data-act="close">Close</button></div>
+    <div class="btn-row gap-top">${hand ? '' : `<button class="btn primary" data-act="pick-open" data-list="items" data-then="wear" data-slot="${k}">Find one in the list</button>`}
+      <button class="btn" data-slot-new="1">+ New item here</button><button class="btn ghost" data-act="close">Close</button></div>
     <p class="hint">${hand ? 'Weapons come from your list on the Build tab. Two-handed ones fill both hands. ' : ''}If the slot is already full, you can swap or wear both.</p>`;
 }
 const slotSnapshot = (c) => [...c.gear, ...c.attacks].map((t) => [t, t.slot, t.worn]);
@@ -392,13 +409,6 @@ function viewGear() {
     rows = [...loose].sort(by).map((g) => row(g, tagText(g))).join('');
   }
 
-  const library = ui.gearLib ? `<div class="library">
-      ${Object.entries(R.GEAR_PRESETS).map(([group, list]) => `<h3 class="lib-h">${group}</h3><div class="lib">
-        ${list.map((g, i) => `<button class="lib-item" data-act="gear-add" data-group="${esc(group)}" data-i="${i}">
-          <span class="grow"><b>${esc(g.name)}</b><small>${esc(isArmor(g) ? `${armorText(g)} · ${lb(g.weight)}` : g.qty > 1 ? `${g.qty} × ${lb(g.weight)}` : lb(g.weight))}</small></span>
-          <span class="plus" aria-hidden="true">+</span></button>`).join('')}</div>`).join('')}
-      <button class="btn small ghost gap-top" data-act="gear-lib">Close the list</button>
-    </div>` : '';
 
   return wornCard() + `
   <section class="card">
@@ -431,10 +441,9 @@ function viewGear() {
         `<button class="chip" data-act="gear-sort" data-sort="${k}" aria-pressed="${sort === k}">${t}</button>`).join('')}</div>
     ${rows || '<p class="hint" style="margin-top:0">Nothing here. Add armor, ammunition and gear from the list, or make your own.</p>'}
     <div class="btn-row gap-top">
-      <button class="btn ${ui.gearLib ? 'primary' : ''}" data-act="gear-lib" aria-expanded="${ui.gearLib}">+ Add from list</button>
+      <button class="btn primary" data-act="pick-open" data-list="items" data-then="pack">+ Add from the list</button>
       <button class="btn" data-act="gear-custom">+ Make your own</button>
     </div>
-    ${library}
     <p class="hint">Weapons are set up on the Build tab; give them a weight there so they count toward your load, and link a bow to its arrows to count shots on the Sheet.</p>
   </section>`;
 }
@@ -624,7 +633,7 @@ function viewSkills() {
 // ---------- Effects tab ----------
 const TARGET_LIST = [...R.TARGETS, ...R.SKILLS.map((s) => ['skill.' + s.key, s.name])];
 const TYPE_LIST = R.BONUS_TYPES.map((t) => [t, R.typeLabel(t)]);
-const fxCtx = () => ({ bab: D.bab.total, acrobaticsRanks: R.num(char().skills.find((s) => s.key === 'acrobatics')?.ranks) });
+const fxCtx = () => ({ bab: D.bab.total, acrobaticsRanks: R.num(char().skills.find((s) => s.key === 'acrobatics')?.ranks), cl: R.casterLevel(char()) });
 const buffEffects = (b) => (R.PRESETS[b.preset]?.dynamic ? R.dynamicEffects(b.preset, fxCtx()) : b.effects || []);
 
 function buffEditor(b) {
@@ -1141,6 +1150,8 @@ $('#drawer').addEventListener('click', (e) => {
   if (go) { addLevel(go.dataset.lvGo); return; }
   const sh = e.target.closest('[data-share]');
   if (sh) { shareAction(sh.dataset.share); return; }
+  const po = e.target.closest('[data-act="pick-open"]');
+  if (po) { openPicker(po.dataset.list, po.dataset.then, po.dataset.slot); return; }
   if (drawerState?.type === 'slot') { slotClick(e); return; }
   if (drawerState?.type === 'pick' && pickClick(e)) return;
   const dw = e.target.closest('[data-draw]');
@@ -1379,15 +1390,8 @@ view.addEventListener('click', (e) => {
       g.fits = g.fits.includes(k) ? g.fits.filter((x) => x !== k) : R.TAGS.map(([t]) => t).filter((t) => t === k || g.fits.includes(t));
       g.fitsAuto = false; break;
     }
-    case 'gear-lib': ui.gearLib = !ui.gearLib; render(); return;
     case 'gear-edit': ui.gearEdit = ui.gearEdit === b.dataset.id ? null : b.dataset.id; render(); return;
-    case 'gear-add': {
-      const g = R.newGear(R.GEAR_PRESETS[b.dataset.group][Number(b.dataset.i)]);
-      if (isArmor(g) && !R.slotOccupants(c, R.defaultSlot(g)).length) R.equip(c, g, R.defaultSlot(g));
-      c.gear.push(g); ui.gearLib = false; touched(); render();
-      toast(`${g.name} added${g.worn ? ' and worn' : ''}.`); return;
-    }
-    case 'gear-custom': { const g = R.newGear(); c.gear.push(g); ui.gearEdit = g.id; ui.gearLib = false; break; }
+    case 'gear-custom': { const g = R.newGear(); c.gear.push(g); ui.gearEdit = g.id; break; }
     case 'gear-del': {
       const g = c.gear.find((x) => x.id === b.dataset.id);
       const linked = c.attacks.filter((w) => w.ammoId === g.id);
@@ -1423,7 +1427,7 @@ view.addEventListener('click', (e) => {
     case 'fx-toggle': toggleBuff(c, c.buffs.find((y) => y.id === b.dataset.id)); return;
     case 'combat-start': combatAct('combat-start'); return;
     case 'act-do': doAction(b.dataset.key); return;
-    case 'pick-open': openPicker(b.dataset.list, b.dataset.then); return;
+    case 'pick-open': openPicker(b.dataset.list, b.dataset.then, b.dataset.slot); return;
     case 'feat-note': ui.featNote = b.dataset.id; render(); $(`[data-path="feats.#${b.dataset.id}.notes"]`)?.focus(); return;
     case 'feat-add': { const f = R.addFeat(c, { name: '' }); touched(); render(); $(`[data-path="feats.#${f.id}.name"]`)?.focus(); return; }
     case 'feat-remove': {
@@ -1443,6 +1447,9 @@ view.addEventListener('click', (e) => {
     case 'act-del': { const a = c.actions.find((x) => x.id === b.dataset.id); ui.actEdit = null; removeWithUndo(c.actions, a, a.name || 'the action'); return; }
     case 'fx-edit': ui.fxEdit = ui.fxEdit === b.dataset.id ? null : b.dataset.id; render(); return;
     case 'fx-del': { const x = c.buffs.find((y) => y.id === b.dataset.id); ui.fxEdit = null; removeWithUndo(c.buffs, x, x.name || 'the effect'); return; }
+    case 'gear-fx-list': { const g = c.gear.find((y) => y.id === b.dataset.id); g.effects = listMatch(g).fx.map((x) => ({ ...x })); break; }
+    case 'gear-fx-add': c.gear.find((y) => y.id === b.dataset.id).effects.push({ target: 'ac', type: 'deflection', value: 1 }); break;
+    case 'gear-fx-del': c.gear.find((y) => y.id === b.dataset.id).effects.splice(Number(b.dataset.i), 1); break;
     case 'fx-line-add': c.buffs.find((y) => y.id === b.dataset.id).effects.push({ target: 'attack', type: 'untyped', value: 1 }); break;
     case 'fx-line-del': c.buffs.find((y) => y.id === b.dataset.id).effects.splice(Number(b.dataset.i), 1); break;
     case 'fx-library': ui.library = !ui.library; render(); return;
@@ -1816,7 +1823,11 @@ const DB = {};
 const BOOK_NAMES = { Core: 'Core Rulebook', APG: 'Advanced Player’s Guide', ACG: 'Advanced Class Guide', UC: 'Ultimate Combat', UM: 'Ultimate Magic',
   UE: 'Ultimate Equipment', UCa: 'Ultimate Campaign', UI: 'Ultimate Intrigue', UW: 'Ultimate Wilderness' };
 const featType = (t) => (e) => e.t.includes(t);
+const itemKind = (...ks) => (e) => ks.includes(e.k);
 const PICK_FILTERS = {
+  items: [['armor', 'Armor', itemKind('armor')], ['shield', 'Shields', itemKind('shield')], ['gear', 'Gear', itemKind('gear', 'consumable')],
+    ['ammo', 'Ammunition', itemKind('ammo')], ['wondrous', 'Wondrous', itemKind('wondrous')], ['ring', 'Rings', itemKind('ring')],
+    ['rod', 'Rods & staves', itemKind('rod', 'staff')], ['bonus', 'Counted for you', (e) => !!(e.fx && e.fx.length)]],
   feats: [['Combat', 'Combat', featType('Combat')], ['General', 'General', featType('General')], ['Metamagic', 'Metamagic', featType('Metamagic')],
     ['Teamwork', 'Teamwork', featType('Teamwork')], ['Style', 'Style', featType('Style')], ['auto', 'Counted for you', (e) => !!R.featRule(e.n)],
     ['mine', 'I qualify', (e) => !R.featUnmet(char(), D, e).length]],
@@ -1828,8 +1839,8 @@ async function loadDb(name) {
   if (!DB[name]) DB[name] = (await import(`./data/${name}.js`)).default.filter((e) => name !== 'weapons' || ['light', 'one', 'two', 'ranged'].includes(e.c) || e.p === 'firearm');
   return DB[name];
 }
-async function openPicker(list, then) {
-  openDrawer({ type: 'pick', list, then, q: '', filters: [], open: null, loading: true });
+async function openPicker(list, then, slot = '') {
+  openDrawer({ type: 'pick', list, then, q: '', filters: [], open: null, loading: true, slot });
   await loadDb(list);
   if (drawerState?.type === 'pick') { drawerState.loading = false; renderDrawer(); setTimeout(() => $('#pick-q')?.focus(), 50); }
 }
@@ -1837,6 +1848,51 @@ const CAT_NAMES = { light: 'Light', one: 'One-handed', two: 'Two-handed', ranged
 function weaponLine(e) {
   const dice = D.size.key === 'S' ? e.dS : e.dM;
   return [dice, e.crit, e.type, e.range ? e.range + ' ft' : '', e.wt ? e.wt + ' lb' : '', e.src[0].split(' ')[0]].filter(Boolean).join(' · ');
+}
+// Gear and magic items
+// For gear added before the list existed: the list entry with the same name, when it has bonuses and the item has none.
+function listMatch(g) {
+  if ((g.effects || []).length) return null;
+  if (!DB.items) { loadDb('items').then(() => { if (ui.gearEdit) render(); }); return null; }
+  const key = (x) => x.toLowerCase().replace(/[^a-z0-9+]+/g, ' ').trim();
+  const e = DB.items.find((x) => x.fx && key(x.n) === key(g.name));
+  return e || null;
+}
+const ITEM_KIND_NAMES = { armor: 'Armor', shield: 'Shield', gear: 'Gear', consumable: 'Used up', ammo: 'Ammunition', wondrous: 'Wondrous item',
+  ring: 'Ring', rod: 'Rod', staff: 'Staff' };
+const itemTag = (e) => (e.k === 'armor' ? 'armor' : e.k === 'ring' ? 'ring' : e.slot || '');
+const itemSlot = (e) => (e.k === 'ring' ? 'Ring' : e.slot ? R.TAG_NAMES[e.slot] || e.slot : e.k === 'rod' || e.k === 'staff' ? 'Held' : '');
+function itemLine(e) {
+  if (e.k === 'armor' || e.k === 'shield') {
+    return [`+${e.ac} ${e.k === 'shield' ? 'shield' : 'AC'}`, e.maxDex !== undefined ? `max Dex +${e.maxDex}` : '', e.acp ? `check −${e.acp}` : '', e.wt ? `${e.wt} lb` : '', e.src[0]].filter(Boolean).join(' · ');
+  }
+  if (e.k === 'gear' || e.k === 'consumable' || e.k === 'ammo') return [e.cat, e.cost, e.qty > 1 ? `${e.qty} × ${e.wt} lb` : e.wt ? `${e.wt} lb` : ''].filter(Boolean).join(' · ');
+  return e.s || R.describeEffects(e.fx || []) || [ITEM_KIND_NAMES[e.k], e.cost].filter(Boolean).join(' · ');
+}
+// Where a new item goes when you tap Add and wear it: its usual slot, a free ring finger, or the off hand for a shield.
+function wearSlot(c, g) {
+  const tag = g.fits[0];
+  if (g.kind === 'armor') return 'armor';
+  if (tag === 'ring') return R.slotOccupants(c, 'ring1', g).length && !R.slotOccupants(c, 'ring2', g).length ? 'ring2' : 'ring1';
+  if (tag === 'held' || g.kind === 'shield') return g.kind === 'shield' ? 'left' : 'right';
+  return tag || 'body';
+}
+function itemPickRow(e, i, open) {
+  const fx = R.describeEffects(e.fx || []), slot = itemSlot(e), wearable = e.k === 'armor' || e.k === 'shield' || !!slot;
+  const books = e.src.map((x) => { const [b, pg] = x.split(' '); return `${BOOK_NAMES[b] || b}${pg ? ' p. ' + pg : ''}`; }).join(' · ');
+  return `<div class="pick-row ${open ? 'open' : ''}">
+    <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
+      <small>${esc(itemLine(e))}</small></span>${slot ? `<span class="tag">${esc(slot)}</span>` : ''}</button>
+    ${open ? `<div class="pick-body">
+      <p>${esc([ITEM_KIND_NAMES[e.k], e.cat, slot && slot + ' slot', e.cost, e.wt ? `${e.qty > 1 ? 'each ' : ''}${e.wt} lb` : '', e.cl ? `caster level ${e.cl}` : ''].filter(Boolean).join(' · '))}</p>
+      ${e.k === 'armor' || e.k === 'shield' ? `<p>${e.k === 'shield' ? 'Shield' : 'Armor'} bonus <b>+${e.ac}</b>${e.maxDex !== undefined ? ` · max Dex <b>+${e.maxDex}</b>` : ''} · check penalty <b>${e.acp ? '−' + e.acp : '0'}</b> · spell failure <b>${e.asf || 0}%</b></p>` : ''}
+      ${e.s && e.k !== 'gear' ? `<p>${esc(e.s)}</p>` : ''}
+      ${fx ? `<p class="auto-note">✓ ${esc(fx)} while ${slot ? 'worn' : 'on'}</p>` : ''}
+      <p class="muted">${esc(books)}</p>
+      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}" data-then="${wearable ? 'wear' : 'pack'}">${wearable ? (slot === 'Held' ? 'Add and hold it' : 'Add and wear it') : 'Add to my pack'}</button>
+        ${wearable ? `<button class="btn small" data-pick-add="${i}" data-then="pack">To my pack</button>` : ''}
+        ${e.u ? `<a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a>` : ''}</div>
+    </div>` : ''}</div>`;
 }
 // The list entry for a feat on the sheet (once the list has loaded).
 let featIndex = null;
@@ -1897,8 +1953,10 @@ function pickMatches() {
   const st = drawerState, all = DB[st.list] || [];
   const words = st.q.toLowerCase().split(/\s+/).filter(Boolean);
   const fs = PICK_FILTERS[st.list].filter(([k]) => st.filters.includes(k));
-  const text = (e) => (st.list === 'feats' ? `${e.n} ${e.s || ''} ${e.t.join(' ')} ${e.pre || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''}`).toLowerCase();
-  const hits = all.filter((e) => fs.every(([, , f]) => f(e)) && words.every((w) => text(e).includes(w)));
+  const text = (e) => (st.list === 'feats' ? `${e.n} ${e.s || ''} ${e.t.join(' ')} ${e.pre || ''}`
+    : st.list === 'items' ? `${e.n} ${e.s || ''} ${e.cat || ''} ${e.slot || ''} ${ITEM_KIND_NAMES[e.k] || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''}`).toLowerCase();
+  const inSlot = (e) => !st.slot || itemTag(e) === R.slotTag(st.slot);
+  const hits = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && words.every((w) => text(e).includes(w)));
   if (!words.length) return hits;
   // Names that match come first: the exact name, then names starting with the search, then names containing every word.
   const q = words.join(' ');
@@ -1910,6 +1968,7 @@ function pickList() {
   return (shown.map((e) => {
     const i = DB[st.list].indexOf(e), open = st.open === i;
     if (st.list === 'feats') return featPickRow(e, i, open);
+    if (st.list === 'items') return itemPickRow(e, i, open);
     const prof = R.isProficient(c, e);
     return `<div class="pick-row ${open ? 'open' : ''}">
       <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
@@ -1928,9 +1987,11 @@ function pickList() {
 function pickDrawer() {
   const st = drawerState;
   if (st.loading) return '<div class="grab"></div><h3>Loading the list…</h3>';
-  const feats = st.list === 'feats';
-  return `<div class="grab"></div><h3>${feats ? 'Feats' : 'Weapons'}</h3>
-    <input id="pick-q" type="search" placeholder="${feats ? 'Search names, what they do, prerequisites' : 'Search names, specials, groups'}" value="${esc(st.q)}" autocomplete="off" aria-label="Search ${feats ? 'feats' : 'weapons'}">
+  const L = { feats: ['Feats', 'Search names, what they do, prerequisites'], items: ['Gear and magic items', 'Search names, what they do, slots'],
+    weapons: ['Weapons', 'Search names, specials, groups'] }[st.list];
+  return `<div class="grab"></div><h3>${L[0]}</h3>
+    <input id="pick-q" type="search" placeholder="${L[1]}" value="${esc(st.q)}" autocomplete="off" aria-label="Search ${L[0].toLowerCase()}">
+    ${st.slot ? `<div class="toolbar gap-top"><button class="chip" data-pick-slot aria-pressed="true">✓ ${esc(R.SLOT_NAMES[st.slot])} slot only ×</button></div>` : ''}
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
     <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, and the Ultimate books (Open Game Content).</p>
@@ -1940,14 +2001,25 @@ function pickClick(e) {
   const st = drawerState;
   const f = e.target.closest('[data-pick-filter]');
   if (f) { const k = f.dataset.pickFilter; st.filters = st.filters.includes(k) ? st.filters.filter((x) => x !== k) : [...st.filters, k]; st.open = null; renderDrawer(); return true; }
+  if (e.target.closest('[data-pick-slot]')) { st.slot = ''; st.open = null; renderDrawer(); return true; }
   const o = e.target.closest('[data-pick-open]');
   if (o) { const i = Number(o.dataset.pickOpen); st.open = st.open === i ? null : i; $('#pick-list').innerHTML = pickList(); return true; }
   const a = e.target.closest('[data-pick-add]');
-  if (a) { addFromList(DB[st.list][Number(a.dataset.pickAdd)], st.then); return true; }
+  if (a) { addFromList(DB[st.list][Number(a.dataset.pickAdd)], a.dataset.then || st.then); return true; }
   return false;
 }
 function addFromList(entry, then) {
   const c = char(), before = JSON.parse(JSON.stringify(c));
+  if (drawerState?.list === 'items') {
+    const g = R.gearFromEntry(entry), drawerSlot = drawerState.slot;
+    c.gear.push(g);
+    closeDrawer(); touched();
+    if (then === 'wear') { putInSlot(g, drawerSlot || wearSlot(c, g)); return; }
+    render();
+    const fx = R.describeEffects(g.effects);
+    toast(`${g.name} added to your pack.${fx ? ` ${fx} while ${g.fits.length ? 'worn' : 'on'}.` : ''}`, 'Undo', () => restoreChar(before));
+    return;
+  }
   if (drawerState?.list === 'feats') {
     const unmet = R.featUnmet(c, D, entry), rule = R.featRule(entry.n);
     R.addFeat(c, { name: entry.n });

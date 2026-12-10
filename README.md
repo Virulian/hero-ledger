@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.11)
+## What it does (v0.12)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -53,14 +53,21 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   the save and skill-pair feats, Dodge, Skill Focus, Weapon Focus and Specialization, Agile Maneuvers, Defensive Combat
   Training, Fleet, the Extra-use feats on daily counters), and Power Attack, Deadly Aim, Combat Expertise, Piranha Strike,
   Arcane Strike, Point-Blank Shot and Rapid Shot add their switch to the Actions tab. Make your own for anything else.
+- Gear list on the Gear tab: armor, shields, ordinary gear, ammunition, and the wondrous items, rings, rods and staves
+  from the same nine books, searchable and filterable. Armor brings its numbers; magic items bring their slot and a
+  one-line summary in our own words. "Add and wear it" puts an item straight into its slot.
+- Magic items count while worn: resistance cloaks, protection rings, natural armor amulets, bracers of armor, ability
+  belts and headbands, and items with a plain always-on bonus (such as +5 competence on Stealth). Bonuses of the same
+  type don't stack, so a cloak and a resistance number typed on Build don't add up. Any item can be given bonuses by hand.
 - Share a character as a link or QR code (menu → Share). The whole character is packed into the part of
   the link after `#`, which browsers never send to the server; opening the link offers to add it.
 
 ## Files
 - `rules.js`: rules math only (no UI). `tests.html` checks it; open it in a browser.
 - `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
-- `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js` and `feats.js` are built from
-  the Archives of Nethys tables with `tools/` scripts; rule numbers and game terms only, and feat summaries in our own words.
+- `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js`, `feats.js` and `items.js` are
+  built from the Archives of Nethys tables and pages with `tools/` scripts; rule numbers and game terms only, and
+  feat and item summaries in our own words.
 - `app.js`, `index.html`, `style.css`: the app.
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline and install support.
 - `tools/make_icons.py`: redraws the icons (needs Pillow).

@@ -238,10 +238,23 @@ export const GEAR_PRESETS = {
 export const GEAR_KINDS = [['item', 'Item'], ['armor', 'Armor (worn on the body)'], ['shield', 'Shield'], ['ammo', 'Ammunition'], ['consumable', 'Uses up (torches, rations…)']];
 export function newGear(preset = {}) {
   const g = { id: uid(), name: 'New item', kind: 'item', qty: 1, weight: 0, carried: true, worn: false, slot: '', notes: '',
-    cat: 'light', ac: 0, enh: 0, maxDex: '', acp: 0, asf: 0, mw: false, fits: [], fitsAuto: true, ...JSON.parse(JSON.stringify(preset)) };
+    cat: 'light', ac: 0, enh: 0, maxDex: '', acp: 0, asf: 0, mw: false, fits: [], fitsAuto: true, effects: [], on: false,
+    ...JSON.parse(JSON.stringify(preset)) };
   if (Array.isArray(preset.fits)) g.fitsAuto = false; else g.fits = guessFits(g);
   return g;
 }
+// A gear item from a list entry (data/items.js): armor numbers, slot, weight, bonuses and summary come along.
+const ENTRY_KIND = { armor: 'armor', shield: 'shield', ammo: 'ammo', consumable: 'consumable' };
+export function gearFromEntry(e) {
+  const kind = ENTRY_KIND[e.k] || 'item';
+  const fits = e.k === 'armor' ? ['armor'] : e.k === 'shield' || e.k === 'rod' || e.k === 'staff' ? ['held'] : e.slot ? [e.slot === 'held' ? 'held' : e.slot] : null;
+  const g = newGear({ name: e.n, kind, weight: num(e.wt), qty: num(e.qty) || 1, notes: e.s || '', base: e.n,
+    ...(kind === 'armor' || kind === 'shield' ? { cat: e.cat || '', ac: num(e.ac), maxDex: e.maxDex === '' || e.maxDex == null ? '' : num(e.maxDex), acp: num(e.acp), asf: num(e.asf) } : {}),
+    ...(fits ? { fits } : {}), effects: (e.fx || []).map((x) => ({ ...x })) });
+  if (kind === 'armor' && !g.cat) g.cat = 'light';
+  return g;
+}
+
 // ---------- Worn slots ----------
 // Where gear is worn or held. 'both' means held in both hands (a two-handed weapon). Armor and shields
 // count toward AC only while they're in a slot; slot and worn always change together.
@@ -349,6 +362,18 @@ export function gearStats(c, strScore, sizeKey) {
   return { mods, worn, armorMaxDex: maxDex, maxDexBy, armorAcp: acp, asf, cat, weight, parts: { items: round1(items), weapons: round1(weapons), coins },
     cap, load, loadMaxDex, loadAcp, slowed: cat === 'medium' || cat === 'heavy' || load !== 'light',
     run: cat === 'heavy' || load === 'heavy' || load === 'over' ? 3 : 4 };
+}
+
+// Bonuses from magic items: they count while the item is worn or held in a slot,
+// or, for items with no slot (an ioun stone, say), while it's switched on.
+export const itemActive = (g) => !!g.slot || (!(g.fits || []).length && !!g.on);
+export function itemMods(c) {
+  const out = [];
+  for (const g of c.gear || []) {
+    if (!itemActive(g)) continue;
+    for (const e of g.effects || []) if (num(e.value) && e.target) out.push({ target: e.target, type: e.type || 'untyped', value: num(e.value), label: g.name || 'Item' });
+  }
+  return out;
 }
 
 // ---------- Money ----------
@@ -1049,7 +1074,7 @@ export function compute(c) {
   const babBase = classes.reduce((t, cl) => t + babFor(cl.bab, num(cl.level)), 0);
   const acro = (c.skills || []).find((s) => s.key === 'acrobatics');
   const eff = collectEffects(c, { bab: babBase, acrobaticsRanks: num(acro?.ranks), cl: casterLevel(c) });
-  const mods = [...collectMods(c), ...featMods(c, level), ...eff.mods];
+  const mods = [...collectMods(c), ...featMods(c, level), ...itemMods(c), ...eff.mods];
   const pick = (...targets) => mods.filter((m) => targets.includes(m.target));
   const baseIdx = Math.max(0, SIZES.findIndex((s) => s.key === sizeOf(c.size).key));
   const size = SIZES[Math.min(SIZES.length - 1, Math.max(0, baseIdx + eff.flags.sizeStep))];
@@ -1325,7 +1350,8 @@ export function normalize(c) {
   out.weaponProf = { auto: c.weaponProf?.auto !== false, groups: Array.isArray(c.weaponProf?.groups) ? c.weaponProf.groups : [], names: c.weaponProf?.names || '' };
   out.hiddenActions = Array.isArray(c.hiddenActions) ? c.hiddenActions.filter((k) => typeof k === 'string') : [];
   out.conditions = c.conditions && typeof c.conditions === 'object' ? { ...c.conditions } : {};
-  out.gear = Array.isArray(c.gear) ? c.gear.map((g) => ({ ...newGear(), ...g, id: g.id || uid() })) : [];
+  out.gear = Array.isArray(c.gear) ? c.gear.map((g) => ({ ...newGear(), ...g, id: g.id || uid(),
+    effects: Array.isArray(g.effects) ? g.effects.filter((e) => e && typeof e.target === 'string') : [] })) : [];
   // Before slots, armor and shields were just "worn": give them their natural slot.
   for (const g of out.gear) {
     if (g.worn && !g.slot) g.slot = defaultSlot(g) || 'body';

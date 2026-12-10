@@ -554,6 +554,33 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Old saves get an empty feat list', R.normalize({ name: 'Old' }).feats, []);
 }
 
+// Gear and magic item lists
+{
+  const h = R.normalize({ ...R.newCharacter('Items'), classes: [{ ...R.newClass('fighter'), level: 1 }] });
+  const d0 = R.compute(h);
+  const cloak = R.gearFromEntry({ n: 'Cloak of Resistance +2', k: 'wondrous', slot: 'shoulders', wt: 1, src: ['Core 507'], v: 2, fx: [{ target: 'save', type: 'resistance', value: 2 }] });
+  eq('A list item knows its slot and bonuses', [cloak.fits, cloak.kind, cloak.effects.length], [['shoulders'], 'item', 1]);
+  h.gear.push(cloak);
+  eq('Bonuses don’t count in the pack', R.compute(h).saves.fort.total, d0.saves.fort.total);
+  R.equip(h, cloak, 'shoulders');
+  eq('…and count while worn', R.compute(h).saves.fort.total - d0.saves.fort.total, 2);
+  h.misc.resistance = 1;
+  eq('A resistance bonus typed on Build doesn’t stack with the cloak', R.compute(h).saves.will.total - d0.saves.will.total, 2);
+  const belt = R.gearFromEntry({ n: 'Belt of Giant Strength +4', k: 'wondrous', slot: 'belt', src: ['Core 499'], fx: [{ target: 'str', type: 'enhancement', value: 4 }] });
+  h.gear.push(belt); R.equip(h, belt, 'belt');
+  eq('A belt raises Str before attacks are worked out', [R.compute(h).abilities.str.score - d0.abilities.str.score, R.compute(h).melee.total - d0.melee.total], [4, 2]);
+  const ioun = R.gearFromEntry({ n: 'Ioun stone (dusty rose prism)', k: 'wondrous', src: ['Core 512'], fx: [{ target: 'ac', type: 'insight', value: 1 }] });
+  h.gear.push(ioun);
+  eq('A slotless item has no slot tags', ioun.fits, []);
+  ioun.on = true;
+  eq('…and counts when switched on', R.compute(h).ac.total - R.compute({ ...h, gear: h.gear.filter((g) => g !== ioun) }).ac.total, 1);
+  const shirt = R.gearFromEntry({ n: 'Chain shirt', k: 'armor', cat: 'light', ac: 4, maxDex: 4, acp: 2, asf: 20, wt: 25, src: ['Core'] });
+  eq('Armor from the list', [shirt.kind, shirt.cat, shirt.ac, shirt.maxDex, shirt.acp, shirt.fits], ['armor', 'light', 4, 4, 2, ['armor']]);
+  const arrows = R.gearFromEntry({ n: 'Arrows', k: 'ammo', wt: 0.15, qty: 20, src: ['Core'] });
+  eq('Ammunition comes as a bundle', [arrows.kind, arrows.qty, arrows.weight], ['ammo', 20, 0.15]);
+  eq('Old gear gets an empty bonus list', R.normalize({ gear: [{ name: 'Rope' }] }).gear[0].effects, []);
+}
+
 // Sharing: packing a character into a link, and the QR code maker
 {
   const S = await import('./share.js'), Q = await import('./qr.js');
