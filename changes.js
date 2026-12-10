@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.32.0', date: '2026-12-10', title: 'A welcome, moving numbers and friendlier empty spots', notes: [
+    'A first visit opens a welcome screen: make your own hero, or try one of the sample heroes (each with its crest). Menu → About → Show the welcome screen brings it back.',
+    'Numbers on the Sheet count up or down when they change, with a short glow (blue going up, orange going down), and the HP bar slides. Menu → Look → Motion turns it off; it’s always off if your phone is set to reduce motion.',
+    'Empty spots (no weapons, an empty pack, no daily uses, no buffs, no spell lists, nothing active) show a small drawing in your class colour and what to do next.',
+    'Fixed: a brand-new hero’s Build tab could fail to draw.',
+  ] },
   { v: '0.31.0', date: '2026-12-10', title: 'A proper display font', notes: [
     'Character names, card titles, crests and the loading screen now use Cinzel, carved capitals in the style of a fantasy book cover.',
     'Menu → Look → Display font: Cinzel, Alegreya, IM Fell English, Marcellus, Cormorant, Uncial or the phone’s own book serif. Each choice is shown in its own font, and all of them work offline.',

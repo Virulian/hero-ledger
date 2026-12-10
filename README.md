@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.31)
+## What it does (v0.32)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -149,6 +149,15 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Title case (0.31): item, weapon and magic-ability names in data/ are title case; rules.js titleCase() holds the rules
   (small words and units stay lower) and normalize() moves saved gear and attacks along when their name still matches
   their base entry.
+- Welcome (0.32): a first visit (no saved store) sets settings.welcomed false and shows welcomeView() in place of
+  the app (top bar and tabs hidden): Make my hero, the samples with crests, or "I have a backup". A sample picked
+  there replaces the untouched blank hero (settings.blank remembers its id and stamp). Menu → About shows it again.
+- Motion (0.32): after each render animateNumbers() counts changed numbers on the Sheet from old to new with a blue
+  (up) or orange (down) glow and slides the HP bar; same tab and character only. Menu → Look → Motion; always off
+  under prefers-reduced-motion.
+- Empty spots (0.32): emptyState(icon, title, text) draws a class-tinted icon in a dashed ring with a short title.
+- New heroes (0.32): freshHero() runs newCharacter through normalize, so a new hero has every field (it had no
+  weaponProf before, and the Build tab failed to draw).
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   menu → What's new lists every version. New installs start with it seen.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
@@ -232,8 +241,8 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 18. ~~Icons, first set~~ (0.26) and ~~a paper-doll figure for the Worn card~~ (0.27); next: icons for spell schools,
     conditions and skills, and on the Actions tab
 19. Visual identity: ~~hero banner and crests~~ (0.29), ~~the app mark, loading screen and ribbon headings~~ (0.30),
-    ~~a display font~~ (0.31); next: motion when numbers change, a
-    first-run welcome, illustrated empty states
+    ~~a display font~~ (0.31), ~~motion when numbers change, a first-run welcome and illustrated empty states~~
+    (0.32). All seven ideas are done; next refinements come from what friends say.
 
 Left out for now: the unchained and occult classes (books outside the ten); added once the class framework settles.
 

@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.31.0';
+const APP_VERSION = '0.32.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -20,7 +20,7 @@ const { ABILITIES, ABILITY_NAMES, signed } = R;
 
 // ---------- Storage ----------
 const DEFAULT_SETTINGS = () => ({ theme: 'auto', tab: 'sheet', open: {}, wake: false, dimAfter: 2, textSize: 'normal', gearSort: 'slot',
-  firstUse: Date.now(), lastBackup: 0, seenVersion: '', haptics: true, banner: 'full', classColours: true, headings: 'ribbon', topMark: 'menu', font: 'cinzel' });
+  firstUse: Date.now(), lastBackup: 0, seenVersion: '', haptics: true, banner: 'full', classColours: true, headings: 'ribbon', topMark: 'menu', font: 'cinzel', motion: true, welcomed: true });
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
@@ -32,9 +32,14 @@ function loadStore() {
       return s;
     }
   } catch (e) { console.warn('Load failed', e); }
-  const c = R.newCharacter('New hero');
-  return { schema: 1, activeId: c.id, characters: [c], homebrew: HB.emptyHomebrew(), settings: { ...DEFAULT_SETTINGS(), seenVersion: APP_VERSION, open: { identity: true, classes: true, abilities: true } } };
+  const c = freshHero();
+  // A first visit: the welcome screen shows, and a sample picked there replaces this blank hero if it's still untouched.
+  return { schema: 1, activeId: c.id, characters: [c], homebrew: HB.emptyHomebrew(), settings: { ...DEFAULT_SETTINGS(), seenVersion: APP_VERSION,
+    welcomed: false, blank: { id: c.id, at: c.updated }, open: { identity: true, classes: true, abilities: true } } };
 }
+// A brand-new hero goes through normalize like a saved one, so every field the screens read is there
+// (before 0.32 a new hero had no weapon proficiency list and the Build tab failed to draw).
+function freshHero() { return R.normalize(R.newCharacter('New hero')); }
 let store = loadStore();
 queueMicrotask(() => save()); // keep any upgrade of old saves
 let saveTimer = null;
@@ -68,7 +73,7 @@ const ui = { fcOpen: null, classOpen: null, spellOpen: null, skillEdit: false, s
 // Remove an item from a list now, with Undo on the toast instead of an "are you sure?" pop-up.
 function deleteCharacter(c) {
   store.characters = store.characters.filter((x) => x.id !== c.id);
-  if (!store.characters.length) store.characters.push(R.newCharacter('New hero'));
+  if (!store.characters.length) store.characters.push(freshHero());
   store.activeId = store.characters[0].id; recalc(); saveNow(); render(); toast(`Deleted ${c.name || 'the character'}.`);
 }
 function removeWithUndo(list, item, label, extraUndo) {
@@ -228,7 +233,7 @@ function viewSheet() {
         <button data-show="attacks.#${a.id}.dmg" style="text-align:right"><div class="hit">${mark('hit.' + a.id)}${iters(a.attacks)}</div>
           <div class="meta">${mark('dmg.' + a.id)}${esc(a.damageText)} dmg</div></button>
       </div>${ammoLine(a.id)}`).join('')
-    : `<p class="hint">No weapons yet. Add them on the <button class="link" data-tab-go="build" data-open="attacks">Build tab</button>.</p>`;
+    : emptyState('melee', 'No weapons yet', 'Add them on the <button class="link" data-tab-go="build" data-open="attacks">Build tab</button>.');
 
   const strip = D.effects.length
     ? `<button class="fx-strip" data-tab-go="effects"><span class="grow"><b>Active:</b> ${esc(D.effects.map((e) => e.name).join(', '))}</span><span class="go">Manage ›</span></button>`
@@ -673,7 +678,7 @@ function viewGear() {
     ${head('Carried, not worn', 'bag')}
     <div class="toolbar sort-chips"><span class="small-note">Sort by</span>${[['slot', 'Slot'], ['name', 'Name'], ['weight', 'Weight']].map(([k, t]) =>
         `<button class="chip" data-act="gear-sort" data-sort="${k}" aria-pressed="${sort === k}">${t}</button>`).join('')}</div>
-    ${rows || '<p class="hint" style="margin-top:0">Nothing here. Add armor, ammunition and gear from the list, or make your own.</p>'}
+    ${rows || emptyState('bag', 'Your pack is empty', 'Add armor, ammunition and gear from the list, or make your own.')}
     <div class="btn-row gap-top">
       <button class="btn primary" data-act="pick-open" data-list="items" data-then="pack">+ Add from the list</button>
       <button class="btn" data-act="gear-custom">+ Make your own</button>
@@ -724,7 +729,7 @@ function casterEditor(k, K) {
     <p class="hint">${K.levels.some((l) => l.fromTable) ? `Grey numbers come from the ${esc(casterClassName(c, k))} table at your class level; type a number to use your own instead.`
       : 'Leave a level blank if you can\'t cast it yet.'} Bonus spells from a high ${ABILITY_NAMES[k.ability]} are added for you.</p>
     <h3 class="lib-h">${prep ? 'Spells prepared today' : 'Spells known'}</h3>
-    ${spells || '<p class="hint" style="margin-top:0">No spells yet.</p>'}
+    ${spells || emptyState('scroll', 'No spells yet', prep ? 'Add the spells you prepared today.' : 'Add the spells you know.')}
     <div class="btn-row gap-top">
       <select id="spell-lvl-${k.id}" aria-label="Level for the new spell">${R.SPELL_LEVELS.map((L) => `<option value="${L}" ${L === 1 ? 'selected' : ''}>Level ${L}</option>`).join('')}</select>
       <button class="btn small" data-act="spell-add" data-k="${k.id}">+ Add by name</button></div>
@@ -792,7 +797,7 @@ function viewDaily() {
 
   <section class="card">
     ${head('Daily uses', 'rest')}
-    ${trackers || '<p class="hint" style="margin-top:0">Track rage, channel energy, ki, wand charges and the like.</p>'}
+    ${trackers || emptyState('rest', 'Nothing to count yet', 'Track rage, channel energy, ki, wand charges and the like.')}
     <div class="btn-row gap-top">
       <button class="btn ${ui.trkLib ? 'primary' : ''}" data-act="trk-lib" aria-expanded="${ui.trkLib}">+ Add from list</button>
       <button class="btn" data-act="trk-custom">+ Make your own</button>
@@ -804,11 +809,12 @@ function viewDaily() {
 
   <section class="card">
     ${head('Spellcasting', 'wand')}
+    ${c.casters.length ? '' : emptyState('wand', 'No spell lists yet', 'One list per casting class. Prepared casters choose spells each day and cast each once; spontaneous casters spend slots on any spell they know.')}
     <div class="btn-row">
       ${casterClasses.map((x) => `<button class="btn" data-act="cst-add" data-cls="${x.id}">+ ${esc(x.name)} spells</button>`).join('')}
       <button class="btn" data-act="cst-add" data-cls="">+ ${casterClasses.length || c.casters.length ? 'Other' : 'Add a'} spell list</button>
     </div>
-    <p class="hint">One list per casting class. Prepared casters choose spells each day and cast each once; spontaneous casters spend slots on any spell they know.</p>
+    ${c.casters.length ? '<p class="hint">One list per casting class. Prepared casters choose spells each day and cast each once; spontaneous casters spend slots on any spell they know.</p>' : ''}
   </section>`;
 }
 
@@ -913,7 +919,7 @@ function viewEffects() {
           <div class="sum">${esc(a.summary || 'No numbers change; see the note.')}</div>
           ${a.note ? `<div class="note">${esc(a.note)}</div>` : ''}</div>`).join('')}
       </section>`
-    : `<p class="hint fx-empty">Nothing is active. Tap a buff or a condition to switch it on; every number on the sheet updates right away and gets a ▲ or ▼ mark.</p>`;
+    : `<section class="card">${emptyState('sparkle', 'Nothing is active', 'Tap a buff or a condition to switch it on; every number on the sheet updates right away and gets a ▲ or ▼ mark.')}</section>`;
 
   const rows = c.buffs.map((b) => {
     const name = b.name || 'Effect';
@@ -941,7 +947,7 @@ function viewEffects() {
   return `${active}
   <section class="card">
     ${head('Buffs &amp; combat options', 'sparkle')}
-    ${rows || '<p class="hint" style="margin-top:0">No buffs saved yet. Add the spells and abilities you use often; they stay here, ready to switch on.</p>'}
+    ${rows || emptyState('sparkle', 'No buffs saved yet', 'Add the spells and abilities you use often; they stay here, ready to switch on.')}
     <div class="btn-row gap-top">
       <button class="btn ${ui.library ? 'primary' : ''}" data-act="fx-library" aria-expanded="${ui.library}">+ Add from list</button>
       <button class="btn" data-act="fx-custom">+ Make your own</button>
@@ -1348,6 +1354,11 @@ function viewMenu() {
       ${[[true, 'On'], [false, 'Off']].map(([k, t]) => `<button class="chip" data-act="class-colours" data-on="${k}" aria-pressed="${(store.settings.classColours !== false) === k}">${t}</button>`).join('')}
     </div>
     <p class="hint" style="margin:6px 0 0">Each class family tints its crest, banner and card ribbons: gold for divine casters, steel for fighters, violet for arcane casters, green for nature, rose for skill classes, red for raging ones, sky blue for monks. Off makes them all blue. The colour is only decoration.</p>
+    <h3 class="lib-h">Motion</h3>
+    <div class="toolbar" style="margin:0">
+      ${[[true, 'On'], [false, 'Off']].map(([k, t]) => `<button class="chip" data-act="motion" data-on="${k}" aria-pressed="${(store.settings.motion !== false) === k}">${t}</button>`).join('')}
+    </div>
+    <p class="hint" style="margin:6px 0 0">Numbers count up or down when they change, and the HP bar slides. Always off if your phone is set to reduce motion.</p>
     <h3 class="lib-h">Vibrate on taps</h3>
     <div class="toolbar" style="margin:0">
       ${[[true, 'On'], [false, 'Off']].map(([k, t]) => `<button class="chip" data-act="haptics" data-on="${k}" aria-pressed="${(store.settings.haptics !== false) === k}">${t}</button>`).join('')}
@@ -1378,7 +1389,7 @@ function viewMenu() {
     ${head('About', 'info')}
     <p class="legal" style="margin-top:0">Hero Ledger ${APP_VERSION}. A character sheet for first-edition d20 fantasy play. Game mechanics follow the Open Game Content
     published under the Open Game License v1.0a; all wording and design here are original. See <a href="OGL.txt" target="_blank" rel="noopener">OGL.txt</a>.</p>
-    <div class="btn-row"><button class="btn small" data-act="check-update">Check for updates</button></div>
+    <div class="btn-row"><button class="btn small" data-act="check-update">Check for updates</button><button class="btn small" data-act="welcome-show">Show the welcome screen</button></div>
   </section>`;
 }
 
@@ -1471,6 +1482,76 @@ $('#view').addEventListener('touchend', (e) => {
 
 // ---------- Rendering ----------
 const VIEWS = { sheet: viewSheet, actions: viewActions, effects: viewEffects, gear: viewGear, daily: viewDaily, skills: viewSkills, build: viewBuild, menu: viewMenu };
+// ---------- Motion ----------
+// After each redraw, numbers on the sheet that changed count from the old value to the new one, with a short glow
+// (blue going up, orange going down), and the HP bar slides. Only for the same character; Menu → Look → Motion turns it
+// off, and so does a phone set to reduce motion.
+const motionOn = () => store.settings.motion !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const numMemory = { id: null, vals: new Map(), bar: null };
+const NUM_SEL = '#view .stat .big, #view .hero-q .v, #view .hp-line b, #view .hero-hp b';
+function animateNumbers() {
+  const id = store.settings.tab + ':' + char().id, same = numMemory.id === id, on = motionOn();
+  numMemory.id = id;
+  const count = new Map();
+  for (const el of document.querySelectorAll(NUM_SEL)) {
+    const t = el.textContent.trim(), m = t.match(/^([+−-]?)(\d+)$/);
+    if (!m) continue;
+    const v = (m[1] === '-' || m[1] === '−' ? -1 : 1) * Number(m[2]);
+    const base = (el.closest('[data-show]')?.dataset.show || el.className || 'n'), n = count.get(base) || 0;
+    count.set(base, n + 1);
+    const key = base + '#' + n, prev = numMemory.vals.get(key);
+    numMemory.vals.set(key, v);
+    if (on && same && prev != null && prev !== v) rollNumber(el, prev, v, m[1] !== '' || prev < 0, t.includes('−') || m[1] === '+' ? '−' : '-');
+  }
+  const fill = $('#view .hero-banner .bar .fill');
+  if (fill) {
+    const w = fill.style.width, was = numMemory.bar;
+    numMemory.bar = w;
+    if (on && same && was != null && was !== w) {
+      fill.style.transition = 'none'; fill.style.width = was;
+      void fill.offsetWidth;
+      fill.style.transition = 'width .55s cubic-bezier(.2,.8,.2,1)'; fill.style.width = w;
+    }
+  }
+}
+function rollNumber(el, from, to, sign, minus) {
+  const fmt = (x) => (sign ? (x < 0 ? minus : '+') : x < 0 ? minus : '') + Math.abs(x);
+  const text = [...el.childNodes].reverse().find((x) => x.nodeType === 3 && x.textContent.trim());
+  if (!text) return;
+  el.classList.add(to > from ? 'num-up' : 'num-down');
+  text.textContent = fmt(from);   // start from the old number, not a flash of the new one
+  const t0 = performance.now(), dur = Math.min(700, 300 + 40 * Math.abs(to - from));
+  let done = false;
+  const step = (now) => {
+    if (done || !el.isConnected) return;
+    const k = Math.min(1, (now - t0) / dur), e = 1 - (1 - k) ** 3;
+    text.textContent = fmt(Math.round(from + (to - from) * e));
+    if (k < 1) requestAnimationFrame(step); else done = true;
+  };
+  requestAnimationFrame(step);
+  setTimeout(() => { done = true; text.textContent = fmt(to); }, dur + 60);   // always land on the real value
+  setTimeout(() => el.classList.remove('num-up', 'num-down'), 1000);
+}
+
+// ---------- Welcome (first visit only) ----------
+function welcomeView() {
+  return `<section class="welcome">
+    ${markSvg(84)}
+    <h1 class="welcome-word">Hero Ledger</h1>
+    <p class="welcome-lead">A character sheet that does the math. Build your hero once, and every bonus, buff and condition is counted for you at the table, even offline.</p>
+    <button class="btn primary welcome-go" data-act="welcome-new">${icon('levelUp')}Make my hero</button>
+    <h2 class="welcome-h">Or try one of ours</h2>
+    <div class="welcome-samples">${Samples.SAMPLES.map(({ key: k, name: n, blurb, classes }) => {
+      const look = { name: n, classes: (classes || []).map((x) => ({ preset: x.c, name: x.c, level: x.lv })) };   // just enough for a crest
+      return `<button class="list-btn char-btn" data-act="welcome-sample" data-key="${k}"${tintStyle(look)}>${crestOf(look, 'sm')}
+      <span class="grow"><div>${esc(n)}</div><small>${esc(blurb)}</small></span><span class="go">›</span></button>`;
+    }).join('')}</div>
+    <button class="link welcome-skip" data-act="welcome-restore">I have a backup or a share link</button>
+  </section>`;
+}
+// An empty spot: a drawing in a dashed ring, a short title and what to do.
+const emptyState = (ic, title, text) => `<div class="empty-state"><span class="es-art">${icon(ic)}</span><b>${title}</b><p class="hint">${text}</p></div>`;
+
 // The open character's class colour tints the whole page (card ribbons, tabs); blue when class colours are off.
 function applyTint() {
   const L = crestLook(char()), on = store.settings.classColours !== false && L.tint, root = document.documentElement.style;
@@ -1480,6 +1561,8 @@ function applyTint() {
 function render() {
   const pet = !!char().pet;
   applyTint();
+  document.body.classList.toggle('welcoming', !store.settings.welcomed);
+  if (!store.settings.welcomed) { $('#view').innerHTML = welcomeView(); return; }
   const tab = VIEWS[store.settings.tab] && !(pet && ['gear', 'daily'].includes(store.settings.tab)) ? store.settings.tab : 'sheet';
   document.querySelectorAll('#tabs [data-tab="gear"], #tabs [data-tab="daily"]').forEach((b) => { b.hidden = pet; });
   renderTop();
@@ -1492,6 +1575,7 @@ function render() {
   if (drawerState) renderDrawer();
   $('#top [data-act="menu"]')?.toggleAttribute('aria-current', tab === 'menu');
   $('#top [data-act="build"]')?.toggleAttribute('aria-current', tab === 'build');
+  animateNumbers();
 }
 function refreshOutputs() {
   document.querySelectorAll('[data-out]').forEach((el) => {
@@ -1886,7 +1970,7 @@ view.addEventListener('click', (e) => {
     case 'attack-remove': { const w = c.attacks.find((x) => x.id === b.dataset.id); removeWithUndo(c.attacks, w, w.name || 'the weapon'); return; }
     case 'switch': store.activeId = b.dataset.id; store.settings.pet = ''; recalc(); save(); goTab('sheet'); return;
     case 'char-new': {
-      const n = R.newCharacter('New hero');
+      const n = freshHero();
       store.characters.push(n); store.activeId = n.id; recalc();
       store.settings.open = { identity: true, classes: true, abilities: true };
       save(); goTab('build'); return;
@@ -1928,6 +2012,16 @@ view.addEventListener('click', (e) => {
     case 'share': openShare(); return;
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
     case 'check-update': checkUpdate(); return;
+    case 'motion': store.settings.motion = b.dataset.on === 'true'; save(); render(); return;
+    case 'welcome-new': store.settings.welcomed = true; save(); goTab('build', 'identity'); return;
+    case 'welcome-restore': store.settings.welcomed = true; save(); goTab('menu'); return;
+    case 'welcome-show': store.settings.welcomed = false; save(); render(); $('#view').scrollTop = 0; return;
+    case 'welcome-sample': {
+      const bl = store.settings.blank, only = store.characters.length === 1 && store.characters[0];
+      if (bl && only && only.id === bl.id && only.updated === bl.at) store.characters = [];   // the untouched blank hero
+      store.settings.welcomed = true; delete store.settings.blank; save();
+      addSample(b.dataset.key); return;
+    }
     case 'font': store.settings.font = b.dataset.v; applyFont(); save(); render(); return;
     case 'headings': store.settings.headings = b.dataset.v; save(); render(); return;
     case 'top-mark': store.settings.topMark = b.dataset.v; save(); render(); return;
