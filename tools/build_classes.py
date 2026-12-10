@@ -56,6 +56,7 @@ def table_rows(tbl):
 
 def num_or(s):
     s = s.strip().replace('—', '-').replace('–', '-')
+    if re.fullmatch(r'\d+\s*\+\s*\d+', s): return sum(int(x) for x in s.split('+'))  # cleric "3+1": the +1 is the domain slot
     return int(s) if re.fullmatch(r'[+-]?\d+', s) else ''
 
 def split_special(s):

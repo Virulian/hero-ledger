@@ -882,6 +882,35 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Hand-made traits keep their name and notes', R.charTrait({ n: 'Homebrew', notes: '+1 to something' }).notes, '+1 to something');
 }
 
+// Sample characters: each builds from the lists with nothing missing, fits the rules, and keeps its key numbers.
+// If a change moves one of these numbers on purpose, update the line here.
+{
+  const S = await import('./samples.js');
+  const want = {
+    brannoc: 'lv6 hp70 ac21 init3 F9 R4 W4 bab6 cmb11 cmd22 | Greataxe 13/10, Throwing axe 11/5, Heavy crossbow 7/0 |  | ',
+    ilyandre: 'lv7 hp44 ac15 init9 F4 R6 W7 bab3 cmb2 cmd16 | Quarterstaff 2/-1, Light crossbow 6/0 | cl7 0:4/4 1:6/6 2:4/4 3:3/3 4:2/2 | Wand of magic missile (CL 1) charges=30',
+    amara: 'lv8 hp75 ac21 init4 F9 R3 W13 bab6 cmb7 cmd18 | Heavy mace 8/2, Light crossbow 6/0 | cl8 0:4/4 1:7/7 2:6/6 3:5/5 4:4/4 | Channel Energy=6, Wand of cure light wounds charges=32',
+    pip: 'lv5 hp43 ac20 init4 F4 R8 W5 bab3 cmb1 cmd15 | Rapier 4/0, Shortbow 7/0 | cl5 0:6/0 1:4/5 2:3/3 | Bardic Performance (rounds)=16',
+    kaelen: 'lv10 hp89 ac19 init8 F9 R6 W9 bab7 cmb10 cmd24 | Longsword 12/4, Composite longbow 9/0 | cl10 0:4/4 1:6/6 2:4/4 3:4/4 4:3/3 | ',
+  };
+  eq('Five sample characters', S.SAMPLES.map((r) => r.key), Object.keys(want));
+  for (const r of S.SAMPLES) {
+    const { c, missing } = await S.buildSample(r);
+    const D = R.compute(c), sl = R.featSlots(c, D.level);
+    eq(`${r.name}: every name is in the lists`, missing, []);
+    eq(`${r.name}: ranks, feats and traits fit; no ▲, slot clashes or switches left on`,
+      [D.ranks.used <= D.ranks.available + D.ranks.race, c.feats.length === sl.level + sl.race + sl.cls, R.traitFlags(c), R.slotClashes(c), c.buffs.filter((b) => b.active).length],
+      [true, true, {}, [], 0]);
+    const got = [`lv${D.level} hp${D.hp.max} ac${D.ac.total} init${D.init.total} F${D.saves.fort.total} R${D.saves.ref.total} W${D.saves.will.total} bab${D.bab.total} cmb${D.cmb.total} cmd${D.cmd.total}`,
+      D.attacks.map((a) => `${a.name} ${a.hit.total}/${a.dmg.total}`).join(', '),
+      c.casters.map((k) => { const s = R.casterStats(k, c, D); return `cl${s.cl} ` + s.levels.filter((x) => x.perDay || x.prepared).map((x) => `${x.level}:${x.prepared}/${x.perDay}`).join(' '); }).join(''),
+      c.trackers.map((t) => `${t.name}=${R.trackerMax(t, c)}`).join(', ')].join(' | ');
+    eq(`${r.name}: key numbers`, got, want[r.key]);
+    eq(`${r.name}: survives saving`, JSON.stringify(R.compute(R.normalize(JSON.parse(JSON.stringify(c)))).ac), JSON.stringify(D.ac));
+  }
+  eq('Clerics get domain slots in their spells per day (8th level: 5/4/4/3)', R.CLASSES.cleric.list.spd[7].slice(1, 5), [5, 4, 4, 3]);
+}
+
 // Sharing: packing a character into a link, and the QR code maker
 {
   const S = await import('./share.js'), Q = await import('./qr.js');

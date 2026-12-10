@@ -1,8 +1,9 @@
 // app.js: the UI. Rules math lives in rules.js.
 import * as R from './rules.js';
 import * as Share from './share.js';
+import * as Samples from './samples.js';
 
-const APP_VERSION = '0.19.0';
+const APP_VERSION = '0.20.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -949,6 +950,15 @@ function viewBuild() {
 }
 
 // ---------- Menu tab ----------
+// Sample characters (samples.js): built from the rules lists when added, so the lists load only then.
+async function addSample(key) {
+  toast('Building the sample…');
+  try {
+    const { c } = await Samples.buildSample(Samples.SAMPLES.find((r) => r.key === key));
+    store.characters.push(c); store.activeId = c.id; recalc(); save(); goTab('sheet');
+    toast(`${c.name} added. Delete it from the menu when you're done.`);
+  } catch (e) { toast('Couldn’t build the sample: ' + e.message); }
+}
 function viewMenu() {
   const theme = store.settings.theme;
   const chars = [...store.characters].sort((a, b) => (b.updated || 0) - (a.updated || 0));
@@ -966,6 +976,13 @@ function viewMenu() {
       <button class="btn" data-act="char-dup">Duplicate</button>
       <button class="btn alt" data-act="char-del">Delete</button>
     </div>
+  </section>
+
+  <section class="card">
+    <h2>Sample characters</h2>
+    <p class="hint" style="margin-top:0">Ready-made characters for trying things out. Adding one makes a new copy; your own characters aren’t touched.</p>
+    ${Samples.SAMPLES.map(({ key: k, name: n, blurb }) => `<button class="list-btn" data-act="sample-add" data-key="${k}">
+      <span class="grow"><div>${esc(n)}</div><small>${esc(blurb)}</small></span><span class="plus" aria-hidden="true">+</span></button>`).join('')}
   </section>
 
   <section class="card">
@@ -1461,6 +1478,7 @@ view.addEventListener('click', (e) => {
       store.settings.open = { identity: true, classes: true, abilities: true };
       save(); goTab('build'); return;
     }
+    case 'sample-add': addSample(b.dataset.key); return;
     case 'char-dup': {
       const copy = R.normalize(JSON.parse(JSON.stringify(c)));
       copy.id = R.uid(); copy.name = (c.name || 'Hero') + ' (copy)'; copy.updated = Date.now();

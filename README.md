@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.19)
+## What it does (v0.20)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -82,6 +82,9 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   that scale with level (rage, inspire courage, judgments), daily pools become counters on the Daily tab (ki,
   grit, lay on hands, channel energy), and bonus feats raise the feat count. A counter or switch you already made
   is taken over instead of doubled. A custom class named after one in the list can switch to it in one tap.
+- Five sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
+  elf evoker 7, a human cleric 8 of Sarenrae, a gnome arcane duelist bard 5 and a half-elf fighter 1 / wizard 5 /
+  eldritch knight 4. Each is built fresh from the rules lists, as a new copy.
 - Character traits and drawbacks (238, nearly all from Ultimate Campaign) on the Build tab. Steady bonuses are counted
   (trait bonuses don't stack with each other), "always a class skill" is ticked for you, situational ones become switches
   on the Effects tab and once-a-day ones get a daily counter. ▲ flags more traits than you get (two, plus one per
@@ -108,6 +111,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 
 ## Files
 - `rules.js`: rules math only (no UI). `tests.html` checks it; open it in a browser.
+- `samples.js`: the sample characters as short recipes, and the builder that turns one into a character. `tests.html`
+  builds each and checks its key numbers, so a change that moves one shows up.
 - `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
 - `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js`, `feats.js`, `items.js`,
   `arms.js`, `spells.js`, `races.js`, `classes.js`, `archetypes.js` and `traits.js` are built from the Archives of Nethys tables and pages with `tools/` scripts;
