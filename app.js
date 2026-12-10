@@ -2,7 +2,7 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.18.0';
+const APP_VERSION = '0.19.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -596,7 +596,7 @@ function viewSkills() {
     ? rows.map((s) => {
       const e = c.skills.find((x) => x.id === s.id);
       const def = R.skillDef(s.key);
-      const fromClass = R.isClassSkill({ ...e, cs: false }, c.classes);
+      const fromClass = R.isClassSkill({ ...e, cs: false }, c.classes, c);
       const siblings = c.skills.filter((x) => x.key === s.key).length;
       return `<div class="sk-edit">
         <div class="row1">
@@ -938,13 +938,14 @@ function viewBuild() {
     <p class="hint">Enhancement adds to attack and damage; masterwork gives +1 to attack only, and they don't stack. Extra attacks from a high BAB are listed automatically.</p>`;
 
   const feats = featsSection(c);
+  const traits = traitsSection(c);
 
   const notes = `<label class="field"><span>Notes</span><textarea data-path="notes" data-kind="text" rows="5">${esc(c.notes)}</textarea></label>`;
 
   return sec('identity', 'Identity', identity) + sec('classes', 'Classes & levels', classes) +
     sec('abilities', 'Ability scores', abilities) + sec('hp', 'Hit points', hp) +
     sec('defense', 'Armor class', defense) + sec('attacks', 'Weapons & attacks', attacks) + sec('feats', 'Feats', feats) +
-    sec('other', 'Other bonuses', other) + sec('notes', 'Notes', notes);
+    sec('traits', 'Traits & drawbacks', traits) + sec('other', 'Other bonuses', other) + sec('notes', 'Notes', notes);
 }
 
 // ---------- Menu tab ----------
@@ -1385,6 +1386,7 @@ view.addEventListener('change', (e) => {
   if (!el.dataset.path || !(el.tagName === 'SELECT' || el.type === 'checkbox')) return;
   const path = el.dataset.path;
   setPath(char(), path, readInput(el));
+  if (/^traits\.#\w+\.pick$/.test(path)) R.syncTraits(char());   // a trait's chosen option may bring a switch
   const m = path.match(/^classes\.#(\w+)\.preset$/);
   if (m) { // a new preset replaces the class's numbers but keeps its level
     const cl = char().classes.find((x) => x.id === m[1]);
@@ -1577,6 +1579,12 @@ view.addEventListener('click', (e) => {
     case 'pick-open': openPicker(b.dataset.list, b.dataset.then, b.dataset.slot); return;
     case 'feat-note': ui.featNote = b.dataset.id; render(); $(`[data-path="feats.#${b.dataset.id}.notes"]`)?.focus(); return;
     case 'feat-add': { const f = R.addFeat(c, { name: '' }); touched(); render(); $(`[data-path="feats.#${f.id}.name"]`)?.focus(); return; }
+    case 'trait-note': ui.traitNote = b.dataset.id; render(); $(`[data-path="traits.#${b.dataset.id}.notes"]`)?.focus(); return;
+    case 'trait-add': { const t = R.addTrait(c, { n: '' }); touched(); render(); $(`[data-path="traits.#${t.id}.n"]`)?.focus(); return; }
+    case 'trait-remove': {
+      const before = JSON.parse(JSON.stringify(c)), t = c.traits.find((x) => x.id === b.dataset.id);
+      R.removeTrait(c, b.dataset.id); touched(); render(); toast(`Removed ${t?.n || 'the trait'}.`, 'Undo', () => restoreChar(before)); return;
+    }
     case 'feat-remove': {
       const before = JSON.parse(JSON.stringify(c)), f = R.removeFeat(c, b.dataset.id);
       touched(); render(); toast(`Removed ${f.name || 'the feat'}.`, 'Undo', () => restoreChar(before)); return;
@@ -1997,12 +2005,101 @@ const DB = {};
 const BOOK_NAMES = { Core: 'Core Rulebook', APG: 'Advanced Player’s Guide', ACG: 'Advanced Class Guide', UC: 'Ultimate Combat', UM: 'Ultimate Magic',
   UE: 'Ultimate Equipment', UCa: 'Ultimate Campaign', UI: 'Ultimate Intrigue', UW: 'Ultimate Wilderness' };
 const featType = (t) => (e) => e.t.includes(t);
+const traitCat = (k) => (e) => e.c === k;
+const traitCounted = (e) => !!(e.fx?.length || e.sw?.length || e.uses || e.cs?.length || e.prof?.length || (e.ch && e.ch.k !== 'text'));
+const skillLabel = (k) => R.skillDef(k)?.name || k;
+// What a trait's choice gives, in words (list entries: what you'd pick from).
+function traitChoiceText(t, c) {
+  const ch = t.ch;
+  if (!ch) return '';
+  if (ch.k === 'skill') {
+    const gives = [ch.v ? `+${ch.v} ${ch.y}` : '', ch.cs ? 'class skill' : '', ch.ab ? `uses ${ch.ab.toUpperCase()}` : ''].filter(Boolean).join(', ');
+    const sk = c && R.traitPickedSkill(c, t), d = sk && D.skills.find((x) => x.id === sk.id);
+    return sk ? `${d?.name || skillLabel(sk.key)}: ${gives}` : `pick ${ch.opts.length > 1 ? 'one of ' + ch.opts.map(skillLabel).join(', ') : 'a ' + skillLabel(ch.opts[0]) + ' skill'} (${gives})`;
+  }
+  if (ch.k === 'opt') return t.pick && c ? '' : `pick one: ${ch.opts.map((o) => o.n).join(' / ')}`;
+  if (ch.k === 'class') return t.pick && c ? `+${ch.cl} caster level for ${c.classes.find((x) => x.id === t.pick)?.name || 'that class'} (up to your Hit Dice)` : `+${ch.cl} caster level for a class you pick (up to your Hit Dice)`;
+  return '';
+}
+function traitChoiceField(c, t) {
+  const ch = t.ch, path = `traits.#${t.id}.pick`;
+  if (!ch) return '';
+  if (ch.k === 'text') return `<div class="grid gap-top">${textIn(path, esc(ch.n), 'type it here')}</div>`;
+  if (ch.k === 'race') return `<div class="grid gap-top">${textIn(path, 'Adoptive parents’ race', 'e.g. Elf')}</div>
+    <p class="hint">Take a race trait of that race from the list (Race filter); it won’t be flagged.</p>`;
+  const list = ch.k === 'skill' ? R.traitSkillOpts(c, t).map((x) => [R.skillChoice(x), D.skills.find((d) => d.id === x.id)?.name || skillLabel(x.key)])
+    : ch.k === 'opt' ? ch.opts.map((o) => [o.n, o.n]) : c.classes.map((x) => [x.id, x.name || 'Class']);
+  const label = { skill: 'Which skill?', opt: 'Which one?', class: 'Which class?' }[ch.k];
+  const missing = ch.k === 'skill' ? ch.opts.filter((k) => !c.skills.some((x) => x.key === k)) : [];
+  return `<div class="grid gap-top">${selectIn(path, label, { list: [['', t.pick ? 'None' : 'Pick one'], ...list] })}</div>
+    ${missing.length ? `<p class="hint">No ${missing.map(skillLabel).join(' or ')} skill on your sheet yet: add one on the Skills tab to pick it.</p>` : ''}
+    ${!t.pick ? '<p class="hint">Counted once you pick.</p>' : ''}`;
+}
+// What ▲ a list trait would get if it were added now.
+const traitWouldFlag = (e) => R.traitFlags({ ...char(), traits: [...char().traits, R.charTrait({ ...e, id: '__new' })] }).__new || [];
+const traitSrc = (e) => (e.src || []).map((x) => { const [b, pg] = x.split(' '); return `${BOOK_NAMES[b] || b}${pg ? ` p. ${pg}` : ''}`; }).join(' · ');
+// What the app does for a trait, in words.
+function traitCountsText(t, c = null) {
+  const bits = [];
+  const opt = c ? R.traitPickedOpt(t) : null;
+  const fx = R.describeEffects([...(t.fx || []), ...(opt?.fx || [])].map(([target, value, type]) => ({ target, value, type })));
+  if (fx) bits.push(fx);
+  if (t.cs?.length) bits.push(`${t.cs.map((k) => R.skillDef(k)?.name || k).join(', ')} ${t.cs.length === 1 ? 'is a class skill' : 'are class skills'}`);
+  const sw = [...(t.sw || []), ...(opt?.sw || [])];
+  if (sw.length) bits.push(`${sw.length === 1 ? 'a switch' : 'switches'} on the Effects tab (${sw.map((w) => w.n).join(', ')})`);
+  if (t.ch) bits.push(traitChoiceText(t, c));
+  if (t.uses) bits.push(`a daily counter (${t.uses}/day)`);
+  if (t.prof?.length) bits.push(`proficient with ${t.prof.join(', ')}`);
+  return bits.filter(Boolean).join(' · ');
+}
+function traitPickRow(e, i, open) {
+  const c = char(), have = c.traits.some((t) => R.traitKey(t.n) === R.traitKey(e.n)), flags = have ? [] : traitWouldFlag(e), counts = traitCountsText(e);
+  return `<div class="pick-row ${open ? 'open' : ''}">
+    <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
+      <small>${esc(R.TRAIT_CATS[e.c])}${e.req ? ` (${esc(e.req)})` : ''} · ${esc(e.s || '')}</small></span>${have ? '<span class="tag">✓ taken</span>' : flags.length ? '<span class="tag warn">▲</span>' : ''}</button>
+    ${open ? `<div class="pick-body">
+      <p>${esc(R.TRAIT_CATS[e.c])} ${e.c === 'drawback' ? '' : 'trait '}· ${esc(traitSrc(e))}</p>
+      ${e.req ? `<p>Requirement: ${esc(e.req)}${e.c === 'region' ? ' (not checked)' : ''}</p>` : ''}
+      ${counts ? `<p class="auto-note">✓ ${esc(counts)}</p>` : ''}
+      ${flags.map((f) => `<p class="warn-note">▲ ${esc(f)}</p>`).join('')}
+      ${e.c === 'drawback' ? '<p class="hint">A drawback lets you take one more trait.</p>' : ''}
+      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${have ? 'Remove it' : e.c === 'drawback' ? 'Take this drawback' : 'Add to my traits'}</button>
+        <a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a></div>
+    </div>` : ''}</div>`;
+}
+function traitsSection(c) {
+  const list = R.charTraits(c), dbs = R.drawbacks(c), slots = R.traitSlots(c), flags = R.traitFlags(c);
+  const card = (t) => {
+    const p = (k) => `traits.#${t.id}.${k}`, counts = traitCountsText(t, c), mine = !t.c;
+    return `<div class="sub-card feat-card${t.c === 'drawback' ? ' drawback' : ''}">
+      <div class="head feat-head${mine ? '' : ' named'}">${mine ? textIn(p('n'), 'Trait', 'e.g. a trait from another book') : `<b class="grow">${esc(t.n)}</b><span class="tag">${esc(R.TRAIT_CATS[t.c])}</span>`}
+        <button class="x" data-act="trait-remove" data-id="${t.id}" aria-label="Remove ${esc(t.n || 'trait')}">×</button></div>
+      ${t.s ? `<p class="feat-sum">${esc(t.s)}</p>` : ''}
+      ${counts ? `<p class="auto-note">✓ ${esc(counts)}</p>` : ''}
+      ${traitChoiceField(c, t)}
+      ${(flags[t.id] || []).map((f) => `<p class="hint warn-note">▲ ${esc(f)}</p>`).join('')}
+      ${t.req ? `<p class="hint">Requirement: ${esc(t.req)}${t.c === 'region' ? ' (not checked)' : ''}</p>` : ''}
+      ${mine || t.notes || ui.traitNote === t.id ? `<div class="grid gap-top">${textIn(p('notes'), 'Notes', mine ? 'what it does' : 'e.g. the skill you picked')}</div>` : ''}
+      ${mine ? '' : `<p class="feat-links"><a class="link" href="https://aonprd.com/${encodeURI(t.u)}" target="_blank" rel="noopener">Full rules ↗</a>${t.notes || ui.traitNote === t.id ? '' : ` · <button class="link" data-act="trait-note" data-id="${t.id}">Add a note</button>`}</p>`}
+    </div>`;
+  };
+  return `<p class="calc">${list.length} trait${list.length === 1 ? '' : 's'} · you get ${slots}${dbs.length ? ` (2, +${dbs.length} for drawback${dbs.length === 1 ? '' : 's'})` : ''}</p>
+    ${list.map(card).join('')}
+    ${dbs.length ? `<h3 class="lib-h">Drawbacks</h3>${dbs.map(card).join('')}` : ''}
+    <div class="btn-row"><button class="btn small primary" data-act="pick-open" data-list="traits" data-then="build">+ Add from the trait list</button>
+    <button class="btn small" data-act="trait-add">+ Make your own</button></div>
+    <p class="hint">Most characters start with two traits from different categories; taking a drawback earns one more. ✓ means the app counts it for you. ▲ flags what doesn’t fit the usual rules; it doesn’t stop you.</p>`;
+}
 const itemKind = (...ks) => (e) => ks.includes(e.k);
 const PICK_FILTERS = {
   races: [['core', 'Core Rulebook', (e) => e.src.some((x) => x.startsWith('Core'))], ['any', '+2 to any ability', (e) => e.ab === 'any'],
     ['small', 'Small', (e) => e.size === 'S'], ['medium', 'Medium', (e) => e.size === 'M'], ['fast', '30 ft or faster', (e) => e.speed >= 30]],
   archetypes: [['fits', 'No clash with yours', (e) => !R.archClashWith(targetClass(drawerState?.target), e).length],
     ['counted', 'Counted for you', (e) => (e.features || []).some((f) => f.fx || f.sw || f.uses || f.feat) || !!(e.csAdd || e.wp || e.prof || e.spd)]],
+  traits: [['combat', 'Combat', traitCat('combat')], ['faith', 'Faith', traitCat('faith')], ['magic', 'Magic', traitCat('magic')],
+    ['social', 'Social', traitCat('social')], ['race', 'Race', traitCat('race')], ['region', 'Regional', traitCat('region')],
+    ['religion', 'Religion', traitCat('religion')], ['campaign', 'Campaign', traitCat('campaign')], ['drawback', 'Drawbacks', traitCat('drawback')],
+    ['fits', 'Fits the usual rules', (e) => !traitWouldFlag(e).length], ['counted', 'Counted for you', traitCounted]],
   racealt: [['counted', 'Counted for you', (e) => !!(e.fx || e.sw || e.uses || e.prof || e.ranks || e.feat)]],
   items: [['armor', 'Armor', itemKind('armor')], ['shield', 'Shields', itemKind('shield')], ['gear', 'Gear', itemKind('gear', 'consumable')],
     ['ammo', 'Ammunition', itemKind('ammo')], ['wondrous', 'Wondrous', itemKind('wondrous')], ['ring', 'Rings', itemKind('ring')],
@@ -2410,6 +2507,7 @@ function pickMatches() {
     : st.list === 'items' ? `${e.n} ${e.s || ''} ${e.cat || ''} ${e.slot || ''} ${ITEM_KIND_NAMES[e.k] || ''} ${e.base || ''} ${e.mat || ''}`
     : st.list === 'arms' ? `${e.n} ${e.s || ''} ${e.dmg || ''}` : st.list === 'races' ? `${e.n} ${e.traits.map((t) => `${t.n} ${t.s || ''}`).join(' ')}`
     : st.list === 'racealt' ? `${e.n} ${e.s || ''} ${e.rep.join(' ')}`
+    : st.list === 'traits' ? `${e.n} ${e.s || ''} ${R.TRAIT_CATS[e.c]} ${e.req || ''}`
     : st.list === 'archetypes' ? `${e.n} ${e.s || ''} ${(e.rep || []).map((r) => r.n).join(' ')} ${(e.features || []).map((f) => `${f.n} ${f.s || ''}`).join(' ')}` : st.list === 'spells' ? `${e.n} ${e.s || ''} ${e.sch || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''} ${e.base || ''} ${e.s || ''}`).toLowerCase();
   const inSlot = (e) => (!st.slot || itemTag(e) === R.slotTag(st.slot)) && (st.list !== 'arms' || propFits(e, st.target))
     && (st.list !== 'spells' || !st.cls || e.lv[st.cls] !== undefined)
@@ -2433,6 +2531,7 @@ function pickList() {
     if (st.list === 'races') return racePickRow(e, i, open);
     if (st.list === 'racealt') return altPickRow(e, i, open);
     if (st.list === 'archetypes') return archPickRow(e, i, open);
+    if (st.list === 'traits') return traitPickRow(e, i, open);
     const prof = R.isProficient(c, e);
     return `<div class="pick-row ${open ? 'open' : ''}">
       <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
@@ -2453,7 +2552,7 @@ function pickDrawer() {
   const st = drawerState;
   if (st.loading) return '<div class="grab"></div><h3>Loading the list…</h3>';
   const L = { feats: ['Feats', 'Search names, what they do, prerequisites'], items: ['Gear and magic items', 'Search names, what they do, slots'],
-    weapons: ['Weapons', 'Search names, specials, groups'], races: ['Races', 'Search names and racial traits'],
+    weapons: ['Weapons', 'Search names, specials, groups'], traits: ['Traits & drawbacks', 'Search names, what they do, races, deities'], races: ['Races', 'Search names and racial traits'],
     archetypes: [`Archetypes for ${esc(targetClass(st.target)?.name || 'your class')}`, 'Search names, what they do, what they replace'],
     racealt: [st.target?.trait ? `Swap ${esc(st.target.name)} for…` : `Alternate traits for ${esc(char().raceInfo?.n || 'your race')}`, 'Search names, what they do, what they replace'], spells: [`Spells for ${esc(targetCaster(st.target)?.name || 'your list')}`, 'Search names, what they do, schools'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'] }[st.list];
   return `<div class="grab"></div><h3>${L[0]}</h3>
@@ -2494,6 +2593,15 @@ function addFromList(entry, then) {
     cl.arch = have ? cl.arch.filter((a) => a !== have) : [...cl.arch, R.archFromEntry(entry)];
     closeDrawer(); touched(); render();
     toast(have ? `${entry.n} taken off ${cl.name}.` : `${cl.name}: ${entry.n} added.${clash.length ? ` ▲ Clashes with ${clash.map((x) => x.a).join(', ')}; check with your GM.` : ''}`, 'Undo', () => restoreChar(before));
+    return;
+  }
+  if (drawerState?.list === 'traits') {
+    const have = c.traits.find((t) => R.traitKey(t.n) === R.traitKey(entry.n));
+    const flags = have ? [] : traitWouldFlag(entry);
+    if (have) R.removeTrait(c, have.id); else R.addTrait(c, entry);
+    closeDrawer(); touched(); render();
+    const counts = traitCountsText(entry);
+    toast(have ? `${entry.n} removed.` : `${entry.n} added.${counts ? ' The app counts it for you.' : ''}${flags.length ? ` ▲ ${flags[0]}.` : ''}`, 'Undo', () => restoreChar(before));
     return;
   }
   if (drawerState?.list === 'racealt') {

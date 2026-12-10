@@ -515,7 +515,8 @@ export const tableKnown = (cls, L, c) => classTable(cls, 'known', L, c);
 // Spells per day come from the class table unless the player typed a number for that level.
 export function casterStats(k, c, D) {
   const cls = (c.classes || []).find((x) => x.id === k.classId);
-  const cl = k.cl !== '' && k.cl != null ? num(k.cl) : cls ? spellLevelOf(c, cls) : D.level;
+  const own = cls ? spellLevelOf(c, cls) : 0;
+  const cl = k.cl !== '' && k.cl != null ? num(k.cl) : cls ? Math.max(own, Math.min(own + traitCasterBonus(c, cls), D.level)) : D.level;
   const ab = D.abilities[k.ability] || D.abilities.int;
   const levels = SPELL_LEVELS.map((L) => {
     const typed = k.perDay[L] !== '' && k.perDay[L] != null, table = tableSpells(cls, L, c);
@@ -671,7 +672,7 @@ export function weaponProfs(c) {
     if (p.names && !wp.length) names.push(p.names.split(',').filter((x) => !lost.has(weaponKey(x))).join(','));
     for (const x of archBits(cl, 'prof')) names.push(x.join(', '));
   }
-  for (const t of raceTraits(c)) if (t.prof.length) names.push(t.prof.join(', '));
+  for (const t of [...raceTraits(c), ...(c.traits || [])]) if (t.prof.length) names.push(t.prof.join(', '));
   return { groups: [...groups], names: names.join(', '), known };
 }
 // "Crossbow, light" and "light crossbow" are the same weapon.
@@ -1044,7 +1045,7 @@ export function casterLevel(c) {
   const lv = (c.classes || []).reduce((t, x) => t + num(x.level), 0);
   return Math.max(0, ...(c.casters || []).map((k) => {
     const cls = (c.classes || []).find((x) => x.id === k.classId);
-    return k.cl !== '' && k.cl != null ? num(k.cl) : cls ? spellLevelOf(c, cls) : lv;
+    return k.cl !== '' && k.cl != null ? num(k.cl) : cls ? Math.max(spellLevelOf(c, cls), Math.min(spellLevelOf(c, cls) + traitCasterBonus(c, cls), lv)) : lv;
   }));
 }
 
@@ -1392,6 +1393,76 @@ export function setRace(c, info, included = false) {
   if (info && included) for (const [a, v] of Object.entries(raceAb(c))) c.abilities[a].base = num(c.abilities[a].base) - v;
   syncRace(c);
 }
+// ---- Character traits (Ultimate Campaign): two at 1st level, from different categories; each drawback allows one more.
+// A sheet trait is a copy of its list entry: { id, n, c (category), req, s, u, fx, sw, uses, cs (class skills), prof, notes }.
+export const TRAIT_CATS = { combat: 'Combat', faith: 'Faith', magic: 'Magic', social: 'Social', race: 'Race', region: 'Regional',
+  religion: 'Religion', campaign: 'Campaign', drawback: 'Drawback' };
+export function charTrait(e) {
+  return { ...newTrait(e), n: String(e.n || ''), id: e.id || uid(), c: TRAIT_CATS[e.c] ? e.c : '', req: String(e.req || ''), u: String(e.u || ''),
+    cs: Array.isArray(e.cs) ? e.cs.map(String) : [], notes: String(e.notes || ''),
+    ...(e.ch && typeof e.ch === 'object' ? { ch: traitChoiceSpec(e.ch), pick: String(e.pick || '') } : {}) };
+}
+// A trait's choice: skill (one of opts gets +v, becomes a class skill (cs) or uses ability ab), opt (one of several
+// bonuses), class (+cl caster level for one class, never above your Hit Dice), text (only noted), race (Adopted).
+function traitChoiceSpec(ch) {
+  const o = { k: String(ch.k || 'text') };
+  if (o.k === 'skill') Object.assign(o, { opts: (ch.opts || []).map(String), v: num(ch.v), y: ch.y || 'trait', cs: !!ch.cs, ab: ABILITIES.includes(ch.ab) ? ch.ab : '' });
+  if (o.k === 'opt') o.opts = (ch.opts || []).map((x) => ({ n: String(x.n || ''), fx: cleanFx(x.fx), sw: Array.isArray(x.sw) ? x.sw.map((w) => ({ n: String(w.n), fx: cleanFx(w.fx) })) : [] }));
+  if (o.k === 'class') o.cl = num(ch.cl);
+  if (o.k === 'text') o.n = String(ch.n || 'Which one?');
+  return o;
+}
+// The sheet's skills a skill choice can land on (every Craft, Perform or Profession the character has, for those).
+export const traitSkillOpts = (c, t) => (t.ch?.k === 'skill' ? (c.skills || []).filter((s) => t.ch.opts.includes(s.key)) : []);
+export const traitPickedSkill = (c, t) => (t.ch?.k === 'skill' && t.pick ? traitSkillOpts(c, t).find((s) => skillChoice(s).toLowerCase() === t.pick.toLowerCase()) || null : null);
+export const traitPickedOpt = (t) => (t.ch?.k === 'opt' && t.pick ? t.ch.opts.find((o) => o.n === t.pick) || null : null);
+// A skill's ability when a trait (Wisdom in the Flesh) swaps it.
+const traitSkillAbility = (c, e) => (c.traits || []).find((t) => t.ch?.ab && traitPickedSkill(c, t)?.id === e.id)?.ch.ab || '';
+// Extra caster levels for one class from traits (Magical Knack), before the Hit Dice cap.
+export const traitCasterBonus = (c, cls) => Math.max(0, ...(c.traits || []).filter((t) => t.ch?.k === 'class' && t.pick && t.pick === cls?.id).map((t) => t.ch.cl));
+export const charTraits = (c) => (c.traits || []).filter((t) => t.c !== 'drawback');
+export const drawbacks = (c) => (c.traits || []).filter((t) => t.c === 'drawback');
+export const traitSlots = (c) => 2 + drawbacks(c).length;
+const raceName = (c) => String(c.raceInfo?.n || c.race || '').trim().toLowerCase();
+// What doesn't fit the usual rules, per trait id: [text]. Allowed anyway; the app shows ▲.
+export function traitFlags(c) {
+  const out = {}, flag = (t, m) => (out[t.id] = out[t.id] || []).push(m);
+  const list = charTraits(c), slots = traitSlots(c), adoption = list.find((t) => traitKey(t.n) === 'adopted');
+  const races = [raceName(c), String(adoption?.pick || '').trim().toLowerCase()].filter(Boolean);
+  list.forEach((t, i) => {
+    if (i >= slots) flag(t, `More traits than you get (${slots}: 2${slots > 2 ? ` + ${slots - 2} for drawbacks` : ''})`);
+    if (t.c && list.slice(0, i).some((x) => x.c === t.c)) flag(t, `Another ${TRAIT_CATS[t.c]} trait: traits usually come from different categories`);
+    const r = t.req.toLowerCase();
+    if (t.c === 'race' && r && r !== 'any' && raceName(c) && !(adoption && !adoption.pick) && !r.split(/\s+or\s+|,\s*/).some((x) => races.includes(x))) flag(t, `For ${t.req} characters`);
+    if (t.c === 'religion' && r && String(c.deity || '').trim() && !String(c.deity).toLowerCase().includes(r)) flag(t, `For followers of ${t.req} (your deity: ${c.deity})`);
+  });
+  return out;
+}
+function traitMods(c) {
+  return (c.traits || []).flatMap((t) => {
+    const label = `${t.c === 'drawback' ? 'Drawback' : 'Trait'} (${t.n})`, sk = traitPickedSkill(c, t);
+    return [...t.fx, ...(traitPickedOpt(t)?.fx || [])].map(([target, value, type]) => ({ target, type, value, label }))
+      .concat(sk && t.ch.v ? [{ target: 'skill#' + sk.id, type: t.ch.y, value: t.ch.v, label }] : []);
+  });
+}
+// Keep the traits' switches (Effects tab) and daily counters (Daily tab) in step with the traits taken.
+export function syncTraits(c) {
+  const all = c.traits || [];
+  const wantSw = all.flatMap((t) => [...t.sw, ...(traitPickedOpt(t)?.sw || [])].map((w) => ({ key: `${t.id}|${w.n}`, t, w })));
+  c.buffs = c.buffs.filter((b) => !b.fromTrait || wantSw.some((x) => x.key === b.fromTrait));
+  for (const { key, t, w } of wantSw) if (!c.buffs.some((b) => b.fromTrait === key)) {
+    c.buffs.push({ id: uid(), preset: 'custom', name: w.n, active: false, rounds: '', trackerId: '', cl: '', durRounds: '',
+      effects: w.fx.map(([target, value, type]) => ({ target, value, type })), notes: `Trait: ${t.n}`, fromTrait: key });
+  }
+  const wantUse = all.filter((t) => t.uses > 0);
+  c.trackers = c.trackers.filter((k) => !k.fromTrait || wantUse.some((t) => t.id === k.fromTrait));
+  for (const t of wantUse) if (!c.trackers.some((k) => k.fromTrait === t.id)) {
+    c.trackers.push({ ...newTracker(c), name: t.n, base: t.uses, notes: t.s, fromTrait: t.id });
+  }
+}
+export function addTrait(c, e) { const t = charTrait({ ...e, id: '' }); c.traits = [...(c.traits || []), t]; syncTraits(c); return t; }
+export function removeTrait(c, id) { c.traits = (c.traits || []).filter((t) => t.id !== id); syncTraits(c); }
+
 // Feats a character gets from level and race (class bonus feats come on top).
 export function featSlots(c, level) {
   const race = c.raceInfo ? raceTraits(c).reduce((t, x) => t + x.feat, 0) : /^\s*human\b/i.test(c.race || '') ? 1 : 0;
@@ -1468,8 +1539,9 @@ export function collectMods(c) {
   return out;
 }
 
-export function isClassSkill(entry, classes) {
+export function isClassSkill(entry, classes, c) {
   if (entry.cs) return true;
+  if ((c?.traits || []).some((t) => t.cs.includes(entry.key) || (t.ch?.cs && traitPickedSkill(c, t)?.id === entry.id))) return true;
   return classes.some((cl) => {
     return classSkillsOf(cl).includes(entry.key);
   });
@@ -1482,7 +1554,7 @@ export function compute(c) {
   const babBase = classes.reduce((t, cl) => t + babFor(cl.bab, num(cl.level)), 0);
   const acro = (c.skills || []).find((s) => s.key === 'acrobatics');
   const eff = collectEffects(c, { bab: babBase, acrobaticsRanks: num(acro?.ranks), cl: casterLevel(c) });
-  const mods = [...collectMods(c), ...featMods(c, level), ...raceMods(c), ...classMods(c), ...favoredMods(c), ...itemMods(c), ...eff.mods];
+  const mods = [...collectMods(c), ...featMods(c, level), ...raceMods(c), ...traitMods(c), ...classMods(c), ...favoredMods(c), ...itemMods(c), ...eff.mods];
   const pick = (...targets) => mods.filter((m) => targets.includes(m.target));
   const baseIdx = Math.max(0, SIZES.findIndex((s) => s.key === sizeOf(c.size).key));
   const size = SIZES[Math.min(SIZES.length - 1, Math.max(0, baseIdx + eff.flags.sizeStep))];
@@ -1643,8 +1715,9 @@ export function compute(c) {
   D.acpFrom = G.loadAcp > armorAcp ? `${G.load === 'over' ? 'overloaded' : G.load + ' load'}` : 'armor';
   const acp = -D.acp;
   D.skills = c.skills.map((e) => {
-    const def = skillDef(e.key);
-    const cs = isClassSkill(e, classes);
+    const def = { ...skillDef(e.key) };
+    def.ability = traitSkillAbility(c, e) || def.ability;
+    const cs = isClassSkill(e, classes, c);
     const ranks = num(e.ranks);
     const r = combine([
       base('Ranks', ranks),
@@ -1734,6 +1807,7 @@ export function newCharacter(name = 'New hero') {
     casters: [],
     trackers: [],
     feats: [],
+    traits: [],
     xp: 0,
     xpTrack: 'medium',
     updated: Date.now(),
@@ -1785,6 +1859,7 @@ export function normalize(c) {
       ...(sp.d && typeof sp.d === 'object' ? { d: spellDetails(sp.d) } : {}) })) : [] })) : [];
   out.trackers = Array.isArray(c.trackers) ? c.trackers.map((t) => ({ ...newTracker(), ...t, id: t.id || uid() })) : [];
   out.feats = Array.isArray(c.feats) ? c.feats.filter((f) => f && typeof f.name === 'string').map((f) => ({ ...newFeat(), ...f, id: f.id || uid() })) : [];
+  out.traits = Array.isArray(c.traits) ? c.traits.filter((t) => t && typeof t.n === 'string').map(charTrait) : [];
   out.xp = num(c.xp);
   out.xpTrack = XP_TRACKS[c.xpTrack] ? c.xpTrack : 'medium';
   // Version 1 kept armor and shield as plain numbers on the Build tab; turn them into worn gear.

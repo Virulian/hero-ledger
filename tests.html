@@ -815,6 +815,73 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Option lists stay out of the feature list', [R.classFeatures(sd.classes[1]).some((f) => f.opt), R.classOptions(sd.classes[1]).length > 5], [false, true]);
 }
 
+// Character traits and drawbacks
+{
+  const TR = (await import('./data/traits.js')).default, T = (n) => TR.find((e) => e.n === n);
+  eq('Trait list: 238 from our books, every one summarised', [TR.length, TR.filter((e) => !e.s).length], [238, 0]);
+  const c = R.normalize({ ...R.newCharacter('T'), race: 'Elf', deity: 'Desna' });
+  const skill = (D, k) => D.skills.find((x) => x.key === k);
+  let D0 = R.compute(c);
+  R.addTrait(c, T('Reactionary')); R.addTrait(c, T('Bastard'));
+  let D = R.compute(c);
+  eq('Reactionary: +2 initiative', D.init.total - D0.init.total, 2);
+  eq('Bastard: +1 Sense Motive and it becomes a class skill', [skill(D, 'sense').total - skill(D0, 'sense').total, skill(D, 'sense').cs], [1, true]);
+  eq('Two traits from different categories: nothing flagged', R.traitFlags(c), {});
+  R.addTrait(c, T('Fast Talker'));
+  const fl = R.traitFlags(c), rap = c.traits[2];
+  eq('A third trait: too many, and a second Social trait', (fl[rap.id] || []).map((m) => m.split(' ')[0]), ['More', 'Another']);
+  R.addTrait(c, T('Rapscallion'));
+  eq('Trait bonuses on the same roll don\'t stack', R.compute(c).init.total - D0.init.total, 2);
+  R.removeTrait(c, c.traits[3].id);
+  R.addTrait(c, T('Lovesick'));
+  eq('A drawback allows one more trait', [R.traitSlots(c), (R.traitFlags(c)[rap.id] || []).length], [3, 1]);
+  const love = c.buffs.find((b) => b.fromTrait?.startsWith(c.traits[3].id));
+  eq('Drawback penalties become a switch', !!love && love.effects.map((e) => [e.target, e.value]), [['init', -2], ['skill.perception', -2]]);
+  R.addTrait(c, T('Almost Human'));
+  eq('A race trait for another race is flagged', R.traitFlags(c)[c.traits[4].id].some((m) => /Half-Orc/.test(m)), true);
+  R.addTrait(c, T('Calistrian Courtesan'));
+  eq('A religion trait for another deity is flagged', R.traitFlags(c)[c.traits[5].id].some((m) => /Calistria/.test(m)), true);
+  R.addTrait(c, T('Blessed'));
+  const bl = c.traits[6];
+  eq('Once-a-day traits get a daily counter', c.trackers.filter((t) => t.fromTrait === bl.id).map((t) => t.base), [1]);
+  R.removeTrait(c, bl.id);
+  eq('Removing a trait removes its counter and switch', [c.trackers.some((t) => t.fromTrait === bl.id), c.buffs.some((b) => b.fromTrait?.startsWith(bl.id))], [false, false]);
+  const back = R.normalize(JSON.parse(JSON.stringify(c)));
+  eq('Traits survive saving', back.traits.map((t) => t.n), c.traits.map((t) => t.n));
+  // Choices
+  const k = R.normalize({ ...R.newCharacter('K'), race: 'Human' });
+  const kd = () => R.compute(k), sk = (key) => kd().skills.find((x) => x.key === key);
+  const base = sk('bluff').total;
+  const wt = R.addTrait(k, T('Fiend Blood'));
+  eq('Unpicked skill choice counts nothing yet', [sk('bluff').total - base, sk('bluff').cs], [0, false]);
+  wt.pick = 'bluff';
+  eq('Picked skill: +1 trait and a class skill', [sk('bluff').total - base, sk('bluff').cs, sk('k_planes').cs], [1, true, false]);
+  const gf = R.addTrait(k, T('Scholar of the Great Beyond')); gf.pick = 'k_history';
+  eq('Pick one as a class skill: only the pick is a class skill', [sk('k_history').cs, sk('k_planes').cs], [true, false]);
+  const fo = R.addTrait(k, T('Deathtouched')); fo.pick = '+2 vs mind-affecting'; R.syncTraits(k);
+  eq('Picked option with a switch gets that switch', k.buffs.filter((b) => b.fromTrait?.startsWith(fo.id)).map((b) => b.name), ['Vs mind-affecting']);
+  fo.pick = '+1 Fortitude'; R.syncTraits(k);
+  eq('…switching to the other option moves the bonus', [k.buffs.some((b) => b.fromTrait?.startsWith(fo.id)), kd().saves.fort.total - R.compute({ ...k, traits: [] }).saves.fort.total], [false, 1]);
+  const wf = R.addTrait(k, T('Wisdom in the Flesh')); k.abilities.wis.base = 16; k.abilities.str.base = 8;
+  const climb0 = sk('climb').total; wf.pick = 'climb';
+  eq('Wisdom in the Flesh: the picked skill uses Wisdom', [sk('climb').total - climb0, sk('climb').ability], [4, 'wis']);
+  const w = R.normalize({ ...R.newCharacter('W'), classes: [{ ...R.newClass('fighter'), level: 4 }, { ...R.newClass('sorcerer'), level: 3 }] });
+  R.syncClasses(w); w.casters = [R.newCaster(w, w.classes[1].id)];
+  const mk = R.addTrait(w, T('Magical Knack')); mk.pick = w.classes[1].id;
+  eq('Magical Knack: +2 caster level, never above Hit Dice', [R.casterStats(w.casters[0], w, R.compute(w)).cl, R.casterLevel(w)], [5, 5]);
+  w.classes[0].level = 0;
+  eq('…capped at Hit Dice', R.casterStats(w.casters[0], w, R.compute(w)).cl, 3);
+  const ad = R.normalize({ ...R.newCharacter('A'), race: 'Human' });
+  const adt = R.addTrait(ad, T('Adopted')), et = R.addTrait(ad, T('Almost Human'));
+  adt.pick = 'Half-Orc';
+  eq('Adopted: a race trait of the adoptive race isn\'t flagged', R.traitFlags(ad)[et.id], undefined);
+  adt.pick = 'Elf';
+  eq('…but one of another race still is', R.traitFlags(ad)[et.id].length, 1);
+  eq('Choices survive saving', R.normalize(JSON.parse(JSON.stringify(k))).traits.map((t) => t.pick), ['bluff', 'k_history', '+1 Fortitude', 'climb']);
+  eq('Every choice trait in the list has a valid choice', TR.filter((e) => e.ch).length, 32);
+  eq('Hand-made traits keep their name and notes', R.charTrait({ n: 'Homebrew', notes: '+1 to something' }).notes, '+1 to something');
+}
+
 // Sharing: packing a character into a link, and the QR code maker
 {
   const S = await import('./share.js'), Q = await import('./qr.js');

@@ -1,0 +1,238 @@
+Acrobat	+1 Acrobatics; accelerated climbing costs only −2 instead of −5	skill.acrobatics +1 trait
+Adopted	Gain a bonus race trait chosen from your adoptive parents' people	pick race
+Air-Touched	DR 1/− against air creatures and air attacks	
+Alchemical Adept	+2 to Craft (alchemy) when making alchemical items; failing by 5+ (not a 1) wastes no materials	
+Alchemical Intuition	Once a day, add your Cha modifier (min 0) to a Craft (alchemy) check, even after rolling	uses 1
+Almost Human	+4 on Disguise to pass as human; Disguise is a class skill	cs skill.disguise
+Ambitious	+4 on Diplomacy against creatures with 5 or more HD above yours	
+Anatomist	+1 on rolls to confirm critical hits	
+Animal Friend	+1 on Will saves with an animal within 30 ft; Handle Animal is a class skill	sw(Animal within 30 ft) save.will +1 trait ; cs skill.handle
+Arcane Revitalization	Once a day, confirming a crit with a weapon restores 1 arcane pool point	uses 1
+Arcane Temper	+1 on concentration checks and initiative	init +1 trait
+Armor Expert	Worn armor's check penalty drops by 1, to a minimum of 0	
+Artisan	+2 on one Craft skill of your choice	pick skill.craft +2 trait
+Ascendant Recollection	Counts your sorcerer level as 1 higher for your 1st-level bloodline power	
+Asmodean Demon Hunter	+3 Knowledge (planes) about demons; +2 Will vs mind-affecting effects from demons	
+Attached	−1 on Will saves and −2 vs fear while the GM-chosen attachment is threatened or taken	sw(Attachment at risk) save.will -1 untyped
+Avarice	Must take the biggest treasure share or become irritable and unable to aid another for a week	
+Axe to Grind	+1 damage against foes threatened only by you	sw(Foe threatened only by you) damage +1 trait
+Bastard	+1 Sense Motive; Sense Motive is a class skill	skill.sense +1 trait ; cs skill.sense
+Battlefield Disciple	+2 Heal to stabilize the dying; aid another attack bonus is 1 higher	
+Beacon of Faith	Once a day, free action: +2 caster level for domain or inquisition powers and domain spells	uses 1
+Beast Bond	+1 on Handle Animal and Ride; pick one of them as a class skill	skill.handle +1 trait ; skill.ride +1 trait ; pick skill.handle, skill.ride cs
+Birthmark	Birthmark serves as divine focus; +2 on saves vs charm and compulsion	sw(Vs charm/compulsion) save +2 trait
+Black Powder Bravado	Once a day, reroll a missed deed attack, keeping the new result	uses 1
+Black Powder Fortune	+2 on saves vs curse, fear and emotion while wielding a firearm	sw(Wielding firearm) save +2 trait
+Black Powder Interjection	Once a day, interrupting a spell with a firearm attack restores 1 grit point	uses 1
+Black Sheep	+1 Knowledge (local), a class skill; choose a notorious local ally for perks	skill.k_local +1 trait ; cs skill.k_local
+Bladed Magic	+1 on Craft for magic or masterwork weapons; arcane pool weapon bonus lasts 2 minutes	
+Blessed	Once a day, swift action: +1 on all saves for 1 round	uses 1 ; sw(Blessed active) save +1 trait
+Blood of Dragons	Pick one: +1 Perception, low-light vision, or +2 vs sleep and paralysis	choose (+1 Perception) skill.perception +1 trait / (Low-light vision) / (+2 vs sleep and paralysis) sw(Vs sleep or paralysis) save +2 trait
+Bloodthirsty	+1 damage when dropping a foe to 0 HP or confirming a crit; multiplied on crits	
+Brewmaster	+1 on Profession (brewer) and Craft (alchemy); −1 Diplomacy with dwarves who know your family's secrets	
+Bruising Intellect	Use Intelligence instead of Charisma for Intimidate; Intimidate is a class skill	cs skill.intimidate
+Brute	+1 Intimidate; Intimidate is a class skill	skill.intimidate +1 trait ; cs skill.intimidate
+Bullied	+1 on attack of opportunity rolls made with unarmed strikes	
+Bully	+1 Intimidate; Intimidate is a class skill	skill.intimidate +1 trait ; cs skill.intimidate
+Calistrian Courtesan	+1 Sense Motive and +1 Diplomacy to gather information; pick one as a class skill	skill.sense +1 trait ; pick skill.sense, skill.diplomacy cs
+Canter	+5 on Sense Motive to intercept secret messages; allies' Bluff messages to you get +5	
+Caretaker	+1 Heal; Heal is a class skill	skill.heal +1 trait ; cs skill.heal
+Charming	+1 on Bluff and Diplomacy toward those attracted to you, plus +1 DC for language-dependent spells	
+Child of Nature	+2 Survival; Survival is a class skill	skill.survival +2 trait ; cs skill.survival
+Child of the Streets	+1 Sleight of Hand; Sleight of Hand is a class skill	skill.sleight +1 trait ; cs skill.sleight
+Child of the Temple	+1 on Knowledge (nobility) and (religion); pick one as a class skill	skill.k_nobility +1 trait ; skill.k_religion +1 trait ; pick skill.k_nobility, skill.k_religion cs
+Civilized	+1 on Knowledge (nobility) and (local); Knowledge (local) is a class skill	skill.k_nobility +1 trait ; skill.k_local +1 trait ; cs skill.k_local
+Classically Schooled	+1 Spellcraft; Spellcraft is a class skill	skill.spellcraft +1 trait ; cs skill.spellcraft
+Cold and Calculating	+1 Bluff and, in the surprise round, +1 attack against favored enemies sharing your subtype	
+Corpse Cannibal	+2 Fortitude vs disease; can eat rotting flesh safely	sw(Vs disease) save.fort +2 trait
+Courageous	+2 on saves against fear	sw(Vs fear) save +2 trait
+Criminal	Pick one of three skills (Disable Device, Intimidate, Sleight): +1 and class skill	pick skill.disable, skill.intimidate, skill.sleight +1 trait cs
+Cross-Disciplined	Once a day, cast a prepared magus-and-wizard spell at +1 caster level	uses 1
+Cross-Knowledge	Once a day, an extract on both wizard and alchemist lists works at +1 caster level	uses 1
+Dangerously Curious	+1 Use Magic Device; it is a class skill	skill.umd +1 trait ; cs skill.umd
+Deathtouched	Pick one: +1 Fortitude saves or +2 vs mind-affecting effects	choose (+1 Fortitude) save.fort +1 trait / (+2 vs mind-affecting) sw(Vs mind-affecting) save +2 trait
+Dedicated Defender	+1 attack and spell-resistance checks while next to a dying or disabled ally or companion	sw(Beside downed ally) attack +1 trait
+Deft Dodger	+1 on Reflex saves	save.ref +1 trait
+Dependent	Failing a Diplomacy check leaves you shaken for 1 hour	
+Desert Child	+4 on saves against heat; +1 on saves against fire	sw(Vs fire effects) save +1 trait
+Desperate Resolve	+1 on concentration, rising to +4 when grappled, pinned, entangled or in violent weather	
+Desperate Speed	Eidolon gains +5 ft on one speed type it lacks on you; the choice is permanent	pick text Which eidolon speed?
+Destined Diplomat	+2 Diplomacy toward outsiders; Diplomacy is a class skill	cs skill.diplomacy
+Devotee of the Green	+1 on Knowledge (geography) and (nature); pick one as a class skill	skill.k_geography +1 trait ; skill.k_nature +1 trait ; pick skill.k_geography, skill.k_nature cs
+Dirty Fighter	+1 damage (multiplied on crits) against foes you are flanking	sw(Flanking) damage +1 trait
+Disdainful Defender	+2 on Will saves against divine spells, except from casters of your own deity	sw(Vs divine spells) save.will +2 trait
+Dispelled Battler	+1 weapon attack and damage in antimagic or for 1 round after being dispelled	sw(In antimagic or just dispelled) attack +1 trait & damage +1 trait
+Divine Warrior	Melee weapons affected by your divine spells get +1 damage for one chosen weapon	
+Doubt	−4 on a failed skill or ability check type for the next hour	
+Ear for Music	+1 on one Perform category; +2 Knowledge (local) on local art or music	
+Earth-Touched	DR 1/− against earth creatures and earth attacks	
+Ease of Faith	+1 Diplomacy; Diplomacy is a class skill	skill.diplomacy +1 trait ; cs skill.diplomacy
+Easy Way or the Hard Way	Nonlethal attacks with a lethal weapon on favored enemies cost −2 rather than −4	
+Eldritch Delver	+1 on Knowledge (dungeoneering) and (history); +1 caster level for teleportation spells	skill.k_dungeoneering +1 trait ; skill.k_history +1 trait
+Elven Reflexes	+2 on initiative checks	init +2 trait
+Enduring Mutagen	Mutagen effects last an extra minute per alchemist level	
+Evasive Sting	+1 dodge to AC against favored enemies two or more sizes larger	sw(Vs much larger favored enemy) ac +1 dodge
+Eyes and Ears of the City	+1 Perception; Perception is a class skill	skill.perception +1 trait ; cs skill.perception
+Failed Apprentice	+1 on saves against arcane spells	sw(Vs arcane spells) save +1 trait
+Faith's Hunter	Crit on a favored enemy extends a divine spell on you by 1 round; stacks	
+Family Ties	−2 on Wis and Cha checks if you refuse a family member's request, until you comply or save	
+Fast Talker	+1 Bluff; Bluff is a class skill	skill.bluff +1 trait ; cs skill.bluff
+Fate's Favored	Any luck bonus you have is increased by 1	
+Fearless Defiance	+1 on saves vs fear; after a successful one, +1 attack on favored enemies for a round	sw(Vs fear) save +1 trait
+Fencer	+1 on attacks of opportunity with daggers, swords and similar blades	
+Fiend Blood	Pick Bluff, Intimidate or Knowledge (planes): +1 and it becomes a class skill	pick skill.bluff, skill.intimidate, skill.k_planes +1 trait cs
+Flame of the Dawnflower	Scimitar crits deal 2 extra fire damage	
+Flame-Touched	DR 1/− against fire creatures and fire attacks	
+Focused Burn	Fire bombs gain 1 extra damage per 2d6 of fire on a direct hit (min 1), not on splash	
+Focused Disciple	+2 on saves against charm and compulsion	sw(Vs charm/compulsion) save +2 trait
+Focused Mind	+2 on concentration checks	
+Forlorn	+1 on Fortitude saves	save.fort +1 trait
+Fortified Drinker	+2 on saves vs mind-affecting effects for 1 hour after drinking alcohol	sw(Drank alcohol, vs mind-affecting) save +2 trait
+Freedom Fighter (Halfling)	+1 on checks and attacks while escaping capture or freeing slaves; Escape Artist is a class skill	cs skill.escape
+Friend in Every Town	+1 on Knowledge (local) and Diplomacy; pick one as a class skill	skill.k_local +1 trait ; skill.diplomacy +1 trait ; pick skill.k_local, skill.diplomacy cs
+Frontier-Forged	+1 Perception; +1 Survival when getting along in the wild	skill.perception +1 trait
+Gifted Adept	Choose one spell; you cast it at +1 caster level	pick text Which spell?
+Goldsniffer	+2 Perception on checks about metals, jewels and gems	
+Greater Link	Eidolon's hit point reduction from separation starts at 110 ft (50%) and 1,100 ft (75%)	
+Greater Purpose	+1 on saves vs death effects and +1 on Con checks to stabilize	
+Grief-Filled	+2 on saves against emotion effects	sw(Vs emotion effects) save +2 trait
+Guardian of the Forge	+1 on Knowledge (engineering) and (history); pick one as a class skill	skill.k_engineering +1 trait ; skill.k_history +1 trait ; pick skill.k_engineering, skill.k_history cs
+Harvester	+1 on Profession (tanner) or (trapper), usable untrained; safe handling of venom	
+Headstrong	Become shaken for 1 hour if you fail to stop actions or arguments opposing your alignment	
+Hedge Magician	Crafting magic items costs 5% less gold	
+Hedonistic	DC 20 Fortitude save each unrewarded, joyless day or start the next one fatigued	
+Hidden Hand	+1 Sleight of Hand to hide light weapons; +1 attack with light weapons in the surprise round	
+Highlander	+1 Stealth (+2 in hills or rocky terrain); Stealth is a class skill	skill.stealth +1 trait ; cs skill.stealth
+History of Heresy	+1 on saves vs divine spells while you have no divine spellcasting levels	sw(Vs divine spells, no divine casting) save +1 trait
+Hunter's Knack	+1 attack on favored enemies with readied actions	
+Imposing Scion	+1 Intimidate, or +2 against your bloodline's creature type	skill.intimidate +1 trait
+Indelible Ire	+1 attack for 1 round after an enemy confirms a crit on you	sw(After crit against you) attack +1 trait
+Indomitable Faith	+1 on Will saves	save.will +1 trait
+Influence	Pick Diplomacy, Intimidate or Sense Motive: +1 and it becomes a class skill	pick skill.diplomacy, skill.intimidate, skill.sense +1 trait cs
+Inspired	Once a day, free action: roll twice and keep the better skill or ability check	uses 1
+Just Like New	Cheaper broken-firearm repair (150 gp); broken firearm penalty is −1 not −2	
+Killer	Crits add extra damage equal to weapon's crit multiplier, not itself multiplied	
+Kin Bond	Once a day, reroll a failed save using a nearby sibling's modifier; both daze on failure	uses 1
+Kin Guardian	Aid another AC bonus to family members is 2 higher	
+Knowing the Enemy	+1 on the Knowledge skill matching your first favored enemy, which becomes a class skill	
+Knowledgeable Caster	Once a day, cast a divination spell at +1 caster level; +1 on bloodline Knowledge checks	uses 1
+Larger Than Life	Count as one size larger for Intimidate while wielding a firearm	
+Life of Toil	+1 on Fortitude saves from a hard working life	save.fort +1 trait
+Linked Surge	Once daily, swap in your summoned eidolon's Str or Con for an ability or skill check (within 30 ft)	uses 1
+Log Roller	+1 on Acrobatics; +1 CMB when resisting trip attempts	skill.acrobatics +1 trait ; sw(Resisting trip) cmb +1 trait
+Lovesick	−2 on initiative and Perception while apart from your beloved; GM picks who	sw(Away from loved one) init -2 untyped & skill.perception -2 untyped
+Loyalty across Lifetimes	Eidolon dies later at negative HP (Con counts 2 higher) and gets +1 on Will saves vs enchantments	
+Magic Crafter	+1 on Appraise, and +1 on Craft checks when making magic items	skill.appraise +1 trait
+Magic Is Life	+2 on saves vs death effects while a spell affects you; auto-stabilize if dropped below 0 HP	sw(Vs death effects, spell on you) save +2 trait
+Magical Knack	Pick a class; its caster level gets +2, capped at your Hit Dice	pick class cl +2
+Magical Lineage	Pick a spell; metamagic on it counts as 1 level lower for its adjusted spell level	pick text Which spell?
+Magical Talent	Choose a 0-level spell and cast it once daily as a spell-like ability (Charisma-based DC)	uses 1 ; pick text Which cantrip?
+Malleable Magic	Swift action, daily: trade a 1st-3rd level magus spell for 1 point back in your arcane pool	uses 1
+Martial Manuscript	+2 on rolls to confirm critical hits with unarmed strikes or monk weapons	
+Martial Performer	Swap a monk bonus feat for a performance feat whose prerequisites you meet	
+Mathematical Prodigy	+1 on Knowledge (arcana) and (engineering); pick one of the two as a class skill	skill.k_arcana +1 trait ; skill.k_engineering +1 trait ; pick skill.k_arcana, skill.k_engineering cs
+Mentored	Pick a Craft, Perform or Profession skill for +1, and +1 when you aid another's check	pick skill.craft, skill.perform, skill.profession +1 trait
+Mercenary	+2 on Diplomacy, Intimidate and Sense Motive when haggling over pay for a job	sw(Negotiating payment) skill.diplomacy +2 trait & skill.intimidate +2 trait & skill.sense +2 trait
+Merchant	+1 on Appraise and Sense Motive when haggling over goods; Appraise becomes a class skill	sw(Bargaining) skill.appraise +1 trait & skill.sense +1 trait ; cs skill.appraise
+Meticulous Concoction	Once daily, add +2 to one bomb's save DC or lengthen one extract by 2 rounds	uses 1
+Meticulous	−2 on checks with skills you are untrained in	
+Militia Veteran	Pick Profession (soldier), Ride or Survival: +1 on it and it is a class skill	pick skill.profession, skill.ride, skill.survival +1 trait cs
+Natural-Born Leader	Your cohorts, followers and summons get +1 morale on Will saves vs mind-affecting; +1 Leadership score	
+Nature's Mimic	+1 on Knowledge (nature), a class skill; may use it untrained on animals tied to your styles	skill.k_nature +1 trait ; cs skill.k_nature
+Never Stop Shooting	Fight on at 0 or fewer HP like Diehard, limited to drawing, reloading or firing a firearm	
+Oathbound	Once daily, reroll a save against a charm or compulsion, keeping the second roll	uses 1
+Omen	+1 on Intimidate, a class skill; demoralize as a swift action once daily	skill.intimidate +1 trait ; cs skill.intimidate ; uses 1
+Ordinary	+4 on Stealth to blend into a crowd	sw(Hiding in a crowd) skill.stealth +4 trait
+Orphaned	+1 on Survival, which is a class skill	skill.survival +1 trait ; cs skill.survival
+Outcast	+1 on Survival, which is a class skill	skill.survival +1 trait ; cs skill.survival
+Outcast's Intuition	+1 on Sense Motive, a class skill; your magic is harder to dispel (+1 caster level vs dispel)	skill.sense +1 trait ; cs skill.sense
+Pain Is Pleasure	+1 on Fortitude and Will saves while below half your hit points	sw(Below half HP) save.fort +1 trait & save.will +1 trait
+Paranoid	Allies aiding you need DC 15 instead of DC 10 for aid another	
+Partial Protege	+1 on Bluff, and +1 on Use Magic Device to emulate a class feature	skill.bluff +1 trait
+Patient Optimist	+2 on Diplomacy to sway hostile or unfriendly creatures; retry a failure once	sw(Hostile or unfriendly target) skill.diplomacy +2 trait
+Perfectionist's Brew	+2 on Craft (alchemy) and on Spellcraft to brew potions	
+Perpetual Companion	+2 on saves vs fear while your eidolon is within 30 feet	sw(Eidolon within 30 ft, vs fear) save +2 trait
+Planar Savant	Use Charisma instead of Intelligence on Knowledge (planes) checks	
+Possessed	Once daily, try any Knowledge check even untrained; +2 if it can already be used untrained	uses 1
+Poverty-Stricken	+1 on Survival, which is a class skill	skill.survival +1 trait ; cs skill.survival
+Power-Hungry	−2 on Will saves vs charm and compulsion when the source promises wealth or power	sw(Offered wealth or power) save.will -2 untyped
+Pragmatic Activator	Use Intelligence instead of Charisma on Use Magic Device checks	
+Precise Treatment	+1 on Heal; use Intelligence instead of Wisdom for Heal checks	skill.heal +1 trait
+Pride	−2 on Diplomacy and Sense Motive with anyone who challenges you, until they apologize	sw(Someone challenged you) skill.diplomacy -2 untyped & skill.sense -2 untyped
+Principled	−2 on Bluff; +2 on saves vs charm, compulsion and emotion effects	skill.bluff -2 untyped ; sw(Vs charm, compulsion, emotion) save +2 trait
+Prophesied	+1 on Diplomacy and Intimidate with people who know of you or your reputation	sw(Known to the target) skill.diplomacy +1 trait & skill.intimidate +1 trait
+Provincial	−2 on Diplomacy and Sense Motive against those of another religion or alignment	sw(Different religion or alignment) skill.diplomacy -2 untyped & skill.sense -2 untyped
+Rapscallion	+1 on Escape Artist and +1 on initiative	skill.escape +1 trait ; init +1 trait
+Reactionary	+2 on initiative	init +2 trait
+Reckless Contempt	+1 on the attack roll when firing a firearm provokes an attack of opportunity	sw(Firing provokes AoO) attack.ranged +1 trait
+Reckless	+1 on Acrobatics, which is a class skill	skill.acrobatics +1 trait ; cs skill.acrobatics
+Reincarnated	+2 on saves vs fear and death effects	sw(Vs fear or death) save +2 trait
+Reluctant Apprentice	+1 on Knowledge (arcana), and you count as trained in it	skill.k_arcana +1 trait
+Resilient Caster	Your caster level counts as 1 higher when someone tries to dispel your spells	
+Resilient	+1 on Fortitude saves	save.fort +1 trait
+Resolve of the Rejected	+1 on saves vs charm and compulsion; regain 1 grit once daily after such a save succeeds	sw(Vs charm or compulsion) save +1 trait ; uses 1
+Rich Parents	Starting wealth becomes 900 gp	
+River Rat	+1 damage with a dagger and +1 on Swim; Swim is a class skill	skill.swim +1 trait ; cs skill.swim ; sw(Using a dagger) damage +1 trait
+Sacred Conduit	Your channeled energy gets a +1 higher save DC	
+Sacred Touch	Stabilize a dying creature by touch as a standard action	
+Savage	+1 on Knowledge (nature) and +1 on Survival for living in the wild; Knowledge (nature) is a class skill	skill.k_nature +1 trait ; cs skill.k_nature
+Savanna Child	Pick Handle Animal, Knowledge (nature) or Ride: +1 on it and it is a class skill	pick skill.handle, skill.k_nature, skill.ride +1 trait cs
+Scarred Descendant	+1 to confirm crits vs your own favored enemy subtype and +1 Survival to track them	
+Scholar of Ruins	+1 on Knowledge (geography) and (dungeoneering); pick one of them as a class skill	skill.k_geography +1 trait ; skill.k_dungeoneering +1 trait ; pick skill.k_geography, skill.k_dungeoneering cs
+Scholar of the Great Beyond	+1 on Knowledge (history) and (planes); pick one of them as a class skill	skill.k_history +1 trait ; skill.k_planes +1 trait ; pick skill.k_history, skill.k_planes cs
+Schooled Inquisitor	+2 on Knowledge (planes) and (religion) to identify creature abilities and weaknesses	sw(Identifying creature abilities) skill.k_planes +2 trait & skill.k_religion +2 trait
+Scrapper	+1 on Intimidate to demoralize and +1 on Perception to avoid being surprised	sw(Demoralizing) skill.intimidate +1 trait ; sw(Avoiding surprise) skill.perception +1 trait
+Sea-Souled	+1 on Swim and you may always take 10 while swimming	skill.swim +1 trait
+Seeker	+1 on Perception, which is a class skill	skill.perception +1 trait ; cs skill.perception
+Self-Taught Scholar	+1 on Linguistics to decipher unknown languages (a class skill), +1 Spellcraft to read scrolls	cs skill.linguistics
+Sentimental	−2 on Perception to avoid surprise and on Reflex saves against traps or hazards	sw(Avoiding surprise) skill.perception -2 untyped ; sw(Vs traps or hazards) save.ref -2 untyped
+Shadow Whispers	+1 on Knowledge (local); +2 on Intimidate to demoralize	skill.k_local +1 trait ; sw(Demoralizing) skill.intimidate +2 trait
+Shrouded Casting	Pick a school; cast its spells as though you had Eschew Materials	pick text Which school?
+Simple Disciple	Pick a Craft or Profession skill for +1 on checks with it	pick skill.craft, skill.profession +1 trait
+Skeptic	+2 on saves vs illusions	sw(Vs illusions) save +2 trait
+Spirit Sense	+2 on Perception to avoid surprise and to notice invisible or incorporeal creatures	sw(Avoiding surprise or spotting invisible) skill.perception +2 trait
+Starchild	Always know true north; +4 on Survival to avoid getting lost	sw(Avoiding getting lost) skill.survival +4 trait
+Startling Report	+2 on Intimidate for a round versus anyone who hears your firearm shot	sw(Just fired a firearm) skill.intimidate +2 trait
+Storm-Touched	Gain damage reduction 1/— against electricity attacks and creatures	
+Strength Foretold	Once daily, free action: +1 to the save DC of one bonus bloodline spell	uses 1
+Style Sage	Pick Knowledge (local) or (history) for +1 and a class skill; +1 Diplomacy to gather info on monks	pick skill.k_local, skill.k_history +1 trait cs
+Surface Stranger	Darkness-based concealment miss chances against you shrink 10%; dazzled 1 round by sudden bright light	
+Surprise Weapon	Fight with improvised objects at +2 on attack rolls	sw(Improvised weapon) attack +2 trait
+Suspicious	+1 on Sense Motive, which is a class skill	skill.sense +1 trait ; cs skill.sense
+Tactician	+1 on initiative; once daily, +2 on an attack of opportunity attack roll	init +1 trait ; sw(Attack of opportunity) attack +2 trait
+Talented	Pick one Perform skill for +1; every Perform skill is a class skill	cs skill.perform ; pick skill.perform +1 trait
+Tenacious Shifting	Your self-targeted transmutation spells last 2 rounds longer	
+Tireless Avenger	Forced march Constitution DC rises 1 per extra hour (not 2) when chasing a favored enemy	
+Tireless Logic	Once daily, roll twice and keep the better result on an Intelligence-based skill or ability check	uses 1
+Trustworthy	+1 on Bluff to deceive, +1 on Diplomacy; Diplomacy is a class skill	skill.diplomacy +1 trait ; cs skill.diplomacy ; sw(Fooling someone) skill.bluff +1 trait
+Truth's Agent	+1 on Diplomacy to gather information and on Knowledge (local); Knowledge (local) is a class skill	skill.k_local +1 trait ; sw(Gathering information) skill.diplomacy +1 trait ; cs skill.k_local
+Tundra Child	+4 on saves against cold conditions and +1 against cold effects	sw(Resisting cold conditions) save +4 trait ; sw(Vs cold effects) save +1 trait
+Tunnel Fighter	While underground, +2 on initiative and +1 damage on critical hits	sw(Underground) init +2 trait
+Twinned Presence	+1 on Intimidate, a class skill; use eidolon's larger size modifier for Intimidate when nearby	skill.intimidate +1 trait ; cs skill.intimidate
+Unblemished Barrel	+1 on Craft (alchemy) and Craft (weapons); clear a firearm's broken state in 30 minutes	
+Undead Slayer (Pharasma)	+1 on weapon damage against undead	sw(Vs undead) damage +1 trait
+Unintentional Linguist	+1 on Linguistics, plus one extra starting language from a short list	skill.linguistics +1 trait
+Unnatural Revenge	+2 on Intimidate against animals, fey and plants; Intimidate is a class skill	sw(Vs animal, fey, plant) skill.intimidate +2 trait ; cs skill.intimidate
+Unpredictable	+1 on Bluff, which is a class skill	skill.bluff +1 trait ; cs skill.bluff
+Unscathed	Each energy resistance you possess goes up by 2	
+Unseen but Not Undone	Once daily, cast a bloodline spell as though it had Still Spell, with no level increase	uses 1
+Unstable Mutagen	Once daily, brew a mutagen with a random d6 side effect	uses 1
+Vagabond Child	Choose Disable Device, Escape Artist, Sleight of Hand: +1 on it, and it becomes a class skill	pick skill.disable, skill.escape, skill.sleight +1 trait cs
+Vain	After failing an opposed Charisma check, −2 on all Charisma checks for 24 hours	
+Veiled Disciple	+1 on Bluff to pass secret messages; +1 on saves vs charm and compulsion	sw(Vs charm or compulsion) save +1 trait
+Veteran of Battle	+1 on initiative; draw a weapon free during a surprise round	init +1 trait
+Vigilant Battler	+1 on Sense Motive, rising to +2 against feints	skill.sense +1 trait
+Voice of Monsters	Cast speak with animals once daily, also working on low-Intelligence aberrations and magical beasts	uses 1
+Volatile Conduit	Once daily, free action: spells dealing acid, cold, electricity or fire do 1d4 extra damage	uses 1
+Wanderer's Shroud	−1 on Diplomacy to gather information about you; +1 on saves vs scrying and mindreading	sw(Vs scrying or mindreading) save +1 trait
+Warrior of Old	+2 on initiative	init +2 trait
+Water-Touched	Gain damage reduction 1/— against water attacks and creatures	
+Weathered Emissary	+1 on Linguistics and Survival; Linguistics is a class skill	skill.linguistics +1 trait ; skill.survival +1 trait ; cs skill.linguistics
+Well-Informed	+1 on Diplomacy to gather information and on Knowledge (local); pick one as a class skill	skill.k_local +1 trait ; pick skill.diplomacy, skill.k_local cs
+Wisdom in the Flesh	Pick a Str, Con or Dex skill to use Wisdom for; it becomes a class skill	pick skill.acrobatics, skill.climb, skill.disable, skill.escape, skill.fly, skill.ride, skill.sleight, skill.stealth, skill.swim cs wis
+World Traveler	Pick Diplomacy, Knowledge (local) or Sense Motive: +1 on it and it is a class skill	pick skill.diplomacy, skill.k_local, skill.sense +1 trait cs
+Worldly	Once daily, roll twice and keep the better result on a skill check for an untrained skill	uses 1
+Wrecking Wrath	Once daily, add Strength to damage a second time; 25% chance your weapon breaks	uses 1
+Xenophobic	−2 on Diplomacy and Sense Motive against other races or cultures	sw(Different race or culture) skill.diplomacy -2 untyped & skill.sense -2 untyped
+Zealous Striker	+1 damage vs divine casters of another deity while your destruction judgment is active	sw(Vs rival divine caster) damage +1 trait
+Zealous	−5 on attack, +2 damage on your first attack against a creature of a different religion	
