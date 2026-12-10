@@ -4,7 +4,7 @@ import * as Share from './share.js';
 import * as Samples from './samples.js';
 import * as Report from './report.js';
 
-const APP_VERSION = '0.21.0';
+const APP_VERSION = '0.22.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1088,6 +1088,13 @@ function viewMenu() {
   </section>
 
   <section class="card">
+    <h2>Compendium</h2>
+    <p class="hint" style="margin-top:0">Browse the rules lists without a character in mind: search, filter and sort them, and add anything you like to ${esc(char().name || 'this character')}.</p>
+    ${COMP_LISTS.map(([k, n, blurb]) => `<button class="list-btn" data-act="comp-open" data-list="${k}">
+      <span class="grow"><div>${esc(n)}</div><small>${esc(blurb)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}
+  </section>
+
+  <section class="card">
     <h2>Report a problem</h2>
     <p class="hint" style="margin-top:0">Something wrong, missing or confusing? Describe it and send it to whoever gave you the app. The app adds the details that help find it: its version, your phone and browser, the tab you were on, and any errors it hit recently.</p>
     <label class="field"><span>What happened, and what did you expect?</span><textarea id="bug-text" rows="4" placeholder="e.g. My AC went down by 2 when I put on my ring">${esc(ui.bugText || '')}</textarea></label>
@@ -1392,7 +1399,7 @@ $('#scrim').addEventListener('click', closeDrawer);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawerState) closeDrawer(); });
 
 $('#drawer').addEventListener('input', (e) => {
-  if (drawerState?.type === 'pick' && e.target.id === 'pick-q') { drawerState.q = e.target.value; drawerState.open = null; $('#pick-list').innerHTML = pickList(); return; }
+  if (drawerState?.type === 'pick' && e.target.id === 'pick-q') { drawerState.q = e.target.value; drawerState.open = null; drawerState.limit = PAGE; $('#pick-list').innerHTML = pickList(); return; }
   if (drawerState?.type === 'dur' && e.target.id === 'dur-cl') {
     drawerState.cl = e.target.value;
     const b = char().buffs.find((x) => x.id === drawerState.buffId);
@@ -1402,7 +1409,12 @@ $('#drawer').addEventListener('input', (e) => {
   if (drawerState?.type !== 'levelup') return;
   if (e.target.id === 'lv-hp') drawerState.hp = e.target.value;
 });
-$('#drawer').addEventListener('change', (e) => { if (e.target.id === 'lv-fcb' && drawerState) drawerState.fcb = e.target.value; });
+$('#drawer').addEventListener('change', (e) => {
+  if (e.target.id === 'lv-fcb' && drawerState) drawerState.fcb = e.target.value;
+  if (drawerState?.type !== 'pick') return;
+  if (e.target.id === 'pick-sort') { drawerState.sort = e.target.value; drawerState.desc = false; drawerState.open = null; drawerState.limit = PAGE; renderDrawer(); }
+  if (e.target.id === 'pick-cls-sel') { drawerState.cls = e.target.value; drawerState.filters = drawerState.filters.filter((x) => !/^L\d$/.test(x)); drawerState.open = null; drawerState.limit = PAGE; renderDrawer(); }
+});
 $('#drawer').addEventListener('click', (e) => {
   const a = e.target.closest('[data-ask]');
   if (a && askResolve) {
@@ -1599,6 +1611,7 @@ view.addEventListener('click', (e) => {
       save(); goTab('build'); return;
     }
     case 'sample-add': addSample(b.dataset.key); return;
+    case 'comp-open': openPicker(b.dataset.list, 'comp'); return;
     case 'pet-flip': flipPet(b.dataset.id); return;
     case 'pet-remove': {
       const m = master(), b4 = JSON.parse(JSON.stringify(m)), p = (m.pets || []).find((x) => x.id === b.dataset.id);
@@ -2258,7 +2271,7 @@ const itemKind = (...ks) => (e) => ks.includes(e.k);
 const PICK_FILTERS = {
   races: [['core', 'Core Rulebook', (e) => e.src.some((x) => x.startsWith('Core'))], ['any', '+2 to any ability', (e) => e.ab === 'any'],
     ['small', 'Small', (e) => e.size === 'S'], ['medium', 'Medium', (e) => e.size === 'M'], ['fast', '30 ft or faster', (e) => e.speed >= 30]],
-  archetypes: [['fits', 'No clash with yours', (e) => !R.archClashWith(targetClass(drawerState?.target), e).length],
+  archetypes: [['fits', 'No clash with yours', (e) => !R.archClashWith(archClass(e), e).length],
     ['counted', 'Counted for you', (e) => (e.features || []).some((f) => f.fx || f.sw || f.uses || f.feat) || !!(e.csAdd || e.wp || e.prof || e.spd)]],
   traits: [['combat', 'Combat', traitCat('combat')], ['faith', 'Faith', traitCat('faith')], ['magic', 'Magic', traitCat('magic')],
     ['social', 'Social', traitCat('social')], ['race', 'Race', traitCat('race')], ['region', 'Regional', traitCat('region')],
@@ -2287,6 +2300,46 @@ const PICK_FILTERS = {
   arms: [['b1', '+1', (e) => e.b === 1], ['b2', '+2', (e) => e.b === 2], ['b3', '+3', (e) => e.b === 3], ['b4', '+4 or more', (e) => e.b >= 4],
     ['gp', 'Priced in gold', (e) => !e.b], ['auto', 'Counted for you', (e) => !!(e.dmg || e.keen || e.fx)]],
 };
+// The compendium (menu): the rules lists to browse, opened in the picker with then = 'comp'.
+const COMP_LISTS = [['feats', 'Feats', 'What they do and need; ✓ the ones the app counts'], ['spells', 'Spells', 'Every class list, by level and school'],
+  ['items', 'Gear & magic items', 'Armor, shields, gear, wondrous items, rings, rods and staves'], ['weapons', 'Weapons', 'Mundane and specific magic weapons'],
+  ['arms', 'Weapon & armor special abilities', 'Flaming, keen, fortification…'], ['traits', 'Traits & drawbacks', 'By category'],
+  ['races', 'Races', 'Ability scores, size, speed and racial traits'], ['archetypes', 'Archetypes', 'For every class, with what they replace'],
+  ['animals', 'Animal companions & mounts', 'Stats and their 4th- or 7th-level growth'], ['familiars', 'Familiars', 'What each one gives its master']];
+// Sorting a list: [key, label, value (null = unknown, sorted last), what to show on each row].
+const PAGE = 60;
+const SIZE_ORDER = ['F', 'D', 'T', 'S', 'M', 'L', 'H', 'G', 'C'];
+const at = (list, v) => { const i = list.indexOf(v); return i < 0 ? null : i; };
+const priceGp = (t) => { const m = String(t || '').replace(/,/g, '').match(/([\d.]+)\s*(pp|gp|sp|cp)\b/i); return m ? Number(m[1]) * { pp: 10, gp: 1, sp: 0.1, cp: 0.01 }[m[2].toLowerCase()] : null; };
+const diceAvg = (d) => { const m = String(d || '').match(/(\d+)d(\d+)/); return m ? (Number(m[1]) * (Number(m[2]) + 1)) / 2 : null; };
+const lbs = (w) => (R.num(w) ? R.num(w) : null);
+const bookOf = (e) => { const b = (e.src?.[0] || '').split(' ')[0]; return BOOK_NAMES[b] || b || null; };
+const sizeSort = ['size', 'Size', (e) => at(SIZE_ORDER, e.size)];
+const PICK_SORTS = {
+  feats: [['type', 'Type', (e) => e.t[0] || null], ['book', 'Book', bookOf, bookOf]],
+  spells: [['level', 'Level', (e) => spellLevelFor(e)], ['school', 'School', (e) => e.sch || null, (e) => e.sch]],
+  items: [['price', 'Price', (e) => priceGp(e.cost), (e) => e.cost], ['weight', 'Weight', (e) => lbs(e.wt), (e) => (lbs(e.wt) ? `${e.wt} lb` : '')],
+    ['cl', 'Caster level', (e) => (e.cl === undefined || e.cl === '' ? null : R.num(e.cl)), (e) => (e.cl ? `CL ${e.cl}` : '')], ['slot', 'Slot', (e) => itemSlot(e) || null], ['book', 'Book', bookOf, bookOf]],
+  weapons: [['price', 'Price', (e) => priceGp(e.cost)], ['damage', 'Damage', (e) => diceAvg(e.dM)], ['weight', 'Weight', (e) => lbs(e.wt)],
+    ['prof', 'Simple, martial, exotic', (e) => at(['simple', 'martial', 'exotic', 'firearm'], e.p)]],
+  arms: [['price', 'Bonus, then price', (e) => (e.b ? e.b : e.gp ? 100 + e.gp / 1e6 : null)]],
+  traits: [['cat', 'Category', (e) => R.TRAIT_CATS[e.c] || null]],
+  races: [sizeSort, ['speed', 'Speed', (e) => e.speed ?? null], ['book', 'Book', bookOf, bookOf]],
+  archetypes: [['class', 'Class', (e) => e.c || null], ['book', 'Book', bookOf, bookOf]],
+  animals: [sizeSort, ['speed', 'Speed', (e) => R.num(e.spd) || null]],
+  familiars: [sizeSort],
+};
+const sortsFor = (list) => (PICK_SORTS[list] ? [['name', 'Name', (e) => e.n], ...PICK_SORTS[list]] : []);
+function sortHits(hits, st) {
+  const s = sortsFor(st.list).find((x) => x[0] === st.sort);
+  if (!s) return hits;
+  const dir = st.desc ? -1 : 1, gone = (v) => v === null || v === undefined || v === '' || Number.isNaN(v);
+  return hits.map((e, i) => [s[2](e), i, e]).sort((a, b) => {
+    if (gone(a[0]) || gone(b[0])) return gone(a[0]) - gone(b[0]) || a[1] - b[1];
+    const d = typeof a[0] === 'number' && typeof b[0] === 'number' ? a[0] - b[0] : String(a[0]).localeCompare(String(b[0]));
+    return d * dir || a[1] - b[1];
+  }).map((x) => x[2]);
+}
 async function loadDb(name) {
   if (DB[name]) return DB[name];
   if (name === 'animals' || name === 'familiars') { DB[name] = (await import('./data/companions.js')).default[name]; return DB[name]; }
@@ -2312,7 +2365,7 @@ async function openPicker(list, then, slot = '', target = null) {
 const CAT_NAMES = { light: 'Light', one: 'One-handed', two: 'Two-handed', ranged: 'Ranged' };
 function weaponLine(e) {
   const dice = D.size.key === 'S' ? e.dS : e.dM;
-  return [dice, e.crit, e.type, e.range ? e.range + ' ft' : '', e.wt ? e.wt + ' lb' : '', e.src[0].split(' ')[0]].filter(Boolean).join(' · ');
+  return [dice, e.crit, e.type, e.range ? e.range + ' ft' : '', e.wt ? e.wt + ' lb' : '', e.cost, e.src[0].split(' ')[0]].filter(Boolean).join(' · ');
 }
 // Races
 const SIZE_NAME = (k) => R.SIZES.find((x) => x.key === k)?.name || k;
@@ -2397,19 +2450,22 @@ function racePickRow(e, i, open) {
     </div>` : ''}</div>`;
 }
 const targetClass = (t) => char().classes.find((x) => x.id === t?.cls) || null;
+// The class an archetype goes on: the picker's class, or in the compendium the character's class of that kind.
+const archClass = (e) => (drawerState?.then === 'comp' ? char().classes.find((x) => x.preset === e.c) || null : targetClass(drawerState?.target));
 function archPickRow(e, i, open) {
-  const cl = targetClass(drawerState.target), have = (cl?.arch || []).some((a) => a.k === e.k), clash = have ? [] : R.archClashWith(cl, e);
+  const comp = drawerState.then === 'comp', cl = archClass(e), have = (cl?.arch || []).some((a) => a.k === e.k), clash = have ? [] : R.archClashWith(cl, e);
   const books = e.src.map((x) => { const [b, pg] = x.split(' '); return `${BOOK_NAMES[b] || b}${pg ? ' p. ' + pg : ''}`; }).join(' · ');
   const reps = (e.rep || []).map((r) => `${r.n.replace(/\s*\((ex|su|sp)\)/i, '')}${r.at ? ` (${r.at.map(ordinal).join(', ')})` : ''}${r.alt ? ' (changed)' : ''}`);
   return `<div class="pick-row ${open ? 'open' : ''}">
     <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
-      <small>${esc(e.s || (reps.length ? 'Replaces ' + reps.join(', ') : ''))}</small></span>${have ? '<span class="tag">✓ yours</span>' : clash.length ? '<span class="tag warn">▲ clash</span>' : ''}</button>
+      <small>${esc((comp ? cap(e.c) + ' · ' : '') + (e.s || (reps.length ? 'Replaces ' + reps.join(', ') : '')))}</small></span>${have ? '<span class="tag">✓ yours</span>' : clash.length ? '<span class="tag warn">▲ clash</span>' : ''}</button>
     ${open ? `<div class="pick-body">
       <p>${reps.length || e.repText?.length ? `Replaces or changes <b>${esc([...reps, ...(e.repText || [])].join(', '))}</b>` : 'Replaces nothing'}</p>
       ${clash.map((x) => `<p class="clash">▲ Clashes with your ${esc(x.a)} over ${esc(x.n.map((n) => n.replace(/\s*\((ex|su|sp)\)/i, '')).join(', '))}. Allowed here, but check with your GM.</p>`).join('')}
       ${(e.features || []).map((f) => `<div><b>${esc(f.n)}</b> <span class="muted">${ordinal(f.lv?.[0] || 1)}${f.s ? ' · ' + esc(f.s) : ''}</span></div>`).join('')}
       <p class="muted">${esc(books)}</p>
-      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${have ? 'Take it off' : `Add to ${esc(cl?.name || 'the class')}`}</button>
+      <div class="btn-row">${cl ? `<button class="btn small primary" data-pick-add="${i}">${have ? 'Take it off' : `Add to ${esc(cl.name || 'the class')}`}</button>`
+        : `<span class="hint">For ${esc(cap(e.c))}: ${esc(char().name || 'this character')} has no levels in it.</span>`}
         <a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a></div>
     </div>` : ''}</div>`;
 }
@@ -2470,8 +2526,14 @@ let SPELL_CLASSES = null;
 const spellClasses = () => SPELL_CLASSES || (SPELL_CLASSES = DB.spells ? [...new Set(DB.spells.flatMap((e) => Object.keys(e.lv)))] : []);
 const spellLevelFor = (e) => (drawerState?.cls && e.lv[drawerState.cls] !== undefined ? e.lv[drawerState.cls] : Math.min(...Object.values(e.lv)));
 const levelsText = (lv) => Object.entries(lv).map(([c, n]) => `${c} ${n}`).join(', ');
+// In the compendium a spell goes to one of the character's casters whose class list has it (the chosen list first).
+function compCaster(e) {
+  const c = char(), known = spellClasses(), want = drawerState?.cls;
+  const all = (c.casters || []).map((k) => ({ k, cls: R.spellClass(k, c, known) })).filter((x) => x.cls && e.lv[x.cls] !== undefined);
+  return all.find((x) => x.cls === want) || all[0] || null;
+}
 function spellPickRow(e, i, open) {
-  const L = spellLevelFor(e);
+  const L = spellLevelFor(e), comp = drawerState.then === 'comp', to = comp ? compCaster(e) : null;
   const books = e.src.map((x) => { const [b, pg] = x.split(' '); return `${BOOK_NAMES[b] || b}${pg ? ' p. ' + pg : ''}`; }).join(' · ');
   const line = (label, v) => (v ? `<div><span class="muted">${label}</span> ${esc(v)}</div>` : '');
   return `<div class="pick-row ${open ? 'open' : ''}">
@@ -2482,7 +2544,9 @@ function spellPickRow(e, i, open) {
       ${line('Duration', e.dur)}${line('Save', [e.sv, e.sr ? 'spell resistance ' + e.sr : ''].filter(Boolean).join(' · '))}
       ${line('Levels', levelsText(e.lv))}
       <p class="muted">${esc(books)}</p>
-      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">Add at level ${L}</button>
+      <div class="btn-row">${!comp ? `<button class="btn small primary" data-pick-add="${i}">Add at level ${L}</button>`
+        : to ? `<button class="btn small primary" data-pick-add="${i}">Add to ${esc(to.k.name || cap(to.cls))} at level ${e.lv[to.cls]}</button>`
+        : `<span class="hint">None of ${esc(char().name || 'this character')}’s spellcasting classes has it.</span>`}
         <a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a></div>
     </div>` : ''}</div>`;
 }
@@ -2544,7 +2608,7 @@ function propPickRow(e, i, open) {
       <p>${esc([cost, e.on && e.on !== 'any' ? `${e.on} only` : '', e.cl ? `caster level ${e.cl}` : ''].filter(Boolean).join(' · '))}</p>
       ${auto ? `<p class="auto-note">✓ ${esc(auto)}</p>` : ''}
       <p class="muted">${esc(books)}</p>
-      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">Add it</button>
+      <div class="btn-row">${drawerState.then === 'comp' ? '' : `<button class="btn small primary" data-pick-add="${i}">Add it</button>`}
         ${e.u ? `<a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a>` : ''}</div>
     </div>` : ''}</div>`;
 }
@@ -2680,12 +2744,13 @@ function pickMatches() {
     : st.list === 'racealt' ? `${e.n} ${e.s || ''} ${e.rep.join(' ')}`
     : st.list === 'animals' || st.list === 'familiars' ? `${e.n} ${e.sq || ''} ${e.sa || ''} ${e.bonus || ''} ${e.speed || ''} ${e.senses || ''}`
     : st.list === 'traits' ? `${e.n} ${e.s || ''} ${R.TRAIT_CATS[e.c]} ${e.req || ''}`
-    : st.list === 'archetypes' ? `${e.n} ${e.s || ''} ${(e.rep || []).map((r) => r.n).join(' ')} ${(e.features || []).map((f) => `${f.n} ${f.s || ''}`).join(' ')}` : st.list === 'spells' ? `${e.n} ${e.s || ''} ${e.sch || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''} ${e.base || ''} ${e.s || ''}`).toLowerCase();
+    : st.list === 'archetypes' ? `${e.n} ${e.c} ${e.s || ''} ${(e.rep || []).map((r) => r.n).join(' ')} ${(e.features || []).map((f) => `${f.n} ${f.s || ''}`).join(' ')}` : st.list === 'spells' ? `${e.n} ${e.s || ''} ${e.sch || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''} ${e.base || ''} ${e.s || ''}`).toLowerCase();
   const inSlot = (e) => (!st.slot || itemTag(e) === R.slotTag(st.slot)) && (st.list !== 'arms' || propFits(e, st.target))
     && (st.list !== 'spells' || !st.cls || e.lv[st.cls] !== undefined)
     && (st.list !== 'racealt' || !st.target?.trait || replacesTrait(e, st.target.trait))
-    && (st.list !== 'archetypes' || e.c === targetClass(st.target)?.preset);
+    && (st.list !== 'archetypes' || st.then === 'comp' || e.c === targetClass(st.target)?.preset);
   const hits = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && words.every((w) => text(e).includes(w)));
+  if (st.sort) return sortHits(hits, st);
   if (!words.length) return hits;
   // Names that match come first: the exact name, then names starting with the search, then names containing every word.
   const q = words.join(' ');
@@ -2693,8 +2758,17 @@ function pickMatches() {
   return hits.map((e, i) => [rank(e), i, e]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
 }
 function pickList() {
-  const st = drawerState, hits = pickMatches(), c = char(), shown = hits.slice(0, 60);
+  const st = drawerState, hits = pickMatches(), c = char(), shown = hits.slice(0, st.limit || PAGE);
+  const sorter = sortsFor(st.list).find((x) => x[0] === st.sort), shows = sorter?.[3];
   return (shown.map((e) => {
+    const html = pickRow(e, st, c), v = shows ? shows(e) : '';
+    return v ? html.replace('</b>', `</b> <span class="sort-val">${esc(v)}</span>`) : html;
+  }).join('') || '<p class="hint">Nothing matches. Try fewer words or filters.</p>')
+    + (hits.length > shown.length ? `<div class="btn-row"><button class="btn small" data-pick-more>Show ${Math.min(PAGE, hits.length - shown.length)} more</button>
+      <span class="hint">${hits.length - shown.length} left; typing narrows the list</span></div>` : '');
+}
+function pickRow(e, st, c) {
+  {
     const i = DB[st.list].indexOf(e), open = st.open === i;
     if (st.list === 'feats') return featPickRow(e, i, open);
     if (st.list === 'items') return itemPickRow(e, i, open);
@@ -2718,8 +2792,7 @@ function pickList() {
         <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${st.then === 'draw' ? 'Add and draw it' : 'Add to my weapons'}</button>
           <a class="btn small" href="https://aonprd.com/${e.u ? encodeURI(e.u) : 'EquipmentWeaponsDisplay.aspx?ItemName=' + encodeURIComponent(e.n)}" target="_blank" rel="noopener">Full rules ↗</a></div>
       </div>` : ''}</div>`;
-  }).join('') || '<p class="hint">Nothing matches. Try fewer words or filters.</p>')
-    + (hits.length > shown.length ? `<p class="hint">${hits.length - shown.length} more: type to narrow the list.</p>` : '');
+  }
 }
 function pickDrawer() {
   const st = drawerState;
@@ -2728,12 +2801,22 @@ function pickDrawer() {
     weapons: ['Weapons', 'Search names, specials, groups'], traits: ['Traits & drawbacks', 'Search names, what they do, races, deities'], races: ['Races', 'Search names and racial traits'],
     archetypes: [`Archetypes for ${esc(targetClass(st.target)?.name || 'your class')}`, 'Search names, what they do, what they replace'],
     animals: ['Animal companions & mounts', 'Search names, speeds, abilities'], familiars: ['Familiars', 'Search names and what you gain'],
-    racealt: [st.target?.trait ? `Swap ${esc(st.target.name)} for…` : `Alternate traits for ${esc(char().raceInfo?.n || 'your race')}`, 'Search names, what they do, what they replace'], spells: [`Spells for ${esc(targetCaster(st.target)?.name || 'your list')}`, 'Search names, what they do, schools'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'] }[st.list];
-  return `<div class="grab"></div><h3>${L[0]}</h3>
+    racealt: [st.target?.trait ? `Swap ${esc(st.target.name)} for…` : `Alternate traits for ${esc(char().raceInfo?.n || 'your race')}`, 'Search names, what they do, what they replace'], spells: [`Spells for ${esc(targetCaster(st.target)?.name || 'your list')}`, 'Search names, what they do, schools'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'],
+    ...(st.then === 'comp' ? { archetypes: ['Archetypes', 'Search names, classes, what they replace'], spells: ['Spells', 'Search names, what they do, schools'],
+      arms: ['Weapon & armor special abilities', 'Search names and what they do'] } : {}) }[st.list];
+  const sorts = sortsFor(st.list);
+  const comp = st.then === 'comp';
+  return `<div class="grab"></div><h3>${comp ? 'Compendium: ' : ''}${L[0]}</h3>
+    ${comp ? `<p class="hint" style="margin-top:0">Anything you add goes to <b>${esc(char().name || 'this character')}</b>.${st.list === 'arms' ? ' These go on a weapon or armor: open it on the Build or Gear tab and add them there.' : ''}</p>` : ''}
     <input id="pick-q" type="search" placeholder="${L[1]}" value="${esc(st.q)}" autocomplete="off" aria-label="Search ${L[0].toLowerCase()}">
     ${st.slot ? `<div class="toolbar gap-top"><button class="chip" data-pick-slot aria-pressed="true">✓ ${esc(R.SLOT_NAMES[st.slot])} slot only ×</button></div>` : ''}
     ${st.list === 'racealt' && st.target?.trait ? `<div class="toolbar gap-top"><button class="chip" data-pick-trait aria-pressed="true">✓ Replaces ${esc(st.target.name)} only ×</button></div>` : ''}
     ${st.list === 'spells' && st.cls ? `<div class="toolbar gap-top"><button class="chip" data-pick-cls aria-pressed="true">✓ ${esc(cap(st.cls))} spells only ×</button></div>` : ''}
+    ${st.list === 'spells' && !st.cls && comp ? `<label class="field gap-top"><span>Spell list</span><select id="pick-cls-sel">
+      <option value="">Every class</option>${[...spellClasses()].sort().map((k) => `<option value="${esc(k)}">${esc(cap(k))}</option>`).join('')}</select></label>` : ''}
+    ${sorts.length ? `<div class="pick-sort gap-top"><label class="field"><span>Sort by</span><select id="pick-sort">
+      <option value="">${st.q ? 'Best match' : 'As listed'}</option>${sorts.map(([k, t]) => `<option value="${k}" ${st.sort === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+      ${st.sort ? `<button class="chip" data-pick-dir aria-pressed="${!!st.desc}">${st.desc ? '↓ High to low' : '↑ Low to high'}</button>` : ''}</div>` : ''}
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
     <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, the Ultimate books${st.list.startsWith('race') || st.list === 'archetypes' ? ' and the Advanced Race Guide' : ''} (Open Game Content).</p>
@@ -2746,11 +2829,13 @@ function pickClick(e) {
     const k = f.dataset.pickFilter, lvl = (x) => /^L\d$/.test(x);
     // Spell levels: one at a time.
     const others = st.list === 'spells' && lvl(k) ? st.filters.filter((x) => !lvl(x) || x === k) : st.filters;
-    st.filters = others.includes(k) ? others.filter((x) => x !== k) : [...others, k]; st.open = null; renderDrawer(); return true;
+    st.filters = others.includes(k) ? others.filter((x) => x !== k) : [...others, k]; st.open = null; st.limit = PAGE; renderDrawer(); return true;
   }
   if (e.target.closest('[data-pick-slot]')) { st.slot = ''; st.open = null; renderDrawer(); return true; }
   if (e.target.closest('[data-pick-trait]')) { st.target = null; st.open = null; renderDrawer(); return true; }
   if (e.target.closest('[data-pick-cls]')) { st.cls = ''; st.open = null; renderDrawer(); return true; }
+  if (e.target.closest('[data-pick-more]')) { st.limit = (st.limit || PAGE) + PAGE; $('#pick-list').innerHTML = pickList(); return true; }
+  if (e.target.closest('[data-pick-dir]')) { st.desc = !st.desc; st.open = null; st.limit = PAGE; renderDrawer(); return true; }
   const o = e.target.closest('[data-pick-open]');
   if (o) { const i = Number(o.dataset.pickOpen); st.open = st.open === i ? null : i; $('#pick-list').innerHTML = pickList(); return true; }
   const a = e.target.closest('[data-pick-add]');
@@ -2793,7 +2878,7 @@ function addFromList(entry, then) {
   }
   if (drawerState?.list === 'races') { chooseRace(entry, before); return; }
   if (drawerState?.list === 'archetypes') {
-    const cl = targetClass(drawerState.target);
+    const cl = archClass(entry);
     if (!cl) { closeDrawer(); return; }
     const have = cl.arch.find((a) => a.k === entry.k), clash = have ? [] : R.archClashWith(cl, entry);
     cl.arch = have ? cl.arch.filter((a) => a !== have) : [...cl.arch, R.archFromEntry(entry)];
@@ -2818,9 +2903,10 @@ function addFromList(entry, then) {
     return;
   }
   if (drawerState?.list === 'spells') {
-    const k = targetCaster(drawerState.target);
+    const to = drawerState.then === 'comp' ? compCaster(entry) : null;
+    const k = to ? to.k : targetCaster(drawerState.target);
     if (!k) { closeDrawer(); return; }
-    const sp = R.spellFromEntry(entry, drawerState.cls);
+    const sp = R.spellFromEntry(entry, to ? to.cls : drawerState.cls);
     k.spells.push(sp);
     closeDrawer(); touched(); render();
     toast(`${sp.name} added at level ${sp.level}.`, 'Undo', () => restoreChar(before));

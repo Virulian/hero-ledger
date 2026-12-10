@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.21)
+## What it does (v0.22)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -93,6 +93,10 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   its Intelligence and natural armor grow with the master's level, and the master gets its gift (+3 Stealth for a cat…)
   and an Alertness switch. Natural attacks are counted: one attack adds 1½ Str, secondary ones −5 and ½ Str, no extra
   attacks for a high base attack. Eidolons come next.
+- A compendium (menu → Compendium): browse every rules list without a character in mind (feats, spells, gear and magic
+  items, weapons, special abilities, traits, races, archetypes, companions and familiars), with search, filters and a
+  Sort by choice (price, weight, level, damage, size, book… high to low or low to high), and add an entry to the open
+  character from there. Every "Add from the list" picker gets the same sorting, and long lists show 60 more at a tap.
 - Six sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
   elf evoker 7, a human cleric 8 of Sarenrae, a gnome arcane duelist bard 5, a half-elf fighter 1 / wizard 5 /
   eldritch knight 4 and a half-orc druid 6 with a wolf. Each is built fresh from the rules lists, as a new copy.
@@ -158,7 +162,10 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 13. ~~Archetypes: pick one or more per class, with clashes flagged~~ (0.17)
 14. ~~Prestige classes: requirements checked, spellcasting advanced, levels stacked~~ (0.18)
 15. ~~Traits from a list, with their bonuses counted~~ (0.19)
-16. ~~Companion sheet: animal companion and familiar~~ (0.21); the eidolon next (0.22)
+16. ~~Companion sheet: animal companion and familiar~~ (0.21); the eidolon after homebrew (0.24)
+16b. ~~Compendium: every list to browse, search, filter and sort, with add-to-character~~ (0.22)
+16c. Homebrew: your own feats, gear, weapons, spells, traits, companions and familiars, tagged so they land in the right
+    lists, counted like built-in entries, kept in Backup and shareable as a file (0.23)
 17. Book choices: turn books on or off in settings, removing their entries from every list, maybe with a
     finer choice per book (its classes, items, races and so on); then add more books one at a time
 
