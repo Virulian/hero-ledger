@@ -1,6 +1,10 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.28.0', date: '2026-12-10', title: 'Tap feedback', notes: [
+    'Buttons press in while your finger is on them, and every tap leaves a quick blue ripple where you touched.',
+    'On phones that allow it (most Android phones), each tap gives a short buzz, a little firmer for a card’s main button. Menu → Look → Vibrate on taps turns it off. iPhones don’t let web apps vibrate, so they get the ripple only.',
+  ] },
   { v: '0.27.0', date: '2026-12-10', title: 'Paper doll', notes: [
     'The Worn card on the Gear tab now has a figure in the middle, with the slots down each side at about the height they’re worn.',
     'Whatever is worn lights up on the figure in blue: helmet, headband, cloak, armour, belt, rings, boots, and what each hand holds. Something worn outside the usual rules shows in orange.',

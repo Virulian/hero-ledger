@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.27)
+## What it does (v0.28)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -123,6 +123,9 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   Each has its own shape; blue marks defence and orange offence, as a hint only. Our own drawings, in `icons.js`.
 - Paper doll (0.27): the Worn card puts a figure between two columns of slots, each about the height it's worn.
   Filled slots light up blue on the figure (orange when outside the usual rules); tapping the figure opens that slot.
+- Tap feedback (0.28): buttons press in while held, every tap leaves a short ripple (drawn outside the redrawn
+  content, so it survives the redraw), and phones that allow it buzz briefly (8 ms; 16 ms for a card's main button).
+  Taken on click, so scrolling never buzzes. Menu → Look → Vibrate on taps; reduced-motion keeps a plain fade.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   menu → What's new lists every version. New installs start with it seen.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an

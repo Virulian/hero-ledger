@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.27.0';
+const APP_VERSION = '0.28.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -20,7 +20,7 @@ const { ABILITIES, ABILITY_NAMES, signed } = R;
 
 // ---------- Storage ----------
 const DEFAULT_SETTINGS = () => ({ theme: 'auto', tab: 'sheet', open: {}, wake: false, dimAfter: 2, textSize: 'normal', gearSort: 'slot',
-  firstUse: Date.now(), lastBackup: 0, seenVersion: '' });
+  firstUse: Date.now(), lastBackup: 0, seenVersion: '', haptics: true });
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
@@ -1284,6 +1284,11 @@ function viewMenu() {
       ${[['auto', 'Match phone'], ['dark', 'Dark'], ['light', 'Light']].map(([k, t]) =>
         `<button class="chip" data-act="theme" data-theme="${k}" aria-pressed="${theme === k}">${t}</button>`).join('')}
     </div>
+    <h3 class="lib-h">Vibrate on taps</h3>
+    <div class="toolbar" style="margin:0">
+      ${[[true, 'On'], [false, 'Off']].map(([k, t]) => `<button class="chip" data-act="haptics" data-on="${k}" aria-pressed="${(store.settings.haptics !== false) === k}">${t}</button>`).join('')}
+    </div>
+    <p class="hint" style="margin:6px 0 0">A short buzz on each tap, on phones that let web apps vibrate (most Android phones; iPhones don’t). Every tap also shows a small ripple.</p>
     <h3 class="lib-h">Text size</h3>
     <div class="toolbar" style="margin:0">
       ${Object.entries(TEXT_SIZES).map(([k, [t]]) =>
@@ -1354,6 +1359,28 @@ const wakeUp = () => { setDim(false); applyWake(); };
 ['pointerdown', 'touchstart', 'mousedown'].forEach((ev) => $('#dim').addEventListener(ev, (e) => { e.preventDefault(); e.stopPropagation(); }));
 $('#dim').addEventListener('pointerup', (e) => { e.preventDefault(); e.stopPropagation(); setTimeout(wakeUp, 350); });
 $('#dim').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); });
+
+// ---------- Tap feedback ----------
+// Every tap on something you can press gets a short ripple where your finger was (it sits outside the screen's
+// content, so it survives the redraw a tap usually causes) and, on phones that allow it, a short buzz: a tick for
+// most buttons, a firmer one for the main button of a card. Taken on click, so scrolling never buzzes.
+const TAPPABLE = 'button, a[href], summary, label, select, [data-act], [data-show], [data-tab-go], [role="button"]';
+function tapFeedback(e) {
+  const el = e.target.closest?.(TAPPABLE);
+  if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+  if (e.clientX || e.clientY) {
+    const dot = document.createElement('span');
+    dot.className = 'tap-dot';
+    dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px';
+    document.body.appendChild(dot);
+    setTimeout(() => dot.remove(), 420);
+  }
+  if (store.settings.haptics !== false && navigator.vibrate) {
+    try { navigator.vibrate(el.classList.contains('primary') || el.classList.contains('cast') ? 16 : 8); } catch { /* not allowed here */ }
+  }
+}
+document.addEventListener('click', tapFeedback, true);
+document.addEventListener('touchstart', () => {}, { passive: true }); // lets :active show on iPhones
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { setDim(false); applyWake(); } });
 
 // ---------- Swipe between tabs ----------
@@ -1813,6 +1840,7 @@ view.addEventListener('click', (e) => {
     case 'share': openShare(); return;
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
     case 'check-update': checkUpdate(); return;
+    case 'haptics': store.settings.haptics = b.dataset.on === 'true'; save(); render(); return;
     case 'text-size': store.settings.textSize = b.dataset.size; applyTextSize(); save(); render(); return;
     case 'wake': store.settings.wake = !store.settings.wake; save(); render(); applyWake();
       toast(store.settings.wake ? 'The screen stays on while Hero Ledger is open.' : 'Your phone locks as usual.'); return;

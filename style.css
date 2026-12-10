@@ -551,3 +551,17 @@ button.slot-item { width: 100%; background: none; border: 0; border-bottom: 1px 
 .change-d { border-top: 1px solid var(--line); padding: 8px 0; }
 .change-d summary { font-weight: 650; cursor: pointer; }
 .change-d ul { margin-top: 6px; }
+
+/* Tap feedback: buttons press in while held; a ripple marks the spot after every tap (app.js tapFeedback). */
+button, a.btn, summary, .slot, .stat { transition: transform .08s ease, filter .08s ease; }
+:is(button, a.btn, summary, label.check):active:not(:disabled) { transform: scale(.96); filter: brightness(1.18); }
+:is(.gear-main, .lib-item, .stat, .slot, .act-btn, .atk button):active:not(:disabled) { transform: scale(.98); }
+.tabs button:active { transform: scale(.9); }
+.tap-dot { position: fixed; z-index: 9999; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+  background: var(--blue); pointer-events: none; animation: tap-dot .4s ease-out forwards; }
+@keyframes tap-dot { from { transform: scale(.25); opacity: .4; } to { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  :is(button, a.btn, summary, label.check, .gear-main, .lib-item, .stat, .slot, .act-btn, .atk button):active { transform: none; }
+  .tap-dot { animation: tap-dot-still .3s ease-out forwards; }
+  @keyframes tap-dot-still { from { opacity: .35; } to { opacity: 0; } }
+}
