@@ -437,7 +437,7 @@ export const TRACKER_PRESETS = {
 export function newTracker(c, key = '') {
   const p = TRACKER_PRESETS[key] || { name: 'New counter', base: 3, ability: '', perLevel: 0, cls: '' };
   const cls = p.cls ? (c?.classes || []).find((x) => x.preset === p.cls) : null;
-  return { id: uid(), name: p.name, base: p.base, ability: p.ability, perLevel: p.perLevel, classId: cls ? cls.id : '',
+  return { id: uid(), key: TRACKER_PRESETS[key] ? key : '', name: p.name, base: p.base, ability: p.ability, perLevel: p.perLevel, classId: cls ? cls.id : '',
     used: 0, reset: p.reset || 'day', notes: p.note || '' };
 }
 // ---------- Combat rounds ----------
@@ -639,7 +639,8 @@ export function trackerMax(t, c) {
   const cls = (c.classes || []).find((x) => x.id === t.classId);
   const lvl = cls ? num(cls.level) : (c.classes || []).reduce((s, x) => s + num(x.level), 0);
   const ab = t.ability && c.abilities[t.ability] ? mod(num(c.abilities[t.ability].base) + num(c.abilities[t.ability].enh)) : 0;
-  return Math.max(0, num(t.base) + ab + Math.floor(lvl * num(t.perLevel)));
+  const feats = trackerFeatBonus(c, t).reduce((x, f) => x + f.value, 0);
+  return Math.max(0, num(t.base) + ab + Math.floor(lvl * num(t.perLevel)) + feats);
 }
 
 // ---------- Rest ----------
@@ -787,6 +788,10 @@ export const PRESETS = {
   charge: { group: 'Combat options', name: 'Charge', effects: [fx('attack.melee', 2), fx('ac', -2)], note: 'Until your next turn.' },
   flanking: { group: 'Combat options', name: 'Flanking', effects: [fx('attack.melee', 2)], note: 'Only against the flanked foe.' },
   higherGround: { group: 'Combat options', name: 'Higher ground', effects: [fx('attack.melee', 1)] },
+  pointBlankShot: { group: 'Combat options', name: 'Point-Blank Shot', effects: [fx('attack.ranged', 1), fx('damage.ranged', 1)], note: 'Only against foes within 30 ft.' },
+  rapidShot: { group: 'Combat options', name: 'Rapid Shot', effects: [fx('attack.ranged', -2)], note: 'Full attack with a ranged weapon: one extra shot at your highest bonus.' },
+  arcaneStrike: { group: 'Combat options', name: 'Arcane Strike', dynamic: true, note: 'Swift action; lasts until your next turn. Your weapons count as magic.' },
+  piranhaStrike: { group: 'Combat options', name: 'Piranha Strike', dynamic: true, note: 'Light weapons with Weapon Finesse only. Not ×1½ with two hands.' },
 };
 // How long the spell presets last, in rounds per caster level (or a fixed number of rounds).
 const DURATIONS = { bless: 10, prayer: 1, haste: 1, heroism: 100, greaterHeroism: 10, bullsStrength: 10, catsGrace: 10,
@@ -796,7 +801,7 @@ for (const [k, n] of Object.entries(DURATIONS)) PRESETS[k].dur = { perLevel: n }
 PRESETS.divineFavor.dur = { fixed: 10 };
 PRESETS.resistance.dur = { fixed: 10 };
 // These last only until your next turn, so they switch off on the next round.
-for (const k of ['fightingDefensively', 'totalDefense', 'charge']) PRESETS[k].oneRound = true;
+for (const k of ['fightingDefensively', 'totalDefense', 'charge', 'arcaneStrike']) PRESETS[k].oneRound = true;
 // These spend a daily-use counter each round they're on.
 PRESETS.rage.tracker = 'rage';
 PRESETS.inspireCourage.tracker = 'performance';
@@ -811,8 +816,165 @@ export function dynamicEffects(key, ctx) {
     case 'combatExpertise': return [fx('attack.melee', -step), fx('cmb', -step), fx('ac', step, 'dodge')];
     case 'fightingDefensively': return [fx('attack', -4), fx('ac', acro ? 3 : 2, 'dodge')];
     case 'totalDefense': return [fx('ac', acro ? 6 : 4, 'dodge')];
+    case 'arcaneStrike': return [fx('damage', 1 + Math.floor(Math.max(0, ctx.cl || 0) / 5))];
+    case 'piranhaStrike': return [fx('attack.melee', -step), fx('damage.melee', 2 * step)];
     default: return [];
   }
+}
+
+// ---------- Feats ----------
+// A feat on the sheet: { id, name, choice (weapon, skill id or school), notes }.
+export const newFeat = (fields = {}) => ({ id: uid(), name: '', choice: '', notes: '', ...fields });
+const featKey = (n) => String(n || '').toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
+export const featsNamed = (c, n) => (c.feats || []).filter((f) => featKey(f.name) === featKey(n));
+export const hasFeat = (c, n) => featsNamed(c, n).length > 0;
+
+// What the app does for a feat by itself. Everything else is a reminder on the sheet.
+//   fx(k): always-on bonuses, k = { level, ranks(skillKey) }
+//   choice: 'weapon' or 'skill' (the feat applies to one you pick)
+//   preset: adds a switch (a buff from PRESETS) you turn on when you use it
+//   tracker: [which daily counter, how much it adds]
+// Numbers from the open rules.
+const SKILL_FEAT = (a, b) => ({ fx: (k) => [a, b].map((s) => fx('skill.' + s, k.ranks(s) >= 10 ? 4 : 2)), says: `+2 on both skills (+4 with 10 ranks)` });
+export const FEAT_RULES = {
+  'toughness': { fx: (k) => [fx('hp', Math.max(3, k.level))], says: '+3 HP, or +1 per level from 4th' },
+  'improved initiative': { fx: () => [fx('init', 4)], says: '+4 initiative' },
+  'great fortitude': { fx: () => [fx('save.fort', 2)], says: '+2 Fortitude' },
+  'lightning reflexes': { fx: () => [fx('save.ref', 2)], says: '+2 Reflex' },
+  'iron will': { fx: () => [fx('save.will', 2)], says: '+2 Will' },
+  'dodge': { fx: () => [fx('ac', 1, 'dodge')], says: '+1 dodge AC' },
+  'acrobatic': SKILL_FEAT('acrobatics', 'fly'),
+  'alertness': SKILL_FEAT('perception', 'sense'),
+  'animal affinity': SKILL_FEAT('handle', 'ride'),
+  'athletic': SKILL_FEAT('climb', 'swim'),
+  'deceitful': SKILL_FEAT('bluff', 'disguise'),
+  'deft hands': SKILL_FEAT('disable', 'sleight'),
+  'magical aptitude': SKILL_FEAT('spellcraft', 'umd'),
+  'persuasive': SKILL_FEAT('diplomacy', 'intimidate'),
+  'self-sufficient': SKILL_FEAT('heal', 'survival'),
+  'stealthy': SKILL_FEAT('escape', 'stealth'),
+  'skill focus': { choice: 'skill', says: '+3 on the skill you pick (+6 with 10 ranks)' },
+  'weapon focus': { choice: 'weapon', says: '+1 to hit with the weapon you pick' },
+  'greater weapon focus': { choice: 'weapon', says: '+1 more to hit with the weapon you pick' },
+  'weapon specialization': { choice: 'weapon', says: '+2 damage with the weapon you pick' },
+  'greater weapon specialization': { choice: 'weapon', says: '+2 more damage with the weapon you pick' },
+  'agile maneuvers': { says: 'CMB uses Dex instead of Str' },
+  'defensive combat training': { says: 'CMD uses your whole level instead of BAB' },
+  'fleet': { says: '+5 ft speed in light or no armor with a light load' },
+  'power attack': { preset: 'powerAttack', says: 'Switch on the Actions tab' },
+  'deadly aim': { preset: 'deadlyAim', says: 'Switch on the Actions tab' },
+  'combat expertise': { preset: 'combatExpertise', says: 'Switch on the Actions tab' },
+  'point-blank shot': { preset: 'pointBlankShot', says: 'Switch on the Actions tab' },
+  'rapid shot': { preset: 'rapidShot', says: 'Switch on the Actions tab' },
+  'arcane strike': { preset: 'arcaneStrike', says: 'Switch on the Actions tab' },
+  'piranha strike': { preset: 'piranhaStrike', says: 'Switch on the Actions tab' },
+  'extra rage': { tracker: ['rage', 6], says: '+6 rage rounds a day' },
+  'extra performance': { tracker: ['performance', 6], says: '+6 performance rounds a day' },
+  'extra ki': { tracker: ['ki', 2], says: '+2 ki' },
+  'extra channel': { tracker: ['channel', 2], says: '+2 channels a day' },
+  'extra lay on hands': { tracker: ['layOnHands', 2], says: '+2 lay on hands a day' },
+  'extra bombs': { tracker: ['bombs', 2], says: '+2 bombs a day' },
+  'extra grit': { tracker: ['grit', 2], says: '+2 grit' },
+  'extra panache': { tracker: ['panache', 2], says: '+2 panache' },
+  'extra arcane pool': { tracker: ['arcanePool', 2], says: '+2 arcane pool' },
+  'extra bane': { tracker: ['bane', 3], says: '+3 bane uses a day' },
+};
+export const featRule = (name) => FEAT_RULES[featKey(name)] || null;
+
+// Which daily counter a tracker is, from its preset or its name (raging song counts as performance).
+const TRACKER_NAMES = [['performance', /performance|raging song/i], ['rage', /\brage\b/i], ['ki', /\bki\b/i], ['channel', /channel/i],
+  ['layOnHands', /lay on hands/i], ['bombs', /\bbombs?\b/i], ['grit', /\bgrit\b/i], ['panache', /panache/i], ['arcanePool', /arcane pool/i], ['bane', /\bbane\b/i]];
+export const trackerKind = (t) => t.key || TRACKER_NAMES.find(([, re]) => re.test(t.name || ''))?.[0] || '';
+// Extra uses from feats for one counter: [{ name, value }].
+export function trackerFeatBonus(c, t) {
+  const kind = trackerKind(t);
+  if (!kind) return [];
+  return (c.feats || []).map((f) => [f, featRule(f.name)]).filter(([, r]) => r?.tracker?.[0] === kind).map(([f, r]) => ({ name: f.name, value: r.tracker[1] }));
+}
+
+// Always-on feat bonuses, as modifiers labeled with the feat's name.
+function featMods(c, level) {
+  const out = [];
+  const ranks = (key) => Math.max(0, ...(c.skills || []).filter((s) => s.key === key).map((s) => num(s.ranks)));
+  for (const f of c.feats || []) {
+    const r = featRule(f.name);
+    if (r?.fx) for (const e of r.fx({ level, ranks })) out.push({ target: e.target, type: e.type, value: e.value, label: f.name });
+    if (featKey(f.name) === 'skill focus' && f.choice) {
+      const s = skillByChoice(c, f.choice);
+      if (s) out.push({ target: 'skill#' + s.id, type: 'untyped', value: num(s.ranks) >= 10 ? 6 : 3, label: 'Skill Focus' });
+    }
+  }
+  return out;
+}
+// Skill Focus remembers its skill as "key" or "key:sub" (Perform:song), so it survives sharing.
+export const skillChoice = (s) => s.key + (s.sub ? ':' + s.sub : '');
+const skillByChoice = (c, ch) => (c.skills || []).find((s) => skillChoice(s).toLowerCase() === String(ch).toLowerCase());
+// Weapon feats that match one attack: [{ hit, dmg, label }].
+export function weaponFeatMods(c, w) {
+  const keys = [w.base, w.name].filter(Boolean).map(weaponKey);
+  const out = [];
+  for (const f of c.feats || []) {
+    if (!f.choice || featRule(f.name)?.choice !== 'weapon' || !keys.includes(weaponKey(f.choice))) continue;
+    const k = featKey(f.name);
+    out.push({ hit: k.endsWith('weapon focus') ? 1 : 0, dmg: k.endsWith('weapon specialization') ? 2 : 0, label: f.name });
+  }
+  return out;
+}
+// Caster level for feat checks and Arcane Strike: the highest of your spell lists.
+export function casterLevel(c) {
+  const lv = (c.classes || []).reduce((t, x) => t + num(x.level), 0);
+  return Math.max(0, ...(c.casters || []).map((k) => {
+    const cls = (c.classes || []).find((x) => x.id === k.classId);
+    return k.cl !== '' && k.cl != null ? num(k.cl) : cls ? num(cls.level) : lv;
+  }));
+}
+
+// Prerequisites a feat list entry checks against this character. Returns what's missing, in words.
+// Only the parts the list could read (q) are checked; the rest is shown to the player as text.
+export function featUnmet(c, D, e) {
+  const q = e.q || {}, out = [];
+  for (const [a, need] of Object.entries(q.ab || {})) {
+    const have = num(c.abilities[a]?.base) + num(c.abilities[a]?.enh);
+    if (have < need) out.push(`${ABILITY_NAMES[a]?.slice(0, 3) || a} ${need} (you have ${have})`);
+  }
+  if (q.bab && D.bab.total < q.bab) out.push(`BAB +${q.bab} (you have ${signed(D.bab.total)})`);
+  if (q.lvl && D.level < q.lvl) out.push(`level ${q.lvl}`);
+  if (q.cl && casterLevel(c) < q.cl) out.push(`caster level ${q.cl}`);
+  for (const [name, need] of Object.entries(q.ranks || {})) {
+    const have = skillRanks(c, name);
+    if (have != null && have < need) out.push(`${name} ${need} rank${need === 1 ? '' : 's'} (you have ${have})`);
+  }
+  for (const n of q.feats || []) if (!hasFeat(c, n)) out.push(n);
+  return out;
+}
+// Ranks in a skill named the way feat lists write it ("Knowledge (arcana)", "Perform (any)"); null if it isn't a skill.
+function skillRanks(c, name) {
+  const m = /^(.*?)(?:\s*\((.*)\))?$/.exec(name.trim());
+  const baseName = m[1].toLowerCase(), sub = (m[2] || '').toLowerCase();
+  const defs = SKILLS.filter((d) => d.name.toLowerCase() === name.toLowerCase() || d.name.toLowerCase() === baseName);
+  if (!defs.length) return null;
+  const entries = (c.skills || []).filter((s) => defs.some((d) => d.key === s.key)
+    && (!defs[0].multi || !sub || /^any/.test(sub) || (s.sub || '').toLowerCase() === sub));
+  return Math.max(0, ...entries.map((s) => num(s.ranks)));
+}
+// Feats a character gets from level and race (class bonus feats come on top).
+export function featSlots(c, level) {
+  const human = /^\s*human\b/i.test(c.race || '');
+  return { level: Math.floor((level + 1) / 2), race: human ? 1 : 0 };
+}
+// Add a feat; feats with a switch also get that switch on the Effects and Actions tabs.
+export function addFeat(c, fields) {
+  const f = newFeat(fields);
+  c.feats.push(f);
+  const p = featRule(f.name)?.preset;
+  if (p && !c.buffs.some((b) => b.preset === p)) c.buffs.push({ ...buffFromPreset(p), fromFeat: f.id });
+  return f;
+}
+export function removeFeat(c, id) {
+  const f = c.feats.find((x) => x.id === id);
+  c.feats = c.feats.filter((x) => x.id !== id);
+  if (f && !hasFeat(c, f.name)) c.buffs = c.buffs.filter((b) => b.fromFeat !== id);
+  return f;
 }
 
 // Active conditions and buffs: their modifiers, rule flags and a list for the UI.
@@ -886,8 +1048,8 @@ export function compute(c) {
   const level = classes.reduce((t, cl) => t + num(cl.level), 0);
   const babBase = classes.reduce((t, cl) => t + babFor(cl.bab, num(cl.level)), 0);
   const acro = (c.skills || []).find((s) => s.key === 'acrobatics');
-  const eff = collectEffects(c, { bab: babBase, acrobaticsRanks: num(acro?.ranks) });
-  const mods = [...collectMods(c), ...eff.mods];
+  const eff = collectEffects(c, { bab: babBase, acrobaticsRanks: num(acro?.ranks), cl: casterLevel(c) });
+  const mods = [...collectMods(c), ...featMods(c, level), ...eff.mods];
   const pick = (...targets) => mods.filter((m) => targets.includes(m.target));
   const baseIdx = Math.max(0, SIZES.findIndex((s) => s.key === sizeOf(c.size).key));
   const size = SIZES[Math.min(SIZES.length - 1, Math.max(0, baseIdx + eff.flags.sizeStep))];
@@ -955,15 +1117,16 @@ export function compute(c) {
     ...acMods.filter((m) => m.type !== 'dodge')]);
 
   // Combat maneuvers
-  const cmbAbility = c.cmbUsesDex || size.special <= -2 ? 'dex' : 'str';
+  const cmbAbility = c.cmbUsesDex || size.special <= -2 || hasFeat(c, 'Agile Maneuvers') ? 'dex' : 'str';
+  const dct = hasFeat(c, 'Defensive Combat Training') ? Math.max(0, level - D.bab.total) : 0;
   D.cmb = combine([base('BAB', D.bab.total), fixed(cmbAbility === 'dex' ? 'Dex' : 'Str', M(cmbAbility)),
     fixed('Size', size.special), ...pick('cmb')]);
   const cmdAc = acMods.filter((m) => m.value < 0 || CMD_FROM_AC.has(m.type));
   D.cmd = combine([base('Base', 10), base('BAB', D.bab.total), fixed('Str', M('str')),
     lose ? fixed('Dex (bonus lost)', Math.min(0, M('dex'))) : fixed('Dex', M('dex')),
-    fixed('Size', size.special), ...cmdAc.filter(acKeep), ...pick('cmd')]);
+    fixed('Size', size.special), fixed('Defensive Combat Training', dct), ...cmdAc.filter(acKeep), ...pick('cmd')]);
   D.cmdFlat = combine([base('Base', 10), base('BAB', D.bab.total), fixed('Str', M('str')),
-    fixed('Dex (only a penalty counts)', Math.min(0, M('dex'))), fixed('Size', size.special),
+    fixed('Dex (only a penalty counts)', Math.min(0, M('dex'))), fixed('Size', size.special), fixed('Defensive Combat Training', dct),
     ...cmdAc.filter((m) => m.type !== 'dodge'), ...pick('cmd')]);
 
   // Saves and initiative
@@ -981,7 +1144,8 @@ export function compute(c) {
   const baseSpeed = num(c.speed.base);
   const slowBy = G.slowed ? slowedSpeed(baseSpeed) - baseSpeed : 0;
   D.speed = combine([base('Base speed', baseSpeed),
-    fixed(G.cat === 'medium' || G.cat === 'heavy' ? `Slowed by ${G.cat} armor` : `Slowed by ${G.load} load`, slowBy), ...pick('speed')]);
+    fixed(G.cat === 'medium' || G.cat === 'heavy' ? `Slowed by ${G.cat} armor` : `Slowed by ${G.load} load`, slowBy),
+    fixed('Fleet', hasFeat(c, 'Fleet') && G.cat !== 'medium' && G.cat !== 'heavy' && G.load === 'light' ? 5 : 0), ...pick('speed')]);
   if (G.load === 'over') {
     D.speed.parts.push({ label: 'Overloaded: only a 5-ft step', value: 5 - D.speed.total, type: 'base', applied: true });
     D.speed.total = 5;
@@ -1012,6 +1176,7 @@ export function compute(c) {
       fixed('Size', size.mod),
       { label: enh ? `Weapon +${enh}` : 'Masterwork', value: Math.max(enh, w.mw ? 1 : 0), type: 'enhancement' },
       fixed('Not proficient', w.proficient === false ? -4 : 0),
+      ...weaponFeatMods(c, w).filter((m) => m.hit).map((m) => fixed(m.label, m.hit)),
       { label: 'Weapon other', value: num(w.misc), type: 'untyped' },
       ...pick('attack', 'attack.' + kind),
     ]);
@@ -1023,6 +1188,7 @@ export function compute(c) {
       fixed(dmgAb ? `${dmgAb.toUpperCase().slice(0, 1) + dmgAb.slice(1)}${mult !== 1 ? ' ×' + mult : ''}` : '', abDmg),
       { label: `Weapon +${enh}`, value: enh, type: 'enhancement' },
       { label: 'Weapon other', value: num(w.dmgMisc), type: 'untyped' },
+      ...weaponFeatMods(c, w).filter((m) => m.dmg).map((m) => fixed(m.label, m.dmg)),
       ...pick('damage', 'damage.' + kind).map((m) => (m.scale && mult !== 1
         ? { ...m, value: Math.floor(m.value * mult), label: `${m.label} ×${mult}` } : m)),
     ]);
@@ -1051,7 +1217,7 @@ export function compute(c) {
       fixed(`Check penalty (${D.acpFrom})`, def.acp ? acp : 0),
       fixed('Size', e.key === 'fly' ? size.fly : e.key === 'stealth' ? size.stealth : 0),
       { label: 'Other', value: num(e.misc), type: 'untyped' },
-      ...pick('skill', 'skill.' + e.key, 'skill@' + def.ability),
+      ...pick('skill', 'skill.' + e.key, 'skill@' + def.ability, 'skill#' + e.id),
     ]);
     const name = def.multi ? `${def.name}${e.sub ? ' (' + e.sub + ')' : ''}` : def.name;
     return { id: e.id, key: e.key, name, ability: def.ability, cs, ranks, trained: !!def.trained,
@@ -1129,6 +1295,7 @@ export function newCharacter(name = 'New hero') {
     money: { pp: 0, gp: 0, sp: 0, cp: 0 },
     casters: [],
     trackers: [],
+    feats: [],
     xp: 0,
     xpTrack: 'medium',
     updated: Date.now(),
@@ -1172,6 +1339,7 @@ export function normalize(c) {
     perDay: pad10(k.perDay, ''), used: pad10(k.used, 0),
     spells: Array.isArray(k.spells) ? k.spells.map((sp) => ({ ...newSpell(), ...sp, id: sp.id || uid() })) : [] })) : [];
   out.trackers = Array.isArray(c.trackers) ? c.trackers.map((t) => ({ ...newTracker(), ...t, id: t.id || uid() })) : [];
+  out.feats = Array.isArray(c.feats) ? c.feats.filter((f) => f && typeof f.name === 'string').map((f) => ({ ...newFeat(), ...f, id: f.id || uid() })) : [];
   out.xp = num(c.xp);
   out.xpTrack = XP_TRACKS[c.xpTrack] ? c.xpTrack : 'medium';
   // Version 1 kept armor and shield as plain numbers on the Build tab; turn them into worn gear.

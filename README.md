@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.10)
+## What it does (v0.11)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -46,14 +46,21 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   and a "Full rules" link opens its Archives of Nethys page. Also on the Actions tab: Draw or swap → Pick up a weapon.
 - Weapon proficiency worked out from your class (bard, rogue, monk, wizard and druid named weapons included), or set by
   hand for custom classes; weapons you aren't proficient with are marked and take −4.
+- Feat list: all 1,117 feats from the same nine books, each with a one-line summary in our own words, searchable and
+  filterable (combat / general / metamagic / teamwork / style, counted for you, ones you qualify for). Prerequisites are
+  checked against your scores, BAB, level, caster level, skill ranks and other feats, with ▲ for what's missing; class
+  features and race requirements are shown but not checked. Common feats count themselves (Toughness, Improved Initiative,
+  the save and skill-pair feats, Dodge, Skill Focus, Weapon Focus and Specialization, Agile Maneuvers, Defensive Combat
+  Training, Fleet, the Extra-use feats on daily counters), and Power Attack, Deadly Aim, Combat Expertise, Piranha Strike,
+  Arcane Strike, Point-Blank Shot and Rapid Shot add their switch to the Actions tab. Make your own for anything else.
 - Share a character as a link or QR code (menu → Share). The whole character is packed into the part of
   the link after `#`, which browsers never send to the server; opening the link offers to add it.
 
 ## Files
 - `rules.js`: rules math only (no UI). `tests.html` checks it; open it in a browser.
 - `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
-- `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js` is built from the
-  Archives of Nethys tables with `tools/` scripts; rule numbers and game terms only.
+- `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js` and `feats.js` are built from
+  the Archives of Nethys tables with `tools/` scripts; rule numbers and game terms only, and feat summaries in our own words.
 - `app.js`, `index.html`, `style.css`: the app.
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline and install support.
 - `tools/make_icons.py`: redraws the icons (needs Pillow).
@@ -73,7 +80,7 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 7. ~~Worn-gear slot view on the Gear tab~~
 8. ~~Round tracker: song and buff durations count down~~ (0.8)
 8b. ~~Actions tab: what you can do this turn, by action type, greyed out once used~~ (0.9)
-9. Feats and abilities as their own list, with switches for their bonuses
+9. ~~Feats as their own list, with switches for their bonuses~~ (0.11)
 10. Spell details: range, duration, save and your own notes
 
 Later, maybe: an opt-in dice roller for players who want one.

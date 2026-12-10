@@ -40,7 +40,7 @@ export function fromB43(text) {
 async function pipe(bytes, stream) {
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
 }
-const INNER_IDS = ['id', 'classId', 'ammoId'];
+const INNER_IDS = ['id', 'classId', 'ammoId', 'trackerId', 'buffId', 'fromFeat'];
 
 // A trimmed copy: inner ids shortened to 1, 2, 3…, untouched skills and the save time left out.
 export function compact(c) {

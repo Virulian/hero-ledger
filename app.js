@@ -2,7 +2,7 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.10.0';
+const APP_VERSION = '0.11.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -448,7 +448,7 @@ function pips(left, total) {
   return `<span class="pips" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')}</span>`;
 }
 function trackerEditor(t) {
-  const c = char(), p = (f) => `trackers.#${t.id}.${f}`;
+  const c = char(), p = (f) => `trackers.#${t.id}.${f}`, fb = R.trackerFeatBonus(c, t);
   return `<div class="sub-card">
     <div class="grid">${textIn(p('name'), 'Name')}</div>
     <div class="grid g3 gap-top">${numIn(p('base'), 'Base', { placeholder: '0' })}
@@ -456,7 +456,8 @@ function trackerEditor(t) {
     <div class="grid g2 gap-top">${selectIn(p('classId'), 'Levels from', { list: classOpts(c, 'Total level') })}
       ${selectIn(p('reset'), 'Refills', { list: [['day', 'When you rest'], ['never', 'Never (charges)']] })}</div>
     <div class="grid gap-top">${textIn(p('notes'), 'Notes')}</div>
-    <p class="hint">Uses = base + ability modifier + level × per level (rounded down). Use 0.5 for "half your level". Ability boosts from spells don't count.</p>
+    <p class="hint">Uses = base + ability modifier + level × per level (rounded down)${fb.length ? ', plus feats' : ''}. Use 0.5 for "half your level". Ability boosts from spells don't count.</p>
+    ${fb.length ? `<p class="auto-note">✓ ${fb.map((f) => `${signed(f.value)} from ${esc(f.name)}`).join(', ')}</p>` : ''}
     <div class="btn-row gap-top"><button class="btn small primary" data-act="trk-edit" data-id="${t.id}">Done</button>
       <button class="btn small alt" data-act="trk-del" data-id="${t.id}">Delete</button></div>
   </div>`;
@@ -525,7 +526,7 @@ function viewDaily() {
     const max = R.trackerMax(t, c), left = Math.max(0, max - R.num(t.used));
     return `<div class="gear-row">
       <button class="gear-main" data-act="trk-edit" data-id="${t.id}" aria-expanded="${ui.trkEdit === t.id}">
-        <span class="grow"><div>${esc(t.name || 'Counter')}</div><small>${left} of ${max} left${t.reset === 'never' ? ' · doesn’t refill' : ''}${t.notes ? ' · ' + esc(t.notes) : ''}</small>${pips(left, max)}</span></button>
+        <span class="grow"><div>${esc(t.name || 'Counter')}</div><small>${left} of ${max} left${R.trackerFeatBonus(c, t).length ? ' (with feats)' : ''}${t.reset === 'never' ? ' · doesn’t refill' : ''}${t.notes ? ' · ' + esc(t.notes) : ''}</small>${pips(left, max)}</span></button>
       <span class="stepper"><button data-act="trk" data-id="${t.id}" data-d="-1" aria-label="Get one back">+</button>
         <button class="cast" data-act="trk" data-id="${t.id}" data-d="1" ${left ? '' : 'disabled'}>Use</button></span>
     </div>${ui.trkEdit === t.id ? trackerEditor(t) : ''}`;
@@ -760,22 +761,22 @@ function viewBuild() {
     `<p class="hint">Score = your permanent score (racial and level-up increases included). Item bonus = an enhancement item such as a belt or headband. Spells, rage and conditions go on the Effects tab instead.</p>`;
 
   const hp = `
-    <div class="grid g2">${numIn('hp.rolled', 'Hit dice total', { min: 0 })}${numIn('hp.misc', 'Favored class, Toughness, other')}</div>
-    <p class="hint">Hit dice total = what you rolled (or took) for every level, before Con. The app adds Con × level for you.</p>
+    <div class="grid g2">${numIn('hp.rolled', 'Hit dice total', { min: 0 })}${numIn('hp.misc', 'Favored class, other')}</div>
+    <p class="hint">Hit dice total = what you rolled (or took) for every level, before Con. The app adds Con × level for you, and Toughness once it’s in your feats.</p>
     <p class="calc">Max HP <b>${out('hp.max')}</b></p>`;
 
   const defense = `
     <div class="grid g2">${numIn('defense.natural', 'Natural armor')}${numIn('defense.deflection', 'Deflection')}</div>
     <div class="grid g2 gap-top">${numIn('defense.dodge', 'Dodge')}${numIn('defense.misc', 'Other')}</div>
-    <p class="hint">Armor and shields come from what you wear on the <button class="link" data-tab-go="gear">Gear tab</button>, along with max Dex, armor check penalty and speed. Use these boxes for always-on bonuses such as a ring of protection (deflection) or the Dodge feat.</p>
+    <p class="hint">Armor and shields come from what you wear on the <button class="link" data-tab-go="gear">Gear tab</button>, along with max Dex, armor check penalty and speed. Use these boxes for always-on bonuses such as a ring of protection (deflection). The Dodge feat counts itself from your feats.</p>
     <p class="calc">AC <b>${out('ac.total')}</b> · touch <b>${out('touch.total')}</b> · flat-footed <b>${out('flat.total')}</b> · CMD <b>${out('cmd.total')}</b></p>`;
 
   const other = `
     <div class="grid g3">${numIn('misc.init', 'Initiative')}${numIn('speed.base', 'Base speed', { min: 0 })}${numIn('extraRanks', 'Extra skill ranks')}</div>
     <div class="grid g3 gap-top">${numIn('misc.fort', 'Fort other')}${numIn('misc.ref', 'Reflex other')}${numIn('misc.will', 'Will other')}</div>
     <div class="grid g3 gap-top">${numIn('misc.resistance', 'Resistance (all saves)', { min: 0 })}${numIn('misc.cmb', 'CMB other')}${numIn('misc.cmd', 'CMD other')}</div>
-    <div class="gap-top">${checkIn('cmbUsesDex', 'CMB uses Dex (Agile Maneuvers)')}</div>
-    <p class="hint">Extra skill ranks covers favored-class ranks, a human's bonus rank, and the like. Tiny and smaller creatures use Dex for CMB automatically.</p>`;
+    <div class="gap-top">${checkIn('cmbUsesDex', 'CMB uses Dex')}</div>
+    <p class="hint">Extra skill ranks covers favored-class ranks, a human's bonus rank, and the like. Tiny and smaller creatures, and anyone with Agile Maneuvers in their feats, use Dex for CMB automatically.</p>`;
 
   const P = R.weaponProfs(c);
   const profRow = `<div class="sub-card"><div class="small-note">Proficient with${c.weaponProf.auto ? ' (from your class)' : ''}</div>
@@ -814,11 +815,13 @@ function viewBuild() {
     <button class="btn small" data-act="attack-add">+ Make your own</button></div>
     <p class="hint">Enhancement adds to attack and damage; masterwork gives +1 to attack only, and they don't stack. Extra attacks from a high BAB are listed automatically.</p>`;
 
+  const feats = featsSection(c);
+
   const notes = `<label class="field"><span>Notes</span><textarea data-path="notes" data-kind="text" rows="5">${esc(c.notes)}</textarea></label>`;
 
   return sec('identity', 'Identity', identity) + sec('classes', 'Classes & levels', classes) +
     sec('abilities', 'Ability scores', abilities) + sec('hp', 'Hit points', hp) +
-    sec('defense', 'Armor class', defense) + sec('attacks', 'Weapons & attacks', attacks) +
+    sec('defense', 'Armor class', defense) + sec('attacks', 'Weapons & attacks', attacks) + sec('feats', 'Feats', feats) +
     sec('other', 'Other bonuses', other) + sec('notes', 'Notes', notes);
 }
 
@@ -1421,6 +1424,12 @@ view.addEventListener('click', (e) => {
     case 'combat-start': combatAct('combat-start'); return;
     case 'act-do': doAction(b.dataset.key); return;
     case 'pick-open': openPicker(b.dataset.list, b.dataset.then); return;
+    case 'feat-note': ui.featNote = b.dataset.id; render(); $(`[data-path="feats.#${b.dataset.id}.notes"]`)?.focus(); return;
+    case 'feat-add': { const f = R.addFeat(c, { name: '' }); touched(); render(); $(`[data-path="feats.#${f.id}.name"]`)?.focus(); return; }
+    case 'feat-remove': {
+      const before = JSON.parse(JSON.stringify(c)), f = R.removeFeat(c, b.dataset.id);
+      touched(); render(); toast(`Removed ${f.name || 'the feat'}.`, 'Undo', () => restoreChar(before)); return;
+    }
     case 'prof-group': {
       const P = R.weaponProfs(c), g = b.dataset.g;
       c.weaponProf = { auto: false, groups: P.groups.includes(g) ? P.groups.filter((x) => x !== g) : [...P.groups, g], names: P.names }; break;
@@ -1626,7 +1635,7 @@ async function combatAct(act) {
 $('#combat').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) combatAct(b.dataset.act); });
 
 // ---------- Actions tab ----------
-const ATTACK_SWITCHES = ['powerAttack', 'deadlyAim', 'combatExpertise', 'fightingDefensively', 'flanking', 'higherGround'];
+const ATTACK_SWITCHES = ['powerAttack', 'deadlyAim', 'combatExpertise', 'piranhaStrike', 'arcaneStrike', 'pointBlankShot', 'rapidShot', 'fightingDefensively', 'flanking', 'higherGround'];
 function ownSub(c, a) {
   const bits = [];
   if (a.shows === 'cmb') bits.push(`CMB ${signed(D.cmb.total)}`);
@@ -1802,11 +1811,15 @@ function castFromDrawer(ds) {
   toast(`Cast ${sp.name || 'a spell'}${L ? '' : ' (at will)'}${traded ? ` (${traded})` : ''}.${buff ? ' Switch its buff on from the Effects tab.' : ''}`, 'Undo', () => restoreChar(before));
 }
 
-// ---------- Rules lists (weapons now; feats, gear and magic items later) ----------
+// ---------- Rules lists (weapons and feats now; gear and magic items later) ----------
 const DB = {};
 const BOOK_NAMES = { Core: 'Core Rulebook', APG: 'Advanced Player’s Guide', ACG: 'Advanced Class Guide', UC: 'Ultimate Combat', UM: 'Ultimate Magic',
   UE: 'Ultimate Equipment', UCa: 'Ultimate Campaign', UI: 'Ultimate Intrigue', UW: 'Ultimate Wilderness' };
+const featType = (t) => (e) => e.t.includes(t);
 const PICK_FILTERS = {
+  feats: [['Combat', 'Combat', featType('Combat')], ['General', 'General', featType('General')], ['Metamagic', 'Metamagic', featType('Metamagic')],
+    ['Teamwork', 'Teamwork', featType('Teamwork')], ['Style', 'Style', featType('Style')], ['auto', 'Counted for you', (e) => !!R.featRule(e.n)],
+    ['mine', 'I qualify', (e) => !R.featUnmet(char(), D, e).length]],
   weapons: [['simple', 'Simple', (e) => e.p === 'simple'], ['martial', 'Martial', (e) => e.p === 'martial'], ['exotic', 'Exotic', (e) => e.p === 'exotic'],
     ['firearm', 'Firearms', (e) => e.p === 'firearm'], ['melee', 'Melee', (e) => e.c !== 'ranged' && e.p !== 'firearm'],
     ['ranged', 'Ranged', (e) => e.c === 'ranged' || e.p === 'firearm' || !!e.range], ['mine', 'I’m proficient', (e) => R.isProficient(char(), e)]],
@@ -1825,16 +1838,79 @@ function weaponLine(e) {
   const dice = D.size.key === 'S' ? e.dS : e.dM;
   return [dice, e.crit, e.type, e.range ? e.range + ' ft' : '', e.wt ? e.wt + ' lb' : '', e.src[0].split(' ')[0]].filter(Boolean).join(' · ');
 }
+// The list entry for a feat on the sheet (once the list has loaded).
+let featIndex = null;
+function featEntry(name) {
+  if (!DB.feats) return null;
+  if (!featIndex) featIndex = new Map(DB.feats.map((e) => [e.n.toLowerCase(), e]));
+  return featIndex.get(String(name).toLowerCase().replace(/’/g, "'").trim()) || null;
+}
+const booksLine = (e) => e.src.map((b) => BOOK_NAMES[b] || b).join(' · ');
+const featLink = (n, cls = 'btn small') => `<a class="${cls}" href="https://aonprd.com/FeatDisplay.aspx?ItemName=${encodeURIComponent(n)}" target="_blank" rel="noopener">Full rules ↗</a>`;
+function featPickRow(e, i, open) {
+  const c = char(), unmet = R.featUnmet(c, D, e), have = R.hasFeat(c, e.n), rule = R.featRule(e.n);
+  return `<div class="pick-row ${open ? 'open' : ''}">
+    <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
+      <small>${esc(e.s || e.t.join(', '))}</small></span>${have ? '<span class="tag">✓ taken</span>' : unmet.length ? '<span class="tag warn">▲ needs more</span>' : ''}</button>
+    ${open ? `<div class="pick-body">
+      <p>${esc(e.t.join(' · '))} feat · ${esc(booksLine(e))}</p>
+      ${e.pre ? `<p>Prerequisites: ${esc(e.pre)}</p>` : '<p>No prerequisites.</p>'}
+      ${unmet.length ? `<p class="warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
+      ${rule ? `<p class="auto-note">✓ ${esc(rule.says)}</p>` : ''}
+      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${have ? 'Add it again' : 'Add to my feats'}</button>${featLink(e.n)}</div>
+    </div>` : ''}</div>`;
+}
+function featsSection(c) {
+  if (c.feats.length && !DB.feats) loadDb('feats').then(() => { if (store.settings.tab === 'build') render(); });
+  const slots = R.featSlots(c, D.level);
+  const count = `<p class="calc">${c.feats.length} feat${c.feats.length === 1 ? '' : 's'} · level ${D.level} gives ${slots.level}${slots.race ? `, +${slots.race} for being human` : ''}, plus any class bonus feats</p>`;
+  const skillList = c.skills.map((sk) => { const d = D.skills.find((x) => x.id === sk.id); return [R.skillChoice(sk), d ? d.name : sk.key]; });
+  const weapons = [...new Set(c.attacks.map((w) => w.base || w.name).filter(Boolean))];
+  const rows = c.feats.map((f) => {
+    const e = featEntry(f.name), rule = R.featRule(f.name), unmet = e ? R.featUnmet(c, D, e) : [];
+    const p = (k) => `feats.#${f.id}.${k}`;
+    const choice = rule?.choice === 'skill'
+      ? `<div class="grid gap-top">${selectIn(p('choice'), 'Which skill?', { list: [['', 'Pick a skill'], ...skillList] })}</div>`
+      : rule?.choice === 'weapon'
+        ? `<label class="field gap-top"><span>Which weapon?</span><input type="text" data-path="${p('choice')}" data-kind="text" value="${esc(f.choice)}" list="feat-weapons" placeholder="e.g. longsword" autocomplete="off"></label>`
+        : '';
+    const choiceWarn = rule?.choice === 'weapon' && f.choice && !c.attacks.some((w) => R.weaponFeatMods({ feats: [f] }, w).length)
+      ? '<p class="hint warn-note">▲ None of your weapons has that name yet.</p>' : '';
+    return `<div class="sub-card feat-card">
+      <div class="head feat-head${e ? ' named' : ''}">${e ? `<b class="grow">${esc(f.name)}</b>` : textIn(p('name'), 'Feat', 'e.g. a feat from another book')}
+        <button class="x" data-act="feat-remove" data-id="${f.id}" aria-label="Remove ${esc(f.name || 'feat')}">×</button></div>
+      ${e ? `<p class="feat-sum">${esc(e.s || '')}</p>` : ''}
+      ${rule ? `<p class="auto-note">✓ ${esc(rule.says)}</p>` : ''}
+      ${choice}${choiceWarn}
+      ${unmet.length ? `<p class="hint warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
+      ${e?.pre ? `<p class="hint">Prerequisites: ${esc(e.pre)}</p>` : ''}
+      ${!e || f.notes || ui.featNote === f.id ? `<div class="grid gap-top">${textIn(p('notes'), 'Notes', e ? 'e.g. taken at 3rd level' : 'what it does')}</div>` : ''}
+      ${e ? `<p class="feat-links">${featLink(f.name, 'link')}${f.notes || ui.featNote === f.id ? '' : ` · <button class="link" data-act="feat-note" data-id="${f.id}">Add a note</button>`}</p>` : ''}
+    </div>`;
+  }).join('');
+  return count + rows + `<datalist id="feat-weapons">${weapons.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="btn-row"><button class="btn small primary" data-act="pick-open" data-list="feats" data-then="build">+ Add from the feat list</button>
+    <button class="btn small" data-act="feat-add">+ Make your own</button></div>
+    <p class="hint">✓ means the app adds the bonus for you. ▲ flags prerequisites you don’t meet yet; it doesn’t stop you. Class features and race requirements aren’t checked.</p>`;
+}
 function pickMatches() {
   const st = drawerState, all = DB[st.list] || [];
   const words = st.q.toLowerCase().split(/\s+/).filter(Boolean);
   const fs = PICK_FILTERS[st.list].filter(([k]) => st.filters.includes(k));
-  return all.filter((e) => fs.every(([, , f]) => f(e)) && words.every((w) => `${e.n} ${e.sp || ''} ${e.g || ''}`.toLowerCase().includes(w)));
+  const text = (e) => (st.list === 'feats' ? `${e.n} ${e.s || ''} ${e.t.join(' ')} ${e.pre || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''}`).toLowerCase();
+  const hits = all.filter((e) => fs.every(([, , f]) => f(e)) && words.every((w) => text(e).includes(w)));
+  if (!words.length) return hits;
+  // Names that match come first: the exact name, then names starting with the search, then names containing every word.
+  const q = words.join(' ');
+  const rank = (e) => { const n = e.n.toLowerCase(); return n === q ? 0 : n.startsWith(q) ? 1 : words.every((w) => n.includes(w)) ? 2 : 3; };
+  return hits.map((e, i) => [rank(e), i, e]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
 }
 function pickList() {
   const st = drawerState, hits = pickMatches(), c = char(), shown = hits.slice(0, 60);
   return (shown.map((e) => {
-    const i = DB[st.list].indexOf(e), open = st.open === i, prof = R.isProficient(c, e);
+    const i = DB[st.list].indexOf(e), open = st.open === i;
+    if (st.list === 'feats') return featPickRow(e, i, open);
+    const prof = R.isProficient(c, e);
     return `<div class="pick-row ${open ? 'open' : ''}">
       <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
         <small>${esc(weaponLine(e))}</small></span>${prof ? '' : '<span class="tag warn">▲ not proficient</span>'}</button>
@@ -1852,8 +1928,9 @@ function pickList() {
 function pickDrawer() {
   const st = drawerState;
   if (st.loading) return '<div class="grab"></div><h3>Loading the list…</h3>';
-  return `<div class="grab"></div><h3>Weapons</h3>
-    <input id="pick-q" type="search" placeholder="Search names, specials, groups" value="${esc(st.q)}" autocomplete="off" aria-label="Search weapons">
+  const feats = st.list === 'feats';
+  return `<div class="grab"></div><h3>${feats ? 'Feats' : 'Weapons'}</h3>
+    <input id="pick-q" type="search" placeholder="${feats ? 'Search names, what they do, prerequisites' : 'Search names, specials, groups'}" value="${esc(st.q)}" autocomplete="off" aria-label="Search ${feats ? 'feats' : 'weapons'}">
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
     <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, and the Ultimate books (Open Game Content).</p>
@@ -1871,6 +1948,14 @@ function pickClick(e) {
 }
 function addFromList(entry, then) {
   const c = char(), before = JSON.parse(JSON.stringify(c));
+  if (drawerState?.list === 'feats') {
+    const unmet = R.featUnmet(c, D, entry), rule = R.featRule(entry.n);
+    R.addFeat(c, { name: entry.n });
+    closeDrawer(); touched(); render();
+    const extra = rule?.choice ? ` Pick the ${rule.choice} on Build.` : rule?.preset ? ' Its switch is on the Actions tab.' : rule ? ' The app counts it for you.' : '';
+    toast(`${entry.n} added.${extra}${unmet.length ? ` ▲ Missing: ${unmet.join(', ')}.` : ''}`, 'Undo', () => restoreChar(before));
+    return;
+  }
   const w = R.attackFromEntry(entry, D.size.key, c);
   c.attacks.push(w);
   let traded = '';

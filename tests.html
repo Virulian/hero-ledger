@@ -498,6 +498,62 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Weights like 1/2 lb', R.attackFromEntry({ ...sword, wt: '1/2' }).weight, 0.5);
 }
 
+// Feats
+{
+  const f = R.normalize({ ...R.newCharacter('Feats'), classes: [{ ...R.newClass('fighter'), level: 4 }], race: 'Human' });
+  f.abilities.str.base = 16; f.abilities.dex.base = 14;
+  const before = R.compute(f);
+  for (const n of ['Toughness', 'Improved Initiative', 'Iron Will', 'Dodge', 'Alertness']) R.addFeat(f, { name: n });
+  let d = R.compute(f);
+  eq('Toughness at level 4 adds 4 HP', d.hp.max - before.hp.max, 4);
+  eq('Improved Initiative, Iron Will and Dodge', [d.init.total - before.init.total, d.saves.will.total - before.saves.will.total, d.ac.total - before.ac.total], [4, 2, 1]);
+  const per = () => d.skills.find((s) => s.key === 'perception').total;
+  eq('Alertness gives +2 to Perception', per() - before.skills.find((s) => s.key === 'perception').total, 2);
+  f.skills.find((s) => s.key === 'perception').ranks = 10; d = R.compute(f);
+  eq('…and +4 with 10 ranks', d.skills.find((s) => s.key === 'perception').parts.find((p) => p.label === 'Alertness').value, 4);
+  f.skills.find((s) => s.key === 'perform').sub = 'song';
+  R.addFeat(f, { name: 'Skill Focus', choice: 'perform:song' }); d = R.compute(f);
+  eq('Skill Focus finds Perform (song)', d.skills.find((s) => s.key === 'perform').parts.find((p) => p.label === 'Skill Focus')?.value, 3);
+  f.attacks.push(R.attackFromEntry({ n: 'Longsword', p: 'martial', c: 'one', dM: '1d8', crit: '19-20/×2', src: ['Core 142'] }, 'M', f));
+  const atk0 = R.compute(f).attacks[0];
+  R.addFeat(f, { name: 'Weapon Focus', choice: 'longsword' }); R.addFeat(f, { name: 'Weapon Specialization', choice: 'Longsword' });
+  const atk = R.compute(f).attacks[0];
+  eq('Weapon Focus and Specialization on the chosen weapon', [atk.hit.total - atk0.hit.total, atk.dmg.total - atk0.dmg.total], [1, 2]);
+  eq('Power Attack adds its switch once', (() => { R.addFeat(f, { name: 'Power Attack' }); R.addFeat(f, { name: 'power attack' }); return f.buffs.filter((b) => b.preset === 'powerAttack').length; })(), 1);
+  const pa = f.feats.filter((x) => x.name.toLowerCase() === 'power attack');
+  R.removeFeat(f, pa[1].id);
+  eq('Removing a second copy keeps the switch', f.buffs.some((b) => b.preset === 'powerAttack'), true);
+  R.removeFeat(f, pa[0].id);
+  eq('Removing the last copy takes the switch away', f.buffs.some((b) => b.preset === 'powerAttack'), false);
+  R.addFeat(f, { name: 'Agile Maneuvers' }); R.addFeat(f, { name: 'Defensive Combat Training' }); d = R.compute(f);
+  eq('Agile Maneuvers uses Dex for CMB', d.cmb.parts.some((p) => p.label === 'Dex'), true);
+  eq('Defensive Combat Training adds nothing when BAB = level', d.cmd.parts.some((p) => p.label === 'Defensive Combat Training' && p.value), false);
+  R.addFeat(f, { name: 'Fleet' });
+  eq('Fleet: +5 ft unarmored', R.compute(f).speed.total, 35);
+  eq('Slots: level 4 human', R.featSlots(f, 4), { level: 2, race: 1 });
+  // Prerequisites
+  const e = (q) => ({ n: 'X', q });
+  eq('Meets Str 13, BAB +1', R.featUnmet(f, d, e({ ab: { str: 13 }, bab: 1 })), []);
+  eq('Misses Str 18 and BAB +6', R.featUnmet(f, d, e({ ab: { str: 18 }, bab: 6 })), ['Str 18 (you have 16)', 'BAB +6 (you have +4)']);
+  eq('Feat prerequisite by name', [R.featUnmet(f, d, e({ feats: ['Dodge'] })), R.featUnmet(f, d, e({ feats: ['Mobility'] }))], [[], ['Mobility']]);
+  eq('Skill ranks, including sub-skills', [R.featUnmet(f, d, e({ ranks: { Perception: 10 } })), R.featUnmet(f, d, e({ ranks: { 'Knowledge (arcana)': 1 } })),
+    R.featUnmet(f, d, e({ ranks: { 'Perform (any)': 1 } })), R.featUnmet(f, d, e({ ranks: { 'Strangeness': 1 } }))],
+    [[], ['Knowledge (arcana) 1 rank (you have 0)'], ['Perform (any) 1 rank (you have 0)'], []]);
+  // Daily counters
+  const sk = R.normalize({ ...R.newCharacter('Skald'), classes: [{ ...R.newClass('custom'), level: 4 }] });
+  sk.trackers.push({ ...R.newTracker(sk), name: 'Raging song (rounds)', base: 1, ability: 'cha', perLevel: 2 });
+  const m0 = R.trackerMax(sk.trackers[0], sk);
+  R.addFeat(sk, { name: 'Extra Performance' });
+  eq('Extra Performance adds 6 rounds to raging song', R.trackerMax(sk.trackers[0], sk) - m0, 6);
+  eq('A preset counter knows its kind', R.trackerKind(R.newTracker(sk, 'rage')), 'rage');
+  // Arcane Strike scales with caster level
+  const w = R.normalize({ ...R.newCharacter('Wiz'), classes: [{ ...R.newClass('wizard'), level: 10 }] });
+  w.casters.push(R.newCaster(w, w.classes[0].id));
+  R.addFeat(w, { name: 'Arcane Strike' }); w.buffs[0].active = true;
+  eq('Arcane Strike at caster level 10: +3 damage', R.compute(w).melee && R.collectEffects(w, { bab: 5, cl: R.casterLevel(w) }).mods.find((m) => m.target === 'damage').value, 3);
+  eq('Old saves get an empty feat list', R.normalize({ name: 'Old' }).feats, []);
+}
+
 // Sharing: packing a character into a link, and the QR code maker
 {
   const S = await import('./share.js'), Q = await import('./qr.js');
@@ -508,6 +564,8 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   const h = R.newCharacter('Sharer');
   h.classes = [R.newClass('bard')]; h.classes[0].level = 3;
   h.trackers.push(R.newTracker(h, 'performance'));
+  h.buffs.push({ ...R.buffFromPreset('inspireCourage'), trackerId: h.trackers[0].id });
+  R.addFeat(h, { name: 'Power Attack' });
   h.gear.push({ ...R.newGear(), name: 'Arrows', kind: 'ammo', qty: 20 });
   h.attacks.push({ id: R.uid(), name: 'Bow', kind: 'ranged', ammoId: h.gear[0].id, dice: '1d6' });
   h.skills.find((s) => s.key === 'perform').ranks = 3;
@@ -517,6 +575,8 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Shared character keeps skill ranks', R.compute(back).skills.find((s) => s.key === 'perform').total, R.compute(h).skills.find((s) => s.key === 'perform').total);
   eq('Tracker still points at its class', back.trackers[0].classId, back.classes[0].id);
   eq('Attack still points at its ammo', back.attacks[0].ammoId, back.gear[0].id);
+  eq('Buff still points at its counter', back.buffs[0].trackerId, back.trackers[0].id);
+  eq('Feat switch still points at its feat', back.buffs[1].fromFeat, back.feats[0].id);
   eq('Inner ids are made fresh', back.gear[0].id !== h.gear[0].id && back.gear[0].id.length > 4, true);
   eq('Link text found after the tag', S.payloadFrom('https://x.test/app/#c1=' + packed), packed);
   eq('No tag, no link', S.payloadFrom('https://x.test/app/#other'), null);
