@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.24.1)
+## What it does (v0.25)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -112,6 +112,12 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   spell's classes and levels, a companion's attacks, scores and growth…) and bonus lines like the Effects tab's. They join
   the lists with a Homebrew tag and filter, are counted like book entries, can be edited or deleted (with Undo), go in
   Export all, and can be sent as a file that adds them to another phone's lists. Characters keep their own copy.
+- Book choices (menu → Books), per character, since one player may be in several campaigns: switch off any of the ten
+  books but the Core Rulebook, and its classes, races, archetypes, feats, spells, gear, weapons, special abilities,
+  traits, companions and eidolon evolutions leave that character's lists and the Compendium. Reprints stay while any
+  of their books is on, and homebrew always stays. Each list ends with "Show N more from books switched off", which
+  brings them back marked ▲. Anything the character already has from a switched-off book stays, with a ▲ on its card
+  and a list on the Books card. Another character's choice can be copied over; it rides along in share links and backups.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
   elf evoker 7, a human cleric 8 of Sarenrae, a gnome arcane duelist bard 5, a half-elf fighter 1 / wizard 5 /
   eldritch knight 4, a half-orc druid 6 with a wolf and a gnome summoner 6 with a four-armed eidolon. Each is built fresh from the rules lists, as a new copy.
@@ -185,8 +191,8 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 16b. ~~Compendium: every list to browse, search, filter and sort, with add-to-character~~ (0.22)
 16c. ~~Homebrew: your own feats, gear, weapons, spells, traits, companions and familiars, tagged so they land in the right
     lists, counted like built-in entries, kept in Backup and shareable as a file~~ (0.23)
-17. Book choices: turn books on or off in settings, removing their entries from every list, maybe with a
-    finer choice per book (its classes, items, races and so on); then add more books one at a time
+17. ~~Book choices: turn books on or off, per character, removing their entries from every list~~ (0.25); a finer
+    choice per book (its classes, items, races and so on) if a table needs it; then add more books one at a time
 
 Left out for now: the unchained and occult classes (books outside the ten); added once the class framework settles.
 

@@ -5,7 +5,7 @@ import * as Samples from './samples.js';
 import * as Report from './report.js';
 import * as HB from './homebrew.js';
 
-const APP_VERSION = '0.24.1';
+const APP_VERSION = '0.25.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -269,7 +269,7 @@ function petCard(c) {
 function petsSection(c) {
   const rows = (c.pets || []).map((p) => `<div class="pet-row">
     <button class="list-btn" data-act="pet-flip" data-id="${p.id}"><span class="grow"><div>${esc(p.name)}</div>
-      <small>${esc(R.PET_KINDS[p.pet.kind])} · ${esc(p.pet.base?.n || '')} · level ${R.petLevel(c, p)}</small></span><span class="go">Open ›</span></button>
+      <small>${esc(R.PET_KINDS[p.pet.kind])} · ${esc(p.pet.base?.n || '')} · level ${R.petLevel(c, p)}${offBook(p.pet.base) ? ' · ▲ book off' : ''}</small></span><span class="go">Open ›</span></button>
     <button class="x" data-act="pet-remove" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">×</button></div>`).join('');
   return rows + `<div class="btn-row gap-top"><button class="btn small primary" data-act="pick-open" data-list="animals" data-then="pet">+ Animal companion or mount</button>
     <button class="btn small primary" data-act="pick-open" data-list="familiars" data-then="pet">+ Familiar</button>
@@ -319,6 +319,7 @@ function eidolonBuild(c) {
       ${R.EVO_COUNTED.has(x.n) && !x.free ? ' <span class="tag cls">✓ counted</span>' : ''}</span>
       ${x.free ? '' : `<button class="x" data-act="evo-remove" data-id="${x.id}" aria-label="Remove ${esc(x.n)}">×</button>`}</div>
       <p class="small-note">${esc(d.s || '')}</p>
+      ${x.free ? '' : offNote(d)}
       ${fl.map((f) => `<p class="hint warn-note">▲ ${esc(cap1(f))}.</p>`).join('')}
       ${fields.length ? `<div class="grid g2">${fields.join('')}</div>` : ''}</div>`;
   }).join('');
@@ -553,7 +554,7 @@ function viewGear() {
   const row = (g, also) => `
     <div class="gear-row ${g.carried === false ? 'away' : ''}">
       <button class="gear-main" data-act="gear-edit" data-id="${g.id}" aria-expanded="${ui.gearEdit === g.id}">
-        <span class="grow"><div>${esc(g.name || 'Item')}</div><small>${esc([also, gearMeta(g)].filter(Boolean).join(' · '))}</small></span></button>
+        <span class="grow"><div>${esc(g.name || 'Item')}${offTag(listEntry('items', g.base || g.name))}</div><small>${esc([also, gearMeta(g)].filter(Boolean).join(' · '))}</small></span></button>
       ${isArmor(g) ? `<button class="chip" data-act="gear-wear" data-id="${g.id}">Wear</button>` : ''}
       ${counted(g) ? `<span class="stepper"><button data-act="gear-qty" data-id="${g.id}" data-d="-1" aria-label="One fewer">−</button>
         <output>${R.num(g.qty)}</output><button data-act="gear-qty" data-id="${g.id}" data-d="1" aria-label="One more">+</button></span>` : ''}
@@ -957,7 +958,7 @@ function archBlock(cl) {
   if (!R.classEntry(cl) || R.isPrestige(cl)) return '';
   const arch = cl.arch || [], clashes = R.archClashes(cl);
   return `<div class="arch-row gap-top">
-    ${arch.map((a) => `<span class="arch-chip"><a href="https://aonprd.com/${encodeURI(a.u || '')}" target="_blank" rel="noopener">${esc(a.n)}</a>
+    ${arch.map((a) => `<span class="arch-chip"><a href="https://aonprd.com/${encodeURI(a.u || '')}" target="_blank" rel="noopener">${esc(a.n)}</a>${offBook(a) ? ' <span class="warn-text" title="From a switched-off book">▲</span>' : ''}
       <button class="x" data-act="arch-out" data-id="${cl.id}" data-k="${esc(a.k)}" aria-label="Take off the ${esc(a.n)} archetype">×</button></span>`).join('')}
     <button class="btn small" data-act="arch-pick" data-id="${cl.id}">+ ${arch.length ? 'Another' : 'Add an'} archetype</button></div>
     ${arch.some((a) => a.repText?.length) ? `<p class="hint">Also changes: ${esc([...new Set(arch.flatMap((a) => a.repText || []))].join(', '))}. See each archetype’s full rules.</p>` : ''}
@@ -1007,10 +1008,11 @@ function viewBuild() {
   const classes = c.pet ? '' : c.classes.map((cl) => `
     <div class="sub-card">
       <div class="head">
-        ${selectIn(`classes.#${cl.id}.preset`, 'Class', { list: PRESET_LIST })}
+        ${selectIn(`classes.#${cl.id}.preset`, 'Class', { list: PRESET_LIST.filter(([k]) => k === cl.preset || !offBook(R.CLASSES[k]?.list)) })}
         <div class="field" style="max-width:84px">${numIn(`classes.#${cl.id}.level`, 'Level', { min: 0 })}</div>
         ${c.classes.length > 1 ? `<button class="x" data-act="class-remove" data-id="${cl.id}" aria-label="Remove class">×</button>` : ''}
       </div>
+      ${offNote(R.CLASSES[cl.preset]?.list)}
       ${cl.preset === 'custom' ? `
         <div class="grid g2 gap-top">${textIn(`classes.#${cl.id}.name`, 'Class name')}
           ${selectIn(`classes.#${cl.id}.hd`, 'Hit die', { list: [[6, 'd6'], [8, 'd8'], [10, 'd10'], [12, 'd12']], kind: 'num' })}</div>
@@ -1068,6 +1070,7 @@ function viewBuild() {
     return `<div class="sub-card">
       <div class="head">${textIn(p('name'), 'Weapon', 'e.g. Longsword')}
         <button class="x" data-act="attack-remove" data-id="${w.id}" aria-label="Remove weapon">×</button></div>
+      ${w.natural ? '' : offNote(listEntry('weapons', w.base || w.name))}
       <div class="grid g3 gap-top">
         ${selectIn(p('kind'), 'Type', { list: [['melee', 'Melee'], ['ranged', 'Ranged']] })}
         ${selectIn(p('ability'), 'Hit with', { list: AB_LIST.map(([k]) => [k, k.toUpperCase()]) })}
@@ -1179,6 +1182,8 @@ function viewMenu() {
       <button class="btn" data-act="import">Import a file</button></div>
     <p class="hint">Send the file to your players: importing it adds the entries to their lists. Characters keep their own copy of what they took, so a shared character works without the file. Export all (under Backup) includes your homebrew.</p>
   </section>
+
+  ${booksCard()}
 
   <section class="card">
     <h2>Report a problem</h2>
@@ -1382,7 +1387,7 @@ function fcLevelChoice(c, pickId, st) {
 function levelUpDrawer() {
   const c = char(), st = drawerState;
   const have = c.classes.filter((x) => x.preset !== 'custom' || x.name).map((x) => [x.id, `${x.name} ${R.num(x.level)} → ${R.num(x.level) + 1}`, x.hd]);
-  const fresh = Object.entries(R.CLASSES).filter(([k]) => !c.classes.some((x) => x.preset === k));
+  const fresh = Object.entries(R.CLASSES).filter(([k, v]) => !c.classes.some((x) => x.preset === k) && !offBook(v.list));
   const others = [...fresh.filter(([k]) => !isPr(k)).map(([k, v]) => ['new:' + k, v.name, v.hd])
     .sort((a, b) => a[1].localeCompare(b[1])), ['new:custom', 'Custom / other class', 8]];
   const prestige = fresh.filter(([k]) => isPr(k)).map(([k, v]) => {
@@ -1618,6 +1623,16 @@ view.addEventListener('change', (e) => {
   if (el.dataset.adv) {   // which class a prestige class's spellcasting advances
     const cl = char().classes.find((x) => x.id === el.dataset.adv);
     if (cl) { cl.adv = Array.isArray(cl.adv) ? cl.adv : []; cl.adv[+el.dataset.i] = el.value; touched(); render(); }
+    return;
+  }
+  if (el.dataset.book) {
+    const m = master(), off = new Set(m.booksOff || []);
+    if (el.checked) off.delete(el.dataset.book); else off.add(el.dataset.book);
+    m.booksOff = R.BOOKS.filter((b) => off.has(b)); touched(); render(); return;
+  }
+  if (el.id === 'books-copy' && el.value) {
+    const m = master(), from = store.characters.find((x) => x.id === el.value);
+    if (from) { m.booksOff = [...(from.booksOff || [])]; touched(); render(); toast(`${m.name || 'This character'} now uses ${from.name || 'that character'}’s books.`); }
     return;
   }
   if (el.dataset.path?.startsWith('pet.')) { setPath(char(), el.dataset.path, readInput(el)); touched(); render(); return; }   // level, increases: redraw
@@ -2289,7 +2304,7 @@ function castFromDrawer(ds) {
 // ---------- Rules lists (weapons and feats now; gear and magic items later) ----------
 const DB = {};
 const BOOK_NAMES = { Core: 'Core Rulebook', APG: 'Advanced Player’s Guide', ACG: 'Advanced Class Guide', UC: 'Ultimate Combat', UM: 'Ultimate Magic',
-  UE: 'Ultimate Equipment', UCa: 'Ultimate Campaign', UI: 'Ultimate Intrigue', UW: 'Ultimate Wilderness' };
+  UE: 'Ultimate Equipment', UCa: 'Ultimate Campaign', UI: 'Ultimate Intrigue', UW: 'Ultimate Wilderness', ARG: 'Advanced Race Guide' };
 const featType = (t) => (e) => e.t.includes(t);
 const traitCat = (k) => (e) => e.c === k;
 const traitCounted = (e) => !!(e.fx?.length || e.sw?.length || e.uses || e.cs?.length || e.prof?.length || (e.ch && e.ch.k !== 'text'));
@@ -2361,6 +2376,7 @@ function traitsSection(c) {
       <div class="head feat-head${mine ? '' : ' named'}">${mine ? textIn(p('n'), 'Trait', 'e.g. a trait from another book') : `<b class="grow">${esc(t.n)}</b><span class="tag">${esc(R.TRAIT_CATS[t.c])}</span>`}
         <button class="x" data-act="trait-remove" data-id="${t.id}" aria-label="Remove ${esc(t.n || 'trait')}">×</button></div>
       ${t.s ? `<p class="feat-sum">${esc(t.s)}</p>` : ''}
+      ${mine ? '' : offNote(listEntry('traits', t.n))}
       ${counts ? `<p class="auto-note">✓ ${esc(counts)}</p>` : ''}
       ${traitChoiceField(c, t)}
       ${(flags[t.id] || []).map((f) => `<p class="hint warn-note">▲ ${esc(f)}</p>`).join('')}
@@ -2647,6 +2663,7 @@ function raceBlock(c) {
       <div class="muted">${esc([r.ab === 'any' ? '' : abText(r.ab), SIZE_NAME(r.size), `${r.speed} ft${r.steady ? ', armor and load never slow it' : ''}`].filter(Boolean).join(' · '))}</div></div>
       <button class="btn small" data-act="race-pick">Change</button>
       <button class="x" data-act="race-clear" aria-label="Take the race off the list">×</button></div>
+    ${offNote(listEntry('races', r.n))}
     ${r.ab === 'any' && !anyGone ? `<div class="grid g2 gap-top">${selectIn('raceInfo.pick', dual ? '+2 to (first)' : '+2 to one ability', { list: pickList })}
       ${dual ? selectIn('raceInfo.pick2', '+2 to (second)', { list: pickList }) : '<div></div>'}</div>
       <p class="hint" style="margin:4px 0 0">If the scores you typed already include this +2, lower that score by 2.</p>` : ''}
@@ -2790,7 +2807,7 @@ function spellDetail(k, sp, K) {
     ${d.u ? `<a class="link" href="https://aonprd.com/${encodeURI(d.u)}" target="_blank" rel="noopener">Full rules ↗</a>` : ''}
   </div>`;
 }
-const spellName = (k, sp) => `<button class="spell-name" data-act="spell-open" data-id="${sp.id}" aria-expanded="${ui.spellOpen === sp.id}">${esc(sp.name || 'Unnamed spell')}</button>`;
+const spellName = (k, sp) => `<button class="spell-name" data-act="spell-open" data-id="${sp.id}" aria-expanded="${ui.spellOpen === sp.id}">${esc(sp.name || 'Unnamed spell')}</button>${offTag(listEntry('spells', sp.name))}`;
 // Spells typed in before the list existed get their details when the name matches exactly.
 function fillSpellDetails(c) {
   const todo = (c.casters || []).flatMap((k) => k.spells.filter((sp) => !sp.d && sp.name));
@@ -2902,6 +2919,56 @@ function itemPickRow(e, i, open) {
 }
 // The list entry for a feat on the sheet (once the list has loaded).
 let featIndex = null;
+// Books: each character's switched-off books (its companions follow it). listEntry finds a rules-list entry by name for
+// something the character already has, loading the list in the background the first time (only when a book is off).
+const NAME_IX = {}, LOADING_IX = {};
+function listEntry(list, name) {
+  if (!master()?.booksOff?.length || !name) return null;
+  if (!DB_BASE[list]) {
+    if (!LOADING_IX[list]) { LOADING_IX[list] = true; loadDb(list).then(() => render()).catch(() => {}); }
+    return null;
+  }
+  NAME_IX[list] ||= new Map(DB_BASE[list].map((e) => [e.n.toLowerCase(), e]));
+  return NAME_IX[list].get(String(name).toLowerCase().replace(/’/g, "'").trim()) || null;
+}
+const offBook = (e) => R.fromOffBook(master(), e);
+const booksOf = (e) => R.entryBooks(e).map((b) => BOOK_NAMES[b] || b).join(' / ');
+const offNote = (e) => (offBook(e) ? `<p class="hint warn-note">▲ From the ${esc(booksOf(e))}, switched off for ${esc(master().name || 'this character')} (menu → Books).</p>` : '');
+const offTag = (e) => (offBook(e) ? ' <span class="tag warn">▲ book off</span>' : '');
+// Everything the character has that only a switched-off book prints: [what, name, entry].
+function ownedOffBook(c) {
+  if (!c.booksOff?.length) return [];
+  const out = [], add = (kind, n, e) => { if (offBook(e)) out.push([kind, n, e]); };
+  if (c.raceInfo) add('Race', c.raceInfo.n, listEntry('races', c.raceInfo.n));
+  for (const cl of c.classes) {
+    add('Class', cl.name, R.CLASSES[cl.preset]?.list);
+    for (const a of cl.arch || []) add('Archetype', a.n, a);
+  }
+  for (const f of c.feats) if (!f.fromPet) add('Feat', f.name, listEntry('feats', f.name));
+  for (const t of c.traits || []) add('Trait', t.n, listEntry('traits', t.n));
+  for (const w of c.attacks) if (!w.natural) add('Weapon', w.name, listEntry('weapons', w.base || w.name));
+  for (const g of c.gear) add('Gear', g.name, listEntry('items', g.base || g.name));
+  for (const k of c.casters || []) for (const sp of k.spells || []) add('Spell', sp.name, listEntry('spells', sp.name));
+  for (const p of c.pets || []) {
+    add(R.PET_KINDS[p.pet.kind], `${p.name} (${p.pet.base?.n || ''})`, p.pet.base);
+    for (const x of p.pet.evo || []) if (!x.free) add('Evolution', `${x.n} (${p.name})`, R.evolutionDef(x.n));
+  }
+  return out;
+}
+function booksCard() {
+  const m = master(), off = m.booksOff || [], others = store.characters.filter((x) => x.id !== m.id);
+  const have = ownedOffBook(m), loading = off.length && ['feats', 'traits', 'weapons', 'items', 'spells', 'races'].some((l) => !DB_BASE[l]);
+  return `<section class="card">
+    <h2>Books for ${esc(m.name || 'this character')}</h2>
+    <p class="hint" style="margin-top:0">Switch off books your game doesn’t use. Their feats, spells, gear, classes, races and the rest leave ${esc(m.name || 'this character')}’s lists (each list still offers them in a line at the bottom). Anything ${esc(m.name || 'it')} already has stays, marked ▲. Each character keeps its own choice, so two campaigns can differ.</p>
+    <div class="book-list">${R.BOOKS.map((b) => `<label class="check"><input type="checkbox" data-book="${b}" ${b === 'Core' || !off.includes(b) ? 'checked' : ''} ${b === 'Core' ? 'disabled' : ''}> ${esc(BOOK_NAMES[b] || b)}${b === 'Core' ? ' <span class="muted">(always)</span>' : ''}</label>`).join('')}</div>
+    ${others.length ? `<label class="field gap-top"><span>Copy the choice from</span><select id="books-copy"><option value="">Another character…</option>
+      ${others.map((x) => `<option value="${x.id}">${esc(x.name || 'Unnamed')}${x.booksOff?.length ? ` (${x.booksOff.length} off)` : ' (all on)'}</option>`).join('')}</select></label>` : ''}
+    ${have.length ? `<p class="warn-text gap-top">▲ ${esc(m.name || 'This character')} has ${have.length} thing${have.length === 1 ? '' : 's'} from switched-off books:</p>
+      <ul class="small-note">${have.map(([k, n, e]) => `<li>${esc(k)}: <b>${esc(n)}</b> <span class="muted">(${esc(booksOf(e))})</span></li>`).join('')}</ul>`
+      : off.length ? `<p class="hint gap-top">${loading ? 'Checking what it already has…' : `Nothing ${esc(m.name || 'it')} has comes only from those books.`}</p>` : ''}
+  </section>`;
+}
 function featEntry(name) {
   if (!DB.feats) return null;
   if (!featIndex) featIndex = new Map(DB.feats.map((e) => [e.n.toLowerCase(), e]));
@@ -2942,6 +3009,7 @@ function featsSection(c) {
       <div class="head feat-head${e ? ' named' : ''}">${e ? `<b class="grow">${esc(f.name)}</b>` : textIn(p('name'), 'Feat', 'e.g. a feat from another book')}
         <button class="x" data-act="feat-remove" data-id="${f.id}" aria-label="Remove ${esc(f.name || 'feat')}">×</button></div>
       ${e || f.s ? `<p class="feat-sum">${esc(e?.s || f.s || '')}</p>` : ''}
+      ${offNote(e)}
       ${rule ? `<p class="auto-note">✓ ${esc(rule.says)}</p>` : ''}
       ${f.fx?.length && R.describeEffects(f.fx) ? `<p class="auto-note">✓ ${esc(R.describeEffects(f.fx))}</p>` : ''}
       ${choice}${choiceWarn}
@@ -2971,7 +3039,11 @@ function pickMatches() {
     && (st.list !== 'spells' || !st.cls || e.lv[st.cls] !== undefined)
     && (st.list !== 'racealt' || !st.target?.trait || replacesTrait(e, st.target.trait))
     && (st.list !== 'archetypes' || st.then === 'comp' || e.c === targetClass(st.target)?.preset);
-  const hits = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && words.every((w) => text(e).includes(w)));
+  const found = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && words.every((w) => text(e).includes(w)));
+  // Entries only in books switched off for this character: left out, but counted, and shown on request.
+  const off = new Set(found.filter((e) => offBook(e)));
+  st.offCount = off.size;
+  const hits = st.showOff ? found : found.filter((e) => !off.has(e));
   if (st.sort) return sortHits(hits, st);
   if (!words.length) return hits;
   // Names that match come first: the exact name, then names starting with the search, then names containing every word.
@@ -2984,11 +3056,14 @@ function pickList() {
   const sorter = sortsFor(st.list).find((x) => x[0] === st.sort), shows = sorter?.[3];
   return (shown.map((e) => {
     const html = pickRow(e, st, c), v = shows ? shows(e) : '';
-    const out = v ? html.replace('</b>', `</b> <span class="sort-val">${esc(v)}</span>`) : html;
+    const out0 = v ? html.replace('</b>', `</b> <span class="sort-val">${esc(v)}</span>`) : html;
+    const out = offBook(e) ? out0.replace('</b>', `</b>${offTag(e).replace('class="tag warn"', `class="tag warn" title="${esc(booksOf(e))} is switched off"`)}`) : out0;
     return e.hb ? homebrewRow(out, e) : out;
   }).join('') || '<p class="hint">Nothing matches. Try fewer words or filters.</p>')
     + (hits.length > shown.length ? `<div class="btn-row"><button class="btn small" data-pick-more>Show ${Math.min(PAGE, hits.length - shown.length)} more</button>
-      <span class="hint">${hits.length - shown.length} left; typing narrows the list</span></div>` : '');
+      <span class="hint">${hits.length - shown.length} left; typing narrows the list</span></div>` : '')
+    + (st.offCount ? `<div class="btn-row gap-top"><button class="btn small" data-pick-off>${st.showOff ? `Hide the ${st.offCount} from switched-off books`
+      : `Show ${st.offCount} more from books switched off for ${esc(master().name || 'this character')}`}</button></div>` : '');
 }
 // A homebrew entry's row: a Homebrew tag, Edit and Delete, and no link to the rules site.
 function homebrewRow(html, e) {
@@ -3052,7 +3127,7 @@ function pickDrawer() {
       ${st.sort ? `<button class="chip" data-pick-dir aria-pressed="${!!st.desc}">${st.desc ? '↓ High to low' : '↑ Low to high'}</button>` : ''}</div>` : ''}
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
-    <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, the Ultimate books${st.list.startsWith('race') || st.list === 'archetypes' ? ' and the Advanced Race Guide' : ''} (Open Game Content)${HB.HB_LISTS[st.list] ? ', plus your homebrew' : ''}.</p>
+    <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, the Ultimate books${st.list.startsWith('race') || st.list === 'archetypes' ? ' and the Advanced Race Guide' : ''} (Open Game Content)${HB.HB_LISTS[st.list] ? ', plus your homebrew' : ''}.${master().booksOff?.length ? ` Books switched off for ${esc(master().name || 'this character')} are left out (menu → Books).` : ''}</p>
     <div class="btn-row gap-top">${HB.HB_LISTS[st.list] ? `<button class="btn small" data-hb-new>+ Make your own ${esc(HB.HB_LISTS[st.list].toLowerCase())}</button>` : ''}
       <button class="btn ghost" data-act="close">Close</button></div>`;
 }
@@ -3072,6 +3147,7 @@ function pickClick(e) {
   const he = e.target.closest('[data-hb-edit]'), hd = e.target.closest('[data-hb-del]');
   if (he) { homebrewEdit(st.list, store.homebrew[st.list].find((x) => x.hb === he.dataset.hbEdit)); return true; }
   if (hd) { homebrewDelete(st.list, hd.dataset.hbDel, st); return true; }
+  if (e.target.closest('[data-pick-off]')) { st.showOff = !st.showOff; st.open = null; st.limit = PAGE; $('#pick-list').innerHTML = pickList(); return true; }
   if (e.target.closest('[data-pick-more]')) { st.limit = (st.limit || PAGE) + PAGE; $('#pick-list').innerHTML = pickList(); return true; }
   if (e.target.closest('[data-pick-dir]')) { st.desc = !st.desc; st.open = null; st.limit = PAGE; renderDrawer(); return true; }
   const o = e.target.closest('[data-pick-open]');

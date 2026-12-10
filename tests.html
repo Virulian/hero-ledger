@@ -943,6 +943,19 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Clerics get domain slots in their spells per day (8th level: 5/4/4/3)', R.CLASSES.cleric.list.spd[7].slice(1, 5), [5, 4, 4, 3]);
 }
 
+// Book choices: each character can switch books off (never the Core Rulebook)
+{
+  const k = R.newCharacter('Kit');
+  eq('All books on to start; entries know their books', [k.booksOff, R.entryBooks({ src: ['Core 120', 'UE 40', 'UE 41'] })], [[], ['Core', 'UE']]);
+  k.booksOff = ['UC', 'UE'];
+  eq('Off only when every book it is in is off; homebrew and entries without a book stay',
+    [R.fromOffBook(k, { src: ['UC 98'] }), R.fromOffBook(k, { src: ['Core 120', 'UE 40'] }), R.fromOffBook(k, { src: ['UE 40'] }), R.fromOffBook(k, { src: ['UC 98'], hb: 'x' }), R.fromOffBook(k, { n: 'Mine' })],
+    [true, false, true, false, false]);
+  eq('Saving keeps the choice, drops unknown books and never switches off Core',
+    R.normalize({ ...k, booksOff: ['UE', 'Core', 'Nope', 'UC', 'UE'] }).booksOff, ['UE', 'UC']);
+  eq('A class from a switched-off book is from that book', [R.fromOffBook({ booksOff: ['ACG'] }, R.CLASSES.swashbuckler.list), R.fromOffBook({ booksOff: ['ACG'] }, R.CLASSES.fighter.list)], [true, false]);
+}
+
 // The summoner's eidolon: the level table, base forms and evolutions
 {
   const form = (n) => R.EIDOLON_FORMS.find((e) => e.n === n);

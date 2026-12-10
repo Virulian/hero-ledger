@@ -24,6 +24,17 @@ export const SIZES = [
 ];
 export const sizeOf = (key) => SIZES.find((s) => s.key === key) || SIZES[4];
 
+// The ten books the lists come from. A character can switch any off but the Core Rulebook (c.booksOff), and the lists
+// then leave out what only those books print. Homebrew, and reprints with one of their books still on, stay.
+export const BOOKS = ['Core', 'APG', 'ACG', 'UC', 'UM', 'UE', 'UCa', 'UI', 'UW', 'ARG'];
+export const entryBooks = (e) => [...new Set((Array.isArray(e?.src) ? e.src : e?.src ? [e.src] : []).map((x) => String(x).split(' ')[0]).filter(Boolean))];
+export function fromOffBook(c, e) {
+  const off = c?.booksOff || [];
+  if (!off.length || !e || e.hb) return false;
+  const b = entryBooks(e);
+  return b.length > 0 && b.every((x) => off.includes(x));
+}
+
 // Bonus types. Bonuses of the same type don't add up (only the biggest counts),
 // except the ones in ALWAYS_STACK. Penalties (negative values) always add up.
 export const BONUS_TYPES = [
@@ -2160,6 +2171,7 @@ export function newCharacter(name = 'New hero') {
     feats: [],
     traits: [],
     pets: [],
+    booksOff: [],   // books switched off for this character (BOOKS keys); Core never
     xp: 0,
     xpTrack: 'medium',
     updated: Date.now(),
@@ -2171,6 +2183,7 @@ export function normalize(c) {
   const fresh = newCharacter(c.name || 'Hero');
   const out = { ...fresh, ...c };
   for (const k of ['hp', 'speed', 'defense', 'misc']) out[k] = { ...fresh[k], ...(c[k] || {}) };
+  out.booksOff = Array.isArray(c.booksOff) ? [...new Set(c.booksOff.filter((b) => BOOKS.includes(b) && b !== 'Core'))] : [];
   out.abilities = {};
   for (const a of ABILITIES) out.abilities[a] = { ...fresh.abilities[a], ...((c.abilities || {})[a] || {}) };
   out.classes = Array.isArray(c.classes) ? c.classes.map((cl) => ({ ...newClass(cl.preset), ...cl, id: cl.id || uid(),

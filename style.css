@@ -181,6 +181,8 @@ body.typing .toast { bottom: 16px; }
 .stepper output { min-width: 40px; text-align: center; font-weight: 700; }
 .check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
 .check input { width: 20px; height: 20px; accent-color: var(--blue); }
+.book-list { display: grid; gap: 12px; }
+.book-list .check { font-size: 15px; }
 .check input.tiny-num { width: 56px; height: 38px; min-height: 38px; padding: 4px 6px; text-align: center; }
 
 /* Forms (Build tab) */
