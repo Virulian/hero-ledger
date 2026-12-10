@@ -1,6 +1,14 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.36.0', date: '2026-12-10', title: 'Class choices', notes: [
+    'Build has a new Class choices card with a box for every choice your class makes: rage powers, rogue, slayer, ninja, investigator and vigilante talents, hexes, discoveries, exploits, magus arcana, mercies, cruelties, bloodlines, domains and subdomains, inquisitions, blessings, mysteries, curses and revelations, orders, spirits, patrons, arcane schools, shifter aspects, favored enemies and terrains, fighter weapon training groups and versatile performances.',
+    'Tap an empty box to pick from its list, which shows only what that box takes: an oracle’s revelation box shows her mystery’s revelations, and a rogue’s advanced talents appear from her 10th-level box on. 1,475 choices from our ten books, each with a short summary.',
+    'Picks show what they need: a rage power that builds on another, or one above the level of its box, gets a ▲. Tap a pick to see its powers, bonus spells, class skills and bonus feats, change it or remove it.',
+    'Your bloodline’s bonus feats now fill the list for a sorcerer’s or bloodrager’s bloodline feat slots.',
+    'Optional picks (bard masterpieces, wizard arcane discoveries, cleric variant channeling, monk vows, gunslinger and swashbuckler dares) have a + Add box of their own.',
+    'Menu → Compendium has a Class choices list too, with a Kind menu to narrow it.',
+  ] },
   { v: '0.35.0', date: '2026-12-10', title: 'Bonus feat lists', notes: [
     'Class bonus feat slots now open the right list: a monk’s slot shows only the monk bonus feats for that level, and the feats come without their prerequisites, as the class allows.',
     'Rangers pick a combat style on the class card (Build → Classes & levels). The combat style slots then show that style’s feats, growing at 6th and 10th; prerequisites are waived.',

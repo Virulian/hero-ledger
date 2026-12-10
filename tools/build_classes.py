@@ -168,6 +168,7 @@ out, dump = [], []
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import featgrants
 FG, FG_used = featgrants.load(), set()
+CG, CG_used = featgrants.load_choices(), set()
 STYLES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'combat_styles.json'), encoding='utf-8'))
 for path, name, pr in pages:
     t = open(path, encoding='utf-8').read()
@@ -279,6 +280,7 @@ for path, name, pr in pages:
         seen.add(fk)
         dump.append(f'{sk} | levels {",".join(map(str, fe_["lv"])) or "?"} | {v[:4000]}')
     featgrants.apply(flist, f'{name}|', FG, FG_used)
+    featgrants.apply_choices(flist, f'{name}|', CG, CG_used)
     if name in STYLES: e['styles'] = STYLES[name]
     e['features'] = flist
     e['unmatched'] = sorted(k2 for k2 in lv_of if k2 and not any(k2 == fkey(x['n']) or fkey(x['n']).startswith(k2) or k2.startswith(fkey(x['n'])) for x in flist))
@@ -336,3 +338,5 @@ if '--dump' in sys.argv:
     todo = [d for d in dump if d.split(' | ')[0] not in sums]
     for i in range(0, len(todo), 150):
         open(os.path.join(k, f'chunk_{i // 150:02d}.txt'), 'w', encoding='utf-8').write('\n'.join(todo[i:i + 150]) + '\n')
+CG_left = sorted(k for k in CG if k.count('|') == 1 and k not in CG_used)
+if CG_left: print('choice_grants lines matching no class feature:', CG_left)

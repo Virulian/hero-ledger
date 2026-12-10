@@ -5,8 +5,18 @@
 # "any": true, "style": true (the class's chosen combat style), "bloodline": true; "noPrereq": true when prerequisites are waived}.
 # A modify (an archetype changing the class's own bonus feats): {"feature": name, "add"|"set": {"level": [feats]}, "addTypes": [types]}.
 # The app reads them as feature.fg (grants) and feature.fm (modifies); feature.feat is dropped wherever a line exists.
+# Class choices (rage powers, talents, hexes, bloodlines, domains …) come from tools/choice_grants.json:
+# {"Class|Feature" or "classkey|Archetype|Feature": [{"k": [kinds from data/choices.js], "lv": [class levels], "opt": 1 for
+# optional picks with no slots (masterpieces, vows), "note": "..."}]}. The app reads them as feature.ch.
 import json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
+def load_choices():
+    p = os.path.join(HERE, 'choice_grants.json')
+    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+def apply_choices(features, prefix, data, used):
+    for f in features:
+        g = data.get(prefix + f['n'])
+        if g: used.add(prefix + f['n']); f['ch'] = g
 def load():
     out = {}
     for name in ('feat_grants.jsonl',):

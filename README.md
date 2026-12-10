@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.34)
+## What it does (v0.36)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -179,6 +179,14 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   come from tools/combat_styles.json (the eleven from our books). rules.js grantKind() turns a grant into a slot with
   list/listName/noPrereq; slotFits() checks it, and the app hides unmet prerequisites a slot waives. Sorcerer and
   bloodrager bloodline feat slots are counted; their list waits for the bloodline choice.
+- Class choices (0.36): data/choices.js (tools/fetch_choices.py downloads the Archives of Nethys list and detail pages;
+  tools/build_choices.py keeps our ten books and takes summaries from tools/choice_summaries.tsv; --dump writes the rules
+  text for summary writers). Entries: k kind, n, src, lv, pre/req, parent (mystery, domain, spirit), and for bloodlines,
+  domains, mysteries and the like feats/spells/powers/skills. Which class feature hands out which kind at which levels is
+  tools/choice_grants.json, applied as feature.ch by tools/featgrants.py in the class and archetype builds. rules.js
+  choiceSlotList() makes the boxes, choiceFits()/choiceUnmet() check a pick, picks live on the class (cl.picks, copied
+  with pickFromEntry so the sheet needs no data file), placePicks() frees picks whose box went. Build → Class choices
+  shows them like the feat slots; the picker is list 'choices'.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   menu → What's new lists every version. New installs start with it seen.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an

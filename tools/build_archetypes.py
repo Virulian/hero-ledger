@@ -133,6 +133,7 @@ ALIAS = {'poison immunity': 'poison resistance'}
 out, dump = [], []
 import featgrants
 FG, FG_used = featgrants.load(), set()
+CG, CG_used = featgrants.load_choices(), set()
 for fixed, where in sorted(lists.items()):
     f = os.path.join(src_dir, 'a_' + re.sub(r'[^\w+-]+', '_', fixed) + '.html')
     if not os.path.exists(f): continue
@@ -194,6 +195,7 @@ for fixed, where in sorted(lists.items()):
             fl.append(fe)
             dump.append(f'{fk} | level {fe["lv"][0]} | {v[:4000]}')
         featgrants.apply(fl, f'{cls}|{shown}|', FG, FG_used)
+        featgrants.apply_choices(fl, f'{cls}|{shown}|', CG, CG_used)
         e['features'] = fl
         # Features the archetype only changes stay on the sheet (alt); the rest are gone.
         for r in e['rep']:

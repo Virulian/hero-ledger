@@ -1,0 +1,1475 @@
+Another Day	advanced rogue talent	1/day when a melee hit would drop you to 0 HP, 5-ft step away to dodge it; staggered 1 round after
+Confounding Blades	advanced rogue talent	Sneak attack hits leave the target unable to make AoOs for 1d4+1 rounds; needs slow reactions
+Crippling Strike	advanced rogue talent	Your sneak attacks also deal 2 Strength damage
+Deadly Cocktail	advanced rogue talent	Apply two poison doses at once; doubling one poison adds 50% frequency and +2 save DC
+Deadly Sneak	advanced rogue talent	With powerful sneak, 1s and 2s on sneak attack dice count as 3s
+Defensive Roll	advanced rogue talent	1/day Reflex save (DC = damage) to halve a weapon blow that would drop you to 0 HP
+Dispelling Attack	advanced rogue talent	Sneak attack damage triggers a targeted dispel magic on the weakest spell effect; needs major magic
+Entanglement of Blades	advanced rogue talent	Sneak attack hits keep the target from taking a 5-foot step until your next turn
+Familiar	advanced rogue talent	Gain a wizard-style familiar at rogue level -4; needs minor and major magic
+Fast Tumble	advanced rogue talent	Tumbling past foes at full speed doesn't add +10 to the Acrobatics DC
+Feat	advanced rogue talent	Take any feat you qualify for instead of a rogue talent
+Frugal Trapsmith	advanced rogue talent	Build mechanical traps for 75% of the usual cost
+Getaway Master	advanced rogue talent	+10 on drive checks; needs getaway artist
+Hard Minded	advanced rogue talent	Auto save to disbelieve seen illusions each turn, plus one reroll 1 round later on failed illusion saves
+Hidden Mind	advanced rogue talent	Constant nondetection on yourself at caster level equal to rogue level
+Hide in Plain Sight	advanced rogue talent	Stealth while observed in one chosen favored terrain; can take again for more terrains
+Hunter's Surprise	advanced rogue talent	1/day mark an adjacent foe; add sneak attack to all attacks on it until end of next turn
+Improved Evasion	advanced rogue talent	Evasion upgrade: take only half damage even on a failed Reflex save
+Knock-Out Blow	advanced rogue talent	1/day trade sneak attack for knocking the target out 1d4 rounds (Fort save: staggered 1 round)
+Master of Disguise	advanced rogue talent	1/day +10 bonus on one Disguise check
+Master Tricks	advanced rogue talent	Pick a ninja master trick instead; ki tricks need a ki pool to use
+Opportunist	advanced rogue talent	1/round make an attack of opportunity on a foe an ally just hit in melee
+Redirect Attack	advanced rogue talent	1/day when hit in melee, free action to redirect the attack at an adjacent creature
+Rumormonger	advanced rogue talent	Spread a rumor through a settlement with Bluff, Charisma modifier times per week
+Skill Mastery	advanced rogue talent	Take 10 under stress with 3 + Int modifier chosen skills; can take multiple times
+Slippery Mind	advanced rogue talent	Failed save against enchantment? Retry it once on the next round, same DC
+Stalker Talent	advanced rogue talent	Pick a vigilante talent as a 10th-level stalker vigilante
+Stealthy Sniper	advanced rogue talent	Sniping with Stealth costs only -10 instead of -20
+Thoughtful Reexamining	advanced rogue talent	1/day reroll a Perception, Sense Motive or Knowledge check later that same day
+Unwitting Ally	advanced rogue talent	Swift-action Bluff vs Sense Motive to make a foe count as your ally for flanking for a round
+Weapon Snatcher	advanced rogue talent	Use Sleight of Hand instead of a combat maneuver check to disarm
+Assassinate	advanced slayer talent	Study a target 1 round, then a sneak attack on a flat-footed foe may kill it outright (Fort save)
+Rogue and Ninja Advanced Talents	advanced slayer talent	Pick one listed rogue advanced talent or ninja master trick instead; repeatable
+Slayer Camouflage	advanced slayer talent	Stealth in favored terrains even without cover or concealment; needs terrain mastery
+Woodland Stride	advanced slayer talent	Move through natural undergrowth at full speed without harm; magical terrain still hinders
+Ant	animal focus	+2 Strength, rising to +4 at 8th and +6 at 15th level
+Assassin Vine	animal focus	+2 on grapple combat maneuver checks, rising to +3 at 8th and +4 at 15th
+Bat	animal focus	Darkvision 60 ft (+30 ft at 8th); blindsense 10 ft at 15th
+Bear	animal focus	+2 Constitution, rising to +4 at 8th and +6 at 15th level
+Beaver	animal focus	+4 on Craft checks, rising to +6 at 8th and +8 at 15th
+Bee	animal focus	+4 on Fly checks, rising to +6 at 8th and +8 at 15th
+Beetle	animal focus	+2 natural armor, rising to +4 at 8th and +6 at 15th
+Brambles	animal focus	Foes hitting with unarmed or natural attacks take 1 piercing damage (2 at 8th, 3 at 15th)
+Bull	animal focus	+2 Strength, rising to +4 at 8th and +6 at 15th level
+Cat	animal focus	+4 on Acrobatics checks, rising to +6 at 8th and +8 at 15th
+Centipede	animal focus	+2 Climb and +2 CMD vs pull, push, reposition and trip; +4 at 8th, +6 at 15th
+Chameleon	animal focus	+4 on Disguise checks, rising to +6 at 8th and +8 at 15th
+Cockroach	animal focus	+4 vs disease, heat, cold, hunger, thirst and suffocation; +6 at 8th, +8 at 15th
+Cow	animal focus	+1 on Fortitude saves, rising to +2 at 8th and +3 at 15th
+Crab	animal focus	+4 Swim and +2 grapple checks; +6/+4 at 8th, +8/+6 at 15th
+Creeping Vine	animal focus	+4 on Climb checks, rising to +6 at 8th and +8 at 15th
+Crocodile	animal focus	+4 on Swim checks, rising to +6 at 8th level
+Eagle	animal focus	+2 Charisma, rising to +4 at 8th and +6 at 15th level
+Falcon	animal focus	+4 on Perception checks, rising to +6 at 8th and +8 at 15th
+Flea	animal focus	+4 on disease saves and jump checks, rising to +6 at 8th and +8 at 15th
+Fly	animal focus	+2 Perception and Acrobatics to balance or fall safely; +4 at 8th, +6 at 15th
+Fox	animal focus	+4 on Bluff checks, rising to +6 at 8th and +8 at 15th
+Frilled Lizard	animal focus	+4 on Intimidate checks, rising to +6 at 8th and +8 at 15th
+Frog	animal focus	+4 on Swim and jump checks, rising to +6 at 8th and +8 at 15th
+Giant Flytrap	animal focus	+4 on Stealth checks, rising to +6 at 8th and +8 at 15th
+Ibis	animal focus	+2 on saves vs disease, rising to +4 at 8th and +6 at 15th
+Jackal	animal focus	+4 on Survival checks, rising to +6 at 8th and +8 at 15th
+Kite	animal focus	Heal 1 extra HP from magical healing (2 at 8th, 3 at 15th)
+Leech	animal focus	+2 grapple checks and 1 bleed on grapple damage; +4/3 bleed at 8th, +6/5 bleed at 15th
+Leopard	animal focus	+4 on Escape Artist checks, rising to +6 at 8th and +8 at 15th
+Lion	animal focus	+4 on Intimidate checks, rising to +6 at 8th and +8 at 15th
+Mantis	animal focus	+2 on attack of opportunity rolls and grapple checks; +4 at 8th, +6 at 15th
+Monkey	animal focus	+4 on Climb checks, rising to +6 at 8th and +8 at 15th
+Moth	animal focus	Darkvision 60 ft (+30 ft at 8th); blindsense 10 ft at 15th
+Mouse	animal focus	Grants evasion; improved evasion at 12th level
+Mushroom	animal focus	+4 on saves vs poison, rising to +6 at 8th and +8 at 15th
+Oak	animal focus	+2 to CMD, rising to +4 at 8th and +6 at 15th
+Octopus	animal focus	+4 on Escape Artist checks, rising to +6 at 8th and +8 at 15th
+Owl	animal focus	+4 on Stealth checks, rising to +6 at 8th and +8 at 15th
+Phasmid	animal focus	Low-light vision and +4 Stealth in forests or plains; +6 at 8th, +8 at 15th
+Raccoon	animal focus	+4 on Sleight of Hand checks, rising to +6 at 8th and +8 at 15th
+Ram	animal focus	+1 damage on charge attacks, rising to +2 at 8th and +3 at 15th
+Scarab Beetle	animal focus	+1 natural armor, rising to +2 at 8th and +3 at 15th
+Scorpion	animal focus	+2 on saves vs poison, rising to +4 at 8th and +6 at 15th
+Sha	animal focus	No Perception penalty in sandstorms and see 2x as far (3x at 8th, 4x at 15th)
+Shrieker	animal focus	Darkvision 60 ft (+30 ft at 8th); blindsense 10 ft at 15th
+Snake	animal focus	+2 attack and +2 dodge AC on attacks of opportunity; +4 at 8th, +6 at 15th
+Songbird	animal focus	+4 on Perform checks, rising to +6 at 8th and +8 at 15th
+Spider	animal focus	+2 on Stealth, saves vs webs and breaking free of webs; +4 at 8th, +6 at 15th
+Spore	animal focus	+4 on Fly checks, rising to +6 at 8th and +8 at 15th
+Stag	animal focus	+5 ft land speed, rising to +10 ft at 8th and +20 ft at 15th
+Tiger	animal focus	+2 Dexterity, rising to +4 at 8th and +6 at 15th level
+Uraeus	animal focus	+2 on saves vs breath weapons, rising to +4 at 8th and +6 at 15th
+Wasp	animal focus	+4 on Perception checks, rising to +6 at 8th and +8 at 15th
+Water Lily	animal focus	+4 on Swim checks, rising to +6 at 8th and +8 at 15th
+Wolf	animal focus	Scent out to 10 ft, rising to 20 ft at 8th and 30 ft at 15th
+Worm	animal focus	25% chance to negate crits and sneak attacks (50% at 8th, 75% at 15th)
+Arcane Builder	arcane discovery	Craft one chosen magic item type 25% faster with +4 on the crafting checks
+Fast Study	arcane discovery	Prepare all spells in 15 minutes, partial prep in 1 minute; wizard 5th+
+Feral Speech	arcane discovery	Talk with one chosen animal group at will, vermin too at 12th; wizard 5th+
+Golem Constructor	arcane discovery	Count as having the crafting feats needed for one golem type; wizard 9th+
+Immortality	arcane discovery	No more physical penalties from old age, existing ones removed; wizard 20th
+Multimorph	arcane discovery	Spend 1 minute of a self-polymorph spell to switch forms as a standard action; wizard 5th+
+Opposition Research	arcane discovery	One opposition school costs one slot again and loses its -4 crafting penalty; wizard 9th+
+Split Slot	arcane discovery	1/day turn one open spell slot into two slots two levels lower
+Staff-Like Wand	arcane discovery	Use your Int and caster level for wand spells like a staff; wizard 11th+ with Craft Staff
+True Name	arcane discovery	Learn an outsider's true name (up to 12 HD) and call it 1/day as planar binding to serve you
+Air	blessing	Air blessing: ranged weapon ignores range penalties; at 10th grant an ally 60-ft flight for 1 minute
+Animal	blessing	Animal blessing: give an ally claws or a bite; at 10th summon a battle companion
+Artifice	blessing	Craft blessing: weapon ignores hardness and construct DR; at 10th move a weapon ability between weapons
+Chaos	blessing	Chaos blessing: weapon deals +1d6 vs lawful foes; at 10th summon a battle companion
+Charm	blessing	Charm blessing: sanctuary-like ward on an ally; at 10th an aura of majesty for 1 minute
+Community	blessing	Community blessing: aid another grants +4; at 10th allies near you get +2 to hit your target
+Darkness	blessing	Darkness blessing: ally gets 20% concealment; at 10th blind a foe within 30 ft (Will save)
+Death	blessing	Death blessing: corpse visage with +4 Intimidate and +2 saves; at 10th touch inflicts a negative level
+Destruction	blessing	Destruction blessing: ally gets +half level weapon damage; at 10th crit bonus and 50% fortification
+Earth	blessing	Earth blessing: weapon deals +1d4 acid; at 10th give an ally DR 1/- rising to 5/-
+Earthquake	blessing	Earthquake blessing: +4 CMD vs moving or tripping; at 10th weapon hits knock foes prone (Reflex)
+Evil	blessing	Evil blessing: weapon deals +1d6 vs good foes; at 10th summon a battle companion
+Fire	blessing	Fire blessing: weapon deals +1d4 fire; at 10th wreathe an ally in a warm fire shield
+Flood	blessing	Flood blessing: ally holds breath longer; at 10th blast melee attackers with a bull-rushing wave
+Glory	blessing	Glory blessing: sanctuary-like ward on an ally; at 10th swift-action demoralize foes you damage
+Good	blessing	Good blessing: weapon deals +1d6 vs evil foes; at 10th summon a battle companion
+Healing	blessing	Healing blessing: swift-action empowered cure spells; at 10th give an ally fast healing 3
+Knowledge	blessing	Knowledge blessing: touch a foe to learn its lore; at 10th +2 insight to hit foes you identify
+Law	blessing	Law blessing: weapon deals +1d6 vs chaotic foes; at 10th summon a battle companion
+Liberation	blessing	Liberation blessing: swift-action freedom of movement for 1 round; at 10th share it in a 30-ft aura
+Luck	blessing	Luck blessing: ally rolls one d20 twice, takes the better; at 10th force a foe to reroll and take the worse
+Madness	blessing	Madness blessing: swap a foe's fear or paralysis for confusion 1 round; at 10th steer confused foes
+Magic	blessing	Magic blessing: throw your melee weapon 30 ft using Wisdom to hit; at 10th cast spells more easily in combat
+Nobility	blessing	Nobility blessing: +2 morale to one creature for 1 minute; at 10th allies copying your action get +4
+Plant	blessing	Plant blessing: melee hits entangle foes 1 round (Reflex); at 10th summon a plant battle companion
+Protection	blessing	Protection blessing: +1 AC and saves (up to +3); at 10th a 30-ft aura of energy resistance 10
+Repose	blessing	Repose blessing: touch staggers or puts foes to sleep; at 10th healing channels also hurt undead
+Rune	blessing	Rune blessing: invisible blast rune deals 1d6 + half level energy damage; more rune tricks at 10th
+Strength	blessing	Strength blessing: swift +half level on Strength attacks and checks; at 10th ignore armor and load slowdown
+Sun	blessing	Sun blessing: blind a foe 1 round (Reflex: dazzled); at 10th give a weapon flaming or undead bane
+Tornado	blessing	Tornado blessing: weapon hits dazzle the target for 1 minute; at 10th winds stop foes closing in on you
+Travel	blessing	Travel blessing: ignore difficult terrain 1 round; at 10th teleport 20 ft as a move action
+Trickery	blessing	Trickery blessing: move-action illusory double as one mirror image; at 10th swift greater invisibility 1 round
+War	blessing	War blessing: ally picks +10 ft speed, +1 AC, hit or saves each round; at 10th vicious melee attacks
+Water	blessing	Water blessing: weapon deals +1d4 cold; at 10th wrap an ally in a chill fire shield
+Weather	blessing	Weather blessing: weapon deals +1d4 electricity; at 10th surround yourself with a wind wall for 1 minute
+Wildfire	blessing	Wildfire blessing: ally gets +10 ft speed and +1 AC vs AoOs; at 10th leave a wall of fire as you move
+Aberrant	bloodline	Alien-themed sorcerer bloodline: acidic ray, longer reach, warped body and alien resistances
+Abyssal	bloodline	Demon-themed sorcerer bloodline: claws, demonic resistances, Strength boosts and wings
+Accursed	bloodline	Hag-themed sorcerer bloodline: curse and debilitation spells, hag-like hexes
+Aerial	bloodline	Stormborn variant: +2 caster level in rain outdoors; at 9th command winds as control winds
+Anarchic	bloodline	Protean variant: failed concentration spawns random cantrips; dispelling a foe's spell backlashes them
+Aquatic	bloodline	Ocean-themed sorcerer bloodline: water spells, Swim skill and command over sea creatures
+Arcane	bloodline	Wizard-like sorcerer bloodline: arcane bond, metamagic adept tricks and school power
+Bedrock	bloodline	Deep Earth variant: summons gain DR/adamantine; at 9th grant yourself DR 10/adamantine
+Boreal	bloodline	Frost-giant-themed sorcerer bloodline: cold spells, cold resistance and icy powers
+Brutal	bloodline	Abyssal variant: damage spells deal +2 to one target; at 9th fly on demonic wings at 60 ft
+Celestial	bloodline	Angel-themed sorcerer bloodline: good-aligned summons, heavenly fire and wings
+Deep Earth	bloodline	Underground-themed sorcerer bloodline: earth spells, tremorsense and stone powers
+Destined	bloodline	Fate-themed sorcerer bloodline: luck bonuses to saves and spells, death-defying destiny
+Djinni	bloodline	Air genie sorcerer bloodline: turn energy damage to electricity, air genie powers and wishes
+Draconic	bloodline	Dragon-themed sorcerer bloodline: claws, natural armor, breath weapon and wings
+Dreamspun	bloodline	Dream-themed sorcerer bloodline: sleep and divination spells, prophetic visions
+Efreeti	bloodline	Fire genie sorcerer bloodline: turn energy damage to fire, fire genie powers and wishes
+Elemental	bloodline	Elemental sorcerer bloodline: spells deal your element's energy, elemental ray and blast
+Empyreal	bloodline	Celestial variant: cast with Wisdom instead of Charisma and get +2 to Heal and Knowledge (religion)
+Envenomed	bloodline	Serpentine variant: +2 Acrobatics, Climb and Stealth; at 3rd lick your weapon to poison it
+Fey	bloodline	Fey-themed sorcerer bloodline: stronger compulsions, laughing touch and woodland stride
+Groveborn	bloodline	Verdant variant: mind spells affect plants; summons come out leafy with extra natural armor
+Imperious	bloodline	Ancient-royalty sorcerer bloodline: heroic and commanding spells, inspiring presence
+Infernal	bloodline	Devil-themed sorcerer bloodline: stronger charms, corrupting touch and hellfire
+Karmic	bloodline	Destined variant: failed defensive casting lets you or an ally hit back; punish melee attackers
+Kobold Sorcerer	bloodline	Kobold-themed sorcerer bloodline: trap and ward spells, Disable Device as a class skill
+Linnorm	bloodline	Draconic variant: energy spells grant natural armor; spit an elemental ray at foes within 30 ft
+Maestro	bloodline	Art-and-song-themed sorcerer bloodline: sound and charm spells, Perform as a class skill
+Marid	bloodline	Water genie sorcerer bloodline: turn energy damage to cold, water genie powers and wishes
+Pit-Touched	bloodline	Infernal variant: casting boosts Intimidate; at 9th +2 Constitution rising to +6 at 17th
+Primal	bloodline	Elemental variant: matching energy spells deal +1 per die; summons gain energy resistance
+Protean	bloodline	Chaos-themed sorcerer bloodline: shapeshifting and confusion spells, chaotic powers
+Rakshasa	bloodline	Rakshasa-themed sorcerer bloodline: disguise, charm and mind-reading magic
+Rime-Blooded	bloodline	Boreal variant: cold spells slow a target 1 round; at 9th a freezing burst of 1d6 per level
+Sage	bloodline	Arcane variant: cast with Intelligence instead of Charisma; +2 Knowledge (arcana) and Spellcraft
+Sanguine	bloodline	Undead variant: +1 caster level on necromancy; drink fresh blood to heal yourself
+Seaborn	bloodline	Aquatic variant: +1 caster level in water; water bolt knocks foes prone within 30 ft
+Serpentine	bloodline	Serpent-themed sorcerer bloodline: charm and poison spells, fangs and snake friends
+Shadow	bloodline	Shadow-plane sorcerer bloodline: darkness and shadow spells, stealth and shadow powers
+Shaitan	bloodline	Earth genie sorcerer bloodline: turn energy damage to acid, earth genie powers and wishes
+Starsoul	bloodline	Void-and-stars sorcerer bloodline: cosmic spells, void powers and travel between worlds
+Stormborn	bloodline	Storm-themed sorcerer bloodline: electricity and sonic spells get +1 DC; lightning powers
+Sylvan	bloodline	Fey variant: gain an animal companion at sorcerer level -3; fey wings at 15th
+Umbral	bloodline	Shadow variant: +1 caster level in dim light or darkness; grant Stealth-boosting shadow cloaks
+Undead	bloodline	Death-themed sorcerer bloodline: mind spells sway undead, grave touch and death resistances
+Verdant	bloodline	Plant-themed sorcerer bloodline: plant spells, photosynthetic healing and plant powers
+Visionary	bloodline	Dreamspun variant: just 1 hour of sleep to regain spells; at 9th prophetic dreams 1/day
+Void-Touched	bloodline	Starsoul variant: evocations silence a target 1 round; cold black motes and a voidfield at 9th
+Warped	bloodline	Aberrant variant: polymorphs add random mutations; warp touch dazes a creature within 30 ft
+Aberrant	bloodrager bloodline	Alien bloodrage: critical hits stagger foes, plus longer reach and aberrant resistances
+Abyssal	bloodrager bloodline	Demonic bloodrage: claws, demonic bulk, resistances and eventually wings
+Arcane	bloodrager bloodline	Spell-breaker bloodrage: disruptive and spellbreaker feats, self-buff spells while raging
+Celestial	bloodrager bloodline	Angelic bloodrage: attacks count as good, resistances, wings and a holy aura
+Destined	bloodrager bloodline	Fated bloodrage: free-action insight bonus to hit 3/day, luck and near-death defiance
+Draconic	bloodrager bloodline	Dragon bloodrage: pick a dragon type for claws, energy resistance, breath weapon and wings
+Elemental	bloodrager bloodline	Elemental bloodrage: element-typed strikes, energy resistance and elemental movement
+Fey	bloodrager bloodline	Fey bloodrage: confirmed crits can confuse foes; tricky, mobile fey powers
+Infernal	bloodrager bloodline	Devilish bloodrage: hellfire strikes 3/day, fire resistance and infernal powers
+Undead	bloodrager bloodline	Undead bloodrage: charging hits frighten foes, plus deathly resistances
+Verdant	bloodrager bloodline	Plant bloodrage: fast healing 1 while raging, toughness and vine control
+Blinded	cruelty	Touch of corruption also blinds the target 1 round per level
+Cursed	cruelty	Touch of corruption also bestows curse at your antipaladin level
+Dazed	cruelty	Touch of corruption also dazes the target for 1 round
+Deafened	cruelty	Touch of corruption also deafens the target 1 round per level
+Diseased	cruelty	Touch of corruption also inflicts contagion at your antipaladin level
+Exhausted	cruelty	Touch of corruption also exhausts the target; needs the fatigued cruelty
+Fatigued	cruelty	Touch of corruption also fatigues the target
+Frightened	cruelty	Touch of corruption frightens 1 round per 2 levels; needs the shaken cruelty
+Nauseated	cruelty	Touch of corruption nauseates 1 round per 3 levels; needs the sickened cruelty
+Paralyzed	cruelty	Touch of corruption also paralyzes the target for 1 round
+Poisoned	cruelty	Touch of corruption also poisons as the poison spell at your level
+Shaken	cruelty	Touch of corruption also shakes the target 1 round per level
+Sickened	cruelty	Touch of corruption also sickens the target 1 round per level
+Staggered	cruelty	Touch of corruption also staggers the target 1 round per 2 levels
+Stunned	cruelty	Touch of corruption also stuns the target 1 round per 4 levels
+Clouded Vision	curse	Can't see past 30 ft but have darkvision; 60 ft at 5th, blindsense at 10th, blindsight at 15th
+Deaf	curse	Deafened, but all spells are silent for free; later Perception, scent and tremorsense
+Haunted	curse	Spirits make stored items slow to draw; gain mage hand and ghost sound, up to reverse gravity
+Lame	curse	-10 ft speed but encumbrance never slows you; later immune to fatigue, armor slowdown and exhaustion
+Tongues	curse	Speak only one planar language in combat; later understand all languages
+Wasting	curse	-4 Charisma skills except Intimidate, +4 vs disease; later immune to sickened, disease and nausea
+Desperate Evasion	dare	Gain evasion (or roll Reflex saves twice); regain 1 grit/panache after two made Reflex saves
+Frantically Nimble	dare	+2 dodge AC; regain 1 grit/panache after enemies miss you three times in a row
+Out for Blood	dare	+1 critical threat range with firearms or light/one-handed piercing weapons
+Run Like Hell	dare	+10 ft speed and keep Dex to AC while running; regain 1 grit/panache once 100 ft from foes
+Acid Bomb	discovery	Bombs can deal acid, with 1d6 more acid a round after a direct hit
+Alchemical Simulacrum	discovery	Grow a lesser simulacrum for 100 gp per HD over 24 hours; alchemist 8th+
+Alchemical Zombie	discovery	Animate a corpse as a zombie for 100 gp per HD in 1 hour; alchemist 8th+
+Bitter Pill	discovery	Biting you sickens the attacker 1 round, swallowing you nauseates it (Fort save)
+Blinding Bomb	discovery	Bombs blind direct-hit targets 1 minute (Fort) and dazzle the splash; alchemist 8th+
+Bottled Ooze	discovery	Throw a bottled ooze 30 ft that attacks the nearest creature like a summon
+Breath Weapon Bomb	discovery	Breathe a bomb as a 15-ft cone hitting everyone in it (Reflex half)
+Chameleon	discovery	+4 on Stealth checks, rising to +8 at 10th level
+Cognatogen	discovery	Mutagen variant that boosts a mental score at the cost of a physical one
+Combine Extracts	discovery	Put two formulae in one extract at two levels higher; alchemist 8th+
+Concentrate Poison	discovery	Merge two poison doses into one with 50% longer frequency and +2 DC
+Concussive Bomb	discovery	Bombs deal sonic d4s instead of d6s and deafen direct-hit foes (Fort); alchemist 6th+
+Confusion Bomb	discovery	Bombs lose 2d6 damage but confuse direct-hit foes 1 round per level (Will); alchemist 8th+
+Darkness Bomb	discovery	Bombs put out the target's light sources and dispel magical ones as deeper darkness
+Deadly Excretions	discovery	Toxic skin poison deals 1 Constitution damage instead; grippli alchemist 8th+
+Defoliant Bomb	discovery	Bombs deal d8s to plants but only d4s to everything else
+Delayed Bomb	discovery	Set a bomb to go off up to your level in rounds later
+Dilution	discovery	1/day split a potion into two doses for a quarter of its price; alchemist 12th+
+Dispelling Bomb	discovery	Bombs cast a targeted dispel magic on direct hits instead of damage; alchemist 6th+
+Doppelganger Simulacrum	discovery	Build soulless duplicate bodies (1,000 gp, 1 week) and shift your mind into them
+Elixir of Life	discovery	1/day brew a 25,000 gp elixir that true resurrects or auto-revives you later
+Enhance Potion	discovery	Int modifier times per day, potions you drink use your alchemist level as caster level
+Eternal Potion	discovery	Makes one extended potion's effect permanent until you pick another; needs 16th level and Extend Potion
+Explosive Bomb	discovery	Bomb splash grows to 10 feet and direct hits set targets on fire for 1d6 per round
+Explosive Missile	discovery	Standard action: load a bomb into an arrow, bolt or bullet that detonates on a hit; 4th level
+Extend Potion	discovery	Doubles the duration of potions you drink, Int modifier times per day
+Fast Bombs	discovery	Throw multiple bombs per round as a full attack using iterative attacks; 8th level
+Feral Mutagen	discovery	Mutagen adds two 1d6 claws, a 1d8 bite and +2 on Intimidate
+Fire Brand	discovery	Goblin only: spend a bomb to make your weapon flaming (flaming burst at 10th) as a swift action
+Force Bomb	discovery	Bombs deal force damage (d4 dice) and knock direct-hit targets prone on a failed Reflex save; 8th level
+Frost Bomb	discovery	Bombs deal cold damage and stagger direct-hit targets for a turn on a failed Fortitude save
+Glassfoot Bomb	discovery	Bombs also scatter crystal caltrops over the area that last 2d6 rounds
+Grand Cognatogen	discovery	Cognatogen gives +6 natural armor and +8/+6/+4 to all three mental scores, with physical penalties
+Grand Inspiring Cognatogen	discovery	Inspiring cognatogen rises to +4 dodge AC and +4 Reflex, adds three investigator talents; 16th level
+Grand Mutagen	discovery	Mutagen gives +6 natural armor and +8/+6/+4 to all three physical scores; 16th level
+Greater Alchemical Simulacrum	discovery	Grow a simulacrum as the spell for 100 gp per Hit Die over 24 hours; 14th level
+Greater Cognatogen	discovery	Cognatogen gives +4 natural armor, +6 and +4 to two mental scores; 12th level
+Greater Inspiring Cognatogen	discovery	Inspiring cognatogen rises to +2 dodge AC and +2 Reflex, adds three investigator talents; 12th level
+Greater Mutagen	discovery	Mutagen gives +4 natural armor, +6 and +4 to two physical scores; 12th level
+Greater Plague Bomb	discovery	Smoke bombs act as greater contagion over twice the splash area; 16th level
+Grounding Goo	discovery	Bombs leave goo that penalizes nonmagical flyers on Fly checks by your level for a minute
+Healing Touch	discovery	Touch to share your spontaneous healing with allies; daily healing cap rises to 5 per level
+Immolation Bomb	discovery	Bomb clings to its target and deals its damage over several rounds instead of all at once
+Inferno Bomb	discovery	Smoke bombs act as incendiary cloud over twice the splash area; 16th level
+Infuse Mutagen	discovery	Pay 2 Int damage and 1,000 gp to make a mutagen that stays potent when you brew another
+Infusion	discovery	Extracts persist when set down and can be drunk by non-alchemists
+Inspired Bomb	discovery	Spend 2 inspiration to add 1d6 damage to a bomb; stacks with other bomb discoveries
+Inspiring Cognatogen	discovery	Mutagen-like brew that grants an inspiration pool and +2 dodge AC at a Str and Con cost
+Lingering Plague	discovery	Diseases you inflict need a second save or double in duration; 8th level
+Lingering Spirit	discovery	Count Con as 10 higher when determining death from hit point damage
+Madness Bomb	discovery	Direct hits deal 1d4 Wisdom damage but the bomb loses 2d6 normal damage
+Mummification	discovery	Become a living mummy after a 30-day regimen, gaining many undead-style immunities
+Mutagen	discovery	Grants the standard mutagen ability, for archetypes that swapped it out
+Nauseating Flesh	discovery	Creatures that bite or swallow you must save or be nauseated 1d4 rounds; 12th level
+Parasitic Twin	discovery	Vestigial arms become a hidden parasitic twin with a head that can act on its own
+Pheromones	discovery	Musk grants a constant +3 competence bonus to Bluff, Intimidate and Diplomacy
+Plague Bomb	discovery	Smoke bombs act as contagion over twice the splash area; 8th level, needs Smoke Bomb
+Poison Bomb	discovery	Smoke bombs act as cloudkill over twice the splash area; 12th level, needs Smoke Bomb
+Poison Conversion	discovery	Spend 1 minute in an alchemy lab to change a poison's delivery type; 6th level
+Precise Bombs	discovery	Exclude a number of squares equal to your Int modifier from bomb splash
+Preserve Organs	discovery	25% chance to negate crits and sneak attacks on you; take up to three times
+Rag Doll Mutagen	discovery	Goblin only: mutagen makes you rubbery, bonus on Escape Artist, squeeze smaller, softer falls
+Rocket Bomb	discovery	Goblin only: rocket-launched bombs with 50-foot range increment that splash a 20-foot radius
+Scrap Bomb	discovery	Goblin only: bombs deal piercing damage and 1 bleed per bomb die on a failed Reflex save
+Shock Bomb	discovery	Bombs deal electricity damage and dazzle direct-hit targets for 1d4 rounds
+Siege Bomb	discovery	Infuse siege engine ammunition with your bomb, adding its damage in a 20-foot splash
+Smoke Bomb	discovery	Bombs release a fog cloud over twice the splash area for 1 round per level
+Solid Ground	discovery	Paste bomb hardens a 5-foot cube of earth so nothing can burrow or earthmeld through it
+Spontaneous Healing	discovery	Fast-heal 5 hp per round as a free action, up to 5 hp per 2 levels per day
+Sticky Bomb	discovery	Direct-hit targets take the splash damage again 1 round later; 10th level
+Sticky Poison	discovery	Poisoned weapons stay poisoned for Int modifier hits; 6th level
+Stink Bomb	discovery	Smoke bombs act as stinking cloud for 1 round; needs Smoke Bomb
+Strafe Bomb	discovery	Bombs splash in a 40-foot line starting from you instead of a radius
+Sunlight Bomb	discovery	Blinding bombs blaze like sunlight, +2 damage per die vs undead and oozes; 10th level
+Tanglefoot Bomb	discovery	Direct hits entangle and glue the target down like a tanglefoot bag; splash entangles
+Tentacle	discovery	Grow a prehensile tentacle that can hold items and make a 1d4 grab attack
+Thorny Bomb	discovery	Bombs deal piercing damage and count as magic against damage reduction
+Tumor Familiar	discovery	Grow a tumor that detaches and acts as a familiar, reattaching as a standard action
+Underwater Demolition	discovery	Throw bombs underwater or into water, at a 5-foot range increment through water
+Vestigial Arm	discovery	Gain an extra arm that can hold items or fight as part of two-weapon fighting
+Volumizer	discovery	Use an extract slot to make a tablet that purifies and doubles drinking water
+Wings	discovery	Grow wings to fly as the spell for minutes per day equal to caster level
+Air	domain	Air-themed domain: ranged lightning arc attacks and electricity resistance, immunity at 20th
+Animal	domain	Animal-themed domain: speak with animals and an animal companion from 4th level
+Artifice	domain	Crafting-themed domain: mending at will, a touch that harms constructs, dancing weapons at 8th
+Chaos	domain	Chaos-themed domain: touch makes a foe roll d20s twice and take the worse; anarchic weapon at 8th
+Charm	domain	Charm-themed domain: dazing touch and swift-action charm person from 8th level
+Community	domain	Community-themed domain: calming touch heals nonlethal damage; allies share your saves at 8th
+Darkness	domain	Darkness-themed domain: Blind-Fight, a touch giving 20% miss chance, see in any darkness at 8th
+Death	domain	Death-themed domain: bleeding touch for 1d6 per round; negative energy heals you at 8th
+Destruction	domain	Destruction-themed domain: smites with bonus damage of half your level; damage aura at 8th
+Earth	domain	Earth-themed domain: ranged acid darts and acid resistance, immunity at 20th
+Evil	domain	Evil-themed domain: unholy powers such as a sickening touch and an unholy weapon later on
+Fire	domain	Fire-themed domain: ranged fire bolts and fire resistance, immunity at 20th
+Glory	domain	Glory-themed domain: anti-undead channeling (+2 DC), touch adds your level to a Charisma check
+Good	domain	Good-themed domain: touch grants a sacred bonus to all d20 rolls; holy weapon at 8th
+Healing	domain	Healing-themed domain: touch heals the dying; cure spells act empowered from 6th level
+Knowledge	domain	Lore-themed domain: all Knowledge skills in class, touch to learn foe weaknesses, clairvoyance at 6th
+Law	domain	Law-themed domain: touch makes an ally's d20s count as 11 for a round; axiomatic weapon at 8th
+Liberation	domain	Freedom-themed domain: freedom of movement rounds per day; aura that frees allies from conditions at 8th
+Luck	domain	Luck-themed domain: touch lets an ally roll d20s twice and take the better; rerolls from 6th
+Madness	domain	Madness-themed domain: touch trades a bonus on one roll type for penalties on others; aura at 8th
+Magic	domain	Magic-themed domain: hurl your melee weapon 30 feet using Wisdom; dispelling touch at 8th
+Nobility	domain	Leadership-themed domain: +2 morale bonus on all rolls for an ally; Leadership feat at 8th
+Plant	domain	Plant-themed domain: thorny wooden fists add damage; bramble armor hurts attackers from 6th
+Protection	domain	Protection-themed domain: +1 resistance on saves that you can share; protective aura at 8th
+Repose	domain	Death-as-rest domain: touch staggers or puts to sleep; aura warding against death at 8th
+Rune	domain	Rune-themed domain: Scribe Scroll and invisible blast rune traps dealing energy damage
+Strength	domain	Might-themed domain: touch grants a Strength bonus; add your level to Strength at 8th
+Sun	domain	Sun-themed domain: add cleric level to channel damage vs undead; daylight nimbus at 8th
+Travel	domain	Travel-themed domain: +10 feet speed, ignore difficult terrain, short teleport hops at 8th
+Trickery	domain	Deception-themed domain: Bluff/Disguise/Stealth in class, an illusory double, group disguise at 8th
+War	domain	War-themed domain: touch adds melee damage; borrow any combat feat for rounds at 8th
+Water	domain	Water-themed domain: ranged icicle attacks and cold resistance, immunity at 20th
+Weather	domain	Storm-themed domain: nonlethal storm bursts with a -2 attack penalty; call lightning bolts at 8th
+Aquatic	druid domain	Sea-themed domain: channel energy to heal or command aquatic and water creatures
+Arctic	druid domain	Arctic-themed domain: channel energy to heal or command cold creatures; banish flame at 6th
+Cave	druid domain	Cave-themed domain: grant darkvision 60 feet by touch; tremorsense 30 feet at 6th, 60 at 12th
+Desert	druid domain	Desert-themed domain: blur-like heat shimmer that dazzles attackers; call genie allies from 8th
+Eagle	druid domain	Eagle-themed domain: hawk familiar, bonus on ranged attacks or Perception, evasion when flying
+Erosion	druid domain	Decay-themed domain: rusting touch damages a foe's metal armor or weapon
+Frog	druid domain	Frog-themed domain: toad familiar and a sticky tongue that pulls targets from 15 feet
+Jungle	druid domain	Jungle-themed domain: climb speed and Acrobatics bonus for rounds per day; trap sense at 3rd
+Monkey	druid domain	Monkey-themed domain: monkey familiar and bonuses on Acrobatics, Climb and sleight of hand
+Mountain	druid domain	Mountain-themed domain: reshape stone into footholds that hinder foes or aid climbing
+Plains	druid domain	Plains-themed domain: summoned herd animals last twice as long; pounce from 6th level
+Serpent	druid domain	Serpent-themed domain: viper familiar and slither through tight spaces with +2 vs attacks of opportunity
+Swamp	druid domain	Swamp-themed domain: channel energy to heal animals, plants and vermin; blindsense 30 feet at 6th
+Vermin	druid domain	Vermin-themed domain: wild empathy works on vermin; painful sting touch attack at 8th
+Wolf	druid domain	Wolf-themed domain: Improved Trip feat; attack as if from an adjacent square for flanking at 8th
+Acid Jet	exploit	1 point: ranged touch acid blast for 1d6 + Cha, +1d6 per 2 levels, and sickens
+Arcane Barrier	exploit	1 point, swift action: temporary hit points equal to level + Cha for 1 minute per level
+Arcane Weapon	exploit	1 point: your weapon counts as magic, with +1 enhancement at 5th up to +4 at 17th
+Bloodline Development	exploit	Gain one sorcerer bloodline's 1st-level power; spend 1 point to boost it with your level
+Consume Magic Items	exploit	Drain potions, scrolls, wands and staves to refill your arcane reservoir, Cha times per day
+Counterspell	exploit	1 point and a higher-level slot: counter a spell as an immediate action
+Dimensional Slide	exploit	1 point: teleport 10 feet per level as part of a move without provoking
+Energy Shield	exploit	1 point: resist 10 against one energy type for 1 minute per level, up to 30 at 20th
+Familiar	exploit	Gain a familiar as a wizard of your arcanist level
+Flame Arc	exploit	1 point: 30-foot line of fire for 1d6 + Cha, +1d6 per 2 levels, Reflex half
+Force Strike	exploit	1 point: auto-hitting force bolt for 1d4 + 1 per level within 30 feet
+Ice Missile	exploit	1 point: ranged touch cold blast for 1d6 + Cha, +1d6 per 2 levels, and staggers 1 round
+Item Crafting	exploit	Pick any item creation feat you qualify for as a free bonus feat
+Lightning Lance	exploit	1 point: ranged touch electricity blast for 1d6 + Cha, +1d6 per 2 levels, impairs vision
+Metamagic Knowledge	exploit	Pick any metamagic feat you qualify for as a free bonus feat
+Metamixing	exploit	1 point: apply a known metamagic feat on the fly without longer casting time
+Potent Magic	exploit	Reservoir boosts to caster level or spell DC give +2 instead of +1
+Quick Study	exploit	1 point, full-round action: swap a prepared spell for another of the same level
+School Understanding	exploit	Gain one 1st-level arcane school power, keyed to Charisma, with no opposition schools
+See Magic	exploit	1 point: detect magic for 1 minute, instantly reading auras as if you rolled 15 on Arcana
+Spell Disruption	exploit	1 point and a dispel check: suppress a spell on one creature for Cha modifier rounds
+Spell Resistance	exploit	1 point: spell resistance of 6 + level for Cha modifier rounds
+Spell Tinkerer	exploit	1 point: lengthen or shorten an adjacent spell effect's remaining duration by 50%
+Swift Consume	exploit	Consume spells or consume magic items as a swift action instead of a move action
+Aberration	favored enemy	Ranger bonuses on attacks, damage and key skills against aberrations
+Animal	favored enemy	Ranger bonuses on attacks, damage and key skills against animals
+Construct	favored enemy	Ranger bonuses on attacks, damage and key skills against constructs
+Dragon	favored enemy	Ranger bonuses on attacks, damage and key skills against dragons
+Fey	favored enemy	Ranger bonuses on attacks, damage and key skills against fey
+Humanoid (Aquatic)	favored enemy	Ranger bonuses on attacks, damage and key skills against aquatic humanoids
+Humanoid (Dwarf)	favored enemy	Ranger bonuses on attacks, damage and key skills against dwarves
+Humanoid (Elf)	favored enemy	Ranger bonuses on attacks, damage and key skills against elves
+Humanoid (Giant)	favored enemy	Ranger bonuses on attacks, damage and key skills against giants
+Humanoid (Gnoll)	favored enemy	Ranger bonuses on attacks, damage and key skills against gnolls
+Humanoid (Gnome)	favored enemy	Ranger bonuses on attacks, damage and key skills against gnomes
+Humanoid (Goblinoid)	favored enemy	Ranger bonuses on attacks, damage and key skills against goblins, hobgoblins and bugbears
+Humanoid (Halfling)	favored enemy	Ranger bonuses on attacks, damage and key skills against halflings
+Humanoid (Human)	favored enemy	Ranger bonuses on attacks, damage and key skills against humans
+Humanoid (Orc)	favored enemy	Ranger bonuses on attacks, damage and key skills against orcs
+Humanoid (Other Subtype)	favored enemy	Ranger bonuses on attacks, damage and key skills against one other humanoid subtype
+Humanoid (Reptilian)	favored enemy	Ranger bonuses on attacks, damage and key skills against reptilian humanoids
+Magical Beast	favored enemy	Ranger bonuses on attacks, damage and key skills against magical beasts
+Monstrous Humanoid	favored enemy	Ranger bonuses on attacks, damage and key skills against monstrous humanoids
+Ooze	favored enemy	Ranger bonuses on attacks, damage and key skills against oozes
+Outsider (Air)	favored enemy	Ranger bonuses on attacks, damage and key skills against air outsiders
+Outsider (Chaotic)	favored enemy	Ranger bonuses on attacks, damage and key skills against chaotic outsiders
+Outsider (Earth)	favored enemy	Ranger bonuses on attacks, damage and key skills against earth outsiders
+Outsider (Evil)	favored enemy	Ranger bonuses on attacks, damage and key skills against evil outsiders
+Outsider (Fire)	favored enemy	Ranger bonuses on attacks, damage and key skills against fire outsiders
+Outsider (Good)	favored enemy	Ranger bonuses on attacks, damage and key skills against good outsiders
+Outsider (Lawful)	favored enemy	Ranger bonuses on attacks, damage and key skills against lawful outsiders
+Outsider (Native)	favored enemy	Ranger bonuses on attacks, damage and key skills against native outsiders
+Outsider (Water)	favored enemy	Ranger bonuses on attacks, damage and key skills against water outsiders
+Plant	favored enemy	Ranger bonuses on attacks, damage and key skills against plants
+Undead	favored enemy	Ranger bonuses on attacks, damage and key skills against undead
+Vermin	favored enemy	Ranger bonuses on attacks, damage and key skills against vermin
+Cold	favored terrain	Ranger bonuses on initiative and wilderness skills on ice, snow and tundra
+Desert	favored terrain	Ranger bonuses on initiative and wilderness skills in sandy deserts and wastelands
+Forest	favored terrain	Ranger bonuses on initiative and wilderness skills in any kind of forest
+Jungle	favored terrain	Ranger bonuses on initiative and wilderness skills in jungles
+Mountain	favored terrain	Ranger bonuses on initiative and wilderness skills in mountains and hills
+Plains	favored terrain	Ranger bonuses on initiative and wilderness skills on open plains
+Planes	favored terrain	Ranger bonuses on initiative and wilderness skills on one chosen plane besides the Material
+Swamp	favored terrain	Ranger bonuses on initiative and wilderness skills in swamps and marshes
+Underground	favored terrain	Ranger bonuses on initiative and wilderness skills in caves and dungeons
+Urban	favored terrain	Ranger bonuses on initiative and wilderness skills in cities, streets and sewers
+Water	favored terrain	Ranger bonuses on initiative and wilderness skills on and under the water
+Awakened Intellect	grand discovery	Permanent +2 to Intelligence
+Eternal Youth	grand discovery	No more physical penalties from aging, and existing ones are removed
+Fast Healing	grand discovery	Gain fast healing 5
+Philosopher's Stone	grand discovery	Make one philosopher's stone a month for free with a day of work
+Poison Touch	grand discovery	Toggle a poisonous touch at will, like the poison spell
+True Mutagen	grand discovery	Mutagen gives +8 natural armor and +8 to Str, Dex and Con; needs Grand Mutagen
+Death Curse	grand hex	Over three rounds a creature within 30 feet is fatigued, exhausted, then dies on a failed save
+Dire Prophecy	grand hex	Curse gives -4 to AC, attacks, saves and checks; can be cashed in for one huge penalty
+Eternal Slumber	grand hex	Touch puts a creature into unbreakable sleep that only a wish or your death ends
+Forced Reincarnation	grand hex	Kill a creature within 30 feet and reincarnate it in a new body; Will negates
+Life Giver	grand hex	Once a day, a full-round touch raises the dead as resurrection with no material cost
+Natural Disaster	grand hex	Once a day, concentrate to call storm of vengeance plus an earthquake on an area
+Summon Spirit	grand hex	Call the ghost of a humanoid up to 18 HD to bargain with, like greater planar ally
+Witch's Hut	grand hex	Animate a hut or wagon up to Huge size as a guardian with hardness 8 and double hp
+Alter Enhancements	greater exploit	1 point, full-round touch: swap a weapon or armor special ability for another of equal cost
+Burning Flame	greater exploit	Pay 2 points on Flame Arc to set targets ablaze for 3d6 fire each turn
+Counter Drain	greater exploit	Successful counterspells refill your reservoir, 1 point per three spell levels
+Dancing Electricity	greater exploit	Pay 2 points on Lightning Lance so creatures next to the target take half damage
+Energy Absorption	greater exploit	When Energy Shield stops 10+ damage, your next matching-energy exploit costs 1 point less
+Greater Counterspell	greater exploit	Counterspell with a slot of the same level instead of one level higher
+Greater Metamagic Knowledge	greater exploit	Bonus metamagic feat you can swap each morning for 1 reservoir point
+Greater Spell Disruption	greater exploit	1 point: touch-range targeted dispel magic, adding Cha to the check
+Greater Spell Resistance	greater exploit	Your Spell Resistance exploit improves to 11 + arcanist level
+Icy Tomb	greater exploit	Pay 2 points on Ice Missile to encase the target in rime: entangled, 1 Dex damage per turn
+Lingering Acid	greater exploit	Pay 2 points on Acid Jet so acid keeps burning, 1d6 per 2d6 of the first hit
+Redirect Spell	greater exploit	1 point and a caster level check: take control of a foe's directable spell for 1 round
+Resistance Drain	greater exploit	When your SR blocks a spell, end it to gain reservoir points equal to half the spell level
+Siphon Spell	greater exploit	Beating a dispel check by 5 or 10 with Greater Spell Disruption restores 1 or 2 points
+Spell Thief	greater exploit	1 point: steal a spell affecting a creature and gain its effect yourself
+Suffering Knowledge	greater exploit	After failing a save against a foe's spell, spend 1 point to learn and cast it that day
+Beast of Ill-Omen	hex	Your familiar curses the next foe who sees it with bane; Will negates
+Blight	hex	Curse land, an animal or plant creature so it slowly withers and dies
+Cackle	hex	Move action: extend your agony, charm, evil eye, fortune and misfortune hexes by 1 round
+Cauldron	hex	Free Brew Potion feat plus +4 on Craft (alchemy)
+Charm	hex	Improve an animal or humanoid's attitude by one step for Int modifier rounds; Will negates
+Child-Scent	hex	Scent that only tracks children and young animals
+City Sight	hex	Curse strips a target's darkvision and other special sight for 1 minute; Fortitude negates
+Coven	hex	Join hag covens and boost a nearby witch's caster level by +1 with aid another
+Disguise	hex	Disguise self for hours per day equal to your level
+Enemy Ground	hex	Curse gives -4 on Acrobatics for tricky footing and tumbling, -8 at 8th level
+Evil Eye	hex	-2 to a foe's AC, attacks, saves, checks or skills for 3 + Int rounds; grows at 8th
+Feral Speech	hex	Talk with one chosen class of animals, such as birds or reptiles, as speak with animals
+Flight	hex	Feather fall and +4 Swim at 1st, levitate at 3rd, fly for minutes per level at 5th
+Fortune	hex	Give a creature within 30 feet one reroll per round of any d20 roll for 1 round
+Healing	hex	Touch heals as cure light wounds (cure moderate at 5th), once a day per creature
+Misfortune	hex	Foe within 30 feet rolls all d20s twice and takes the worse for 1 round; Will negates
+Nails	hex	Long nails act as secondary natural attacks for 1d3 damage
+No Place Like Home	hex	Ally gets +2 vs traps on AC and Reflex, or an enemy takes -2
+Poison Steep	hex	Spend an hour poisoning up to a pound of food with the effect of a poison spell
+Prehensile Hair	hex	Hair grows to 10 feet and works as a limb with reach and a 1d3 secondary attack
+Scar	hex	Mark a touched target with lasting scars of your design that show through disguises
+Slumber	hex	Put a creature within 30 feet to sleep for rounds equal to your level, regardless of HD
+Summer's Heat	hex	Nonlethal damage equal to your level plus fatigue; Fortitude halves and negates fatigue
+Swamp Hag	hex	Leave no trail in swamps and walk over mud and quicksand like solid ground
+Tongues	hex	Understand any language for minutes per day equal to your level; speak them at 5th
+Unnerve Beasts	hex	Animals turn hostile and skittish around the cursed target for hours
+Ward	hex	+2 deflection AC and +2 on saves for one creature until it is hit or fails a save
+Water Lung	hex	Let a creature breathe water, or air if aquatic, for 1 minute
+Anger	inquisition	Rage-themed inquisition: once a day, strike back at a foe who just hit you in melee
+Black Powder	inquisition	Firearm-themed inquisition: firearm proficiency and Gunsmithing; shots hamper casters' concentration
+Conversion	inquisition	Persuasion-themed inquisition: Wisdom replaces Charisma for Bluff, Diplomacy and Intimidate
+Crime	inquisition	Criminal-themed inquisition: touch fills a target's mind with criminal urges
+Fate	inquisition	Fate-themed inquisition: augury once a day, with a combat benefit from it at 8th
+Fervor	inquisition	Zeal-themed inquisition: ranged touch fire bolt for 1d6 + half your level
+Heresy	inquisition	Infiltration-themed inquisition: Wisdom replaces Charisma for deception skills
+Illumination	inquisition	Light-themed inquisition: touch adds half your level to a Will save or Knowledge check
+Imprisonment	inquisition	Capture-themed inquisition: confirmed crits wrap foes in spectral chains
+Justice	inquisition	Justice-themed inquisition: +4 on crit confirmation for you or allies within 10 feet
+Oblivion	inquisition	Void-themed inquisition: 10-foot aura helps dying creatures stay alive
+Order	inquisition	Law-themed inquisition: protection from chaos for minutes per day
+Persistence	inquisition	Pursuit-themed inquisition: Step Up feat and +10 feet speed as a swift action
+Secrets	inquisition	Swap between detect anxieties, desires and thoughts; constant nondetection on yourself at 8th
+Spellkiller	inquisition	Bonus Disruptive feat; +2 AC for 1 min/level after defeating a foe, ending it staggers a caster
+Tactics	inquisition	Forgo your turn to haste an ally in 30 ft, 3+Wis/day; allies add your Wis to initiative
+Torture	inquisition	+2 Intimidate; touch of fatigue 3+Wis/day; spend a use for +4 on crit confirmation at 8th
+Truth	inquisition	Touch grants half-level insight on one roll, 3+Wis/day; zone of truth on grappled foes at 8th
+Valor	inquisition	Remove fear 3+Wis times per day; immune to fear at 8th level
+Vengeance	inquisition	Mishap on a foe in 30 ft deals 1d6 +1 per 2 levels; final strike when dropped
+Zeal	inquisition	Heal level + Wis on dropping to 0 HP, 1/day; rival faith becomes a +2 favored enemy
+Alchemist Discovery	investigator talent	Pick one of a set list of alchemist discoveries, using investigator level as alchemist level
+Amazing Inspiration	investigator talent	Inspiration die becomes a d8 (2d8 at 20th); requires 7th level
+Blinding Strike	investigator talent	Studied strike can permanently blind (Fort; dazzled 1d4 rounds on a save)
+Combat Inspiration	investigator talent	Inspiration on attacks and saves costs one use instead of two; requires 9th level
+Confusing Strike	investigator talent	Studied strike confuses the target for 1d4+1 rounds (Fort cuts it to 1 round)
+Deafening Strike	investigator talent	Studied strike can permanently deafen (Fort cuts it to 1 round)
+Device Talent	investigator talent	Use Magic Device untrained; free inspiration on it if trained
+Effortless Aid	investigator talent	Aid another as a move action, or as a swift action by spending inspiration
+Eidetic Recollection	investigator talent	Always take 10 on Knowledge; spend inspiration to take 20; requires 11th level
+Empathy	investigator talent	Roll Sense Motive twice, keep higher; 1/day spend inspiration to read a creature's surface thoughts
+Expanded Inspiration	investigator talent	Free inspiration on trained Diplomacy, Heal, Perception, Sense Motive and Profession checks
+Greater Combat Inspiration	investigator talent	Free inspiration on attacks with one chosen weapon type while your pool isn't empty; 19th level
+Hidden Agendas	investigator talent	Roll inspiration twice for secret messages and forgeries; free inspiration on saves vs divination
+Inspirational Expertise	investigator talent	After identifying a monster, spend inspiration for allies' +4 insight on attacks vs it for 1 round
+Inspired Alertness	investigator talent	Spend inspiration to ignore being flat-footed, no action needed
+Inspired Intelligence	investigator talent	Free inspiration die on all Knowledge, Linguistics and Spellcraft checks, even untrained
+Inspired Intimidator	investigator talent	Spend inspiration to add +5 to a demoralize result for duration, stackable
+Item Lore	investigator talent	Identify magic items and command words with Spellcraft, no detect magic needed; 7th level
+Perceptive Tracking	investigator talent	Find and follow tracks with Perception instead of Survival
+Quick Study	investigator talent	Studied combat becomes a swift action rather than a move action
+Repositioning Strike	investigator talent	Free reposition maneuver, no AoO, against a foe hit by studied strike; 13th level
+Rogue Talent	investigator talent	Take one rogue talent from a set list instead of an investigator talent; repeatable
+Sapping Offensive	investigator talent	Damaged studied target loses its attacks of opportunity for 1 round; 5th level
+Sickening Offensive	investigator talent	Damaging your studied target also sickens it for 1 round; 7th level
+Stealing Strike	investigator talent	Free steal maneuver, no AoO, against a foe hit by studied strike; 13th level
+Studied Defense	investigator talent	Apply studied combat's insight bonus to AC against the target instead of to attacks
+Tenacious Inspiration	investigator talent	Roll an extra inspiration die and keep the higher; 13th level
+Toppling Strike	investigator talent	Free trip, no AoO, against a foe hit by studied strike; 9th level
+Unconventional Inspiration	investigator talent	Pick one skill to add the inspiration die to for free
+Underworld Inspiration	investigator talent	Free inspiration on trained Bluff, Disable Device, Disguise, Intimidate and Sleight of Hand
+Accurate Strike	magus arcana	2 arcane pool points, swift: all melee attacks this turn resolve as touch attacks; 9th level
+Arcane Accuracy	magus arcana	1 pool point, swift: add Int bonus as insight on all attack rolls this turn
+Arcane Cloak	magus arcana	1 pool point: add Int bonus to Stealth and hide-diversion Bluff for 1 minute
+Arcane Deed	magus arcana	Gain one swashbuckler deed, paid for with arcane pool points instead of panache
+Arcane Edge	magus arcana	1 pool point after a slashing or piercing hit: bleed equal to Int modifier; 9th level
+Arcane Redoubt	magus arcana	1 pool point, swift: shield bonus also applies to touch AC until your next turn
+Arcane Redoubt, Greater	magus arcana	Extra point adds shield bonus to Reflex saves; 2 more points grant evasion
+Bane Blade	magus arcana	1 extra pool point adds bane when enhancing your weapon; 15th level
+Broad Study	magus arcana	Use spell combat and spellstrike with spells from another of your casting classes
+Close Range	magus arcana	Deliver ranged touch ray spells as melee touches, including via spellstrike
+Concentrate	magus arcana	Reroll a concentration check with +4, 1/day; must keep the new roll
+Critical Strike	magus arcana	On a melee crit, 1/day swift-cast a touch spell and deliver it free; 12th level
+Devoted Blade	magus arcana	Extra pool point lets your weapon gain anarchic, axiomatic, holy or unholy matching your alignment
+Dispelling Strike	magus arcana	Spend pool points so your next hit within 1 minute is a targeted dispel magic; 9th level
+Disruptive	magus arcana	Gain Disruptive as a bonus feat; 6th level
+Empowered Magic	magus arcana	Empower one spell per day with no level or casting time increase; 6th level
+Enduring Blade	magus arcana	1 extra pool point stretches weapon enhancement to 1 minute per level; 6th level
+Familiar	magus arcana	Gain a familiar as a wizard of your magus level
+Flamboyant Arcana	magus arcana	Gain derring-do, opportune parry and riposte deeds, fueled by arcane pool points
+Ghost Blade	magus arcana	1 extra pool point adds brilliant energy and ghost touch as enhancement options; 9th level
+Hasted Assault	magus arcana	1 pool point, swift: haste yourself for rounds equal to Int bonus; 9th level
+Lingering Pain	magus arcana	1 pool point after a hit: its damage counts as continuous for the target's concentration
+Maneuver Mastery	magus arcana	Use magus level as BAB for one chosen combat maneuver; repeatable for others
+Maximized Magic	magus arcana	Maximize one spell per day with no level or casting time increase; 12th level
+Pool Strike	magus arcana	1 pool point: charged touch deals 2d6 energy damage, +1d6 per 3 levels from 6th
+Pool Strike, Arcing	magus arcana	Extra point: pool strike arcs to Int-mod foes within 15 ft via ranged touch
+Pool Strike, Clinging	magus arcana	Extra point: pool strike target takes half the damage again next round; 9th level
+Pool Strike, Thunderous	magus arcana	Extra point: pool strike turns sonic and deafens the target 1 round; 6th level
+Prescient Attack	magus arcana	1 pool point after a hit: target loses Dex bonus against you until your next turn ends
+Prescient Defense	magus arcana	1 pool point after a hit: Int mod to AC and Reflex against that foe; 9th level
+Quickened Magic	magus arcana	Quicken one spell per day without raising its level; 15th level
+Reflection	magus arcana	Spend pool points to turn a spell of that level or lower back on its caster; 15th level
+Rod Mastery	magus arcana	Rod spell DCs use your Int modifier instead of the minimum
+Rod Wielder	magus arcana	Add Int bonus to caster level checks vs spell resistance with rods and rod spellstrikes
+Silent Magic	magus arcana	Cast one spell per day as Silent Spell, no level or casting time increase
+Spell Blending	magus arcana	Add one wizard spell (or two lower-level ones) to your magus spells known
+Spell Shield	magus arcana	1 pool point, immediate: shield bonus to AC equal to Int bonus until end of next turn
+Spellbreaker	magus arcana	Gain Spellbreaker as a bonus feat; 9th level
+Still Magic	magus arcana	Cast one spell per day as Still Spell, no level or casting time increase
+Wand Mastery	magus arcana	Wand spell DCs use your Int modifier instead of the minimum
+Wand Wielder	magus arcana	Spell combat can use a wand or staff activation instead of a cast spell
+Agony	major hex	Nauseate a creature within 60 ft for rounds equal to level (Fort negates); once per day per target
+Beast Eye	major hex	Ride an animal's senses within 100 ft and hop between animals, minutes per day equal to level
+Cook People	major hex	Cook a humanoid into food granting a buff spell for 1 hour, or a dough homunculus; evil act
+Hag's Eye	major hex	Create an arcane eye sensor for minutes per day equal to level; coven can share it
+Hidden Home	major hex	Disguise a 200 ft by 200 ft home area as with mirage arcana
+Hoarfrost	major hex	Frost deals 1 Con damage per minute until saved or cured (Fort negates)
+Ice Tomb	major hex	3d8 cold (Fort half); on a failed save the target is frozen paralyzed in ice with 20 HP
+Infected Wounds	major hex	Disease deals 1 Con damage per day until the target saves (Fort negates)
+Major Healing	major hex	Touch heals as cure serious wounds (critical at 15th), once per creature per 24 hours
+Nightmares	major hex	Target within 60 ft suffers nightmare each time it rests (Will negates)
+Retribution	major hex	Hexed foe within 60 ft takes half the melee damage it deals, ignoring resistances (Will negates)
+Speak in Dreams	major hex	Contact creatures via dream, a number per day equal to Int bonus
+Vision	major hex	1-minute touch grants a creature a glimpse of a possible future
+Waxen Image	major hex	Wax effigy lets you puppet a creature within 30 ft, Int-mod uses (Will negates)
+Weather Control	major hex	Cast control weather once per day after a 1-hour ritual
+Witch's Brew	major hex	Pay double to brew 2 identical potions per day (triple for 3 at 15th); needs cauldron
+Advanced Talent	master trick	Take an advanced rogue talent instead of a ninja trick
+Assassinate	master trick	Study a target 1 round, then a sneak attack can kill it outright on a failed Fort save
+Blinding Bomb	master trick	Smoke bomb blinds living creatures 1d4 rounds (Fort negates); needs choking bomb
+Deadly Shuriken	master trick	Full-round: one shuriken uses all your attack rolls, +1d6 per extra hit
+Evasion	master trick	No damage on a successful Reflex save for half, in light or no armor
+Feat	master trick	Take any feat you qualify for instead of a ninja trick
+Ghost Step	master trick	Swift, 1 ki: pass through walls up to 5 ft thick per level this turn
+Invisible Blade	master trick	Vanishing trick now grants greater invisibility; needs vanishing trick
+Master Disguise	master trick	Sudden disguise lasts 10 min/level or mimics a specific person for 1 min/level
+See the Unseen	master trick	Swift, 1 ki: cast see invisibility at your level
+Shadow Split	master trick	1 ki: illusory double runs off as a distraction for 1 round per level; needs shadow clone
+Unarmed Combat Mastery	master trick	Unarmed damage as a monk of your level –4, stacking with monk levels
+Unbound Steps	master trick	1 ki: light steps lets you walk on air, ending on solid ground
+At the Heart of It All	masterpiece	Song vs a known foe (Will): +4 Cha checks and +2 DCs against it for 1 day
+Legato Piece on the Infernal Bargain	masterpiece	Performance calls outsiders to bargain for service, as planar ally
+Minuet of the Midnight Ivy	masterpiece	Dance ignores 5 ft of difficult terrain per round and grants climb speed; can teach others
+Stone Face	masterpiece	Comedic performance works as stone to flesh on a target
+The Cat-Step	masterpiece	For 10 minutes, falls count as half bard level × 5 ft shorter; can teach others
+The Dance of 23 Steps	masterpiece	+2 dodge AC but –2 melee and concentration needed to cast; scales with ranks
+The Depths of the Mountain	masterpiece	Drumming creates an earthquake, with aftershocks for extra rounds
+The Dumbshow of Gorroc	masterpiece	30-ft cone or 60-ft line of salt and heat: 1d6/level to plants and oozes (max 10d6)
+The House of Imaginary Walls	masterpiece	Mime an illusory wall (hardness 8, 90 HP) that blocks foes who believe it (Will negates)
+The Lullaby of Ember the Ancient	masterpiece	Put one chosen creature to sleep as deep slumber while you keep playing
+The Quickening Pulse	masterpiece	Enemies within 30 ft take 1d6 bleed from racing hearts, lasting as you play
+The Requiem of the Fallen Priest-King	masterpiece	Lets you take one nonmagical move or standard action as a swift action within 10 minutes
+The Winds of the Five Heavens	masterpiece	Monologue conjures winds as control winds
+Toccata and Fugue of the Danse Macabre	masterpiece	You and one ally per level become hidden from undead
+Triple Time	masterpiece	One ally per bard level gets +10 ft land speed for 1 hour
+Blinded	mercy	Lay on hands also removes blindness
+Cursed	mercy	Lay on hands also acts as remove curse
+Dazed	mercy	Lay on hands also removes dazed
+Deafened	mercy	Lay on hands also removes deafness
+Diseased	mercy	Lay on hands also acts as remove disease
+Exhausted	mercy	Lay on hands also removes exhaustion; needs fatigued mercy
+Fatigued	mercy	Lay on hands also removes fatigue
+Frightened	mercy	Lay on hands also removes frightened; needs shaken mercy
+Nauseated	mercy	Lay on hands also removes nausea; needs sickened mercy
+Paralyzed	mercy	Lay on hands also ends paralysis
+Poisoned	mercy	Lay on hands also acts as neutralize poison
+Shaken	mercy	Lay on hands also removes shaken
+Sickened	mercy	Lay on hands also removes sickened
+Staggered	mercy	Lay on hands also ends staggered, unless target is at exactly 0 HP
+Stunned	mercy	Lay on hands also ends stun
+Ancestor	mystery	Ancestor-themed mystery: Knowledge skills, spirit spells like spiritual ally and astral projection
+Battle	mystery	War-themed mystery: Intimidate and Ride, combat spells up to storm of vengeance
+Bones	mystery	Death-themed mystery: undead and fear spells, from cause fear to wail of the banshees
+Dark Tapestry	mystery	Cosmic-horror mystery: stealthy skills, madness spells up to interplanetary teleport
+Flame	mystery	Fire-themed mystery: fire spells from burning hands to fiery body
+Heavens	mystery	Star and light mystery: Fly and Perception, pattern spells up to meteor swarm
+Intrigue	mystery	Deception mystery: Bluff and Stealth, charm and scrying spells up to mind blank
+Life	mystery	Healing mystery: restoration spells up to mass heal and true resurrection
+Lore	mystery	Knowledge mystery: all Knowledge skills, divination spells up to time stop
+Metal	mystery	Metal-themed mystery: weapon and iron spells, ending with iron body
+Nature	mystery	Nature mystery: wilderness skills, animal and plant spells up to world wave
+Stone	mystery	Earth-themed mystery: stone spells from magic stone to clashing rocks
+Time	mystery	Time-themed mystery: aging and stasis spells up to time stop
+Waves	mystery	Water-themed mystery: Swim and Escape Artist, water spells up to tsunami
+Wind	mystery	Air-themed mystery: Fly and Acrobatics, wind spells up to winds of vengeance
+Wood	mystery	Wood-themed mystery: plant and wood spells, ending with wooden phalanx
+Acrobatic Master	ninja trick	Swift, 1 ki: +20 on one Acrobatics check before your next turn
+Bleeding Attack	ninja trick	Sneak attacks cause 1 bleed per sneak attack die each round
+Choking Bomb	ninja trick	Smoke bomb staggers living creatures 1d4 rounds (Fort negates); needs poison bomb
+Combat Trick	ninja trick	Gain a bonus combat feat
+Darkvision	ninja trick	Standard action, 1 ki: darkvision 60 ft for 1 hour
+Deadly Range	ninja trick	Sneak attack range +10 ft; stacks if taken again
+Deflect Arrows	ninja trick	Gain Deflect Arrows as a bonus feat; needs Improved Unarmed Strike
+Fast Stealth	ninja trick	Move at full speed while using Stealth with no penalty
+Feather Fall	ninja trick	Immediate action, 1 ki: feather fall at your ninja level
+Flurry of Stars	ninja trick	Swift, 1 ki: two extra shuriken throws on a full attack, all at –2
+Forgotten Trick	ninja trick	2 ki plus its cost: use an unknown ninja trick for rounds equal to level
+Hidden Weapons	ninja trick	Add level to Sleight of Hand to hide weapons; drawing a hidden weapon is a move action
+High Jumper	ninja trick	High jump DCs are halved; needs acrobatic master
+Ki Block	ninja trick	Sneak attack stops a target spending ki for Cha-mod rounds (Will negates)
+Ki Charge	ninja trick	Thrown weapon bursts for 1d6 fire, +1d6 per 4 levels past 2nd (max 4d6), Reflex half
+Poison Bomb	ninja trick	Add a dose of inhaled poison to your smoke bomb; needs smoke bomb
+Pressure Points	ninja trick	Sneak attacks also deal 1 Str or Dex damage
+Rogue Talent	ninja trick	Take a rogue talent instead of a ninja trick; repeatable
+Shadow Clone	ninja trick	Standard action, 1 ki: 1d4 mirror image duplicates
+Slow Metabolism	ninja trick	Hold breath twice as long; poison save intervals are doubled
+Slow Reactions	ninja trick	Foes damaged by your sneak attack lose attacks of opportunity for 1 round
+Smoke Bomb	ninja trick	1 ki: 15-ft-radius smoke cloud on yourself or thrown up to 20 ft
+Snatch Arrows	ninja trick	Gain Snatch Arrows as a bonus feat; needs Deflect Arrows
+Style Master	ninja trick	Gain a style feat you qualify for as a bonus feat
+Sudden Disguise	ninja trick	Swift, 1 ki: disguise self for 1 minute per level
+Unarmed Combat Training	ninja trick	Bonus feat: Improved Unarmed Strike
+Undetected Sabotage	ninja trick	Hide sabotage with a Stealth check plus your level against inspectors' Perception
+Vanishing Trick	ninja trick	Swift, 1 ki: invisibility for 1 round per level
+Ventriloquism	ninja trick	Swift, 1 ki: throw your voice for 1 minute per level
+Wall Climber	ninja trick	Climb speed 20 ft on vertical surfaces only
+Weapon Training	ninja trick	Gain Weapon Focus as a bonus feat
+Oath Against Corruption	oath	Aberration-hunting oath: +4 saves vs aberrations, smite-fueled blue flame that weakens them
+Oath Against Fiends	oath	Fiend-hunting oath: aura blocks evil outsiders' teleportation, divine bond boosts armor
+Oath Against Savagery	oath	Horde-fighting oath: smite for +5 ft reach, extra AoOs and +1d6 vs evil humanoids
+Oath Against the Wyrm	oath	Dragon-slaying oath: evasion vs breath weapons, bane vs dragons via divine bond
+Oath Against Undeath	oath	Undead-hunting oath: detect undead, ghost touch armor, +4 vs negative levels
+Oath of Charity	oath	Giving oath: lay on hands heals others 50% more, self 50% less; swap mercies daily
+Oath of Chastity	oath	Purity oath: +4 vs charms, Cha to Will saves, 50% fortification vs crits; no romance
+Oath of Loyalty	oath	Protector oath: guard an ally with Cha bonus to AC and saves, strike their attackers; replaces smite
+Oath of Vengeance	oath	Vengeance oath: trade lay on hands for extra smites, share smite damage with allies
+Order of the Beast	order	Nature order: challenge boosts mount's attacks, wild empathy, mount can change shape
+Order of the Blue Rose	order	Peacekeeper order: +1 attack vs foes offered surrender, history and nobility skills
+Order of the Cockatrice	order	Selfish order: +1 damage vs challenged foe you alone threaten; Dazzling Display at 2nd
+Order of the Dragon	order	Loyal-ally order: allies get +1 to hit your challenge target; aid another gives +3
+Order of the Green	order	Nature-guardian order: +1 attack on challenge, roll twice vs aberrations and undead
+Order of the Lion	order	Sovereign-serving order: +1 dodge AC vs challenged foe, rallying speech vs fear
+Order of the Paw	order	Halfling wolf or dog rider order: mount gains dodge AC on challenge, tracks while mounted
+Order of the Seal	order	Guardian-of-secrets order: free bull rush or trip on full attacks vs challenged foe
+Order of the Shield	order	Common-folk order: +1 attack when challenged foe attacks others; convert damage in heavy armor
+Order of the Star	order	Faith order: +1 saves while threatening challenged foe; prayer gives a bonus on one roll
+Order of the Sword	order	Chivalric order: +1 attack when mounted vs challenged foe, +2 to one save by honor
+Order of the Tome	order	Knowledge order: +2 saves vs challenged foe's spells, Linguistics and lore skills
+Order of the Warrior	order	Samurai honor order: DR 1/— vs challenged foe, call on honor for skill and save bonuses
+Ronin	order	Masterless order: +1 attack and dodge AC when challenging a foe who targeted you; reroll failed Will saves
+Agility	patron	Agility patron: movement and shape spells like haste, freedom of movement and shapechange
+Ancestors	patron	Ancestor patron: blessing spells like bless, prayer and greater heroism, up to weird
+Animals	patron	Animal patron: charm, summon and animal shape spells up to summon nature's ally IX
+Autumn	patron	Autumn patron: decay and acid spells like acid fog, horrid wilting and wail of the banshee
+Death	patron	Death patron: death spells from deathwatch to finger of death and power word kill
+Deception	patron	Deception patron: invisibility and illusion spells, ending with time stop
+Elements	patron	Elemental patron: fire, ice and lightning spells up to meteor swarm
+Enchantment	patron	Enchantment patron: emotion and domination spells up to dominate monster
+Endurance	patron	Endurance patron: protective spells like spell immunity and iron body, up to miracle
+Healing	patron	Healing patron: restoration and cure spells up to true resurrection
+Insanity	patron	Insanity patron: confusion and madness spells up to symbol of insanity
+Light	patron	Light patron: daylight, sunbeam and sunburst, ending with fiery body
+Moon	patron	Moon patron: darkness and lycanthropic spells up to meteor swarm
+Occult	patron	Occult patron: undead and necromantic spells, ending with gate
+Plague	patron	Plague patron: disease and undead-creation spells up to energy drain
+Portents	patron	Divination patron: omen and lore spells up to foresight
+Shadow	patron	Shadow patron: darkness and shadow conjuration and evocation spells up to shades
+Spirits	patron	Spirit patron: ghost-fighting and ethereal spells up to etherealness
+Spring	patron	Spring patron: transformation and lightning spells, ending with time stop
+Stars	patron	Star patron: light motes, dream spells and astral projection
+Strength	patron	Strength patron: might and giant-form spells, ending with shapechange
+Summer	patron	Summer patron: fire and sun spells from goodberry to fiery body
+Thorns	patron	Thorn patron: thorn and barrier spells up to wooden phalanx
+Time	patron	Time patron: haste, teleport and stasis spells, ending with time stop
+Transformation	patron	Shapechanging patron: beast and dragon forms, ending with shapechange
+Trickery	patron	Trickery patron: illusion spells like mislead and screen, ending with time stop
+Vengeance	patron	Vengeance patron: pain and fire spells up to winds of vengeance
+Water	patron	Water patron: water spells and elemental body, ending with tsunami
+Winter	patron	Winter patron: cold and ice spells up to polar midnight
+Wisdom	patron	Wisdom patron: protective warding spells up to mage's disjunction
+Woodlands	patron	Woodland patron: plant and forest spells, ending with shambler
+Abyssal Blood	rage power	Once per day when raging, grow one size as enlarge person
+Abyssal Blood, Greater	rage power	Resist acid, cold and fire 5 while raging
+Abyssal Blood, Lesser	rage power	Two primary claw attacks (1d6) while raging
+Animal Fury	rage power	Bite attack (1d4 + half Str) while raging, usable in grapples
+Auspicious Mark	rage power	Once per rage, 2 rage rounds: add +1d6 to a d20 roll you just made
+Autumn Rage	rage power	+2 on reposition, trip and crit confirmation while raging; one season rage only
+Battle Roar	rage power	Intimidating glare demoralize also deals 1d6 sonic; 6th level
+Beast Totem	rage power	+1 natural armor while raging, +1 more per 4 levels; needs lesser beast totem, level 6
+Beast Totem, Greater	rage power	Pounce while raging; claws improve to 1d8 with ×3 crits; level 10
+Beast Totem, Lesser	rage power	Two primary claw attacks while raging, 1d6 each (1d4 if Small) plus Strength
+Bestial Climber	rage power	Climb speed equal to land speed while raging; needs raging climber, level 6
+Bestial Flyer	rage power	+10 feet fly speed and one better maneuverability while raging; needs an existing fly speed
+Bestial Leaper	rage power	Take a standard action at any point during a move while raging; level 6
+Bestial Swimmer	rage power	Swim speed equal to land speed while raging; needs raging swimmer, level 6
+Bleeding Blow	rage power	Powerful blow also deals equal bleed damage that ignores DR; level 8
+Boasting Taunt	rage power	Demoralize to goad a foe into attacking you, +2 per drink; target stays shaken; level 6
+Body Bludgeon	rage power	Swing a pinned smaller foe as a two-handed weapon, 1d8 base for a Small creature
+Brawler	rage power	Improved Unarmed Strike while raging; unarmed damage rises to 1d6 if you already have it
+Brawler, Greater	rage power	Two-Weapon Fighting for unarmed strikes while raging
+Celestial Blood	rage power	Acid and cold resistance 5 while raging
+Celestial Blood, Greater	rage power	Once per rage, reroll an ability check, skill check or save; must keep the new roll
+Celestial Blood, Lesser	rage power	Melee attacks count as good for DR; +1d6 damage against evil outsiders while raging
+Chaos Totem	rage power	+4 Escape Artist and 25% chance to negate crits and sneak attacks while raging; level 6
+Chaos Totem, Greater	rage power	DR/lawful equal to half barbarian level; weapons count as chaotic while raging; level 10
+Chaos Totem, Lesser	rage power	+1 AC vs lawful foes and +1 saves vs confusion, polymorph and lawful effects; grows per chaos totem
+Clear Mind	rage power	Once per rage, reroll a failed Will save as an immediate action; level 8
+Come and Get Me	rage power	Foes get +4 attack and damage on you, but each attack provokes your AoO first; level 12
+Contagious Rage	rage power	Allied animals and magical beasts in 30 feet share the rage spell while you rage; level 6
+Crippling Blow	rage power	Trade powerful blow damage for 1 Str or Dex damage per 4 levels (Fort halves); level 8
+Deadly Accuracy	rage power	Double the surprise accuracy bonus on critical confirmation rolls
+Disruptive	rage power	Disruptive bonus feat while raging; needs superstition, level 8
+Dissipating Rage	rage power	You and adjacent creatures get no concealment from fog, smoke or precipitation while raging
+Draconic Blood	rage power	Resistance 5 to a chosen energy (acid, cold, fire, electricity) and +1 natural armor while raging
+Draconic Blood, Greater	rage power	1/day breath weapon while raging, 1d6 per 2 levels of your draconic energy type
+Draconic Blood, Lesser	rage power	Two primary claws while raging, 1d6 slashing (1d4 if Small) plus Strength
+Dragon Totem	rage power	Pick a dragon color; +1 Perception and +1 vs fear, paralysis and sleep, growing per dragon totem power
+Dragon Totem Resilience	rage power	Energy resistance of your dragon's type equal to twice your DR, +2 per dragon totem power
+Dragon Totem Wings	rage power	Spirit dragon wings while raging: fly at base speed; Fly becomes a class skill
+Eater of Magic	rage power	Once per rage, reroll a failed save vs magic; success grants temp HP equal to caster level or CR
+Eclipsing Rage	rage power	Lowers light by one step within 10 feet while raging; level 6
+Eclipsing Rage, Greater	rage power	Light drops two steps within 20 feet while raging; level 10
+Elemental Blood	rage power	Energy resistance 10 to your lesser elemental blood type while raging
+Elemental Blood, Greater	rage power	Element-based movement while raging: burrow 30, swim 60, +30 land speed or fly 60
+Elemental Blood, Lesser	rage power	3/day swift action: melee attacks deal +1d6 of a chosen energy for 1 round while raging
+Elemental Rage	rage power	All melee attacks deal +1d6 energy damage of a chosen type while raging; level 8
+Elemental Rage, Greater	rage power	Melee crits deal +1d10 energy damage (more with ×3 or ×4 weapons); level 12
+Elemental Rage, Lesser	rage power	Once per rage, swift action for +1d6 energy damage on melee attacks for 1 round; level 4
+Energy Absorption	rage power	Once per rage, take no damage from one energy attack and gain 1 temp HP per 3 damage; level 12
+Energy Eruption	rage power	Once per rage, absorb an attack's energy and later breathe it out as a 60-ft line or 30-ft cone
+Energy Resistance	rage power	Resistance to one energy type equal to half barbarian level while raging; selectable repeatedly
+Energy Resistance, Greater	rage power	Once per rage, halve damage from one attack before applying energy resistance; level 8
+Fearless Rage	rage power	Immune to shaken and frightened while raging; level 12
+Ferocious Mount	rage power	Your mount rages too while you ride, costing an extra round of rage each round
+Ferocious Mount, Greater	rage power	Mount gains your constant rage powers while you ride and rage; level 8
+Ferocious Trample	rage power	Mount gains trample while you rage: 1d8 to 2d8 by size, Reflex halves
+Ferocious Trample, Greater	rage power	Trample hits creatures up to the mount's size and adds a free overrun on failed saves; level 12
+Fey Blood	rage power	Ignore difficult terrain when charging while raging, even magical terrain
+Fey Blood, Greater	rage power	Gain blur for 1 round whenever you move 10 feet or more while raging
+Fey Blood, Lesser	rage power	Confirmed crits force a Will save or the target is confused for 1 round while raging
+Fiend Totem	rage power	Spiky barbs deal 1d6 piercing to anyone hitting you in melee while raging; level 6
+Fiend Totem, Greater	rage power	Adjacent good creatures are shaken and take 2d6 each turn; neutral ones just shaken; level 10
+Fiend Totem, Lesser	rage power	Horns grant a 1d8 gore attack (1d6 if Small) while raging
+Fierce Fortitude	rage power	+4 on saves against disease and poison; skalds need Intimidate training
+Flesh Wound	rage power	Once per rage, Fort save to take half an attack's damage as nonlethal; level 10
+Ghost Rager	rage power	Full damage to incorporeal foes and +3 morale to touch AC, rising to +7; level 6
+Good for What Ails You	rage power	Take a drink while raging to reroll a save vs conditions like fear, nausea or poison
+Ground Breaker	rage power	Once per rage, smash the floor into difficult terrain; adjacent foes DC 15 Reflex or fall prone
+Ground Breaker, Greater	rage power	Ground breaker radius grows 5 feet; stacks up to three times; level 8
+Guarded Life	rage power	Below 0 HP, convert 1 lethal damage per level to nonlethal and auto-stabilize while raging
+Guarded Life, Greater	rage power	Guarded life converts another 1 lethal damage per level to nonlethal; level 6
+Guarded Stance	rage power	Move action: +1 dodge AC vs melee for Con modifier rounds, +1 per 6 levels
+Hissing Rage	rage power	Hourly venom spit or poisoned bite dealing 1d2 Str per round for 6 rounds
+Hive Totem	rage power	Half damage from vermin swarms and up to +5 Str checks and CMD vs bull rush, drag and trip
+Hive Totem Resilience	rage power	No damage from vermin swarms and up to +5 CMB and grapple CMD while raging; level 6
+Hive Totem Toxicity	rage power	Bigger bite die, –2 bite penalty, and a once-per-rage 1d3 Con poison bite; level 8
+Hurling	rage power	Hurl objects with a 20-foot range increment or one size larger; level 8
+Hurling Charge	rage power	Throw a weapon mid-charge, getting the +2 charge bonus on both throw and melee attack
+Hurling, Greater	rage power	Hurl objects with a 30-foot range increment or two sizes larger; level 12
+Hurling, Lesser	rage power	Full-round action to throw a big object as a ranged touch attack, 10-foot increment
+Increased Damage Reduction	rage power	+1 DR/— while raging; take up to three times; level 8
+Infernal Blood	rage power	Fire resistance 5 and +2 saves against poison while raging
+Infernal Blood, Greater	rage power	+4 on saves against enchantment and fear while raging
+Infernal Blood, Lesser	rage power	3/day swift action: melee attacks gain flaming for 1 round while raging
+Inspire Ferocity	rage power	Move action: share your reckless abandon with allies within 30 feet for Cha rounds
+Internal Fortitude	rage power	Immune to sickened and nauseated while raging; level 8
+Intimidating Glare	rage power	Move action to demoralize an adjacent foe; shaken for 1d4 rounds plus extra for a high check
+Knockback	rage power	Once per round, bull rush instead of a melee attack, dealing Strength damage without provoking
+Knockdown	rage power	Once per rage, trip instead of a melee attack, dealing Strength damage without provoking
+Lethal Accuracy	rage power	Surprise accuracy attacks gain +1 critical multiplier; level 16
+Linnorm Death Curse, Cairn	rage power	+1 negative energy damage on melee; whoever drops you is cursed with Con damage and rapid aging
+Linnorm Death Curse, Crag	rage power	+1 fire damage on melee; whoever drops you is cursed with fire vulnerability (Will negates)
+Linnorm Death Curse, Fjord	rage power	+1 cold damage on melee; whoever drops you is cursed to struggle breathing (Will negates)
+Linnorm Death Curse, Ice	rage power	+1 cold damage on melee; whoever drops you gains cold vulnerability (Will negates)
+Linnorm Death Curse, Taiga	rage power	+1 electricity damage on melee; whoever drops you gains electricity vulnerability
+Linnorm Death Curse, Tarn	rage power	+1 acid damage on melee; whoever drops you can no longer heal naturally or by spells
+Linnorm Death Curse, Tor	rage power	+1 fire damage on melee; whoever drops you gains fire vulnerability and is staggered; level 8
+Liquid Courage	rage power	+1 morale vs mind-affecting effects per drink during rage, max +1 per 4 levels
+Lizard Stride	rage power	Run across water when charging or running while raging; sink if you stop on it
+Low-Light Vision	rage power	Low-light vision while raging
+Mighty Swing	rage power	Once per rage, auto-confirm a critical threat as an immediate action; level 12
+Moment of Clarity	rage power	Once per rage, swift action to drop rage's bonuses and penalties for 1 round
+Night Vision	rage power	Darkvision 60 feet while raging; needs low-light vision
+No Escape	rage power	Once per rage, move double speed to follow a withdrawing adjacent foe
+Overbearing Advance	rage power	Successful overruns deal Strength bonus damage while raging
+Overbearing Onslaught	rage power	Overrun multiple targets per round, –2 CMB per extra attempt; level 6
+Pack Rage	rage power	When you rage, allies with this power within 30 feet may rage too; level 6
+Perfect Clarity	rage power	During moment of clarity, roll twice for miss chance and Will saves vs illusions
+Powerful Blow	rage power	Once per rage, +1 on one damage roll, +1 per 4 levels; swift action
+Primal Scent	rage power	Add half level to scent tracking and pinpointing unseen creatures; level 8
+Quick Reflexes	rage power	One extra attack of opportunity per round while raging
+Raging Climber	rage power	Add your level to Climb checks while raging
+Raging Flier	rage power	Once per rage, fly your base speed as a move action, even during a charge; level 6
+Raging Flyer	rage power	Add your level to Fly checks while raging
+Raging Leaper	rage power	Add your level to jump checks while raging and always count as having a running start
+Raging Swimmer	rage power	Add your level to Swim checks while raging
+Raging Whirlwind	rage power	After a confirmed melee crit, lift the target so it loses Dex to AC and lands prone (Fort negates)
+Reckless Abandon	rage power	Trade –1 AC for +1 attack while raging, scaling every 4 levels
+Reflexive Dodge	rage power	Rolling dodge bonus also applies to Reflex saves; level 6
+Regenerative Vigor	rage power	Fast healing 1 per 6 levels (max 3) after using renewed vigor, for the rest of the rage
+Renewed Life	rage power	Ignore 1 negative level per 4 levels while raging (max 5); 1/day saves to remove them
+Renewed Vigor	rage power	1/day while raging, standard action heal 1d8 + Con, up to 5d8 at 20th; level 4
+Renewed Vitality	rage power	Ignore 1 ability damage per 2 levels while raging (max 10); 1/day reroll to remove it
+Roaring Drunk	rage power	+1 Intimidate and fear DCs per drink during rage, max +1 per 4 levels
+Rolling Dodge	rage power	Move action: +1 dodge AC vs ranged for Con modifier rounds, +1 per 6 levels
+Roused Anger	rage power	Rage while fatigued and ignore fatigue; afterward exhausted 10 minutes per round raged
+Scent	rage power	Gain scent while raging to find unseen foes
+Sharpened Accuracy	rage power	Surprise accuracy ignores concealment miss chance and most cover; level 8
+Smasher	rage power	Once per rage, ignore an object's hardness on an attack or sunder
+Spell Sunder	rage power	Once per rage, sunder an ongoing spell with a combat maneuver check to suppress or end it
+Spellbreaker	rage power	Spellbreaker bonus feat while raging; needs disruptive, level 12
+Spirit Steed	rage power	Mount gains DR/magic equal to half your level and magic natural weapons; level 6
+Spirit Totem	rage power	20% miss chance vs ranged attacks and non-adjacent melee while raging; level 6
+Spirit Totem, Greater	rage power	Adjacent living foes take 1d8 negative energy each turn; spirit slams reach 15 feet; level 10
+Spirit Totem, Lesser	rage power	Spirit wisps slam an adjacent foe each round for 1d4 + Cha negative energy damage
+Spring Rage	rage power	Ignore aging penalties and negative level penalties while raging; one season power only
+Sprint	rage power	Once per rage, run 6× speed or charge 3× speed; needs swift foot, level 4
+Staggering Drunk	rage power	+1 dodge AC vs attacks of opportunity per drink during rage, max +1 per 4 levels
+Strength Surge	rage power	Once per rage, add barbarian level to a Strength check, CMB or CMD as an immediate action
+Summer Rage	rage power	Creatures in your reach become fatigued unless they make a Fort save; one season power only
+Sunder Enchantment	rage power	Sundering a magic item suppresses its magic for 1+ rounds; level 8
+Superstition	rage power	+2 morale on saves vs spells and magic, +1 per 4 levels; can't accept allies' spells while raging
+Surprise Accuracy	rage power	Once per rage, +1 morale on one attack roll, +1 per 4 levels; swift action
+Swift Foot	rage power	+5 feet speed while raging; take up to three times
+Terrifying Howl	rage power	Standard action: shaken enemies within 30 feet save or panic for 1d4+1 rounds; level 8
+Tyrant Totem	rage power	Free grapple attempt on anything your bite hits while raging; level 8
+Tyrant Totem, Greater	rage power	Swallow whole while raging; level 12
+Tyrant Totem, Lesser	rage power	Bite damage as if one size larger while raging
+Ultimate Clarity	rage power	Once per rage, see through darkness, invisibility and illusions for 1 round; level 6
+Undead Blood	rage power	Melee attacks act as ghost touch while raging
+Undead Blood, Greater	rage power	Cold resistance 10 and DR 10/— against nonlethal damage while raging
+Undead Blood, Lesser	rage power	Charge hits leave the target shaken for half your level in rounds while raging
+Unexpected Strike	rage power	Once per rage, take an AoO on a foe entering your threatened area; level 8
+Winter Rage	rage power	Standard action 20-foot cone of sleet halves movement through it; one season power only
+Witch Hunter	rage power	+1 damage vs spellcasters and spell-like users, +1 per 4 levels, while raging
+World Serpent Spirit	rage power	Weapons count as every alignment for DR; +1 saves vs aligned effects, outsiders and aberrations
+World Serpent Totem	rage power	+1 insight AC vs outsiders and aberrations, rising per world serpent power
+World Serpent Totem Unity	rage power	Double fast movement, can't be knocked prone, double world serpent AC vs crit confirms; level 10
+Alarm Trap	ranger trap	Trap also sounds a brief loud alarm when triggered
+Burning Trap	ranger trap	Fire trap add-on: failed save sets target ablaze for 1d6 fire per round, 1d4 rounds
+Exploding Trap	ranger trap	Fire trap add-on: blast hits all adjacent squares for 1d6 + half level fire (Reflex negates)
+Fire Trap	ranger trap	Flames deal 1d6 + half ranger level fire damage to the trigger (Reflex negates)
+Freezing Trap	ranger trap	Ice deals 1d3 + 1/4 level cold and entangles the trigger, gluing it to the ground
+Marking Trap	ranger trap	Marks the trigger with dye or scent; scent tracking DC drops by 4
+Poison Trap	ranger trap	Poisons the trigger: 1d2 Con per round for 6 rounds, or your own poison if extraordinary
+Sleet Trap	ranger trap	20-foot-radius sleet storm for 1 round, with icy ground lasting 1 round per level
+Snare Trap	ranger trap	Snares a limb, holding the trigger in place until it escapes or breaks free (DC 25 Str)
+Swarm Trap	ranger trap	Releases a bat, rat or spider swarm that lingers 1 round per level
+Acid Skin	revelation	Resist acid 5, rising to 10 at 5th and 20 at 11th; immunity at 17th
+Aging Touch	revelation	Touch deals 1 Str damage per 2 levels to the living, or 1d6/level to objects and constructs
+Air Barrier	revelation	+4 armor bonus shell of air, +2 per 4 levels from 7th; 50% ranged miss chance at 13th
+Ancestral Weapon	revelation	Summon a proficient family weapon that grows to +3 and gains ghost touch; minutes per level
+Arcane Archivist	revelation	1/day cast a sorcerer/wizard spell from a spellbook using a slot one level higher; level 11
+Armor Mastery	revelation	Full speed in metal medium armor; later reduces armor check penalty and raises max Dex
+Armor of Bones	revelation	+4 bone armor bonus, +2 per 4 levels from 7th; DR 5/bludgeoning at 13th
+Assumed Form	revelation	Disguise self at will; at 7th it becomes a true polymorph, later lasting indefinitely
+Automatic Writing	revelation	1/day hour of meditation gives augury, then divination at 5th and commune at 8th
+Awesome Display	revelation	Pattern illusions treat targets' Hit Dice as lowered by your Charisma modifier
+Battlecry	revelation	Allies within 100 feet get +1 morale on attacks, skills and saves (+2 at 10th)
+Battlefield Clarity	revelation	1/day reroll a failed save vs blindness, fear, paralysis or stun with +4
+Bend the Grain	revelation	1/day wood shape or warp wood; repel wood at 11th; more uses at 7th and 14th
+Bleeding Wounds	revelation	Your negative energy damage causes 1 bleed per round, +1 every 5 levels
+Blizzard	revelation	One 10-foot cube of icy storm per level, 1d4 cold per level (Reflex half); obscures sight
+Blood of Heroes	revelation	Move action: +1 morale on attacks, damage and Will vs fear (+2 at 7th, +3 at 14th)
+Bonded Mount	revelation	Gain a smart, loyal mount that works as an animal companion at your oracle level
+Brain Drain	revelation	Mind probe within 100 feet deals 1d4 per level (Will negates) and steals Knowledge
+Burning Magic	revelation	Fire spells set foes ablaze on a failed save, 1 fire per spell level for 1d4 rounds
+Channel	revelation	Channel positive energy like a cleric of your oracle level, 1 + Cha times per day
+Cinder Dance	revelation	+10 feet speed; Nimble Moves at 5th and Acrobatic Steps at 10th
+Cloak of Darkness	revelation	+4 armor and +2 Stealth from a shadow cloak, both +2 per 4 levels from 7th
+Clobbering Strike	revelation	Swift-action trip without provoking after a critical hit with an attack-roll spell
+Coat of Many Stars	revelation	+4 armor from a starry coat, +2 per 4 levels from 7th; DR 5/slashing at 13th
+Combat Healer	revelation	Quicken a cure spell by spending two slots, 1/day at 7th plus more later
+Crystal Sight	revelation	See through stone, earth or sand 1 foot per level, for level rounds per day
+Dance of the Blades	revelation	+10 feet speed, attack bonus when moving with metal weapons, 20% miss-chance blade shield at 11th
+Death's Touch	revelation	Touch deals 1d6 + 1 per 2 levels negative energy, 3 + Cha times per day
+Delay Affliction	revelation	1/day ignore a disease or poison for 1 hour per level after failing the save
+Desire Sight	revelation	Learn the desires of a creature within 100 feet as detect desires; 1/day plus more
+Dweller in Darkness	revelation	1/day phantasmal killer, upgraded to weird at 17th; level 11
+Earth Glide	revelation	Swim through stone and earth at land speed, leaving no tunnel behind
+Energy Body	revelation	Become living positive energy: shed light, and undead hitting you take 1d6 + level damage
+Enhanced Cures	revelation	Cure spells' healing bonus caps at your oracle level instead of the spell's limit
+Erase from Time	revelation	Touch removes a creature from time for half your level in rounds (Fort negates)
+Erosion Touch	revelation	Touch deals 1d6 per level to objects or constructs, 1/day plus 1 per 3 levels
+Fire Breath	revelation	15-foot cone of fire, 1d4 per level (Reflex half), 1/day plus more every 5 levels
+Firestorm	revelation	1/day fire eruption: a 10-foot cube per level, each dealing 1d6 per level (Reflex half); level 11
+Fluid Nature	revelation	+4 CMD vs many maneuvers, –4 to enemies confirming crits on you; Dodge at 5th
+Fluid Travel	revelation	Walk on liquids, even lava; at 7th swim 60 feet and breathe water; hours per level
+Focused Trance	revelation	1d6-round trance: level bonus vs sonic and gaze, then +20 on one Int-based skill check
+Forgotten Presence	revelation	1/day make a creature forget you for 1 minute per level (Will negates); level 7
+Form of Flame	revelation	Become a fire elemental, Small at 7th up to Huge at 13th; 1/day for hours per level
+Freezing Spells	revelation	Cold spells slow foes who fail saves for 1 round (1d4 at 11th)
+Friend to the Animals	revelation	Summon nature's ally spells join your list; animals within 30 feet add your Cha to saves
+Gaseous Form	revelation	Turn to gas for 1 minute per level per day, even carrying others; level 7
+Gaze of Flames	revelation	See through fire, fog and smoke; at 7th scry through flames like clairvoyance
+Gift of Madness	revelation	Confuse a creature within 30 feet for 1 round (Will negates), 3 + Cha times per day
+Gossip Guru	revelation	Rumormonger as a spell-like ability 1/day, 3/day at 11th, at will at 15th; level 7
+Guiding Star	revelation	Under the night sky: know your location, add Cha to Wis checks, 1 free metamagic spell
+Healing Hands	revelation	+4 Heal and treat twice as many patients at once, including yourself
+Heat Aura	revelation	Swift action: 1d4 fire per 2 levels to all within 10 feet and 20% concealment
+Hidden Magic	revelation	Conceal Spell bonus feat, later covering spell trigger and completion items
+Ice Armor	revelation	+4 ice armor, +2 per 4 levels from 7th; DR 5/piercing at 13th; stronger in cold
+Icy Skin	revelation	Resist cold 5, rising to 10 at 5th and 20 at 11th; immunity at 17th
+Interstellar Void	revelation	Target within 30 feet takes 1d6 cold per level (Fort half); fatigue, then exhaustion and stun
+Invisibility	revelation	Turn invisible for 1 minute per level per day; greater invisibility from 9th; level 3
+Iron Constitution	revelation	+1 Fortitude saves, rising to +2 at 7th and +3 at 14th
+Iron Skin	revelation	1/day stoneskin with DR 10/adamantine, twice at 15th; level 11
+Iron Weapon	revelation	Conjure a proficient metal weapon; cold iron at 3rd, adamantine at 11th, up to +3
+Knowledge of the Ages	revelation	Retry a recent Knowledge check with your Cha as an insight bonus, Cha times per day
+Life Leach	revelation	Drain 1d6 per 2 levels (max 10d6) from a target within 30 feet as temporary HP
+Life Link	revelation	Bond with creatures: when one is 5+ HP down, it heals 5 and you take 5 each round
+Lifesense	revelation	Blindsight-like sense of living creatures within 30 feet; level 11
+Lightning Breath	revelation	30-foot line of electricity, 1d4 per level (Reflex half), 1/day plus more every 5 levels
+Lignification	revelation	Gaze turns a creature within 30 feet to wood for half your level in rounds; level 11
+Lore Keeper	revelation	Use Charisma instead of Intelligence on all Knowledge checks
+Lure of the Heavens	revelation	Leave no tracks, hover 6 inches at 5th, and fly minutes per level at 10th
+Maneuver Mastery	revelation	Use oracle level as BAB for one maneuver; Improved feat at 7th, Greater at 11th
+Mantle of Moonlight	revelation	Immune to lycanthropy; touch forces lycanthropes human; at 5th, touch inflicts rage
+Many Forms	revelation	Shapechange as alter self, then beast shape, up to greater polymorph at 15th; level 3
+Mental Acuity	revelation	+1 inherent Intelligence now and every 3 oracle levels after; level 7
+Mighty Pebble	revelation	Throw an exploding pebble for 1d6 per 2 levels, splashing adjacent foes for half
+Mirrored Retreat	revelation	1/day full-round: seven mirror image duplicates scatter while you move away
+Molten Skin	revelation	Resist fire 5, rising to 10 at 5th and 20 at 11th; immunity at 17th
+Momentary Glimpse	revelation	1/day +2 insight on one attack, save, skill check or AC, more uses every 4 levels
+Moonlight Bridge	revelation	Summon a 10-foot-wide force bridge extending 10 feet per level, Cha times per day
+Natural Divination	revelation	10-minute omen reading: Cha bonus on a save, +10 on a skill or +4 initiative
+Nature's Whispers	revelation	Use Charisma instead of Dexterity for AC and CMD
+Near Death	revelation	+2 insight on saves vs disease, mind-affecting and poison, broadening at 7th, +4 at 11th
+Phantom Touch	revelation	Touch makes a living creature shaken for half your level in rounds, 3 + Cha/day
+Pierce the Veil	revelation	Darkvision 60 feet; at 11th see through any darkness, even magical
+Poetic Vengeance	revelation	1/day after an enemy hits you, it suffers half its own attack's effects (Will negates)
+Punitive Transformation	revelation	Baleful polymorph a foe into an animal for 1 round per level, Cha times per day; level 7
+Raise the Dead	revelation	Summon a skeleton or zombie with your level in HD for Cha rounds, 1/day
+Read the Tapestry	revelation	1/day contact other plane after 10 minutes of meditation; level 7
+Resiliency	revelation	No disabled or staggered state at 0 hp; Diehard at 7th; no hp loss acting while disabled at 11th
+Resist Life	revelation	Counted as undead for positive/negative energy; channel resistance +2 at 7th, +2 more at 11th and 15th
+Rewind Time	revelation	Reroll a d20 you just rolled 1/day, +1/day at 11th and every 4 levels; 7th level required
+Riddle of Steel	revelation	Meditate 10 minutes on raw metal 1/day for +5 insight on your next Craft check with it
+Rock Throwing	revelation	Throw rocks at +1 to hit, 20-ft range increment, 2d4 damage (Medium) plus 1.5x Str
+Rusting Grasp	revelation	Rusting grasp touch attack 1/day, +1/day at 11th and every 4 levels after; 7th level required
+Sacred Council	revelation	Move action: ancestors give +2 on one d20 roll for 1 round, Charisma bonus times/day
+Safe Curing	revelation	Casting hit-point-healing spells doesn't provoke attacks of opportunity
+Shard Explosion	revelation	Swift action 10-ft burst of stone shards, 1d6 piercing per 2 levels (Reflex half), leaves difficult terrain
+Sidestep Secret	revelation	Use Charisma instead of Dexterity for AC and Reflex saves; armor's max Dex caps Cha instead
+Skill at Arms	revelation	Become proficient with heavy armor and every martial weapon
+Soul Siphon	revelation	30-ft ray gives a temporary negative level and heals you by oracle level; 1/day, 7th level required
+Spark Skin	revelation	Resist electricity 5, rising to 10 at 5th and 20 at 11th; immune to electricity at 17th
+Speak with Animals	revelation	Talk with one kind of animal, plus another kind every 3 oracle levels
+Speak with Wood	revelation	Commune with wood like stone tell, 1 minute per oracle level per day; 11th level required
+Speed or Slow Time	revelation	Haste or slow as a standard action 1/day, extra uses at 12th and 17th; 7th level required
+Spirit Boost	revelation	Overhealing from your healing spells becomes temporary hp (max oracle level) for 1 round/level
+Spirit of Nature	revelation	Auto-stabilize when dying outdoors; fast healing 1 at 5th, works anywhere at 10th, fast healing 3 at 15th
+Spirit of the Warrior	revelation	Ancestor possession: +4 Str/Dex/Con, +4 natural armor, BAB equals oracle level; 11th level required
+Spirit Shield	revelation	+4 armor bonus (+2 at 7th and every 4 levels), 50% ranged miss chance at 13th; 1 hour/level per day
+Spirit Walk	revelation	Turn incorporeal and invisible for rounds equal to oracle level, 1/day (2/day at 15th); 11th level
+Spontaneous Symbology	revelation	Cast any symbol spell with a slot of matching level, even if not known; 11th level required
+Spray of Shooting Stars	revelation	60-ft range 5-ft burst, 1d4 fire per level (Reflex half), 1/day +1 at 5th and every 5 levels
+Star Chart	revelation	Study your star chart 10 minutes 1/day to get a commune spell; 7th level required
+Steel Scarf	revelation	Swift action: stiffen clothing into a 30-ft steel lash dealing 1d8 slashing + 1 per 2 oracle levels
+Steelbreaker Skin	revelation	Weapons hitting you take damage equal to oracle level, 1 minute/level 1/day; ignores 10 hardness at 15th
+Stone Stability	revelation	+4 CMD vs bull rush and trip on the ground; Improved Trip at 5th, Greater Trip at 10th
+Storm of Souls	revelation	20-ft burst at 100 ft, 1d8 per 2 oracle levels (1d8/level vs undead), Fort half; 7th level required
+Surprising Charge	revelation	Move your speed as an immediate action 1/day, extra uses at 7th and 15th
+Temporal Celerity	revelation	Roll initiative twice and keep either; always act in surprise round at 7th; roll three times at 11th
+Think On It	revelation	Retry a failed Knowledge check 1/day with a +10 competence bonus
+Thorn Burst	revelation	Swift action 10-ft burst of splinters, 1d6 piercing per 2 levels (Reflex half), area acts as caltrops
+Thunderburst	revelation	20-ft radius thunder blast at 100 ft, 1d6 bludgeoning per level plus deafness, Fort half; 7th level
+Time Flicker	revelation	Blur-style concealment for 1 minute per oracle level per day; can act as blink at 7th; 3rd level required
+Time Hop	revelation	Move action teleport, 10 feet per oracle level per day in 5-ft steps, no AoO; 7th level required
+Time Sight	revelation	True seeing for minutes per day equal to oracle level; moment of prescience at 15th, foresight at 18th
+Touch of Acid	revelation	Melee touch for 1d6 acid + 1 per 2 levels, 3 + Cha/day; your weapons deal +1d6 acid at 11th
+Touch of Electricity	revelation	Melee touch for 1d6 electricity + 1 per 2 levels, 3 + Cha/day; weapons become shock at 11th
+Touch of Flame	revelation	Melee touch for 1d6 fire + 1 per 2 levels, 3 + Cha/day; weapons become flaming at 11th
+Touch of the Void	revelation	Melee touch for 1d6 cold + 1 per 2 levels, 3 + Cha/day; also fatigues on a failed Fort save at 7th
+Tracer Touch	revelation	Touch a creature or object to plant a vicarious view sensor 1/day (2/day at 15th); 11th level
+Transcendental Bond	revelation	Telepathic bond with up to Cha-modifier allies for rounds/day equal to level; share a touch spell at 10th
+Tree Form	revelation	Become a tree 1/day for 1 hour/level; plant shape I/II/III at 9th/11th/13th; 3rd level required
+Undead Servitude	revelation	Command Undead bonus feat plus 3 + Cha negative channels per day, usable only for commanding
+Undo Artifice	revelation	Revert nonliving items to raw materials as permanent polymorph any object (Fort negates); 11th level
+Veiled Venom	revelation	At will, touch an object to give it magic aura and obscure poison; one item at a time
+Vision in Iron	revelation	Scry through polished metal for rounds/day equal to oracle level; greater scrying at 15th; 7th level
+Voice of the Grave	revelation	Speak with dead for rounds/day equal to oracle level; target takes −2 Will at 5th and every 5 levels
+Vortex Spells	revelation	Critical hits with attack spells stagger the target 1 round (1d4 rounds at 11th)
+War Sight	revelation	Roll initiative twice and keep either; always act in surprise round at 7th; three rolls at 11th
+Water Form	revelation	Become a water elemental 1/day for 1 hour/level, Small to Huge as elemental body I–IV; 7th level
+Water Sight	revelation	See normally through fog and mist; scry through calm water at 7th, greater scrying at 15th
+Weapon Mastery	revelation	Weapon Focus with one weapon, Improved Critical at 8th, Greater Weapon Focus at 12th
+Whirlwind Lesson	revelation	Gain a magic tome's benefit in one 8-hour session; share with 1 ally at 7th, more at 15th
+Whispered Glimpses	revelation	Use Charisma instead of Wisdom for Perception and Sense Motive
+Wind Sight	revelation	Ignore wind and first 100 ft distance penalties on Perception; air-path clairvoyance at 7th
+Wings of Air	revelation	Swift action fly speed 60 ft (good), 90 ft perfect at 10th; 1 minute/level per day; 7th level
+Wings of Darkness	revelation	Swift action fly speed 60 ft (good), 1 minute/level per day; overland flight option at 11th; 7th level
+Wings of Fire	revelation	Swift action fiery wings, fly speed 60 ft (average), 1 minute/level per day; 7th level required
+Wintry Touch	revelation	Melee touch for 1d6 cold + 1 per 2 levels, 3 + Cha/day; weapons become frost at 11th
+Wisdom of the Ancestors	revelation	10-minute trance 1/day: augury (80%), divination at 5th, commune at 8th, no components
+Wood Armor	revelation	Conjured +4 armor (+2 at 7th and every 4 levels), DR 5/slashing at 13th; 1 hour/level per day
+Wood Bond	revelation	+1 attack with wooden weapons, +1 more at 5th and every 5 levels
+Wood Sight	revelation	Move action: see through plant cover to 60 ft; see through wood at 7th; rounds/day equal oracle level
+Wooden Weapon	revelation	Summon a wooden club or spear; masterwork at 3rd, +1 at 7th/15th/19th, keen at 11th
+Woodland Stride	revelation	Move through natural undergrowth at normal speed without harm; magical growth still hinders you
+Assault Leader	rogue talent	1/day when you miss a flanked foe, a flanking ally gets an immediate melee attack
+Befuddling Strike	rogue talent	Sneak attacks give the target −2 on attacks against you for 1d4 rounds
+Black Market Connections	rogue talent	Treat settlements as one size bigger for magic item availability, two with a Diplomacy check
+Bleeding Attack	rogue talent	Sneak attacks cause 1 bleed per sneak attack die; stopped by DC 15 Heal or any healing
+Camouflage	rogue talent	1/day, 1 minute to make foliage camouflage: +4 Stealth in matching terrain for the day
+Canny Observer	rogue talent	+4 on Perception to overhear conversations or find secret doors, traps and objects
+Charmer	rogue talent	Roll Diplomacy twice and take the better 1/day, +1/day per 5 rogue levels
+Coax Information	rogue talent	Use Bluff or Diplomacy instead of Intimidate to make a target act friendly
+Combat Swipe	rogue talent	Improved Steal as a bonus feat
+Combat Trick	rogue talent	Gain one bonus combat feat
+Convincing Lie	rogue talent	People you fool with Bluff repeat your lie using your Bluff modifier (or theirs +2)
+Cunning Trigger	rogue talent	Swift action: set off one of your own traps within 30 feet
+Deadly Scratch	rogue talent	Catfolk only: poison your claws without risk of poisoning yourself
+Deft Palm	rogue talent	Sleight of Hand to hide a held weapon in plain sight, even while watched
+Disarming Luck	rogue talent	Catfolk only: 1/day reroll a Disable Device check failed by 5 or more
+Distracting Attack	rogue talent	Trade melee sneak attack damage to make the target flat-footed to one ally until your next turn
+Esoteric Scholar	rogue talent	1/day, attempt a Knowledge check you're untrained in
+Expert Leaper	rogue talent	Always count as having a running start on jumps; DC 15 Acrobatics ignores first 20 ft of a fall
+False Friend	rogue talent	+4 Bluff to convince strangers you already know each other
+Fast Fingers	rogue talent	Roll Sleight of Hand twice and take the better 1/day, +1/day per 5 rogue levels
+Fast Getaway	rogue talent	After landing a sneak attack or a Sleight of Hand check, withdraw as a move action
+Fast Picks	rogue talent	Pick a lock with Disable Device as a standard action
+Fast Stealth	rogue talent	Move at full speed while using Stealth with no penalty
+Finesse Rogue	rogue talent	Weapon Finesse as a bonus feat
+Firearm Training	rogue talent	Exotic Weapon Proficiency with firearms
+Follow Along	rogue talent	After saving vs enchantment, learn its intended effect and fake failing it (Bluff vs Sense Motive)
+Follow Clues	rogue talent	Track using Perception instead of Survival
+Getaway Artist	rogue talent	Fly, Handle Animal and Ride become class skills; +2 on driving checks
+Graceful Faller	rogue talent	Catfolk only: land on your feet after damaging falls; with nimble faller, falls count 20 ft shorter
+Grit	rogue talent	Amateur Gunslinger plus one grit feat; requires firearm training
+Guileful Polyglot	rogue talent	Learn 4 extra languages with Linguistics ranks, or 2 without
+Hard to Fool	rogue talent	Roll Sense Motive twice and take the better 1/day, +1/day per 5 rogue levels
+Hold Breath	rogue talent	Hold your breath 2 rounds longer; can be taken multiple times
+Honeyed Words	rogue talent	Roll Bluff twice and take the better 1/day, +1/day per 5 rogue levels
+Iron Guts	rogue talent	+1 saves vs ingested poison and +4 vs nausea and sickening effects
+Ki Pool	rogue talent	Small ki pool of Wis modifier points; spend 1 for +10 ft speed this turn
+Lasting Poison	rogue talent	Applied poison lasts two hits, but saves against it get +2; full-round action to apply
+Ledge Walker	rogue talent	Cross narrow surfaces at full speed with Acrobatics, no penalty and not flat-footed
+Major Magic	rogue talent	Cast one 1st-level sorcerer/wizard spell 2/day as a spell-like ability; needs minor magic and Int 11
+Minor Magic	rogue talent	Cast one sorcerer/wizard cantrip 3/day as a spell-like ability; needs Int 10
+Nimble Climber	rogue talent	Catfolk only: +4 Climb; with the climber trait, always take 10 on Climb
+Ninja Trick	rogue talent	Pick one ninja trick (ki tricks need a ki pool); can be taken more than once
+Obfuscate Story	rogue talent	Opposed Diplomacy to muddle someone's retelling of an event without them noticing
+Offensive Defense	rogue talent	Melee sneak attacks grant +1 dodge AC per sneak attack die for 1 round
+Peerless Maneuver	rogue talent	Roll Acrobatics twice and take the better 1/day, +1/day per 5 rogue levels
+Positioning Attack	rogue talent	1/day after a melee hit, move up to 30 ft without provoking, ending adjacent to the target
+Powerful Sneak	rogue talent	Take −2 on full attacks to treat 1s on sneak attack dice as 2s
+Quick Disable	rogue talent	Disable traps in half the usual time (minimum 1 round)
+Quick Disguise	rogue talent	Put on disguises much faster; minor changes take a full-round action
+Quick Trapsmith	rogue talent	Set a prepared simple trap of CR up to half your rogue level as a full-round action
+Resiliency	rogue talent	1/day when dropped below 0 hp, gain temp hp equal to rogue level for 1 minute as an immediate action
+Rogue Crawl	rogue talent	Move at half speed while prone, and 5-foot steps are allowed when crawling
+Rope Master	rogue talent	Climb rope at normal speed, take 10 on narrow Acrobatics, +4 to escape DC of your knots
+Shades of Gray	rogue talent	Undetectable alignment whenever you want, as long as you're conscious
+Single-Minded Appraiser	rogue talent	Catfolk only: can always take 10 on Appraise for gems and jewelry
+Slow Reactions	rogue talent	Sneak attack victims lose their attacks of opportunity for 1 round
+Snap Shot	rogue talent	Count initiative as 20 in the surprise round, but only for a ranged attack action
+Sniper's Eye	rogue talent	Sneak attack with ranged attacks on concealed foes within 30 ft (not total concealment)
+Stand Up	rogue talent	Stand from prone as a free action (still provokes)
+Steal the Story	rogue talent	After obfuscate story, opposed Diplomacy to humiliate the target: penalty on their Diplomacy and Intimidate
+Strong Impression	rogue talent	Intimidating Prowess as a bonus feat
+Strong Stroke	rogue talent	Roll Swim checks twice and take the better (or +2 insight if you already do)
+Surprise Attack	rogue talent	Foes are always flat-footed against you in the surprise round
+Survivalist	rogue talent	Heal and Survival become class skills
+Swift Poison	rogue talent	Poison a weapon as a move action rather than a standard one
+Terrain Mastery	rogue talent	Gain a ranger favored terrain (doesn't scale); can be taken more than once
+Trap Spotter	rogue talent	Get an automatic secret Perception check when within 10 ft of a trap
+Underhanded	rogue talent	+4 Sleight of Hand to hide weapons; surprise-round sneak attack with one deals max damage, Cha/day
+Vicious Claws	rogue talent	Catfolk only: sneak attack with claws uses d8s instead of d6s
+Wall Scramble	rogue talent	Roll Climb checks twice and take the better (or +2 insight if you already do)
+Weapon Training	rogue talent	Weapon Focus as a bonus feat
+Abjuration	school	Defensive school: energy resistance 5 (10 at 11th, immunity at 20th) and a protective ward
+Admixture	school	Evocation subschool: swap your evocation spells' acid, cold, electricity or fire for another energy
+Air	school	Air elemental school: +2 Fly, feather fall at will, then levitate at 5th and fly at 10th
+Banishment	school	Abjuration subschool: touch leaves summoned or called creatures shaken and staggered
+Conjuration	school	Summoning school: summon spells last half your wizard level longer, one permanent at 20th
+Controller	school	Enchantment subschool: telepathically command creatures you've charmed or dominated within 60 ft
+Counterspell	school	Abjuration subschool: disrupting touch forces concentration checks on all of the target's casting
+Creation	school	Conjuration subschool: create temporary objects up to 1 lb per wizard level as a standard action
+Divination	school	Foresight school: always act in surprise rounds, + half wizard level to initiative, natural 20 at 20th
+Earth	school	Earth elemental school: +2 CMD vs bull rush, trip and similar on the ground, +1 melee when both grounded
+Enchantment	school	Mind-control school: +2 Bluff, Diplomacy and Intimidate (up to +6) plus a dazing touch
+Enhancement	school	Transmutation subschool: touch grants +2 to one ability score or +1 natural armor
+Evocation	school	Damage school: evocation spells add half your wizard level to damage (minimum +1)
+Fire	school	Fire elemental school: fire resistance 5 (10 at 10th, immunity at 20th) and a flame aura from nearby fires
+Foresight	school	Divination subschool: roll a d20 each turn and use it in place of any later d20 roll
+Generation	school	Evocation subschool: lasting evocations run half your wizard level extra rounds
+Illusion	school	Illusion school: concentration illusions linger half your wizard level extra rounds, one permanent at 20th
+Life	school	Necromancy subschool: spells you cast can also heal 1 hp per spell level among those they affect
+Manipulator	school	Enchantment subschool: charm a living creature with a touch (Will negates)
+Metal	school	Metal elemental school: adds chill/heat metal and rusting grasp; damaging spells hurt metal foes more
+Necromancy	school	Undead-command school: Command or Turn Undead feat with 3 + Int channels per day
+Phantasm	school	Illusion subschool: nightmare touch makes a foe provoke an attack of opportunity
+Scryer	school	Divination subschool: place a scrying sensor within medium range to see or hear through
+Shadow	school	Illusion subschool: 30-ft ranged touch entangles a foe in shadows for 1 round + 1 per 5 levels
+Shapechange	school	Transmutation subschool: swift action to grow a claw, bite or gore with +1 per 4 levels
+Teleportation	school	Conjuration subschool: swift-action short teleport, 5 ft per 2 wizard levels, no AoO
+Transmutation	school	Change school: +1 to a physical ability score (up to +5) plus a ranged telekinetic fist
+Undead	school	Necromancy subschool: touch an undead ally for +1 attacks and saves, temp hp and turn resistance
+Universalist	school	No-specialty school: hurl your melee weapon 30 ft using Int to hit, then it returns
+Water	school	Water elemental school: +2 Swim, long breath-holding, swim speed at 10th
+Wood	school	Wood elemental school: adds plant spells like entangle and tree shape, plus a flexible enhancement power
+Air Barrier	shaman hex	+4 armor bonus (+2 at 7th and every 4 levels), 50% ranged miss at 13th; 1 hour per level per day
+Arcane Enlightenment	shaman hex	Add Cha-modifier sorcerer/wizard spells to your shaman list, cast as divine spells
+Battle Master	shaman hex	One extra attack of opportunity per round; Weapon Specialization at 8th, Greater Weapon Focus at 16th
+Battle Ward	shaman hex	Touch grants +3 deflection that drops by 1 per attack against the ward; +4 at 8th, +5 at 16th
+Beckoning Chill	shaman hex	Target within 30 ft is entangled 1 round each time it takes cold damage, for 1 minute
+Benefit of Wisdom	shaman hex	Use Wisdom instead of Intelligence on Int-based skills
+Bone Lock	shaman hex	Stagger a creature within 30 ft for 1 round (Fort negates); longer at 8th, no repeat saves at 16th
+Bone Ward	shaman hex	Touch grants +2 deflection AC for rounds equal to level; +3 for 1 minute at 8th, +4 for 1 hour at 16th
+Brain Drain	shaman hex	Standard action mind probe within 30 ft, 1d4 per 2 levels (Will negates); then use its Knowledge
+Chant	shaman hex	Move action: your charm, evil eye, fortune, fury and misfortune hexes within 30 ft last 1 round longer
+Charm	shaman hex	Improve an animal or humanoid's attitude 1 step for Wis-modifier rounds (Will negates)
+Cinder Dance	shaman hex	+10 ft base speed; Nimble Moves at 5th and Acrobatic Steps at 10th
+Confusion Curse	shaman hex	Confuse an intelligent target within 30 ft for Cha-modifier rounds (Will negates)
+Crashing Waves	shaman hex	Water spells cast at +1 caster level and knock foes prone (Fort); +2 CL at 8th, any spell at 16th
+Crystal Sight	shaman hex	See through stone, earth or sand, 1 foot per shaman level, for rounds/day equal to level
+Curse of Suffering	shaman hex	Target within 30 ft takes +1 bleed and heals only half for rounds equal to level
+Deathly Being	shaman hex	Living: healed by negative and harmed by positive energy; undead: +1 channel resistance; better at 8th
+Deny Succor	shaman hex	Target within 30 ft gets no cure spell healing or condition removal for half-level rounds (Will negates)
+Enhanced Cures	shaman hex	Cure spells' bonus healing caps at your shaman level instead of the spell's limit
+Entangling Curse	shaman hex	Entangle a creature within 30 ft for Cha-modifier rounds (Reflex negates)
+Enveloping Void	shaman hex	Lower the light two steps for one foe within 30 ft for rounds equal to level (Will negates)
+Erosion Curse	shaman hex	Damage a construct or object within 30 ft for 1d6 per 2 levels, ignoring hardness and DR
+Evil Eye	shaman hex	−2 on AC, attacks, saves, ability or skill checks for 3 + Wis rounds (Will: 1 round); −4 at 8th
+Eyes of Battle	shaman hex	Swift action: +10 Perception vs invisible foes or ignore partial cover on next attack; level/day
+Fearful Gaze	shaman hex	Shake a creature within 30 ft for 1 round (Will negates); frightened at 8th, panicked at 16th
+Fetish	shaman hex	Craft Wondrous Item bonus feat and +4 Spellcraft to identify magic items
+Fire Nimbus	shaman hex	Target glows like a torch, losing concealment and invisibility, and takes −2 on saves vs fire
+Flame Curse	shaman hex	Make a creature within 30 ft vulnerable to fire until your next turn; longer at 8th and 16th
+Fluid Magic	shaman hex	Prepare spirit magic spells in your regular spell slots
+Fortune	shaman hex	Ally within 30 ft can reroll one check, attack or save per round for 1 round; longer at 8th and 16th
+Friend to Animals	shaman hex	Spontaneously cast summon nature's ally; animals within 30 ft add your Cha to saves
+Fury	shaman hex	Ally gets +2 morale on attacks and +2 vs fear for Wis-modifier rounds; +1 more at 8th and 16th
+Gaze of Flames	shaman hex	See through fire, fog and smoke; clairvoyance through flames at 7th; rounds/day equal level
+Grave Sight	shaman hex	See health, life, death and undeath of creatures within 30 ft, plus poison and disease
+Guiding Star	shaman hex	Under night sky know your location and add Wis to Cha skills; 1 free metamagic spell per night
+Hampering Hex	shaman hex	−2 AC and CMD for rounds equal to level (Will: 1 round); −4 at 8th
+Healing	shaman hex	Touch heals as cure light wounds, cure moderate at 5th; once per creature per day
+Heaven's Leap	shaman hex	Teleport yourself or a visible ally within 30 ft as jester's jaunt; once per ally per day
+Hex of Lignification	shaman hex	Turn a creature within 30 ft treelike for 2 rounds: hardness 5 but staggered (Fort negates)
+Life Link	shaman hex	Bond with creatures; each turn a bonded wounded one heals 5 and you take 5 damage
+Life Sight	shaman hex	See health and conditions of creatures within 30 ft; blindsight-like sense of the living at 12th
+Lodestone	shaman hex	Weigh down a creature within 30 ft as if carrying a heavier load for rounds equal to level
+Lure of the Heavens	shaman hex	Leave no tracks; hover 6 inches at 5th; fly for minutes/day equal to level at 10th
+Metal Curse	shaman hex	Target takes −2 AC vs metal weapons until your next turn; worse and longer at 8th and 16th
+Misfortune	shaman hex	Target within 30 ft rolls twice and takes the worse on all d20s for 1 round (Will negates)
+Mist's Shroud	shaman hex	Touch grants blur-like concealment until it causes a miss or 1 minute passes
+Nature's Gifts	shaman hex	1/day produce goodberries, healing capped at your Cha modifier per day
+Secret	shaman hex	Bonus metamagic feat (prerequisites still apply)
+Shapeshift	shaman hex	Alter self for minutes/day equal to level; beast shape I–IV at 8th, 12th, 16th and 20th
+Share Knowledge	shaman hex	Ally within 30 ft gets your languages and Knowledge modifiers for Cha-modifier minutes
+Sparking Aura	shaman hex	Target glows, losing concealment, and takes Cha electricity when hit by metal melee weapons
+Speak with Animals	shaman hex	Talk with one kind of animal, plus another every 3 shaman levels (max seven)
+Spines and Brambles	shaman hex	Fill Cha-modifier squares within 30 ft with light undergrowth that you pass freely
+Starburn	shaman hex	Target within 30 ft takes 1d6 fire per 2 levels and glows (Fort half); Cha/day, 1d4 rounds apart
+Stone Stability	shaman hex	+4 CMD vs bull rush and trip on the ground; Improved Trip at 5th, Greater Trip at 10th
+Stormwalker	shaman hex	Move through fog, rain, snow and similar weather unhindered; see twice as far through it at 10th
+Tongues	shaman hex	Comprehend languages for minutes/day equal to level; speak any language too at 5th
+Verdant Path	shaman hex	Woodland stride; at 8th, air walk at will within 10 ft of a tree
+Vortex Spells	shaman hex	Spell critical hits stagger the target 1 round (1d4 rounds at 11th)
+Ward	shaman hex	One creature gets +2 deflection AC and +2 resistance on saves until hit or failing a save
+Ward of Flames	shaman hex	Touch ward deals 1d6 fire + 1 per 2 levels to the next melee attacker; lasts 1 minute
+Ward of Stone	shaman hex	Touch ward gives DR 5/adamantine against the next melee hit; lasts 1 minute
+Water Sight	shaman hex	See normally through fog and mist; scry through calm water at 7th, greater scrying at 15th
+Whispering Leaves	shaman hex	Near trees, cast whispering wind to a wooded area; also eavesdrop there at 8th
+Wind Sight	shaman hex	Ignore wind and first 100 ft distance penalties on Perception; air-path clairvoyance at 7th
+Wind Ward	shaman hex	Touch grants 20% ranged miss chance for rounds equal to level; 1 min/level at 8th, 50% at 16th
+Witch Hex	shaman hex	Take one witch hex (no major or grand), using Wisdom and shaman level
+Bat	shifter aspect	Night-and-spying aspect: darkvision 60 ft, 90 ft at 8th, improving again at 15th
+Bear	shifter aspect	Endurance aspect: +2 Con (+4 at 8th, +6 at 15th); major form is a dire bear with 40 ft speed and bite
+Bull	shifter aspect	Charging aspect: +2 Str (+4 at 8th, +6 at 15th); major form is a Large bull with gore and powerful charge
+Deinonychus	shifter aspect	Ambush aspect: +2 initiative (+4 at 8th, +6 at 15th); major form is a 60-ft-speed deinonychus
+Falcon	shifter aspect	Scouting aspect: +4 Perception (+6 at 8th, +8 at 15th); major form is a Small flying falcon
+Frog	shifter aspect	Leaping aspect: +4 jumping Acrobatics and Swim (up to +8); major form is a Large swimming frog
+Lizard	shifter aspect	Agility aspect: +4 Acrobatics (+6 at 8th, +8 at 15th); major form is a fast giant lizard
+Monkey	shifter aspect	Climbing aspect: +4 Climb (+6 at 8th, +8 at 15th); major form is a Large climbing monkey with usable hands
+Mouse	shifter aspect	Evasion aspect: evasion, improved evasion at 12th; major form is a Tiny mouse that climbs and swims
+Owl	shifter aspect	Stealth aspect: +4 Stealth (+6 at 8th, +8 at 15th); major form is a Medium owl flying 60 ft
+Snake	shifter aspect	Counterstrike aspect: +2 attack and dodge AC on attacks of opportunity (up to +6); major form is a cobra
+Stag	shifter aspect	Minor form adds +5 ft speed (up to +20); major form is a Large stag with gore
+Tiger	shifter aspect	Minor form gives +2 Dex (up to +6); major form is a dire tiger with grab and pounce
+Wolf	shifter aspect	Minor form grants 10 ft scent (up to 30); major form is a dire wolf, tripping bite
+Wolverine	shifter aspect	Minor form adds 1 hp per HD; major form is a dire wolverine that rages when hurt
+Deadly Range	slayer talent	Sneak attack works out to 10 more feet; stackable, needs 4th level
+Foil Scrutiny	slayer talent	+2 on Bluff, Disguise and Will saves against mind-reading magic
+Poison Use	slayer talent	Apply poison to weapons with no risk of poisoning yourself
+Ranger Combat Style	slayer talent	Pick a ranger combat style and take its feats without prerequisites; take again at 6th
+Rogue Talent	slayer talent	Take one rogue talent from a set list in place of a slayer talent
+Slowing Strike	slayer talent	Sneak attack halves the foe's speed for 1d4 rounds unless it makes a Fortitude save
+Sticks and Stones	slayer talent	Bonus feat: Catch Off-Guard, for fighting with improvised weapons
+Sunlight Strike	slayer talent	Swift action: flash bright light to dazzle an adjacent foe for 1 round
+Sure Footing	slayer talent	+5 Acrobatics to move across narrow, loose or uneven ground
+Toxin Training	slayer talent	+4 on saves vs poisons that harm one chosen ability score; repeatable
+Trapfinding	slayer talent	Disable Device becomes a class skill; gain rogue trapfinding and trap sense
+Any Guise	social talent	Everyman disguise can copy anyone; divinations for that person find you instead (17th level)
+Case the Joint	social talent	Spend 1 hour scouting a site (DC 20 Knowledge engineering) to bank skill rerolls there later
+Celebrity Discount	social talent	Buy items up to 500 gp at 90% price in your area of renown
+Celebrity Perks	social talent	Free common meals and lodging in your area of renown; skip small taxes and bribes
+Double Time	social talent	Daily Craft or Profession work takes 6 hours instead of 8 (4 with social grace)
+Everyman	social talent	Adopt the look of one specific commoner, with +20 on Disguise to pass as them
+Feign Innocence	social talent	Social identity gets a nonmagical innocence effect in your area of renown
+Gossip Collector	social talent	Gathering information takes 1d2 hours instead of 1d4
+Great Renown	social talent	Renown reaches a town of up to 5,000 people or two small towns
+Immediate Change	social talent	Switch identities as a move action (13th level, needs quick change)
+In Vogue	social talent	Crafted goods sell for 1/3 more and Profession earnings double for social grace skills
+Incredible Renown	social talent	Renown reaches a city of up to 25,000 people or two smaller cities
+Instant Recognition	social talent	Move your renown to a new community with only 4 hours of effort
+Loyal Aid	social talent	Friends add half your level to Diplomacy for rumors, cover your tracks and run small errands
+Many Guises	social talent	Take a forgettable mundane identity with +20 Disguise that foils magic seeking you
+Mockingbird	social talent	Mimic voices and sounds and throw your voice, like ghost sound plus ventriloquism
+Quick Change	social talent	Change identities as a full-round action instead of taking 1 minute
+Renown	social talent	After a week of socializing, locals start one attitude step friendlier to your social identity
+Safe House	social talent	Hidden base sized 10 ft per level that blocks location magic, and later scrying
+Social Grace	social talent	+4 on one chosen Int, Wis or Cha skill in social identity; another skill every 4 levels
+Subjective Truth	social talent	Statements true for your current identity fool lie detection and zone of truth
+Triumphant Return	social talent	Regain renown in a past settlement in 3 days instead of 1 week
+Battle	spirit	War-themed spirit: enlarge person and battle spells, hexes for extra attacks of opportunity and wards
+Bones	spirit	Death-themed spirit: necromancy spells, hexes that stagger foes and shrug off negative levels
+Flame	spirit	Fire-themed spirit: burning hands and fireball, hexes for speed, a revealing fire nimbus and flame wards
+Heavens	spirit	Sky-themed spirit: color spray and light spells, hexes that darken a foe's sight and later grant flight
+Life	spirit	Healing-themed spirit: restoration spells, hexes that curse healing or link your life to allies
+Lore	spirit	Knowledge-themed spirit: identify and legend lore, hexes that add wizard spells and confuse foes
+Nature	spirit	Terrain-themed spirit: entangling and erosion hexes, plus moving freely through bad weather
+Stone	spirit	Earth-themed spirit: magic stone and meld into stone, hexes to see through rock and weigh foes down
+Waves	spirit	Water-themed spirit: water and ice spells, cold-entangling hexes, sight through fog and pool scrying
+Wind	spirit	Air-themed spirit: wind spells, a +4 armor air barrier and wards against arrows and rays
+Wood	spirit	Wood-themed spirit: barkskin and tree stride, hexes that turn foes treelike and grow goodberries
+Agathion	subdomain	Good subdomain: 8th-level 30 ft aura grants allies +2 deflection to AC and +2 on saves
+Ancestors	subdomain	Repose subdomain: at 8th, question a dead creature as speak with dead, even across alignments
+Arcane	subdomain	Magic subdomain: 15 ft aura gives arcane spells cast inside +1 caster level or +1 DC
+Archon (Good)	subdomain	Good-domain archon option: 8th-level 30 ft aura gives enemies -2 to AC, attacks and saves
+Archon (Law)	subdomain	Law-domain archon option: 8th-level 30 ft aura gives enemies -2 to AC, attacks and saves
+Ash	subdomain	Fire subdomain: at 8th, raise a sight-blocking wall of swirling ash within 100 feet
+Azata (Chaos)	subdomain	Chaos-domain azata option: touch lets allies reroll charm and compulsion saves, +2 to escape grapples
+Azata (Good)	subdomain	Good-domain azata option: touch lets allies reroll charm and compulsion saves, +2 to escape grapples
+Blood	subdomain	War subdomain: at 8th, touch a weapon to give it the wounding quality for rounds
+Catastrophe	subdomain	Destruction subdomain: at 8th, conjure a storm of rain, wind, snow or lightning around you
+Caves	subdomain	Earth subdomain: at 8th, spider climb on stone and see well in the dark underground
+Cloud	subdomain	Air subdomain: at 8th, a fog cloud that deafens and deals 2d6 electricity per round
+Construct	subdomain	Artifice subdomain: at 8th, animate objects as the spell a few times per day
+Curse	subdomain	Luck subdomain: malign eye within 30 ft gives a foe -2 on saves against your spells
+Daemon	subdomain	Evil subdomain: at 8th, a whispered litany fascinates enemies within 30 ft who fail Will saves
+Day	subdomain	Sun subdomain: at 8th, spend 10 minutes to give a creature the benefits of a full night's rest
+Decay	subdomain	Plant subdomain: at 8th, 30 ft aura deals 1d6 per round and saps Strength from living foes
+Deception	subdomain	Trickery subdomain: after a melee attack misses you, teleport 10 feet as an immediate action
+Defense	subdomain	Protection subdomain: once a day, 20 ft aura gives allies +2 deflection to AC and CMD
+Demon (Chaos)	subdomain	Chaos-domain demon option: swift action gives you +1/2 cleric level on melee attacks and damage
+Demon (Evil)	subdomain	Evil-domain demon option: swift action gives you +1/2 cleric level on melee attacks and damage
+Devil (Evil)	subdomain	Evil-domain devil option: touch gives -2 on all saves and makes opposed skill checks roll twice, worse
+Devil (Law)	subdomain	Law-domain devil option: touch gives -2 on all saves and makes opposed skill checks roll twice, worse
+Divine	subdomain	Magic subdomain: when targeted by a divine spell, allies within 15 ft get +2 on their next roll
+Exploration	subdomain	Travel subdomain: touch a surface for 1 minute to see beyond it as clairvoyance
+Family	subdomain	Community subdomain: touch an ally to take one of its conditions onto yourself for a while
+Fate	subdomain	Luck subdomain: at 8th, force a creature in sight to reroll a roll it just made
+Feather	subdomain	Animal subdomain: Fly as class skill, better flight, Perception bonus of half cleric level
+Ferocity	subdomain	Strength subdomain: melee hits add half cleric level damage a few times per day
+Freedom	subdomain	Liberation subdomain: touch grants a boon to reroll a save against an ongoing effect as a swift action
+Fur	subdomain	Animal subdomain: swift action for +10 ft speed (more every 5 levels) and low-light vision for 1 round
+Growth	subdomain	Plant subdomain: swift action to enlarge yourself for 1 round, 3 + Wis times per day
+Heroism	subdomain	Glory subdomain: at 8th, 30 ft aura grants allies heroism for rounds per day equal to level
+Home	subdomain	Community subdomain: at 8th, spend 10 minutes warding an area of 5 ft radius per 2 levels
+Honor	subdomain	Glory subdomain: touch gives a new save against each charm or compulsion affecting a creature
+Ice	subdomain	Water subdomain: at 8th, turn your body and gear into ice for a time
+Inevitable	subdomain	Law subdomain: standard action to issue a command as the spell, Will negates
+Insanity	subdomain	Madness subdomain: touch grants +4 on saves vs mind-affecting effects and confusion immunity
+Language	subdomain	Rune subdomain: at 6th, swift action to move a blast rune within 30 ft next to you
+Leadership	subdomain	Nobility subdomain: rally allies in 30 ft for +2 insight on attacks, AC, CMD, skills
+Leshy	subdomain	Plant subdomain: swap domain spells for summon nature's ally to call leshys, up to VII
+Light	subdomain	Sun subdomain: flash from your holy symbol blinds weaker foes 1d4 rounds and dazzles all within 20 ft
+Loss	subdomain	Darkness subdomain: at 8th, 30 ft aura erases memories and strips spell slots from casters
+Love	subdomain	Charm subdomain: immediate action to deflect one attack on you, like a one-shot sanctuary
+Lust	subdomain	Charm subdomain: at 8th, compel a creature in 30 ft to fight for you, give loot or grovel
+Martyr	subdomain	Nobility subdomain: at 8th, immediate action to take an ally's damage onto yourself
+Memory	subdomain	Knowledge subdomain: touch lets a creature retry a recent Knowledge check with a Wis bonus
+Metal	subdomain	Earth subdomain: swift action to make metal fists dealing 1d6 unarmed damage for 1 round
+Murder	subdomain	Death subdomain: at 8th, confirmed crits add bleed equal to half your cleric level
+Night	subdomain	Darkness subdomain: turn invisible in dim light or darkness to foes without darkvision
+Nightmare	subdomain	Madness subdomain: touch strips fear immunity, gives -2 on attacks against you and weakens fear saves
+Oceans	subdomain	Water subdomain: standard action wave pushes or pulls a creature using level + Wis as CMB
+Protean	subdomain	Chaos subdomain: at 8th, 30 ft aura forces enemies to guess and switch their declared actions
+Purity	subdomain	Protection subdomain: at 8th, touch grants new saves against every effect afflicting a creature
+Rage	subdomain	Destruction subdomain: at 8th, rage like a barbarian for rounds equal to cleric level, rage powers later
+Resolve	subdomain	Strength subdomain: at 8th, give allies within 20 ft temporary hp equal to level + Wis
+Restoration	subdomain	Healing subdomain: touch removes dazed, fatigued, shaken, sickened or staggered
+Resurrection	subdomain	Healing subdomain: at 8th, touch revives a creature dead under 1 minute for rounds equal to level
+Revolution	subdomain	Liberation subdomain: at 8th, roll Diplomacy or Intimidate twice and keep the better result
+Seasons	subdomain	Weather subdomain: touch grants endure elements for 1 hour per level, 3 + Wis times per day
+Smoke	subdomain	Fire subdomain: 5 ft smoke cloud within 30 ft gives -2 on attacks and Perception inside
+Souls	subdomain	Repose subdomain: touch lets a weapon hurt incorporeal creatures for a few rounds
+Storms	subdomain	Weather subdomain: at 6th, 30 ft gale aura stops 5-foot steps and slows foes approaching you
+Tactics	subdomain	War subdomain: let one ally within 30 ft roll initiative twice and pick the result
+Thievery	subdomain	Trickery subdomain: at 8th, roll Disable Device or Sleight of Hand twice, take the better
+Thought	subdomain	Knowledge subdomain: at 8th, read minds of everyone within 30 ft as detect thoughts
+Toil	subdomain	Artifice subdomain: at 8th, 30 ft aura makes enemies who fail Will saves repeat last round's action
+Trade	subdomain	Travel subdomain: free action bonus of half cleric level on Bluff, Diplomacy or Sense Motive
+Undead	subdomain	Death subdomain: touch makes a creature count as undead for positive and negative energy
+Wards	subdomain	Rune subdomain: at 6th, foes hurt by your blast rune can't attack you, as sanctuary
+Wind	subdomain	Air subdomain: 30 ft line of wind makes a combat maneuver against everyone in it
+Air/Sky/Wind	variant channeling	Heal: bonus on Acrobatics, Fly, saves vs wind; Harm: wind hurts ranged attacks and slows
+Ale/Wine	variant channeling	Heal: ignore nausea, sickness and poison ability damage; Harm: nauseated 1 round
+Art/Music	variant channeling	Heal: bonus on Perform and saves vs illusions and sonic for 1 minute; Harm: penalty on those saves
+Battle/Wrath	variant channeling	Heal: bonus on weapon damage and crit confirmation; Harm: penalty on the same rolls
+Beauty/Love/Lust	variant channeling	Heal: bonus on saves vs charm and fascination for 1 minute; Harm: penalty on those saves
+Bravery/Valor	variant channeling	Heal: frightened allies reroll fear saves, or gain AC and charge bonus; Harm: normal full channel
+Cities	variant channeling	Heal: bonus to flanking attacks and AC when flanked; Harm: foes' spaces become difficult terrain
+Contracts/Oaths	variant channeling	Heal: bonus on saves vs compulsions; Harm: penalty on those saves until your next turn
+Darkness	variant channeling	Heal: low-light vision, darkvision from level 5; Harm: lowers light by a step for 1 minute
+Death	variant channeling	Heal: bonus to stabilize and on death saves; Harm: penalty that also weakens their healing
+Destruction	variant channeling	Heal: bonus to attack, sunder and break objects; Harm: full damage to unattended objects
+Disease	variant channeling	Heal: restore ability damage equal to the channel bonus; Harm: sickened, contagion at 10th
+Dreams	variant channeling	Heal: reroll sleep saves, or sleepers get save and Perception bonus; Harm: Perception and save penalty
+Earth	variant channeling	Heal: DR 1/adamantine, rising by 1 every 5 levels; Harm: area becomes difficult terrain for 1 minute
+Envy	variant channeling	Heal: bonus on disarm, steal, Bluff, Sleight of Hand; Harm: foes must try to steal nearby
+Farming	variant channeling	Heal: ignore fatigue for 1 minute, extra healing for plants; Harm: fatigued, extra damage to plants
+Fate	variant channeling	Heal: bonus on one d20 roll in a readied action; Harm: penalty on ability and skill checks
+Fire	variant channeling	Heal: extra healing for fire creatures; Harm: extra damage to cold creatures, failed saves catch fire
+Forge	variant channeling	Heal: AC bonus in metal armor or repair metal objects and constructs; Harm: extra damage to metal
+Freedom	variant channeling	Heal: bonus to escape grapples and resist entangle, paralysis or slow; Harm: foes slowed 1 round
+Hunting	variant channeling	Heal: bonus on Survival and ranged attacks; Harm: -5 Stealth and lose trackless effects for 1 minute
+Justice/Law	variant channeling	Heal: lawful allies get bonus on attacks, saves, Perception and Sense Motive; Harm: zone of truth
+Knowledge	variant channeling	Heal: bonus on Knowledge and Perception; Harm: 1d2 Intelligence damage on a failed save
+Luck	variant channeling	Heal: bonus on one attack, CMB, save or skill roll; Harm: penalty on every d20 roll
+Madness	variant channeling	Heal: bonus on saves vs confusion, insanity and rage; Harm: foes confused until your next turn
+Magic	variant channeling	Heal: bonus on caster level and concentration checks; Harm: casters must pass concentration to cast
+Monsters	variant channeling	Heal: extra healing for aberrations, dragons, beasts; Harm: penalty to attack summoned creatures
+Murder	variant channeling	Heal: critical hits add bleed equal to the channel bonus; Harm: foes bleed equal to the penalty
+Nature	variant channeling	Heal: extra healing for animals and fey, bonus on Handle Animal; Harm: extra damage to them
+Nightmares	variant channeling	Heal: bonus on charm and compulsion saves; Harm: penalty on concentration and fear saves
+Ocean/Sea/Water	variant channeling	Heal: bonus on Climb, Swim and holding breath, ignore thirst and depth; Harm: extra vs aquatic foes
+Pain	variant channeling	Heal: bonus on saves vs pain effects; Harm: sickened, and one target nauseated at 10th
+Poison	variant channeling	Heal: 1 minute of better poison saves; Harm: 1 point of Str, Dex or Con poison damage
+Protection	variant channeling	Heal: channel bonus to AC; Harm: channel penalty to AC, both until your next turn
+Revenge/Vengeance	variant channeling	Heal: works as a normal full channel; Harm: penalty on attack rolls until your next turn
+Rulership	variant channeling	Heal: bonus on Diplomacy and charm DCs; Harm: foes dazed for 1 round
+Secrets	variant channeling	Heal: bonus on Sense Motive, caster level and divination DCs; Harm: penalty vs divinations
+Self-Perfection	variant channeling	Heal: ignore one temporary condition; Harm: penalty to shake off ongoing conditions for 1 minute
+Slavery/Tyranny	variant channeling	Heal: no fatigue or exhaustion for 1 minute; Harm: penalty on saves vs compulsion, pain, stun
+Strategy	variant channeling	Heal: aid another also adds your channel bonus; Harm: foes can't make attacks of opportunity
+Strength	variant channeling	Heal: bonus on Strength-based attacks, maneuvers and checks; Harm: penalty to all Strength rolls and CMD
+Sun	variant channeling	Heal: brightens light a step and protects vs blindness; Harm: dazzled 1 minute, light-sensitive blinded
+Trickery	variant channeling	Heal: bonus on Bluff, Disguise, Stealth and sleight; Harm: penalty on Perception and Sense Motive
+Undeath	variant channeling	Heal: works as a normal full channel; Harm: heals undead and negative-energy creatures more
+Weapons	variant channeling	Heal: attack bonus with your deity's favored weapon; Harm: penalty for foes using manufactured weapons
+Weather	variant channeling	Heal: bonus on saves vs electricity, sonic and wind; Harm: turn half the damage to electricity or sonic
+Act	versatile performance	Use Perform (act) for Bluff and Disguise checks
+Comedy	versatile performance	Use Perform (comedy) for Bluff and Intimidate checks
+Dance	versatile performance	Use Perform (dance) for Acrobatics and Fly checks
+Keyboard Instruments	versatile performance	Use Perform (keyboard) for Diplomacy and Intimidate checks
+Oratory	versatile performance	Use Perform (oratory) for Diplomacy and Sense Motive checks
+Percussion Instruments	versatile performance	Use Perform (percussion) for Handle Animal and Intimidate checks
+Sing	versatile performance	Use Perform (sing) for Bluff and Sense Motive checks
+String Instruments	versatile performance	Use Perform (string) for Bluff and Diplomacy checks
+Wind Instruments	versatile performance	Use Perform (wind) for Diplomacy and Handle Animal checks
+Another Day	vigilante talent	Knocked out, you stabilize and can pass for dead unless a Heal check beats DC 20 + level
+Armor Skin	vigilante talent	No armor check penalty on Acrobatics, Escape Artist or Stealth in light or medium armor
+Blind Spot	vigilante talent	Stealth works against blindsight, scent and tremorsense; they give +20 Perception instead
+Chase Master	vigilante talent	Chase bonus equal to half your level, minimum +4
+Close the Gap	vigilante talent	Pick a foe within 20 ft each turn; moving next to it provokes no attacks of opportunity
+Combat Skill	vigilante talent	Bonus combat feat, counting half your level as fighter levels; avenger only, repeatable
+Cunning Feint	vigilante talent	Feint with a move action or instead of your first attack; better at 8th
+Environmental Weapon	vigilante talent	Find an improvised weapon as a swift action in a chosen terrain, no penalty; more terrains later
+Evasive	vigilante talent	Gain evasion, improved evasion at 12th; stalker only
+Expose Weaknesses	vigilante talent	Dirty trick option that lowers a foe's DR or hardness by 10
+Favored Maneuver	vigilante talent	Choose a combat maneuver: its Improved feat plus +2 against unaware foes
+Fist of the Avenger	vigilante talent	Improved Unarmed Strike, plus half level (max +5) damage with fists; avenger only
+Foe Collision	vigilante talent	Hidden strike also deals nonlethal damage to a second foe next to the first
+Heavy Training	vigilante talent	Heavy Armor Proficiency and armor skin applies to heavy armor; full speed at 16th
+Hide in Plain Sight	vigilante talent	Hide while observed if within 10 ft of dim light; stalker of 8th level
+Inspired Vigilante	vigilante talent	Gain an inspiration pool equal to your level, like an investigator's but always spending a use
+Leave an Opening	vigilante talent	Hidden strike makes the foe provoke an attack of opportunity from you next turn
+Lethal Grace	vigilante talent	Weapon Finesse as a bonus feat, with extra damage when finessing attacks
+Living Shield	vigilante talent	As an immediate action, redirect an attack onto the creature you are grappling
+Mad Rush	vigilante talent	Full attack at the end of a charge, at -4 AC; avenger of 12th level
+Mighty Ambush	vigilante talent	Once per round, hidden strike can knock a foe out for 1d4 rounds unless it saves
+Nothing Can Stop Me	vigilante talent	Smash through doors and furniture in your path with a free attack while moving
+Perfect Fall	vigilante talent	No falling damage near a wall; otherwise half damage and land standing
+Perfect Vulnerability	vigilante talent	Standard action attack against touch AC that denies Dex; once per foe per 24 hours
+Pull into the Shadows	vigilante talent	Full-round move and attack an unaware foe, then drag it with a +4 bonus
+Returning Weapon	vigilante talent	Thrown weapons of a chosen type return to your hand like the returning property
+Rogue Talent	vigilante talent	Take one non-advanced rogue talent; asterisk talents apply to hidden strike; stalker only
+Rooftop Infiltrator	vigilante talent	Climb speed equal to half your base speed, full speed on ropes
+Shadow's Sight	vigilante talent	Low-light vision and 60 ft darkvision, or +30 ft if you already have it
+Shadow's Speed	vigilante talent	+10 ft base speed, another +10 at 10th level
+Shield of Blades	vigilante talent	Power Attack, plus a shield bonus to AC equal to its attack penalty
+Shield of Fury	vigilante talent	Improved Shield Bash, and from 6th count as having Two-Weapon Fighting when bashing
+Signature Weapon	vigilante talent	Weapon Focus in a chosen weapon type, swappable if you already have it
+Silent Dispatch	vigilante talent	Ambush attacks are muffled: a Stealth check at -5 sets the DC to hear the fight
+Sniper	vigilante talent	Hidden strike works at any range with ranged attacks; stalker of 6th level
+Stalker Sense	vigilante talent	Always act in the surprise round; uncanny dodge at 6th, improved at 12th
+Strike the Unseen	vigilante talent	Blind-Fight and hidden strike against total concealment; Improved and Greater Blind-Fight later
+Sucker Punch	vigilante talent	Nonlethal attacks on unaware foes deal +1d6 nonlethal, rising at 6th, 12th and 18th
+Sure-Footed	vigilante talent	Full speed with Stealth and Acrobatics; ignore difficult terrain at 8th
+Surprise Strike	vigilante talent	+1 to hit foes denied their Dex bonus, rising to +3 at 16th
+Throat Jab	vigilante talent	Hidden strike silences the target until your next turn, blocking speech and verbal spells
+Twisting Fear	vigilante talent	Frightening a foe also deals nonlethal damage equal to your reduced hidden strike
+Unexpected Strike	vigilante talent	Bonus Quick Draw feat; from 8th, pull hidden weapons out as a swift action
+Unkillable	vigilante talent	Diehard without prerequisites; more death-defying tricks at 6th and 12th
+Up Close and Personal	vigilante talent	Tumble through a foe's space to make a swift-action melee attack with hidden strike
+Vital Punishment	vigilante talent	Vital Strike as a bonus feat, usable on attacks of opportunity once per round
+Celibacy	vow	Shun all intimate or pleasant touch; +1 ki per 5 monk levels
+Chains	vow	Wear shackles for -1 attack and AC and -10 ft speed; +1 ki per 3 monk levels
+Cleanliness	vow	Keep yourself spotless and avoid filth and the dead; +1 ki per 5 monk levels
+Fasting	vow	Eat only plain staple food and water, no potions or drugs; +1 ki per 6 monk levels
+Peace	vow	Never strike first and always offer surrender; +1 ki per 5 monk levels
+Poverty	vow	Own six simple possessions at most; +1 ki per monk level
+Silence	vow	Speak no words and act quietly; +1 ki per 6 monk levels
+Truth	vow	Never tell lies or deceive in any form; +1 ki per 5 monk levels
+Axes	weapon group	Axes, picks and similar chopping weapons such as battleaxe, greataxe and handaxe
+Blades, Heavy	weapon group	Large blades such as longsword, greatsword, katana, scimitar and falchion
+Blades, Light	weapon group	Small blades such as dagger, rapier, short sword, kukri and sickle
+Bows	weapon group	Bows: longbow, shortbow, their composite versions and the orc hornbow
+Close	weapon group	Close-combat weapons like gauntlets, brass knuckles, shields, spiked armor and punching dagger
+Crossbows	weapon group	Crossbows of every kind, from hand and light to heavy, repeating and underwater
+Double	weapon group	Two-ended weapons such as quarterstaff, two-bladed sword, dire flail and orc double axe
+Firearms	weapon group	Every firearm: one-handed, two-handed and siege
+Flails	weapon group	Flails and chain weapons like whip, spiked chain, nunchaku, morningstar and flails
+Hammers	weapon group	Blunt weapons such as clubs, maces, warhammer, earth breaker and tetsubo
+Monk	weapon group	Monk weapons like quarterstaff, kama, nunchaku, sai and sansetsukon
+Natural	weapon group	Unarmed strikes plus every natural attack: bite, claw, gore, tail, wing
+Polearms	weapon group	Polearms like halberd, glaive, guisarme, naginata and ranseur
+Siege Engines	weapon group	Covers every siege engine
+Spears	weapon group	Spears and lances, including javelin, longspear, trident and pilum
+Thrown	weapon group	Thrown weapons from dagger and javelin to bolas, nets, shuriken and slings
+Tribal	weapon group	Simple tribal gear: club, dagger, handaxe, spear, shields and unarmed strike

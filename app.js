@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.35.0';
+const APP_VERSION = '0.36.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -63,6 +63,7 @@ let featsReady = false;   // feat slots are filled in once the feat list (data/f
 function recalc() {
   const m = master(), c = char();
   if (featsReady) R.placeFeats(c, featEntry);
+  R.placePicks(c);
   R.syncPets(m);
   if (c !== m) R.syncPet(m, c, R.compute(m));   // a companion's numbers follow its master
   D = R.compute(c); DL = R.effectDeltas(c, D);
@@ -70,7 +71,7 @@ function recalc() {
   D.gear.loadName = LOAD_NAMES[D.gear.load];
 }
 recalc();
-const ui = { fcOpen: null, classOpen: null, spellOpen: null, skillEdit: false, skillFilter: 'all', fxEdit: null, library: false, gearEdit: null, trkEdit: null, trkLib: false, cstEdit: null };
+const ui = { choiceOpen: null, fcOpen: null, classOpen: null, spellOpen: null, skillEdit: false, skillFilter: 'all', fxEdit: null, library: false, gearEdit: null, trkEdit: null, trkLib: false, cstEdit: null };
 
 // Remove an item from a list now, with Undo on the toast instead of an "are you sure?" pop-up.
 function deleteCharacter(c) {
@@ -1190,7 +1191,8 @@ function viewBuild() {
   if (c.pet) return sec('pet', R.PET_KINDS[c.pet.kind], petBuild(c)) + sec('abilities', 'Ability scores', petAbilities()) +
     sec('defense', 'Armor class', defense) + sec('attacks', 'Attacks', attacks) + sec('feats', 'Feats', feats) +
     sec('other', 'Other bonuses', other) + sec('notes', 'Notes', notes);
-  return sec('identity', 'Identity', identity) + sec('classes', 'Classes & levels', classes) + sec('pets', 'Companions & familiars', petsSection(c)) +
+  const choices = choicesSection(c);
+  return sec('identity', 'Identity', identity) + sec('classes', 'Classes & levels', classes) + (choices ? sec('choices', 'Class choices', choices) : '') + sec('pets', 'Companions & familiars', petsSection(c)) +
     sec('abilities', 'Ability scores', abilities) + sec('hp', 'Hit points', hp) +
     sec('defense', 'Armor class', defense) + sec('attacks', 'Weapons & attacks', attacks) + sec('feats', 'Feats', feats) +
     sec('traits', 'Traits & drawbacks', traits) + sec('other', 'Other bonuses', other) + sec('notes', 'Notes', notes);
@@ -1757,6 +1759,7 @@ $('#drawer').addEventListener('change', (e) => {
   if (drawerState?.type === 'hb' && e.target.matches('[data-hb-re]')) { homebrewRead(); renderDrawer(); return; }
   if (drawerState?.type !== 'pick') return;
   if (e.target.id === 'pick-sort') { drawerState.sort = e.target.value; drawerState.desc = false; drawerState.open = null; drawerState.limit = PAGE; renderDrawer(); }
+  if (e.target.id === 'pick-kind-sel') { drawerState.kind = e.target.value; drawerState.open = null; drawerState.limit = PAGE; renderDrawer(); }
   if (e.target.id === 'pick-cls-sel') { drawerState.cls = e.target.value; drawerState.filters = drawerState.filters.filter((x) => !/^L\d$/.test(x)); drawerState.open = null; drawerState.limit = PAGE; renderDrawer(); }
 });
 $('#drawer').addEventListener('click', (e) => {
@@ -2143,6 +2146,17 @@ view.addEventListener('click', (e) => {
     case 'feat-note': ui.featNote = b.dataset.id; render(); $(`[data-path="feats.#${b.dataset.id}.notes"]`)?.focus(); return;
     case 'feat-add': { const f = R.addFeat(c, { name: '' }); touched(); ui.featOpen = f.id; render(); $(`[data-path="feats.#${f.id}.name"]`)?.focus(); return; }
     case 'feat-layout': store.settings.featLayout = b.dataset.v; save(); render(); return;
+    case 'choice-tap': {
+      if (b.dataset.id) { ui.choiceOpen = ui.choiceOpen === b.dataset.id ? null : b.dataset.id; render(); return; }
+      openPicker('choices', 'choice', '', { choiceSlot: b.dataset.slot }); return;
+    }
+    case 'choice-change': { const x = pickAt(c, b.dataset.id); if (x) openPicker('choices', 'choice', '', { choiceSlot: x.p.slot, replace: b.dataset.id }); return; }
+    case 'choice-del': {
+      const x = pickAt(c, b.dataset.id); if (!x) return;
+      const before = JSON.parse(JSON.stringify(c));
+      x.cl.picks.splice(x.i, 1); ui.choiceOpen = null; touched(); render();
+      toast(`Removed ${x.p.n}.`, 'Undo', () => restoreChar(before)); return;
+    }
     case 'slot-tap':
       if (b.dataset.id) { ui.featOpen = ui.featOpen === b.dataset.id ? null : b.dataset.id; render(); return; }
       openPicker('feats', 'build', '', { featSlot: b.dataset.slot }); return;
@@ -2691,6 +2705,7 @@ function traitsSection(c) {
 }
 const itemKind = (...ks) => (e) => ks.includes(e.k);
 const PICK_FILTERS = {
+  choices: [['mine', 'I qualify', (e) => !drawerState?.cslot || !R.choiceUnmet(char(), drawerState.cslot, e).length]],
   races: [['core', 'Core Rulebook', (e) => e.src.some((x) => x.startsWith('Core'))], ['any', '+2 to any ability', (e) => e.ab === 'any'],
     ['small', 'Small', (e) => e.size === 'S'], ['medium', 'Medium', (e) => e.size === 'M'], ['fast', '30 ft or faster', (e) => e.speed >= 30]],
   archetypes: [['fits', 'No clash with yours', (e) => !R.archClashWith(archClass(e), e).length],
@@ -2830,6 +2845,7 @@ const COMP_LISTS = [['feats', 'Feats', 'What they do and need; ✓ the ones the 
   ['items', 'Gear & magic items', 'Armor, shields, gear, wondrous items, rings, rods and staves'], ['weapons', 'Weapons', 'Mundane and specific magic weapons'],
   ['arms', 'Weapon & armor special abilities', 'Flaming, keen, fortification…'], ['traits', 'Traits & drawbacks', 'By category'],
   ['races', 'Races', 'Ability scores, size, speed and racial traits'], ['archetypes', 'Archetypes', 'For every class, with what they replace'],
+  ['choices', 'Class choices', 'Rage powers, talents, hexes, bloodlines, domains, mysteries…'],
   ['animals', 'Animal companions & mounts', 'Stats and their 4th- or 7th-level growth'], ['familiars', 'Familiars', 'What each one gives its master'],
   ['eidolons', 'Eidolon base forms', 'Biped, quadruped, serpentine and aquatic'], ['evolutions', 'Eidolon evolutions', 'What each costs and needs; ✓ the ones the app counts']];
 // Sorting a list: [key, label, value (null = unknown, sorted last), what to show on each row].
@@ -2899,6 +2915,7 @@ async function openPicker(list, then, slot = '', target = null) {
     drawerState.fslot = target.featSlot === 'extra' ? null : featSlotsNow(char()).find((s) => s.key === target.featSlot) || null;
     drawerState.featOnly = R.slotLimited(drawerState.fslot);
   }
+  if (drawerState?.type === 'pick' && list === 'choices') { drawerState.cslot = choiceSlotFor(target); drawerState.parentOnly = true; }
   if (drawerState?.type === 'pick' && list === 'spells') drawerState.cls = R.spellClass(targetCaster(target) || {}, char(), spellClasses());
   if (drawerState?.type === 'pick') { drawerState.loading = false; renderDrawer(); setTimeout(() => $('#pick-q')?.focus(), 50); }
 }
@@ -3348,6 +3365,123 @@ function featFlag(c, f, slot) {
   if (f.granted || f.fromPet || slot?.name || !e) return '';
   return (!waived(slot, e) && R.featUnmet(c, D, e).length) || (slot && !slotFits(slot, e)) ? '<span class="slot-flag" aria-label="needs a look">▲</span>' : '';
 }
+// ---------- Class choices (Build) ----------
+// Boxes like the feat slots, one per rage power, talent, hex, bloodline, domain and so on (rules.js choiceSlotList); a
+// pick lives on its class (cl.picks). Optional picks (masterpieces, vows) have no boxes of their own: + Add makes one.
+let choicesLoading = false;
+const choiceEntry = (k, n) => DB.choices?.find((e) => e.k === k && e.n === n) || null;
+const pickId = (x) => `${x.cl.id}|${x.i}`;
+function pickAt(c, id) {
+  const [cid, i] = String(id).split('|'), cl = c.classes.find((x) => x.id === cid), p = cl?.picks?.[Number(i)];
+  return p ? { cl, i: Number(i), p } : null;
+}
+function choiceFlag(c, x, s) {
+  const e = choiceEntry(x.p.k, x.p.n);
+  return e && s && (R.choiceUnmet(c, s, e).length || !R.choiceFits(c, s, e)) ? '<span class="slot-flag" aria-label="needs a look">▲</span>' : '';
+}
+function choicesSection(c) {
+  const slots = R.choiceSlotList(c);
+  const picks = (c.classes || []).flatMap((cl) => (cl.picks || []).map((p, i) => ({ p, cl, i })));
+  if (!slots.length && !picks.length) return '';
+  if (!DB.choices && !choicesLoading) { choicesLoading = true; loadDb('choices').then(() => { choicesLoading = false; if (store.settings.tab === 'build') render(); }); }
+  const byKey = new Map(picks.filter((x) => x.p.slot).map((x) => [x.p.slot, x]));
+  const box = (s, x, small) => `<button class="slot-box${x ? '' : ' empty'}${x && ui.choiceOpen === pickId(x) ? ' open' : ''}" data-act="choice-tap" data-slot="${esc(s.key)}"${x ? ` data-id="${pickId(x)}" aria-expanded="${ui.choiceOpen === pickId(x)}"` : ''}>
+    <small>${esc(small || s.label)}</small><b>${x ? esc(x.p.n) : '+ Choose'}</b>${x ? choiceFlag(c, x, s) : ''}</button>`;
+  const groups = [];
+  for (const s of slots) { const g = groups.find((y) => y.key === s.group); if (g) g.slots.push(s); else groups.push({ key: s.group, label: s.groupLabel, note: s.note, slots: [s] }); }
+  const body = groups.map((g) => {
+    const s0 = g.slots[0], opt = s0.opt;
+    const mine = opt ? picks.filter((x) => x.p.slot === s0.key) : g.slots.map((s) => byKey.get(s.key)).filter(Boolean);
+    const cells = opt ? mine.map((x) => box(s0, x, R.choiceName(x.p.k))).join('') + `<button class="slot-box empty" data-act="choice-tap" data-slot="${esc(s0.key)}"><small>Optional</small><b>+ Add</b></button>`
+      : g.slots.map((s) => box(s, byKey.get(s.key))).join('');
+    const openX = mine.find((x) => ui.choiceOpen === pickId(x));
+    return `<div class="slot-grp"><div class="slot-gh"><span>${esc(g.label)}</span><span>${opt ? mine.length : `${mine.length} of ${g.slots.length}`}</span></div>
+      ${g.note ? `<p class="hint slot-gnote">${esc(g.note)}.</p>` : ''}
+      <div class="slot-grid">${cells}</div>${openX ? choiceCard(c, openX, opt ? s0 : slots.find((s) => s.key === openX.p.slot)) : ''}</div>`;
+  }).join('');
+  const loose = picks.filter((x) => !x.p.slot);
+  const extras = loose.length ? `<div class="slot-grp"><div class="slot-gh"><span>Not in a slot</span><span>${loose.length}</span></div>
+    <p class="hint warn-note slot-gnote">▲ Their box went with a level or an archetype. Change one to put it in an open box, or remove it.</p>
+    <div class="slot-grid">${loose.map((x) => `<button class="slot-box${ui.choiceOpen === pickId(x) ? ' open' : ''}" data-act="choice-tap" data-slot="" data-id="${pickId(x)}"><small>${esc(R.choiceName(x.p.k))}</small><b>${esc(x.p.n)}</b></button>`).join('')}</div>
+    ${loose.filter((x) => ui.choiceOpen === pickId(x)).map((x) => choiceCard(c, x, null)).join('')}</div>` : '';
+  return body + extras + '<p class="hint">Tap an empty box to pick from its list; tap a pick to see, change or remove it. ▲ a level or a power it builds on that you don’t have yet, or one that isn’t from your mystery or spirit.</p>';
+}
+const ORD = (n) => `${n}${['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) || n % 10 > 3 ? 0 : n % 10]}`;
+// The facts a list entry carries beyond its summary: prerequisites, bonus feats and spells, powers and so on.
+function choiceFacts(e) {
+  if (!e) return '';
+  const line = (t, v) => (v ? `<p><span class="muted">${t}:</span> ${esc(v)}</p>` : '');
+  const spells = e.spells ? Object.entries(e.spells).map(([l, n]) => `${ORD(Number(l))} ${n}`).join(', ') : '';
+  return line('Prerequisites', e.pre) + line('From level', e.lv ? String(e.lv) : '') + line(e.k === 'revelation' ? 'Mystery' : e.k === 'subdomain' ? 'Domain' : 'Goes with', (e.parent || []).join(', '))
+    + line('Class skill', e.skill) + line('Class skills', Array.isArray(e.skills) ? e.skills.join(', ') : e.skills)
+    + line('Bonus feats', (e.feats || []).join(', ')) + line('Bonus spells', spells) + line('Hexes', (e.hexes || []).join(', '))
+    + line('Powers', (e.powers || []).map((x) => (x.lv ? `${x.n} (${ORD(x.lv)})` : x.n)).join(', ')) + line('Final revelation', e.final) + line('Edict', e.edict)
+    + `<p class="muted">${e.src.map((x) => { const [bk, pg] = x.split(' '); return `${esc(BOOK_NAMES[bk] || bk)}${pg ? ` p. ${esc(pg)}` : ''}`; }).join(' · ')}</p>`;
+}
+const choiceLink = (e) => (e?.u ? `<a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a>` : '');
+function choiceCard(c, x, slot) {
+  const e = choiceEntry(x.p.k, x.p.n), unmet = e && slot ? R.choiceUnmet(c, slot, e) : [], wrong = e && slot && !R.choiceFits(c, slot, e);
+  return `<div class="sub-card feat-card slot-open">
+    <div class="head feat-head named"><b class="grow">${esc(x.p.n)}</b><span class="muted">${esc(R.choiceName(x.p.k))}${e?.ty ? ` (${esc(e.ty)})` : ''}</span></div>
+    ${e?.s ? `<p>${esc(e.s)}</p>` : DB.choices && !e ? '<p class="hint">Not in the list any more; your pick stays as it is.</p>' : ''}
+    ${choiceFacts(e)}
+    ${unmet.length ? `<p class="warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
+    ${wrong ? `<p class="warn-note">▲ ${esc(slot.label || 'This box')} doesn’t take this kind of pick.</p>` : ''}
+    <div class="btn-row"><button class="btn small" data-act="choice-change" data-id="${pickId(x)}">Change</button>
+      <button class="btn small alt" data-act="choice-del" data-id="${pickId(x)}">Remove</button>${choiceLink(e)}</div></div>`;
+}
+// The box a choice picker fills: the slot tapped, or for a pick with no box, its kind on its class.
+function choiceSlotFor(target) {
+  const c = char(), slots = R.choiceSlotList(c), s = slots.find((x) => x.key === target?.choiceSlot);
+  if (s) return s;
+  const x = target?.replace && pickAt(c, target.replace);
+  return x ? { cls: x.cl.id, key: '', kinds: [x.p.k], lv: R.num(x.cl.level), label: '' } : null;
+}
+// Which class a kind of choice belongs to, for the compendium's Kind list.
+const KIND_CLASS = { 'discovery': 'Alchemist', 'grand discovery': 'Alchemist', 'cruelty': 'Antipaladin', 'exploit': 'Arcanist', 'greater exploit': 'Arcanist',
+  'rage power': 'Barbarian, Skald', 'bloodline': 'Sorcerer', 'bloodrager bloodline': 'Bloodrager', 'order': 'Cavalier, Samurai', 'domain': 'Cleric, Inquisitor',
+  'subdomain': 'Cleric, Inquisitor', 'druid domain': 'Druid', 'inquisition': 'Inquisitor', 'variant channeling': 'Cleric', 'weapon group': 'Fighter',
+  'animal focus': 'Hunter', 'investigator talent': 'Investigator', 'magus arcana': 'Magus', 'ninja trick': 'Ninja', 'master trick': 'Ninja',
+  'mystery': 'Oracle', 'curse': 'Oracle', 'revelation': 'Oracle', 'mercy': 'Paladin', 'oath': 'Paladin', 'favored enemy': 'Ranger', 'favored terrain': 'Ranger',
+  'ranger trap': 'Ranger', 'rogue talent': 'Rogue', 'advanced rogue talent': 'Rogue', 'spirit': 'Shaman', 'shaman hex': 'Shaman', 'shifter aspect': 'Shifter',
+  'slayer talent': 'Slayer', 'advanced slayer talent': 'Slayer', 'social talent': 'Vigilante', 'vigilante talent': 'Vigilante', 'blessing': 'Warpriest',
+  'hex': 'Witch', 'major hex': 'Witch', 'grand hex': 'Witch', 'patron': 'Witch', 'school': 'Wizard', 'arcane discovery': 'Wizard', 'masterpiece': 'Bard',
+  'versatile performance': 'Bard, Skald', 'vow': 'Monk', 'dare': 'Gunslinger, Swashbuckler' };
+const kindLabel = (k) => `${R.choiceName(k, true)}${KIND_CLASS[k] ? ' · ' + KIND_CLASS[k] : ''}`;
+const CHOICE_PARENT_KINDS = { 'revelation': ['mystery'], 'shaman hex': ['spirit'] };
+function choiceParents(slot) {
+  const par = slot.kinds.flatMap((k) => CHOICE_PARENT_KINDS[k] || []), cl = char().classes.find((x) => x.id === slot.cls);
+  return (cl?.picks || []).filter((p) => par.includes(p.k)).map((p) => `${p.n} ${R.choiceName(p.k).toLowerCase()}`);
+}
+function choicePickRow(e, i, open) {
+  const st = drawerState, c = char(), unmet = st.cslot ? R.choiceUnmet(c, st.cslot, e) : [];
+  const taken = (c.classes || []).some((cl) => (cl.picks || []).some((p) => p.k === e.k && p.n === e.n));
+  return `<div class="pick-row ${open ? 'open' : ''}">
+    <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
+      <small>${esc(st.cslot && st.cslot.kinds.length === 1 ? e.s || '' : `${R.choiceName(e.k)}${e.s ? ' · ' + e.s : ''}`)}</small></span>
+      ${taken ? '<span class="tag">✓ taken</span>' : ''}${unmet.length ? '<span class="tag warn">▲ needs more</span>' : ''}</button>
+    ${open ? `<div class="pick-body">${e.s ? `<p>${esc(e.s)}</p>` : ''}${choiceFacts(e)}
+      ${unmet.length ? `<p class="warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
+      <div class="btn-row">${st.then === 'comp' && !R.choiceSlotList(c).some((s) => s.kinds.includes(e.k)) ? ''
+        : `<button class="btn small primary" data-pick-add="${i}">${st.target?.replace ? 'Change to this' : st.cslot?.label ? `Put in ${esc(st.cslot.label)}` : 'Add'}</button>`}${choiceLink(e)}</div>
+    </div>` : ''}</div>`;
+}
+function addChoice(entry) {
+  const c = char(), before = JSON.parse(JSON.stringify(c)), st = drawerState;
+  let slot = st.cslot;
+  if (st.target?.replace) { const x = pickAt(c, st.target.replace); if (x) x.cl.picks.splice(x.i, 1); }
+  // From the compendium: the first open box that takes it.
+  if (!slot) {
+    const taken = new Set(c.classes.flatMap((cl) => (cl.picks || []).map((p) => p.slot)));
+    const fits = R.choiceSlotList(c).filter((s) => s.kinds.includes(entry.k));
+    slot = fits.find((s) => s.opt || !taken.has(s.key)) || (fits[0] && { ...fits[0], key: '' });
+  }
+  const cl = slot && c.classes.find((x) => x.id === slot.cls);
+  if (!cl) { closeDrawer(); toast(`None of ${c.name || 'this character'}’s classes takes ${R.choiceName(entry.k, true).toLowerCase()}.`); return; }
+  cl.picks = [...(cl.picks || []), R.pickFromEntry(entry, slot.key)];
+  ui.choiceOpen = null; closeDrawer(); touched(); render();
+  toast(`${entry.n} ${slot.key ? `put in ${slot.label || R.choiceName(entry.k)}` : 'added, not in a box (none open)'}.`, 'Undo', () => restoreChar(before));
+}
 function featsSection(c) {
   if (!featsReady) { loadDb('feats').then(() => { if (store.settings.tab === 'build') render(); }); return '<p class="calc">Loading your feat slots…</p>'; }
   const slots = featSlotsNow(c), keys = new Set(slots.map((s) => s.key));
@@ -3391,7 +3525,7 @@ function pickMatches() {
   const st = drawerState, all = DB[st.list] || [];
   const words = st.q.toLowerCase().split(/\s+/).filter(Boolean);
   const fs = PICK_FILTERS[st.list].filter(([k]) => st.filters.includes(k));
-  const text = (e) => (st.list === 'feats' ? `${e.n} ${e.s || ''} ${e.t.join(' ')} ${e.pre || ''}`
+  const text = (e) => (st.list === 'choices' ? `${e.n} ${e.s || ''} ${e.pre || ''} ${e.g || ''} ${(e.parent || []).join(' ')} ${R.choiceName(e.k)}`.toLowerCase() : st.list === 'feats' ? `${e.n} ${e.s || ''} ${e.t.join(' ')} ${e.pre || ''}`
     : st.list === 'items' ? `${e.n} ${e.s || ''} ${e.cat || ''} ${e.slot || ''} ${ITEM_KIND_NAMES[e.k] || ''} ${e.base || ''} ${e.mat || ''}`
     : st.list === 'arms' ? `${e.n} ${e.s || ''} ${e.dmg || ''}` : st.list === 'races' ? `${e.n} ${e.traits.map((t) => `${t.n} ${t.s || ''}`).join(' ')}`
     : st.list === 'racealt' ? `${e.n} ${e.s || ''} ${e.rep.join(' ')}`
@@ -3401,6 +3535,7 @@ function pickMatches() {
   const inSlot = (e) => (!st.slot || itemTag(e) === R.slotTag(st.slot)) && (st.list !== 'arms' || propFits(e, st.target))
     && (st.list !== 'spells' || !st.cls || e.lv[st.cls] !== undefined)
     && (st.list !== 'feats' || !st.featOnly || slotFits(st.fslot, e))
+    && (st.list !== 'choices' || (st.cslot ? st.cslot.kinds.includes(e.k) && (!st.parentOnly || R.choiceFits(char(), st.cslot, e)) : !st.kind || e.k === st.kind))
     && (st.list !== 'racealt' || !st.target?.trait || replacesTrait(e, st.target.trait))
     && (st.list !== 'archetypes' || st.then === 'comp' || e.c === targetClass(st.target)?.preset);
   const found = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && words.every((w) => text(e).includes(w)));
@@ -3440,6 +3575,7 @@ function pickRow(e, st, c) {
   {
     const i = DB[st.list].indexOf(e), open = st.open === i;
     if (st.list === 'feats') return featPickRow(e, i, open);
+    if (st.list === 'choices') return choicePickRow(e, i, open);
     if (st.list === 'items') return itemPickRow(e, i, open);
     if (st.list === 'arms') return propPickRow(e, i, open);
     if (st.list === 'spells') return spellPickRow(e, i, open);
@@ -3471,6 +3607,7 @@ function pickDrawer() {
   const L = { feats: ['Feats', 'Search names, what they do, prerequisites'], items: ['Gear and magic items', 'Search names, what they do, slots'],
     weapons: ['Weapons', 'Search names, specials, groups'], traits: ['Traits & drawbacks', 'Search names, what they do, races, deities'], races: ['Races', 'Search names and racial traits'],
     archetypes: [`Archetypes for ${esc(targetClass(st.target)?.name || 'your class')}`, 'Search names, what they do, what they replace'],
+    choices: [st.cslot ? `${esc(R.choiceName(st.cslot.kinds[0], true))}${st.cslot.label ? ` for ${esc(st.cslot.label)}` : ''}` : 'Class choices', 'Search names, what they do, prerequisites'],
     animals: ['Animal companions & mounts', 'Search names, speeds, abilities'], familiars: ['Familiars', 'Search names and what you gain'],
     eidolons: ['Eidolon base forms', 'Search forms'], evolutions: [char().pet?.kind === 'eidolon' ? `Evolutions for ${esc(char().name || 'your eidolon')}` : 'Evolutions', 'Search names and what they do'],
     racealt: [st.target?.trait ? `Swap ${esc(st.target.name)} for…` : `Alternate traits for ${esc(char().raceInfo?.n || 'your race')}`, 'Search names, what they do, what they replace'], spells: [`Spells for ${esc(targetCaster(st.target)?.name || 'your list')}`, 'Search names, what they do, schools'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'],
@@ -3486,6 +3623,10 @@ function pickDrawer() {
       : st.fslot ? `For ${esc(st.fslot.label)}: ${esc(R.kindText(st.fslot))}.${st.fslot.note ? ' ' + esc(st.fslot.note) + '.' : ''}` : ''}</p>` : ''}
     ${st.list === 'feats' && st.featOnly ? `<div class="toolbar gap-top"><button class="chip" data-pick-fslot aria-pressed="true">✓ ${esc(R.kindText(st.fslot))} only ×</button></div>` : ''}
     ${st.list === 'racealt' && st.target?.trait ? `<div class="toolbar gap-top"><button class="chip" data-pick-trait aria-pressed="true">✓ Replaces ${esc(st.target.name)} only ×</button></div>` : ''}
+    ${st.list === 'choices' && st.cslot && st.parentOnly && choiceParents(st.cslot).length ? `<div class="toolbar gap-top"><button class="chip" data-pick-parent aria-pressed="true">✓ For your ${esc(choiceParents(st.cslot).join(' and '))} only ×</button></div>` : ''}
+    ${st.list === 'choices' && st.cslot?.note ? `<p class="hint" style="margin:8px 0 0">${esc(st.cslot.note)}.</p>` : ''}
+    ${st.list === 'choices' && !st.cslot ? `<label class="field gap-top"><span>Kind</span><select id="pick-kind-sel"><option value="">Every kind</option>
+      ${[...new Set((DB.choices || []).map((e) => e.k))].sort((a, b) => kindLabel(a).localeCompare(kindLabel(b))).map((k) => `<option value="${esc(k)}" ${st.kind === k ? 'selected' : ''}>${esc(kindLabel(k))}</option>`).join('')}</select></label>` : ''}
     ${st.list === 'spells' && st.cls ? `<div class="toolbar gap-top"><button class="chip" data-pick-cls aria-pressed="true">✓ ${esc(cap(st.cls))} spells only ×</button></div>` : ''}
     ${st.list === 'spells' && !st.cls && comp ? `<label class="field gap-top"><span>Spell list</span><select id="pick-cls-sel">
       <option value="">Every class</option>${[...spellClasses()].sort().map((k) => `<option value="${esc(k)}">${esc(cap(k))}</option>`).join('')}</select></label>` : ''}
@@ -3510,6 +3651,7 @@ function pickClick(e) {
   if (e.target.closest('[data-pick-slot]')) { st.slot = ''; st.open = null; renderDrawer(); return true; }
   if (e.target.closest('[data-pick-fslot]')) { st.featOnly = false; st.open = null; renderDrawer(); return true; }
   if (e.target.closest('[data-pick-trait]')) { st.target = null; st.open = null; renderDrawer(); return true; }
+  if (e.target.closest('[data-pick-parent]')) { st.parentOnly = false; st.open = null; renderDrawer(); return true; }
   if (e.target.closest('[data-pick-cls]')) { st.cls = ''; st.open = null; renderDrawer(); return true; }
   if (e.target.closest('[data-hb-new]')) { homebrewEdit(st.list, null); return true; }
   const he = e.target.closest('[data-hb-edit]'), hd = e.target.closest('[data-hb-del]');
@@ -3585,6 +3727,7 @@ function evoPickRow(e, i, open) {
     </div>` : ''}</div>`;
 }
 function addFromList(entry, then) {
+  if (drawerState?.list === 'choices') { addChoice(entry); return; }
   const c = char(), before = JSON.parse(JSON.stringify(c));
   if (drawerState?.list === 'evolutions') {
     const m = master(), b4 = JSON.parse(JSON.stringify(m));

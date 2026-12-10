@@ -1118,6 +1118,41 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Alchemist 1: Brew Potion and Throw Anything are added for you', al.feats.map((f) => [f.name, !!f.granted]).sort(), [['Brew Potion', true], ['Throw Anything', true]]);
 }
 
+// Class choices: boxes for rage powers, talents, hexes, bloodlines, domains… (rules.js choiceSlotList, cl.picks)
+{
+  const mk = (preset, level) => R.normalize({ ...R.newCharacter('T'), race: 'Human', classes: [{ ...R.newClass(preset), level }] });
+  const sl = (c) => R.choiceSlotList(c), cl0 = (c) => c.classes[0];
+  const bb = mk('barbarian', 6);
+  eq('Barbarian 6: rage power boxes at 2nd, 4th and 6th', [sl(bb).map((x) => x.label), sl(bb)[0].groupLabel], [['Barbarian 2', 'Barbarian 4', 'Barbarian 6'], 'Barbarian · Rage powers']);
+  const rg = sl(mk('rogue', 10));
+  eq('Rogue 10: advanced talents only from the 10th-level box', [rg.find((x) => x.lv === 8).kinds, rg.find((x) => x.lv === 10).kinds], [['rogue talent'], ['rogue talent', 'advanced rogue talent']]);
+  eq('Witch 1: a hex and a patron; cleric 1: two domains', [sl(mk('witch', 1)).map((x) => x.kinds[0]), sl(mk('cleric', 1)).filter((x) => !x.opt).map((x) => x.label)], [['hex', 'patron'], ['Cleric 1', 'Cleric 1']]);
+  eq('Bard: masterpieces are optional, with no boxes counted', sl(mk('bard', 3)).filter((x) => x.opt).map((x) => x.kinds), [['masterpiece']]);
+  const o = mk('oracle', 3), os = sl(o), rev = os.find((x) => x.kinds[0] === 'revelation');
+  const flames = { k: 'revelation', n: 'Fire Breath', parent: ['Flame'] }, bones = { k: 'revelation', n: 'Armor of Bones', parent: ['Bones'] };
+  eq('Oracle: any revelation fits until the mystery is picked', [R.choiceFits(o, rev, flames), R.choiceFits(o, rev, bones)], [true, true]);
+  cl0(o).picks.push(R.pickFromEntry({ k: 'mystery', n: 'Flame', src: ['APG 49'] }, os.find((x) => x.kinds[0] === 'mystery').key));
+  eq('…then only its own, and another mystery’s is flagged', [R.choiceFits(o, rev, flames), R.choiceFits(o, rev, bones), R.choiceUnmet(o, rev, bones)], [true, false, ['Bones mystery']]);
+  const b2 = sl(bb)[0], gbt = { k: 'rage power', n: 'Greater Beast Totem', lv: 10, req: ['Lesser Beast Totem', 'Beast Totem'] };
+  cl0(bb).picks.push(R.pickFromEntry({ k: 'rage power', n: 'Lesser Beast Totem' }, b2.key));
+  eq('Level and the powers it builds on are checked against the box', R.choiceUnmet(bb, sl(bb)[2], gbt), ['Rage power needs level 10', 'Beast Totem']);
+  const so = mk('sorcerer', 7), ss = sl(so);
+  cl0(so).picks.push(R.pickFromEntry({ k: 'bloodline', n: 'Arcane', feats: ['Combat Casting', 'Improved Counterspell'] }, ss[0].key));
+  const blSlot = R.featSlotList(so, () => null).find((x) => x.label === 'Sorcerer 7');
+  eq('A bloodline’s bonus feats become the list for the bloodline feat slots', [blSlot.list, blSlot.listName], [['Combat Casting', 'Improved Counterspell'], 'Arcane bloodline feats']);
+  cl0(bb).level = 2; cl0(bb).picks.push(R.pickFromEntry({ k: 'rage power', n: 'Moment of Clarity' }, sl(mk('barbarian', 6))[1].key.replace(/^ch:[^:]+/, `ch:${cl0(bb).id}`)));
+  R.placePicks(bb);
+  eq('A pick whose box went with a level stays, out of a box', cl0(bb).picks.map((x) => [x.n, !!x.slot]), [['Lesser Beast Totem', true], ['Moment of Clarity', false]]);
+  eq('Picks survive a reload', R.normalize(JSON.parse(JSON.stringify(bb))).classes[0].picks.length, 2);
+  const CH = (await import('./data/choices.js')).default, CL = (await import('./data/classes.js')).default;
+  const kinds = new Set(CH.map((e) => e.k)), books = ['Core', 'APG', 'ACG', 'UC', 'UM', 'UE', 'UCa', 'UI', 'UW', 'ARG'];
+  const handed = [...new Set(CL.flatMap((e) => e.features.flatMap((f) => (f.ch || []).flatMap((g) => g.k))))];
+  eq('Every choice has a summary and a book of ours; every kind a class hands out is in the list',
+    [CH.filter((e) => !e.s || !e.src.length || !e.src.every((x) => books.includes(x.split(' ')[0]))).map((e) => e.n), handed.filter((k) => !kinds.has(k)), handed.filter((k) => !R.CHOICE_NAMES[k])], [[], [], []]);
+  const arc = CH.find((e) => e.k === 'bloodline' && e.n === 'Arcane');
+  eq('The Arcane bloodline lists its bonus feats and spells', [arc.feats.includes('Improved Initiative'), arc.spells['3']], [true, 'Identify']);
+}
+
 // What's new: newest first, each with a title and notes
 {
   const v = CHANGES.map((ch) => ch.v.split('.').map(Number)), sorted = v.every((x, i) => !i || x[0] * 1e6 + x[1] * 1e3 + x[2] < v[i - 1][0] * 1e6 + v[i - 1][1] * 1e3 + v[i - 1][2]);

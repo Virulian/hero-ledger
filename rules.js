@@ -1150,7 +1150,8 @@ export function classFeatures(cl) {
     const lost = gone.flatMap((x) => x.at);
     const lv = (f.lv || []).filter((x) => !lost.includes(x));
     if (lost.length && !lv.length) continue;
-    const g = { ...f, lv, from: lv.length ? lv[0] : 1, ...(f.fg && lost.length ? { fg: f.fg.map((x) => ({ ...x, lv: x.lv.filter((l) => !lost.includes(l)) })) } : {}) };
+    const g = { ...f, lv, from: lv.length ? lv[0] : 1, ...(f.fg && lost.length ? { fg: f.fg.map((x) => ({ ...x, lv: x.lv.filter((l) => !lost.includes(l)) })) } : {}),
+      ...(f.ch && lost.length ? { ch: f.ch.map((x) => ({ ...x, lv: x.lv.filter((l) => !lost.includes(l)) })) } : {}) };
     if (g.from <= L && !f.opt) base.push(g);
   }
   const own = (cl.arch || []).flatMap((a) => (a.features || []).map((f) => ({ ...f, from: f.lv?.length ? f.lv[0] : 1, arch: a.n })));
@@ -1887,9 +1888,95 @@ function grantKind(g, lv, f, cl, mods, entryOf) {
   else if (g.style) {
     const st = classEntry(cl)?.styles?.[cl.style];
     if (st) { k.list = tierNames(st.fl, lv); k.listName = `${cl.style} style feats`; } else k.note = 'Pick a combat style on the class card for its list';
-  } else if (g.bloodline) k.note = 'From your bloodline’s list of bonus feats';
+  } else if (g.bloodline) {
+    const bl = (cl.picks || []).find((x) => /bloodline$/.test(x.k) && x.feats?.length);
+    if (bl) { k.list = bl.feats; k.listName = `${bl.n} bloodline feats`; } else k.note = 'Pick your bloodline under Class choices for its list';
+  }
   else if (g.types) { k.types = [...g.types]; k.also = [...(g.plus || [])]; }
   return applyMods(k, lv, f, mods);
+}
+// ---------- Class choices ----------
+// Rage powers, talents, hexes, bloodlines, domains and the rest (data/choices.js, entry.k = kind). Class features carry
+// ch grants (tools/choice_grants.json): { k: [kinds], lv: [class levels], opt: 1 for picks with no slots, note }.
+// A pick lives on its class: cl.picks [{ slot, k, n, ...what the app needs later (feats, parent, hexes, lv, req) }].
+export const CHOICE_NAMES = {
+  'discovery': ['Discovery', 'Discoveries'], 'grand discovery': ['Grand discovery', 'Grand discovery'], 'cruelty': ['Cruelty', 'Cruelties'],
+  'exploit': ['Exploit', 'Exploits'], 'greater exploit': ['Greater exploit', 'Greater exploits'], 'rage power': ['Rage power', 'Rage powers'],
+  'bloodline': ['Bloodline', 'Bloodline'], 'bloodrager bloodline': ['Bloodline', 'Bloodline'], 'order': ['Order', 'Order'],
+  'domain': ['Domain', 'Domains'], 'subdomain': ['Subdomain', 'Subdomains'], 'druid domain': ['Domain', 'Domain'], 'inquisition': ['Inquisition', 'Inquisitions'],
+  'variant channeling': ['Variant channeling', 'Variant channeling'], 'weapon group': ['Weapon group', 'Weapon training groups'],
+  'animal focus': ['Animal focus', 'Animal focus'], 'investigator talent': ['Talent', 'Investigator talents'], 'magus arcana': ['Arcana', 'Magus arcana'],
+  'ninja trick': ['Trick', 'Ninja tricks'], 'master trick': ['Master trick', 'Master tricks'], 'mystery': ['Mystery', 'Mystery'], 'curse': ['Curse', 'Curse'],
+  'revelation': ['Revelation', 'Revelations'], 'mercy': ['Mercy', 'Mercies'], 'favored enemy': ['Favored enemy', 'Favored enemies'],
+  'favored terrain': ['Favored terrain', 'Favored terrains'], 'ranger trap': ['Trap', 'Ranger traps'], 'oath': ['Oath', 'Oath'],
+  'rogue talent': ['Talent', 'Rogue talents'], 'advanced rogue talent': ['Advanced talent', 'Advanced talents'], 'spirit': ['Spirit', 'Spirit'],
+  'shaman hex': ['Hex', 'Hexes'], 'shifter aspect': ['Aspect', 'Aspects'], 'slayer talent': ['Talent', 'Slayer talents'],
+  'advanced slayer talent': ['Advanced talent', 'Advanced talents'], 'social talent': ['Social talent', 'Social talents'],
+  'vigilante talent': ['Vigilante talent', 'Vigilante talents'], 'blessing': ['Blessing', 'Blessings'], 'hex': ['Hex', 'Hexes'],
+  'major hex': ['Major hex', 'Major hexes'], 'grand hex': ['Grand hex', 'Grand hexes'], 'patron': ['Patron', 'Patron'], 'school': ['School', 'Arcane school'],
+  'arcane discovery': ['Arcane discovery', 'Arcane discoveries'], 'masterpiece': ['Masterpiece', 'Masterpieces'], 'vow': ['Vow', 'Vows'],
+  'versatile performance': ['Performance', 'Versatile performances'],
+  'dare': ['Dare', 'Dares'],
+};
+// Kinds a slot only offers from a class level on (a rogue's advanced talents from 10th).
+export const KIND_FROM = { 'advanced rogue talent': 10, 'advanced slayer talent': 10, 'master trick': 10, 'greater exploit': 11, 'major hex': 10, 'grand hex': 18 };
+// Kinds whose entries hang off another pick: revelations off the mystery, a shaman's spirit hexes off a spirit.
+const CHOICE_PARENT = { 'revelation': ['mystery'], 'shaman hex': ['spirit'], 'subdomain': ['domain'] };
+export const choiceName = (k, many) => (CHOICE_NAMES[k] || [titleCase(k), titleCase(k)])[many ? 1 : 0];
+export function choiceSlotList(c) {
+  const out = [];
+  for (const cl of c.classes || []) {
+    const L = num(cl.level), name = cl.name || titleCase(cl.preset || 'Class');
+    for (const f of classFeatures(cl).filter((x) => x.ch)) {
+      const g = `ch:${cl.id}:${featureId(f)}`, perLv = {};
+      for (const gr of f.ch) {
+        if (gr.opt) { if (f.from <= L || !f.from) out.push({ opt: true, cls: cl.id, group: g, groupLabel: `${name} · ${choiceName(gr.k[0], true)} (optional)`, key: g + ':opt', kinds: gr.k, lv: L, note: gr.note || '' }); continue; }
+        for (const lv of gr.lv.filter((x) => x <= L)) {
+          const i = perLv[lv] = (perLv[lv] ?? -1) + 1;
+          out.push({ cls: cl.id, group: g, groupLabel: `${name} · ${choiceName(gr.k[0], true)}`, label: `${name} ${lv}`, key: `${g}:${lv}${i ? ':' + i : ''}`,
+            kinds: gr.k.filter((k) => (KIND_FROM[k] || 0) <= lv), lv, note: gr.note || '' });
+        }
+      }
+    }
+  }
+  return out;
+}
+// The picks a slot's class has made of a kind (its mystery, its spirits).
+const picksOf = (cl, kinds) => (cl?.picks || []).filter((x) => kinds.includes(x.k));
+// Does a list entry belong in this slot? Its kind, and for revelations and spirit hexes, the class's mystery or spirit.
+export function choiceFits(c, slot, e) {
+  if (!slot.kinds.includes(e.k)) return false;
+  // A druid's domain: the druid domains, or the cleric domains (and their subdomains) marked for druids.
+  if (slot.kinds[0] === 'druid domain' && e.k !== 'druid domain' && !e.druid) return false;
+  const cl = (c.classes || []).find((x) => x.id === slot.cls), par = CHOICE_PARENT[e.k];
+  if (!par || !e.parent?.length || e.k === 'subdomain') return true;
+  const mine = picksOf(cl, par).map((x) => x.n);
+  return !mine.length || e.parent.some((p) => mine.includes(p));
+}
+// What a pick needs that the sheet doesn't show: a higher level, the powers it builds on, the right mystery or spirit.
+export function choiceUnmet(c, slot, e) {
+  const out = [], cl = (c.classes || []).find((x) => x.id === slot?.cls), lv = slot?.lv ?? num(cl?.level);
+  if (e.lv && lv < e.lv) out.push(`${choiceName(e.k)} needs level ${e.lv}`);
+  const have = new Set((c.classes || []).flatMap((x) => (x.picks || []).map((p) => p.n.toLowerCase())));
+  for (const r of e.req || []) if (!have.has(r.toLowerCase())) out.push(r);
+  const par = CHOICE_PARENT[e.k];
+  if (par && e.parent?.length && cl) {
+    const mine = picksOf(cl, par).map((x) => x.n);
+    if (e.k === 'subdomain' ? mine.some((m) => e.parent.includes(m)) : mine.length && !e.parent.some((p) => mine.includes(p)))
+      out.push(e.k === 'subdomain' ? `not with the ${e.parent.join(' or ')} domain itself` : `${e.parent.join(' or ')} ${choiceName(par[0]).toLowerCase()}`);
+  }
+  return out;
+}
+// The fields of a list entry a pick keeps.
+export const pickFromEntry = (e, slot) => {
+  const p = { slot, k: e.k, n: e.n };
+  for (const f of ['feats', 'parent', 'hexes', 'lv', 'req', 'skill', 'skills']) if (e[f] !== undefined) p[f] = e[f];
+  return p;
+};
+// Picks whose slot is gone (a level lost, an archetype swapped) stay, with slot '', until the player moves or removes them.
+export function placePicks(c) {
+  const keys = new Set(choiceSlotList(c).map((s) => s.key));
+  for (const cl of c.classes || []) for (const p of cl.picks || []) if (p.slot && !keys.has(p.slot)) p.slot = '';
 }
 // The feats a class's chosen combat style offers at its level now.
 export const styleNow = (cl) => tierNames(classEntry(cl)?.styles?.[cl.style]?.fl, num(cl.level));
@@ -2288,8 +2375,8 @@ export function newSkills() {
 export function newClass(preset = 'fighter') {
   const p = CLASSES[preset];
   return p
-    ? { id: uid(), preset, name: p.name, level: 1, hd: p.hd, bab: p.bab, fort: p.fort, ref: p.ref, will: p.will, ranks: p.ranks, fc: newFc(), arch: [] }
-    : { id: uid(), preset: 'custom', name: 'Custom', level: 1, hd: 8, bab: '3/4', fort: 'poor', ref: 'poor', will: 'poor', ranks: 2, fc: newFc(), arch: [] };
+    ? { id: uid(), preset, name: p.name, level: 1, hd: p.hd, bab: p.bab, fort: p.fort, ref: p.ref, will: p.will, ranks: p.ranks, fc: newFc(), arch: [], picks: [] }
+    : { id: uid(), preset: 'custom', name: 'Custom', level: 1, hd: 8, bab: '3/4', fort: 'poor', ref: 'poor', will: 'poor', ranks: 2, fc: newFc(), arch: [], picks: [] };
 }
 
 export function newCharacter(name = 'New hero') {
@@ -2339,7 +2426,8 @@ export function normalize(c) {
   out.abilities = {};
   for (const a of ABILITIES) out.abilities[a] = { ...fresh.abilities[a], ...((c.abilities || {})[a] || {}) };
   out.classes = Array.isArray(c.classes) ? c.classes.map((cl) => ({ ...newClass(cl.preset), ...cl, id: cl.id || uid(),
-    fc: { ...newFc(), ...(cl.fc || {}) }, arch: Array.isArray(cl.arch) ? cl.arch.filter((a) => a && a.n).map(archFromEntry) : [] })) : fresh.classes;
+    fc: { ...newFc(), ...(cl.fc || {}) }, arch: Array.isArray(cl.arch) ? cl.arch.filter((a) => a && a.n).map(archFromEntry) : [],
+    picks: Array.isArray(cl.picks) ? cl.picks.filter((x) => x && x.n && x.k) : [] })) : fresh.classes;
   out.skills = Array.isArray(c.skills) && c.skills.length
     ? c.skills.filter((s) => skillDef(s.key)).map((s) => ({ id: uid(), sub: '', ranks: 0, cs: false, misc: 0, ...s }))
     : fresh.skills;
