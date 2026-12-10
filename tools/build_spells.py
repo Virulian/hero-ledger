@@ -1,6 +1,6 @@
 # Usage: python tools/build_spells.py <spell download folder> data/spells.js tools/spell_summaries.tsv [--dump folder]
 # Builds the spell list from the pages tools/fetch_spells.py saved: spells from the Core Rulebook, Advanced Player's Guide,
-# Advanced Class Guide and the Ultimate books. Summaries come from our own tab-separated file (name<TAB>summary).
+# Advanced Class Guide, Advanced Race Guide and the Ultimate books. Summaries come from our own tab-separated file (name<TAB>summary).
 import sys, os, re, html, json
 src_dir, outp, sump = sys.argv[1:4]
 def text(s): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
@@ -10,7 +10,7 @@ if os.path.exists(sump):
     for line in open(sump, encoding='utf-8'):
         if '\t' in line: k, v = line.rstrip('\n').split('\t', 1); sums[k] = v
 LONG = {'PRPG Core Rulebook': 'Core', "Advanced Player's Guide": 'APG', 'Advanced Class Guide': 'ACG', 'Ultimate Combat': 'UC',
-        'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI', 'Ultimate Wilderness': 'UW'}
+        'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI', 'Ultimate Wilderness': 'UW', 'Advanced Race Guide': 'ARG'}
 LABELS = ['School', 'Level', 'Casting Time', 'Components', 'Range', 'Area', 'Target', 'Targets', 'Effect', 'Target or Area', 'Area or Target',
           'Duration', 'Saving Throw', 'Spell Resistance', 'Description']
 out, dump, seen = [], [], set()
@@ -32,7 +32,7 @@ for f in sorted(os.listdir(src_dir)):
     desc = re.search(r'<h3 class="framing">Description</h3>(.*)', body, re.S)
     desc = fix(text(desc.group(1))) if desc else ''
     src = []
-    for book, pg in re.findall(r'(PRPG Core Rulebook|Advanced Player\'s Guide|Advanced Class Guide|Ultimate \w+) pg\. (\d+)', html.unescape(fields.get('Source', ''))):
+    for book, pg in re.findall(r'(PRPG Core Rulebook|Advanced Player\'s Guide|Advanced Class Guide|Advanced Race Guide|Ultimate \w+) pg\. (\d+)', html.unescape(fields.get('Source', ''))):
         if book in LONG: src.append(f'{LONG[book]} {pg}')
     if not src: continue
     lv = {}
@@ -52,7 +52,7 @@ for f in sorted(os.listdir(src_dir)):
     dump.append(f'{name} | {e["sch"]} | {desc[:420]}')
 out.sort(key=lambda e: e['n'].lower())
 with open(outp, 'w', encoding='utf-8') as f:
-    f.write("// Spells from the Pathfinder RPG Core Rulebook, Advanced Player's Guide, Advanced Class Guide and the Ultimate books.\n")
+    f.write("// Spells from the Pathfinder RPG Core Rulebook, Advanced Player's Guide, Advanced Class Guide, Advanced Race Guide and the Ultimate books.\n")
     f.write('// Open Game Content; see OGL.txt. Rule text from the Archives of Nethys pages; s is our own summary.\n')
     f.write('// n name, lv class levels, sch school, ct casting time, comp components, rng range, area area/target/effect, dur duration,\n')
     f.write('// sv saving throw, sr spell resistance, src books, u page.\n')

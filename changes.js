@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.34.0', date: '2026-12-10', title: 'The Advanced Race Guide', notes: [
+    'The Advanced Race Guide is now in the feat, spell, item and weapon lists, as it already was for races and archetypes: 184 more feats (like Adaptive Fortune and Elven Battle Training), 90 more spells, 114 more items, 14 more weapons and 5 more magic weapons, armors and abilities, each with a summary.',
+    'Feats that need a race now check it: an elf feat on a dwarf shows “▲ You’re missing: Elf”. Half-elves and half-orcs count as human too, and drow as elves.',
+    'The feat list has a “My race” button that shows only your race’s feats.',
+    'New race gear in the weapon list: dwarven longaxes and longhammers, the ratfolk tailblade, claw blades for catfolk and tail attachments for kobolds with Tail Terror.',
+    'Fixed: Cutthroat’s Apprentice, a magic short sword from Ultimate Equipment, was missing from the weapon list.',
+  ] },
   { v: '0.33.0', date: '2026-12-10', title: 'Feat slots', notes: [
     'Build → Feats now shows a box for every feat slot you have, labelled with what gives it: Level 1, Level 3, your race’s bonus feat, Fighter 2 and so on.',
     'Tap an empty box to pick its feat. A class bonus slot opens the list showing only the kind it takes (“✓ Combat feats only ×”); tap the × to see everything. A feat that isn’t the right kind gets a ▲, but it doesn’t stop you.',

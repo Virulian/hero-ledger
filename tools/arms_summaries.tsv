@@ -357,3 +357,9 @@ ma:Warden of the Woods	+3 greenwood splint mail that flexes with movement
 ma:Winged Shield	+3 heavy wooden shield; once a day flies and carries you
 ma:Wyrmslayer's Shield	+4 heavy steel shield; +6 morale on Will saves vs frightful presence
 ma:Zombie Skin Shield	+1 light steel shield; once a day animates its skin as a zombie for 5 minutes
+a:Cloudburst	After taking 10+ electricity damage, swift action Shocking Grasp, 1d6 per 10 damage taken	armor
+a:Guarding	Lend an adjacent creature part or all of your shield's enhancement bonus as AC until your next turn	shield
+a:Guarding, Greater	As Guarding, but share the bonus with any number of adjacent allies; an ally more than 5 ft. away loses it	shield
+mw:Gauntlets of Skill at Arms	Use elven weapons as if proficient; +1 on attack and damage with ones you already know
+mw:Rending Claw Blade	+1 keen claw blades; on a full attack, two claw hits on one target add 1d4 plus 1-1/2 Str once a round
+w:Fury-Born	Enhancement grows +1 per hit on the same foe, max +5; resets on kill, new target or 1 hour	melee

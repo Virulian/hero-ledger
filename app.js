@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.33.0';
+const APP_VERSION = '0.34.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -2706,6 +2706,7 @@ const PICK_FILTERS = {
     ['bonus', 'Counted for you', (e) => !!(e.fx && e.fx.length)]],
   feats: [['Combat', 'Combat', featType('Combat')], ['General', 'General', featType('General')], ['Metamagic', 'Metamagic', featType('Metamagic')],
     ['Teamwork', 'Teamwork', featType('Teamwork')], ['Style', 'Style', featType('Style')], ['auto', 'Counted for you', (e) => !!R.featRule(e.n)],
+    ['race', 'My race', (e) => !!e.q?.race && R.raceCountsAs(char()).some((r) => e.q.race.includes(r))],
     ['mine', 'I qualify', (e) => !R.featUnmet(char(), D, e).length]],
   weapons: [['simple', 'Simple', (e) => e.p === 'simple'], ['martial', 'Martial', (e) => e.p === 'martial'], ['exotic', 'Exotic', (e) => e.p === 'exotic'],
     ['firearm', 'Firearms', (e) => e.p === 'firearm'], ['melee', 'Melee', (e) => e.c !== 'ranged' && e.p !== 'firearm'],
@@ -2846,7 +2847,7 @@ const PICK_SORTS = {
   items: [['price', 'Price', (e) => priceGp(e.cost), (e) => e.cost], ['weight', 'Weight', (e) => lbs(e.wt), (e) => (lbs(e.wt) ? `${e.wt} lb` : '')],
     ['cl', 'Caster level', (e) => (e.cl === undefined || e.cl === '' ? null : R.num(e.cl)), (e) => (e.cl ? `CL ${e.cl}` : '')], ['slot', 'Slot', (e) => itemSlot(e) || null], ['book', 'Book', bookOf, bookOf]],
   weapons: [['price', 'Price', (e) => priceGp(e.cost)], ['damage', 'Damage', (e) => diceAvg(e.dM)], ['weight', 'Weight', (e) => lbs(e.wt)],
-    ['prof', 'Simple, martial, exotic', (e) => at(['simple', 'martial', 'exotic', 'firearm'], e.p)]],
+    ['prof', 'Simple, martial, exotic', (e) => at(['simple', 'martial', 'exotic', 'firearm', 'special'], e.p)]],
   arms: [['price', 'Bonus, then price', (e) => (e.b ? e.b : e.gp ? 100 + e.gp / 1e6 : null)]],
   traits: [['cat', 'Category', (e) => R.TRAIT_CATS[e.c] || null]],
   races: [sizeSort, ['speed', 'Speed', (e) => e.speed ?? null], ['book', 'Book', bookOf, bookOf]],
@@ -3484,7 +3485,7 @@ function pickDrawer() {
       ${st.sort ? `<button class="chip" data-pick-dir aria-pressed="${!!st.desc}">${st.desc ? '↓ High to low' : '↑ Low to high'}</button>` : ''}</div>` : ''}
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
-    <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, the Ultimate books${st.list.startsWith('race') || st.list === 'archetypes' ? ' and the Advanced Race Guide' : ''} (Open Game Content)${HB.HB_LISTS[st.list] ? ', plus your homebrew' : ''}.${master().booksOff?.length ? ` Books switched off for ${esc(master().name || 'this character')} are left out (menu → Books).` : ''}</p>
+    <p class="hint">From the Core Rulebook, the Advanced Player’s, Advanced Class and Advanced Race Guides and the Ultimate books (Open Game Content)${HB.HB_LISTS[st.list] ? ', plus your homebrew' : ''}.${master().booksOff?.length ? ` Books switched off for ${esc(master().name || 'this character')} are left out (menu → Books).` : ''}</p>
     <div class="btn-row gap-top">${HB.HB_LISTS[st.list] ? `<button class="btn small" data-hb-new>+ Make your own ${esc(HB.HB_LISTS[st.list].toLowerCase())}</button>` : ''}
       <button class="btn ghost" data-act="close">Close</button></div>`;
 }

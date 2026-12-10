@@ -713,6 +713,8 @@ export function weaponProfs(c) {
 // "Crossbow, light" and "light crossbow" are the same weapon.
 const weaponKey = (n) => String(n).toLowerCase().replace(/[^a-z]+/g, ' ').trim().split(' ').sort().join(' ');
 export function isProficient(c, e) {
+  // Special weapons are race gear: claw blades for catfolk, tail attachments for kobolds with Tail Terror.
+  if (e.p === 'special') return /^kobold tail/i.test(e.n) ? raceName(c) === 'kobold' && hasFeat(c, 'Tail Terror') : /claw blades/i.test(e.n) ? raceName(c) === 'catfolk' : false;
   const P = weaponProfs(c);
   if (P.groups.includes(e.p)) return true;
   return P.names.split(',').some((x) => x.trim() && weaponKey(x) === weaponKey(e.n));
@@ -1107,8 +1109,12 @@ export function featUnmet(c, D, e) {
     if (have != null && have < need) out.push(`${name} ${need} rank${need === 1 ? '' : 's'} (you have ${have})`);
   }
   for (const n of q.feats || []) if (!hasFeat(c, n)) out.push(n);
+  if (q.race && raceName(c) && !raceCountsAs(c).some((r) => q.race.includes(r))) out.push(q.race.map(titleCase).join(' or '));
   return out;
 }
+// The races a character counts as for prerequisites: half-elves and half-orcs count as human too, drow as elves, and so on.
+const RACE_ALSO = { 'half-elf': ['elf', 'human'], 'half-orc': ['orc', 'human'], drow: ['elf'], duergar: ['dwarf'], svirfneblin: ['gnome'] };
+export const raceCountsAs = (c) => [raceName(c), ...(RACE_ALSO[raceName(c)] || [])];
 // Ranks in a skill named the way feat lists write it ("Knowledge (arcana)", "Perform (any)"); null if it isn't a skill.
 function skillRanks(c, name) {
   const m = /^(.*?)(?:\s*\((.*)\))?$/.exec(name.trim());

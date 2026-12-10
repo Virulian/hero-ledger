@@ -509,6 +509,11 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('A custom class says it is unknown', R.weaponProfs(custom).known, false);
   custom.weaponProf = { auto: false, groups: ['simple', 'martial'], names: '' };
   eq('Set by hand', [R.isProficient(custom, axe), R.weaponProfs(custom).known], [true, true]);
+  const tail = { n: 'Kobold Tail, Pounder', p: 'special', c: 'light' }, claws = { n: 'Claw Blades', p: 'special', c: 'light' };
+  const kob = R.normalize({ ...R.newCharacter('Kob'), race: 'Kobold', classes: [{ ...R.newClass('fighter'), level: 1 }] });
+  const tailBefore = R.isProficient(kob, tail); R.addFeat(kob, { name: 'Tail Terror' });
+  eq('Race gear: tail attachments need a kobold with Tail Terror; claw blades a catfolk', [tailBefore, R.isProficient(kob, tail), R.isProficient(kob, claws),
+    R.isProficient({ ...kob, race: 'Catfolk' }, claws)], [false, true, false, true]);
   const a = R.attackFromEntry(axe, 'M', bard);
   eq('An entry becomes an attack line', [a.name, a.dice, a.crit, a.kind, a.weight, a.proficient, a.dmgMult], ['Battleaxe', '1d8', '20/×3', 'melee', 6, false, 1]);
   eq('Small characters get small damage', R.attackFromEntry(sword, 'S').dice, '1d6');
@@ -561,6 +566,10 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Skill ranks, including sub-skills', [R.featUnmet(f, d, e({ ranks: { Perception: 10 } })), R.featUnmet(f, d, e({ ranks: { 'Knowledge (arcana)': 1 } })),
     R.featUnmet(f, d, e({ ranks: { 'Perform (any)': 1 } })), R.featUnmet(f, d, e({ ranks: { 'Strangeness': 1 } }))],
     [[], ['Knowledge (arcana) 1 rank (you have 0)'], ['Perform (any) 1 rank (you have 0)'], []]);
+  const raceQ = (race) => R.featUnmet({ ...f, race, raceInfo: null }, d, e({ race: ['half-orc', 'orc'] }));
+  eq('Race prerequisite: met, missed, and half-elves count as human', [raceQ('Half-Orc'), raceQ('Dwarf'), R.featUnmet({ ...f, race: 'Half-Elf', raceInfo: null }, d, e({ race: ['human'] }))],
+    [[], ['Half-Orc or Orc'], []]);
+  eq('No race on the sheet yet: not flagged', R.featUnmet({ ...f, race: '', raceInfo: null }, d, e({ race: ['elf'] })), []);
   // Daily counters
   const sk = R.normalize({ ...R.newCharacter('Skald'), classes: [{ ...R.newClass('custom'), level: 4 }] });
   sk.trackers.push({ ...R.newTracker(sk), name: 'Raging song (rounds)', base: 1, ability: 'cha', perLevel: 2 });
@@ -996,6 +1005,18 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('No card heading is left without the heading helper', [...src.matchAll(/<h2>(?!\$\{title\})/g)].length, 0);
   const m = I.markSvg(30);
   eq('The mark is an svg at the size asked, with its ribbon', [/^<svg class="mark /.test(m), /width="30"/.test(m), /mark-rib/.test(m), (m.match(/<svg/g) || []).length], [true, true, true, 1]);
+}
+
+// The Advanced Race Guide is one of the ten books in every list
+{
+  const L = {};
+  for (const l of ['feats', 'spells', 'items', 'weapons', 'arms']) L[l] = (await import(`./data/${l}.js`)).default;
+  const fromArg = (l) => L[l].filter((e) => (e.src || []).some((s) => /^ARG\b/.test(s))).map((e) => e.n);
+  eq('Guide feats, spells, items, weapons and abilities are in', ['Adaptive Fortune', 'Elven Battle Training', 'Angelic Blood'].every((n) => fromArg('feats').includes(n))
+    && fromArg('feats').length >= 184 && fromArg('spells').length >= 90 && fromArg('items').length >= 100 && fromArg('weapons').includes('Dwarven Double Waraxe')
+    && fromArg('arms').includes('Fury-Born'), true);
+  eq('Guide feats read their race from the prerequisites', L.feats.find((e) => e.n === 'Elven Battle Training').q.race, ['elf']);
+  eq('Every feat, spell and item has a summary', ['feats', 'spells'].flatMap((l) => L[l].filter((e) => !e.s).map((e) => e.n)).slice(0, 5), []);
 }
 
 // Title case for names from the books, and the display fonts

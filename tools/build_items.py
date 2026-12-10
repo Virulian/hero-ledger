@@ -1,5 +1,5 @@
 # Usage: python tools/build_items.py <feat download folder> <item download folder> data/items.js tools/item_summaries.tsv [--dump folder]
-# Builds the gear list: armor and shields, ordinary gear, and wondrous items, rings, rods and staves from the nine books.
+# Builds the gear list: armor and shields, ordinary gear, and wondrous items, rings, rods and staves from the ten books.
 # Magic item summaries come from our own tab-separated file (key<TAB>summary), written in our words.
 import sys, os, re, html, json
 books, items, outp, sump = sys.argv[1:5]
@@ -13,7 +13,7 @@ if os.path.exists(sump):
 BOOKS = [('PRPG_Core_Rulebook', 'Core', 'PRPG Core Rulebook'), ('Advanced_Player_s_Guide', 'APG', "Advanced Player's Guide"),
          ('Advanced_Class_Guide', 'ACG', 'Advanced Class Guide'), ('Ultimate_Combat', 'UC', 'Ultimate Combat'), ('Ultimate_Magic', 'UM', 'Ultimate Magic'),
          ('Ultimate_Equipment', 'UE', 'Ultimate Equipment'), ('Ultimate_Campaign', 'UCa', 'Ultimate Campaign'), ('Ultimate_Intrigue', 'UI', 'Ultimate Intrigue'),
-         ('Ultimate_Wilderness', 'UW', 'Ultimate Wilderness')]
+         ('Ultimate_Wilderness', 'UW', 'Ultimate Wilderness'), ('Advanced_Race_Guide', 'ARG', 'Advanced Race Guide')]
 LONG = {b[2]: b[1] for b in BOOKS}
 in_book = {}  # (page type, name) -> [books]
 for f, short, _ in BOOKS:
@@ -187,8 +187,10 @@ for e in out:
     fx = effects_for(title, lab, pages[(e['k'], title)][3])
     if fx: e['fx'] = fx
 # Link names: the page address for the Full rules link, kept only when it differs from the item name.
+import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from titlecase import title_case
+for x in out: x['n'] = title_case(x['n'])
 with open(outp, 'w', encoding='utf-8') as f:
-    f.write('// Armor, shields, gear and magic items from the Pathfinder RPG Core Rulebook, Advanced Player\'s Guide, Advanced Class Guide and the Ultimate books.\n')
+    f.write('// Armor, shields, gear and magic items from the Pathfinder RPG Core Rulebook, Advanced Player\'s Guide, Advanced Class Guide, Advanced Race Guide and the Ultimate books.\n')
     f.write('// Open Game Content; see OGL.txt. Names and numbers from the Archives of Nethys lists and pages; s is our own summary.\n')
     f.write('// n name, k kind, cat category, cost, wt weight (lb), ac/maxDex/acp/asf armor numbers, slot, cl caster level, v bonus size, src books, u page.\n')
     f.write('export default [\n' + ',\n'.join(json.dumps({k: v for k, v in x.items() if v not in ('', None, []) and k not in ('key', 'aura')}, ensure_ascii=False) for x in out) + '\n];\n')

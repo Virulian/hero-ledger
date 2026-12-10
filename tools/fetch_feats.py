@@ -16,7 +16,7 @@ def get(path, name):
             print('retry', url, e, flush=True); time.sleep(4)
     return ''
 BOOKS = ['PRPG Core Rulebook', "Advanced Player's Guide", 'Advanced Class Guide', 'Ultimate Combat', 'Ultimate Magic',
-         'Ultimate Equipment', 'Ultimate Campaign', 'Ultimate Intrigue', 'Ultimate Wilderness']
+         'Ultimate Equipment', 'Ultimate Campaign', 'Ultimate Intrigue', 'Ultimate Wilderness', 'Advanced Race Guide']
 t = get('Feats.aspx', 'feats_all.html')
 cats = sorted(set(html.unescape(m) for m in re.findall(r'href="Feats\.aspx\?Category=([^"]+)"', t)))
 print('categories', len(cats), flush=True)

@@ -3,10 +3,10 @@
 import sys, os, re, html, json
 raw, outp = sys.argv[1], sys.argv[2]
 BOOKS = [('Core Rulebook', 'Core'), ("Advanced Player's Guide", 'APG'), ('Advanced Class Guide', 'ACG'), ('Ultimate Combat', 'UC'),
-         ('Ultimate Magic', 'UM'), ('Ultimate Equipment', 'UE'), ('Ultimate Campaign', 'UCa'), ('Ultimate Intrigue', 'UI'), ('Ultimate Wilderness', 'UW')]
+         ('Ultimate Magic', 'UM'), ('Ultimate Equipment', 'UE'), ('Ultimate Campaign', 'UCa'), ('Ultimate Intrigue', 'UI'), ('Ultimate Wilderness', 'UW'), ('Advanced Race Guide', 'ARG')]
 def text(s): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 rows = {}
-for prof in ['Simple', 'Martial', 'Exotic', 'Ammo', 'Firearm']:
+for prof in ['Simple', 'Martial', 'Exotic', 'Ammo', 'Firearm', 'Special', 'Mod']:
     t = open(os.path.join(raw, f'list_{prof}.html'), encoding='utf-8').read()
     parts = re.split(r'<h1 class="title">([^<]+)</h1>', t)
     for i in range(1, len(parts), 2):
@@ -54,8 +54,10 @@ for name, r in sorted(rows.items(), key=lambda x: x[0].lower()):
     if groups: e['g'] = ', '.join(x.strip() for x in groups.group(1).strip().rstrip(';').split(';') if x.strip())
     out.append({k: v for k, v in e.items() if v not in ('', None)})
 os.makedirs(os.path.dirname(outp), exist_ok=True)
+import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from titlecase import title_case
+for x in out: x['n'] = title_case(x['n'])
 with open(outp, 'w', encoding='utf-8') as f:
-    f.write('// Weapons from the Pathfinder RPG Core Rulebook, Advanced Player\'s Guide, Advanced Class Guide and the Ultimate books.\n')
+    f.write('// Weapons from the Pathfinder RPG Core Rulebook, Advanced Player\'s Guide, Advanced Class Guide, Advanced Race Guide and the Ultimate books.\n')
     f.write('// Open Game Content; see OGL.txt. Built by tools/ from the Archives of Nethys tables (rule numbers and game terms only).\n')
     f.write('// n name, p proficiency, c light/one/two/ranged/ammunition/firearms category, dS/dM damage small/medium, wt lb, sp special, g groups, src book page.\n')
     f.write('export default [\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in out) + '\n];\n')

@@ -20,7 +20,7 @@ def get(url, name):
     return ''
 base = 'https://aonprd.com/'
 names = {}
-for prof in ['Simple', 'Martial', 'Exotic', 'Ammo', 'Firearm']:
+for prof in ['Simple', 'Martial', 'Exotic', 'Ammo', 'Firearm', 'Special', 'Mod']:
     t = get(base + 'EquipmentWeapons.aspx?Proficiency=' + prof, 'list_' + prof + '.html')
     for m in re.finditer(r'href="EquipmentWeaponsDisplay\.aspx\?ItemName=([^"]+)"', t):
         names.setdefault(html.unescape(m.group(1)), prof)

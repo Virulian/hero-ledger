@@ -13,7 +13,7 @@ if os.path.exists(sump):
     for line in open(sump, encoding='utf-8'):
         if '\t' in line: k, *v = line.rstrip('\n').split('\t'); sums[k] = v
 LONG = {'PRPG Core Rulebook': 'Core', "Advanced Player's Guide": 'APG', 'Advanced Class Guide': 'ACG', 'Ultimate Combat': 'UC',
-        'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI', 'Ultimate Wilderness': 'UW'}
+        'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI', 'Ultimate Wilderness': 'UW', 'Advanced Race Guide': 'ARG'}
 num = lambda s: int(re.sub(r'[^\d]', '', s) or 0)
 
 # ---------- Read the pages ----------
@@ -75,7 +75,7 @@ for a in rows('items.js'):
         if a['k'] == 'shield': armors[a['n'].lower() + ' shield'] = a
 # Other ways the descriptions name things.
 ALIAS = {'chain mail': 'chainmail', 'full-plate': 'full plate', 'half plate': 'half-plate', 'chain-mail': 'chainmail', 'tower shield': 'tower',
-         'heavy shield': 'heavy steel', 'light shield': 'light steel', 'bastard sword': 'bastard sword', 'scimitars': 'scimitar'}
+         'heavy shield': 'heavy steel', 'light shield': 'light steel', 'bastard sword': 'bastard sword', 'scimitars': 'scimitar', 'shortsword': 'short sword'}
 MATS = [('alchemical silver', 'silver'), ('silvered', 'silver'), ('silver', 'silver'), ('cold iron', 'coldIron'), ('mithral', 'mithral'),
         ('adamantine', 'adamantine'), ('darkwood', 'darkwood'), ('dragonhide', 'dragonhide')]
 def prop_names(kind):
@@ -150,9 +150,11 @@ for (kind, title), p in sorted(pages.items(), key=lambda x: x[0][1].lower()):
     if sums.get(key): e['s'] = sums[key][0]
     out.append(e)
 plist = sorted(props.values(), key=lambda e: (e['k'], e['n'].lower()))
+import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from titlecase import title_case
+for x in out + (plist if 'plist' in dir() else []): x['n'] = title_case(x['n'])
 with open(outp, 'w', encoding='utf-8') as f:
     f.write('// Magic weapon and armor special abilities, and specific magic weapons, armor and shields, from the Pathfinder RPG Core Rulebook,\n')
-    f.write("// Advanced Player's Guide, Advanced Class Guide and the Ultimate books. Open Game Content; see OGL.txt. s is our own summary.\n")
+    f.write("// Advanced Player's Guide, Advanced Class Guide, Advanced Race Guide and the Ultimate books. Open Game Content; see OGL.txt. s is our own summary.\n")
     f.write('// Abilities (k wprop/aprop): b bonus it costs, gp flat price, dmg extra damage, keen, fx bonuses while worn, on where it goes.\n')
     f.write('// Specific items: base weapon or armor numbers, enh, props (abilities as copied onto the item), mat material.\n')
     f.write('export default [\n' + ',\n'.join(json.dumps({k: v for k, v in x.items() if v not in ('', None, [], 0) or k in ('b', 'ac', 'maxDex')}, ensure_ascii=False)

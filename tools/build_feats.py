@@ -1,5 +1,5 @@
 # Usage: python tools/build_feats.py <download folder> data/feats.js tools/feat_summaries.tsv
-# Builds the feat list for the nine books: name, types, prerequisites (text and the parts the app can check), books.
+# Builds the feat list for the ten books: name, types, prerequisites (text and the parts the app can check), books.
 # Summaries come from our own tab-separated file (name<TAB>summary), written in our words, not copied from the site.
 import sys, os, re, html, json
 d, outp = sys.argv[1], sys.argv[2]
@@ -10,7 +10,7 @@ if len(sys.argv) > 3 and os.path.exists(sys.argv[3]):
             n, s = line.rstrip('\n').split('\t', 1); sums[n.strip()] = s.strip()
 def text(s): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 BOOKS = [('PRPG_Core_Rulebook', 'Core'), ('Advanced_Player_s_Guide', 'APG'), ('Advanced_Class_Guide', 'ACG'), ('Ultimate_Combat', 'UC'),
-         ('Ultimate_Magic', 'UM'), ('Ultimate_Equipment', 'UE'), ('Ultimate_Campaign', 'UCa'), ('Ultimate_Intrigue', 'UI'), ('Ultimate_Wilderness', 'UW')]
+         ('Ultimate_Magic', 'UM'), ('Ultimate_Equipment', 'UE'), ('Ultimate_Campaign', 'UCa'), ('Ultimate_Intrigue', 'UI'), ('Ultimate_Wilderness', 'UW'), ('Advanced_Race_Guide', 'ARG')]
 src = {}
 for f, short in BOOKS:
     t = open(os.path.join(d, f'src_{f}.html'), encoding='utf-8').read()
@@ -34,10 +34,16 @@ for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', t, re.S):
     if m: rows.setdefault(html.unescape(m.group(1)), (text(tds[1]), text(tds[2])))
 ABIL = {'str': 'str', 'dex': 'dex', 'con': 'con', 'int': 'int', 'wis': 'wis', 'cha': 'cha'}
 names = set(src)
+_r = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'races.js'), encoding='utf-8').read()
+RACES = {r['n'].lower() for r in json.loads(_r[_r.index('export default ') + 15:].rstrip().rstrip(';'))}
 def parse_pre(p):
     # The parts the app can check; anything else stays as text for the player.
     # A part with "or" in it (Str 13 or Dex 13) has choices, so the app leaves it to the player.
     q = {}
+    # Race parts ("elf", "half-orc or orc"): every choice in the part is a race name.
+    for x in re.split(r',|;', p):
+        opts = [o.strip().lower() for o in re.split(r'\s+or\s+', x.strip())]
+        if opts and all(o in RACES for o in opts): q['race'] = opts
     p = ', '.join(x for x in re.split(r',|;', p) if not re.search(r'\bor\b', x))
     for a, v in re.findall(r'\b(Str|Dex|Con|Int|Wis|Cha)\s+(\d+)', p): q.setdefault('ab', {})[a.lower()] = int(v)
     m = re.search(r'base attack bonus \+(\d+)', p, re.I)
@@ -62,7 +68,7 @@ for n in sorted(src, key=str.lower):
     else: missing.append(n)
     out.append({k: v for k, v in e.items() if v not in ('', None)})
 with open(outp, 'w', encoding='utf-8') as f:
-    f.write('// Feats from the Pathfinder RPG Core Rulebook, Advanced Player\'s Guide, Advanced Class Guide and the Ultimate books.\n')
+    f.write('// Feats from the Pathfinder RPG Core Rulebook, Advanced Player\'s Guide, Advanced Class Guide, Advanced Race Guide and the Ultimate books.\n')
     f.write('// Open Game Content; see OGL.txt. Names, types, prerequisites and books from the Archives of Nethys lists; s is our own summary.\n')
     f.write('// n name, t types, pre prerequisites, q the checkable parts, src books, s summary.\n')
     f.write('export default [\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in out) + '\n];\n')

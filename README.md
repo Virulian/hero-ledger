@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.33)
+## What it does (v0.34)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -42,21 +42,21 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   Next round, with Undo. Trading a standard action for a second move is handled. Add your own actions that show a skill,
   CMB or attack, switch on a buff or spend a counter; hide built-in ones you never use.
 - The Build tab moved to a button in the header; the bottom bar is for play.
-- Weapon list: every weapon from the Core Rulebook, the Advanced Player's and Advanced Class Guides and the six Ultimate
-  books, searchable and filterable (simple / martial / exotic / firearms, melee / ranged, ones you're proficient with).
+- Weapon list: every weapon from the Core Rulebook, the Advanced Player's, Advanced Class and Advanced Race Guides and
+  the six Ultimate books (the ten books), searchable and filterable (simple / martial / exotic / firearms, melee / ranged, ones you're proficient with).
   Picking one fills in the attack line (damage for your size, crit, two-handed Str, range and specials in the notes),
   and a "Full rules" link opens its Archives of Nethys page. Also on the Actions tab: Draw or swap → Pick up a weapon.
 - Weapon proficiency worked out from your class (bard, rogue, monk, wizard and druid named weapons included), or set by
   hand for custom classes; weapons you aren't proficient with are marked and take −4.
-- Feat list: all 1,117 feats from the same nine books, each with a one-line summary in our own words, searchable and
+- Feat list: all 1,301 feats from the ten books, each with a one-line summary in our own words, searchable and
   filterable (combat / general / metamagic / teamwork / style, counted for you, ones you qualify for). Prerequisites are
-  checked against your scores, BAB, level, caster level, skill ranks and other feats, with ▲ for what's missing; class
-  features and race requirements are shown but not checked. Common feats count themselves (Toughness, Improved Initiative,
+  checked against your scores, BAB, level, caster level, skill ranks, other feats and your race (half-elves and half-orcs
+  count as human too), with ▲ for what's missing; class features are shown but not checked. "My race" lists your race's feats. Common feats count themselves (Toughness, Improved Initiative,
   the save and skill-pair feats, Dodge, Skill Focus, Weapon Focus and Specialization, Agile Maneuvers, Defensive Combat
   Training, Fleet, the Extra-use feats on daily counters), and Power Attack, Deadly Aim, Combat Expertise, Piranha Strike,
   Arcane Strike, Point-Blank Shot and Rapid Shot add their switch to the Actions tab. Make your own for anything else.
 - Gear list on the Gear tab: armor, shields, ordinary gear, ammunition, and the wondrous items, rings, rods and staves
-  from the same nine books, searchable and filterable. Armor brings its numbers; magic items bring their slot and a
+  from the ten books, searchable and filterable. Armor brings its numbers; magic items bring their slot and a
   one-line summary in our own words. "Add and wear it" puts an item straight into its slot.
 - Magic items count while worn: resistance cloaks, protection rings, natural armor amulets, bracers of armor, ability
   belts and headbands, and items with a plain always-on bonus (such as +5 competence on Stealth). Bonuses of the same
@@ -67,7 +67,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   the armor's numbers and weight. Warns when abilities lack a +1 or go past +10, and shows what the magic costs.
   Specific magic weapons (flame tongue, frost brand…) are in the weapon list and magic armor and shields (elven chain,
   mithral shirt…) in the gear list.
-- Spell list: add spells from the nine books, filtered to your class's list (including classes you typed in, like
+- Spell list: add spells from the ten books, filtered to your class's list (including classes you typed in, like
   Skald) and by level. Tap a spell on the Daily tab for its details worked out at your caster level (close, medium and
   long ranges in feet, durations like "8 hours"), its save DC, a one-line summary in our own words, and your own notes.
   Spells you typed in by name get their details automatically when the name matches the list.
@@ -165,6 +165,12 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   any-feat slot; named slots add their feat (feat.granted) and drop it when the slot goes; 'extra' means set aside.
   Build shows the slots as grouped boxes or one row per slot (Menu → Look → Feat slots); an empty slot opens the feat
   list filtered to its kind (removable), and a feat's card can change it or move it to another slot.
+- Advanced Race Guide (0.34): the tenth book is in every list: 184 feats, 90 spells, 114 items, 14 weapons (with the
+  "special" race gear: claw blades for catfolk, kobold tail attachments with Tail Terror), 3 magic abilities and 2 specific magic weapons, each
+  with our own summary. Feat prerequisites name races (q.race), read by tools/build_feats.py; featUnmet() checks them
+  with raceCountsAs() (half-elf and half-orc count as human, drow as elf, duergar as dwarf, svirfneblin as gnome). The
+  weapons list also reads the site's Special table; weapon modifications are left out (a companion book). Item, weapon
+  and ability names go through tools/titlecase.py in the build, so a rebuild keeps 0.31's title case.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   menu → What's new lists every version. New installs start with it seen.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
