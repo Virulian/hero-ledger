@@ -483,7 +483,52 @@ export function newCaster(c, classId = '') {
   return { id: uid(), name: cl ? cl.name : 'Spells', classId: cl ? cl.id : '', ability, style, cl: '',
     perDay: pad10([], ''), used: pad10([], 0), spells: [] };
 }
-export const newSpell = (level = 1, name = '') => ({ id: uid(), level, name, prepared: 1, cast: 0 });
+export const newSpell = (level = 1, name = '') => ({ id: uid(), level, name, prepared: 1, cast: 0, notes: '' });
+
+// ---------- Spell details ----------
+// A spell added from the list (data/spells.js) keeps its details in d, so the sheet doesn't need the list:
+// { sch school, ct casting time, comp components, rng range, area area/target/effect, dur duration, sv save, sr, s summary, u page }.
+const SPELL_D = ['sch', 'ct', 'comp', 'rng', 'area', 'dur', 'sv', 'sr', 's', 'u'];
+export function spellDetails(e) {
+  const d = {};
+  for (const k of SPELL_D) if (e[k]) d[k] = String(e[k]);
+  return d;
+}
+// The spell list a caster uses: its class (preset or a typed name like "Skald"), when the list has that class.
+export function spellClass(k, c, known = []) {
+  const cls = (c.classes || []).find((x) => x.id === k.classId);
+  for (const n of [cls?.preset, cls?.name, k.name]) {
+    const key = String(n || '').toLowerCase().trim();
+    if (key && known.includes(key)) return key;
+  }
+  return '';
+}
+// A spell from the list at the level the caster's class gets it (or its lowest level).
+export function spellFromEntry(e, classKey = '') {
+  const lv = e.lv || {};
+  const level = classKey && lv[classKey] !== undefined ? lv[classKey] : Math.min(...Object.values(lv), 9);
+  return { ...newSpell(Number.isFinite(level) ? level : 1, e.n), d: spellDetails(e) };
+}
+// Close, medium and long ranges in feet at this caster level.
+export function spellRange(rng, cl) {
+  const r = String(rng || ''), n = Math.max(1, num(cl));
+  if (/^close\b/i.test(r)) return `${25 + 5 * Math.floor(n / 2)} ft (close)`;
+  if (/^medium\b/i.test(r)) return `${100 + 10 * n} ft (medium)`;
+  if (/^long\b/i.test(r)) return `${400 + 40 * n} ft (long)`;
+  return r;
+}
+// "1 min./level" at caster level 6 -> "6 minutes"; "10 min./level (D)" -> "60 minutes (D)". Anything else as written.
+const UNITS = { round: ['round', 'rounds'], rounds: ['round', 'rounds'], 'min.': ['minute', 'minutes'], minute: ['minute', 'minutes'], minutes: ['minute', 'minutes'],
+  hour: ['hour', 'hours'], hours: ['hour', 'hours'], day: ['day', 'days'], days: ['day', 'days'], 'ft.': ['ft', 'ft'] };
+export function spellDuration(dur, cl) {
+  const d = String(dur || ''), n = Math.max(1, num(cl));
+  const m = d.match(/^(\d+) (rounds?|min\.|minutes?|hours?|days?)\/(\d+ )?levels?(.*)$/i);
+  if (!m) return d;
+  const per = m[3] ? num(m[3]) : 1, total = num(m[1]) * Math.floor(n / per), u = UNITS[m[2].toLowerCase()];
+  return `${total} ${total === 1 ? u[0] : u[1]}${m[4]}`.trim();
+}
+// Does the spell allow a save (so its DC matters)?
+export const spellHasSave = (sv) => !!sv && !/^\s*(none|no)\b/i.test(sv);
 
 // Everything the spell list needs for one caster: caster level, DCs and slots per spell level.
 export function casterStats(k, c, D) {
@@ -1427,7 +1472,8 @@ export function normalize(c) {
   out.money = { pp: 0, gp: 0, sp: 0, cp: 0, ...(c.money || {}) };
   out.casters = Array.isArray(c.casters) ? c.casters.map((k) => ({ ...newCaster(), ...k, id: k.id || uid(),
     perDay: pad10(k.perDay, ''), used: pad10(k.used, 0),
-    spells: Array.isArray(k.spells) ? k.spells.map((sp) => ({ ...newSpell(), ...sp, id: sp.id || uid() })) : [] })) : [];
+    spells: Array.isArray(k.spells) ? k.spells.map((sp) => ({ ...newSpell(), ...sp, id: sp.id || uid(), notes: typeof sp.notes === 'string' ? sp.notes : '',
+      ...(sp.d && typeof sp.d === 'object' ? { d: spellDetails(sp.d) } : {}) })) : [] })) : [];
   out.trackers = Array.isArray(c.trackers) ? c.trackers.map((t) => ({ ...newTracker(), ...t, id: t.id || uid() })) : [];
   out.feats = Array.isArray(c.feats) ? c.feats.filter((f) => f && typeof f.name === 'string').map((f) => ({ ...newFeat(), ...f, id: f.id || uid() })) : [];
   out.xp = num(c.xp);

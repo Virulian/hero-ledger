@@ -617,6 +617,25 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('A specific weapon from the list', [fromList.enh, fromList.props[0].n, fromList.base, /fiery/.test(fromList.notes)], [1, 'Flaming burst', 'Longsword', true]);
 }
 
+// Spell details
+{
+  eq('Close, medium and long ranges at caster level 5', [R.spellRange('close (25 ft. + 5 ft./2 levels)', 5), R.spellRange('medium (100 ft. + 10 ft./level)', 5), R.spellRange('long (400 ft. + 40 ft./level)', 5), R.spellRange('touch', 5)],
+    ['35 ft (close)', '150 ft (medium)', '600 ft (long)', 'touch']);
+  eq('Durations at caster level 6', [R.spellDuration('1 min./level', 6), R.spellDuration('10 min./level (D)', 6), R.spellDuration('1 round/level', 1), R.spellDuration('1 hour/2 levels', 6), R.spellDuration('instantaneous', 6)],
+    ['6 minutes', '60 minutes (D)', '1 round', '3 hours', 'instantaneous']);
+  eq('Saves that matter', [R.spellHasSave('Reflex half'), R.spellHasSave('none'), R.spellHasSave('Will negates (harmless)'), R.spellHasSave('')], [true, false, true, false]);
+  const fireball = { n: 'Fireball', lv: { sorcerer: 3, wizard: 3, magus: 3 }, sch: 'evocation [fire]', rng: 'long (400 ft. + 40 ft./level)', sv: 'Reflex half', s: 'Fire burst, 1d6 per level', u: 'SpellDisplay.aspx?ItemName=Fireball', junk: 1 };
+  const h = R.normalize({ ...R.newCharacter('Caster'), classes: [{ ...R.newClass('wizard'), level: 5 }, { ...R.newClass(''), name: 'Skald', level: 2 }] });
+  const k = R.newCaster(h, h.classes[0].id), sk = R.newCaster(h, h.classes[1].id);
+  eq('A caster’s spell list comes from its class, even one typed in', [R.spellClass(k, h, ['wizard', 'skald']), R.spellClass(sk, h, ['wizard', 'skald']), R.spellClass(sk, h, ['wizard'])], ['wizard', 'skald', '']);
+  const sp = R.spellFromEntry(fireball, 'wizard');
+  eq('A spell from the list keeps its details', [sp.level, sp.name, sp.d.rng, sp.d.junk], [3, 'Fireball', 'long (400 ft. + 40 ft./level)', undefined]);
+  eq('A class without it gets the lowest level', R.spellFromEntry({ n: 'Cure light wounds', lv: { bard: 1, cleric: 1, paladin: 1 } }, 'wizard').level, 1);
+  k.spells.push({ ...sp, notes: 'Aim high' }); h.casters = [k];
+  const back = R.normalize(JSON.parse(JSON.stringify(h)));
+  eq('Details and notes survive saving', [back.casters[0].spells[0].d.s, back.casters[0].spells[0].notes], ['Fire burst, 1d6 per level', 'Aim high']);
+}
+
 // Sharing: packing a character into a link, and the QR code maker
 {
   const S = await import('./share.js'), Q = await import('./qr.js');

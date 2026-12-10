@@ -346,7 +346,13 @@ textarea { min-height: 90px; resize: vertical; }
 .spell-row .grow { flex: 1; min-width: 0; }
 .spell-row .pips { margin: 0; flex-wrap: nowrap; }
 .spell-row.spent .grow { color: var(--muted); text-decoration: line-through; }
-.known { margin: 2px 0 6px; color: var(--muted); font-size: 14px; }
+.known { margin: 2px 0 6px; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.spell-name { background: none; border: 0; padding: 4px 0; font: inherit; color: var(--text); text-align: left; cursor: pointer;
+  text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
+.spell-name[aria-expanded="true"] { color: var(--blue); text-decoration-color: var(--blue); }
+.spell-facts { margin: 2px 0 10px; padding: 8px 10px; border-left: 3px solid var(--blue); background: var(--surface-2); border-radius: 6px; font-size: 14px; }
+.spell-facts > div { margin: 2px 0; }
+.spell-facts p { margin: 0 0 6px; }
 .g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .g5 input { padding-left: 4px; padding-right: 4px; text-align: center; }
 .spell-edit { display: grid; grid-template-columns: 60px minmax(0, 1fr) 72px 42px; gap: 6px; align-items: end; margin-bottom: 6px; }

@@ -2,7 +2,7 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.13.0';
+const APP_VERSION = '0.14.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -45,7 +45,7 @@ function recalc() {
   D.gear.loadName = LOAD_NAMES[D.gear.load];
 }
 recalc();
-const ui = { skillEdit: false, skillFilter: 'all', fxEdit: null, library: false, gearEdit: null, trkEdit: null, trkLib: false, cstEdit: null };
+const ui = { spellOpen: null, skillEdit: false, skillFilter: 'all', fxEdit: null, library: false, gearEdit: null, trkEdit: null, trkLib: false, cstEdit: null };
 
 // Remove an item from a list now, with Undo on the toast instead of an "are you sure?" pop-up.
 function deleteCharacter(c) {
@@ -496,7 +496,8 @@ function casterEditor(k, K) {
     ${spells || '<p class="hint" style="margin-top:0">No spells yet.</p>'}
     <div class="btn-row gap-top">
       <select id="spell-lvl-${k.id}" aria-label="Level for the new spell">${R.SPELL_LEVELS.map((L) => `<option value="${L}" ${L === 1 ? 'selected' : ''}>Level ${L}</option>`).join('')}</select>
-      <button class="btn small" data-act="spell-add" data-k="${k.id}">+ Add spell</button></div>
+      <button class="btn small" data-act="spell-add" data-k="${k.id}">+ Add by name</button></div>
+    <div class="btn-row gap-top"><button class="btn small primary" data-act="spell-pick" data-k="${k.id}">+ Add from the spell list</button></div>
     <div class="btn-row gap-top"><button class="btn small primary" data-act="cst-edit" data-id="${k.id}">Done</button>
       <button class="btn small alt" data-act="cst-del" data-id="${k.id}">Delete</button></div>
   </div>`;
@@ -515,14 +516,16 @@ function casterCard(k) {
     if (k.style === 'prepared') {
       body = l.spells.map((sp) => {
         const n = R.num(sp.prepared), used = Math.min(n, R.num(sp.cast)), left = n - used;
-        return `<div class="spell-row ${L > 0 && !left ? 'spent' : ''}"><span class="grow">${esc(sp.name || 'Unnamed spell')}${L > 0 && n > 1 ? ` <span class="muted">×${n}</span>` : ''}</span>
-          ${L > 0 ? `${pips(left, n)}<button class="btn small" data-act="spell-cast" data-k="${k.id}" data-id="${sp.id}" ${left ? '' : 'disabled'}>Cast</button>` : ''}</div>`;
+        return `<div class="spell-row ${L > 0 && !left ? 'spent' : ''}"><span class="grow">${spellName(k, sp)}${L > 0 && n > 1 ? ` <span class="muted">×${n}</span>` : ''}</span>
+          ${L > 0 ? `${pips(left, n)}<button class="btn small" data-act="spell-cast" data-k="${k.id}" data-id="${sp.id}" ${left ? '' : 'disabled'}>Cast</button>` : ''}</div>
+          ${ui.spellOpen === sp.id ? spellDetail(k, sp, K) : ''}`;
       }).join('') || '<p class="hint" style="margin:0 0 6px">Nothing prepared. Tap Edit to add spells.</p>';
     } else {
       body = (L === 0 ? '' : `<div class="spell-row"><span class="grow">${pips(l.left, l.perDay)}</span>
           <span class="stepper"><button data-act="slot" data-k="${k.id}" data-l="${L}" data-d="-1" aria-label="Give back a ${lvlName(L)} slot">+</button>
           <button class="cast" data-act="slot" data-k="${k.id}" data-l="${L}" data-d="1" ${l.left ? '' : 'disabled'}>Cast</button></span></div>`) +
-        (l.spells.length ? `<p class="known">${l.spells.map((sp) => esc(sp.name || 'Unnamed spell')).join(' · ')}</p>` : '');
+        (l.spells.length ? `<div class="known">${l.spells.map((sp) => spellName(k, sp)).join('')}</div>
+          ${l.spells.filter((sp) => ui.spellOpen === sp.id).map((sp) => spellDetail(k, sp, K)).join('')}` : '');
     }
     return `<div class="slot-level">${head}${warn ? `<div class="warns">${warn}</div>` : ''}${body}</div>`;
   }).join('');
@@ -535,6 +538,7 @@ function casterCard(k) {
 }
 function viewDaily() {
   const c = char();
+  fillSpellDetails(c);
   const trackers = c.trackers.map((t) => {
     const max = R.trackerMax(t, c), left = Math.max(0, max - R.num(t.used));
     return `<div class="gear-row">
@@ -1459,6 +1463,8 @@ view.addEventListener('click', (e) => {
       const x = (b.dataset.kind === 'attack' ? c.attacks : c.gear).find((y) => y.id === b.dataset.id);
       x.props.splice(Number(b.dataset.i), 1); break;
     }
+    case 'spell-pick': openPicker('spells', 'spell', '', { kind: 'caster', id: b.dataset.k }); return;
+    case 'spell-open': ui.spellOpen = ui.spellOpen === b.dataset.id ? null : b.dataset.id; render(); return;
     case 'gear-fx-del': c.gear.find((y) => y.id === b.dataset.id).effects.splice(Number(b.dataset.i), 1); break;
     case 'fx-line-add': c.buffs.find((y) => y.id === b.dataset.id).effects.push({ target: 'attack', type: 'untyped', value: 1 }); break;
     case 'fx-line-del': c.buffs.find((y) => y.id === b.dataset.id).effects.splice(Number(b.dataset.i), 1); break;
@@ -1846,6 +1852,8 @@ const PICK_FILTERS = {
     ['firearm', 'Firearms', (e) => e.p === 'firearm'], ['melee', 'Melee', (e) => e.c !== 'ranged' && e.p !== 'firearm'],
     ['ranged', 'Ranged', (e) => e.c === 'ranged' || e.p === 'firearm' || !!e.range], ['magic', 'Magic', (e) => e.k === 'magic'],
     ['mine', 'I’m proficient', (e) => R.isProficient(char(), e)]],
+  spells: [...R.SPELL_LEVELS.map((L) => [`L${L}`, `Level ${L}`, (e) => spellLevelFor(e) === L]),
+    ['save', 'No save', (e) => !R.spellHasSave(e.sv)], ['quick', 'Swift or immediate', (e) => /swift|immediate/i.test(e.ct || '')]],
   arms: [['b1', '+1', (e) => e.b === 1], ['b2', '+2', (e) => e.b === 2], ['b3', '+3', (e) => e.b === 3], ['b4', '+4 or more', (e) => e.b >= 4],
     ['gp', 'Priced in gold', (e) => !e.b], ['auto', 'Counted for you', (e) => !!(e.dmg || e.keen || e.fx)]],
 };
@@ -1864,6 +1872,7 @@ async function loadDb(name) {
 async function openPicker(list, then, slot = '', target = null) {
   openDrawer({ type: 'pick', list, then, q: '', filters: [], open: null, loading: true, slot, target });
   await loadDb(list);
+  if (drawerState?.type === 'pick' && list === 'spells') drawerState.cls = R.spellClass(targetCaster(target) || {}, char(), spellClasses());
   if (drawerState?.type === 'pick') { drawerState.loading = false; renderDrawer(); setTimeout(() => $('#pick-q')?.focus(), 50); }
 }
 const CAT_NAMES = { light: 'Light', one: 'One-handed', two: 'Two-handed', ranged: 'Ranged' };
@@ -1871,6 +1880,63 @@ function weaponLine(e) {
   const dice = D.size.key === 'S' ? e.dS : e.dM;
   return [dice, e.crit, e.type, e.range ? e.range + ' ft' : '', e.wt ? e.wt + ' lb' : '', e.src[0].split(' ')[0]].filter(Boolean).join(' · ');
 }
+// Spells
+const cap = (t) => t.replace(/\b\w/g, (m) => m.toUpperCase());
+const targetCaster = (t) => (t ? char().casters.find((k) => k.id === t.id) : null);
+// Class names the spell list knows (wizard, skald, warpriest…).
+let SPELL_CLASSES = null;
+const spellClasses = () => SPELL_CLASSES || (SPELL_CLASSES = DB.spells ? [...new Set(DB.spells.flatMap((e) => Object.keys(e.lv)))] : []);
+const spellLevelFor = (e) => (drawerState?.cls && e.lv[drawerState.cls] !== undefined ? e.lv[drawerState.cls] : Math.min(...Object.values(e.lv)));
+const levelsText = (lv) => Object.entries(lv).map(([c, n]) => `${c} ${n}`).join(', ');
+function spellPickRow(e, i, open) {
+  const L = spellLevelFor(e);
+  const books = e.src.map((x) => { const [b, pg] = x.split(' '); return `${BOOK_NAMES[b] || b}${pg ? ' p. ' + pg : ''}`; }).join(' · ');
+  const line = (label, v) => (v ? `<div><span class="muted">${label}</span> ${esc(v)}</div>` : '');
+  return `<div class="pick-row ${open ? 'open' : ''}">
+    <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
+      <small>${esc(e.s || e.sch)}</small></span><span class="tag">${L === 0 ? 'Cantrip' : 'Level ' + L}</span></button>
+    ${open ? `<div class="pick-body spell-facts">
+      ${line('School', e.sch)}${line('Casting', [e.ct, e.comp].filter(Boolean).join(' · '))}${line('Range', e.rng)}${line(cap((e.area || '').split(':')[0] || 'Area'), (e.area || '').split(': ').slice(1).join(': '))}
+      ${line('Duration', e.dur)}${line('Save', [e.sv, e.sr ? 'spell resistance ' + e.sr : ''].filter(Boolean).join(' · '))}
+      ${line('Levels', levelsText(e.lv))}
+      <p class="muted">${esc(books)}</p>
+      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">Add at level ${L}</button>
+        <a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a></div>
+    </div>` : ''}</div>`;
+}
+// What the Daily tab shows when a spell is tapped: its details worked out at your caster level, and your notes.
+function spellDetail(k, sp, K) {
+  const d = sp.d || {}, l = K.levels[R.num(sp.level)] || {}, path = `casters.#${k.id}.spells.#${sp.id}.notes`;
+  const line = (label, v) => (v ? `<div><span class="muted">${label}</span> ${v}</div>` : '');
+  const save = d.sv ? `${esc(d.sv)}${R.spellHasSave(d.sv) ? ` · <b>DC ${l.dc}</b>` : ''}` : '';
+  const area = (d.area || '').split(': ');
+  return `<div class="spell-facts">
+    ${d.s ? `<p>${esc(d.s)}</p>` : ''}
+    ${line('Casting', esc([d.ct, d.comp].filter(Boolean).join(' · ')))}
+    ${line('Range', d.rng ? `<b>${esc(R.spellRange(d.rng, K.cl))}</b>` : '')}
+    ${line(esc(cap(area[0] || '')), esc(area.slice(1).join(': ')))}
+    ${line('Duration', d.dur ? `<b>${esc(R.spellDuration(d.dur, K.cl))}</b>${R.spellDuration(d.dur, K.cl) !== d.dur ? ` <span class="muted">(${esc(d.dur)})</span>` : ''}` : '')}
+    ${line('Save', [save, d.sr ? `spell resistance ${esc(d.sr)}` : ''].filter(Boolean).join(' · '))}
+    ${line('School', esc(d.sch || ''))}
+    ${!sp.d ? `<p class="hint" style="margin:0">Not from the spell list, so no details. Add it from the list in Edit to get them.</p>` : ''}
+    <div class="grid gap-top">${textIn(path, 'My notes', 'targets, tactics, reminders')}</div>
+    ${d.u ? `<a class="link" href="https://aonprd.com/${encodeURI(d.u)}" target="_blank" rel="noopener">Full rules ↗</a>` : ''}
+  </div>`;
+}
+const spellName = (k, sp) => `<button class="spell-name" data-act="spell-open" data-id="${sp.id}" aria-expanded="${ui.spellOpen === sp.id}">${esc(sp.name || 'Unnamed spell')}</button>`;
+// Spells typed in before the list existed get their details when the name matches exactly.
+function fillSpellDetails(c) {
+  const todo = (c.casters || []).flatMap((k) => k.spells.filter((sp) => !sp.d && sp.name));
+  if (!todo.length) return;
+  if (!DB.spells) { loadDb('spells').then(() => { if (fillSpellDetails(char()) !== false) render(); }); return false; }
+  let n = 0;
+  for (const sp of todo) {
+    const e = DB.spells.find((x) => x.n.toLowerCase() === sp.name.trim().toLowerCase());
+    if (e) { sp.d = R.spellDetails(e); n++; }
+  }
+  if (n) touched();
+}
+
 // Magic weapons and armor
 // The weapon or armor a special-ability picker adds to.
 const targetThing = (t) => (t ? (t.kind === 'attack' ? char().attacks : char().gear).find((x) => x.id === t.id) : null);
@@ -2028,8 +2094,9 @@ function pickMatches() {
   const fs = PICK_FILTERS[st.list].filter(([k]) => st.filters.includes(k));
   const text = (e) => (st.list === 'feats' ? `${e.n} ${e.s || ''} ${e.t.join(' ')} ${e.pre || ''}`
     : st.list === 'items' ? `${e.n} ${e.s || ''} ${e.cat || ''} ${e.slot || ''} ${ITEM_KIND_NAMES[e.k] || ''} ${e.base || ''} ${e.mat || ''}`
-    : st.list === 'arms' ? `${e.n} ${e.s || ''} ${e.dmg || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''} ${e.base || ''} ${e.s || ''}`).toLowerCase();
-  const inSlot = (e) => (!st.slot || itemTag(e) === R.slotTag(st.slot)) && (st.list !== 'arms' || propFits(e, st.target));
+    : st.list === 'arms' ? `${e.n} ${e.s || ''} ${e.dmg || ''}` : st.list === 'spells' ? `${e.n} ${e.s || ''} ${e.sch || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''} ${e.base || ''} ${e.s || ''}`).toLowerCase();
+  const inSlot = (e) => (!st.slot || itemTag(e) === R.slotTag(st.slot)) && (st.list !== 'arms' || propFits(e, st.target))
+    && (st.list !== 'spells' || !st.cls || e.lv[st.cls] !== undefined);
   const hits = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && words.every((w) => text(e).includes(w)));
   if (!words.length) return hits;
   // Names that match come first: the exact name, then names starting with the search, then names containing every word.
@@ -2044,6 +2111,7 @@ function pickList() {
     if (st.list === 'feats') return featPickRow(e, i, open);
     if (st.list === 'items') return itemPickRow(e, i, open);
     if (st.list === 'arms') return propPickRow(e, i, open);
+    if (st.list === 'spells') return spellPickRow(e, i, open);
     const prof = R.isProficient(c, e);
     return `<div class="pick-row ${open ? 'open' : ''}">
       <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
@@ -2064,10 +2132,11 @@ function pickDrawer() {
   const st = drawerState;
   if (st.loading) return '<div class="grab"></div><h3>Loading the list…</h3>';
   const L = { feats: ['Feats', 'Search names, what they do, prerequisites'], items: ['Gear and magic items', 'Search names, what they do, slots'],
-    weapons: ['Weapons', 'Search names, specials, groups'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'] }[st.list];
+    weapons: ['Weapons', 'Search names, specials, groups'], spells: [`Spells for ${esc(targetCaster(st.target)?.name || 'your list')}`, 'Search names, what they do, schools'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'] }[st.list];
   return `<div class="grab"></div><h3>${L[0]}</h3>
     <input id="pick-q" type="search" placeholder="${L[1]}" value="${esc(st.q)}" autocomplete="off" aria-label="Search ${L[0].toLowerCase()}">
     ${st.slot ? `<div class="toolbar gap-top"><button class="chip" data-pick-slot aria-pressed="true">✓ ${esc(R.SLOT_NAMES[st.slot])} slot only ×</button></div>` : ''}
+    ${st.list === 'spells' && st.cls ? `<div class="toolbar gap-top"><button class="chip" data-pick-cls aria-pressed="true">✓ ${esc(cap(st.cls))} spells only ×</button></div>` : ''}
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
     <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, and the Ultimate books (Open Game Content).</p>
@@ -2076,8 +2145,14 @@ function pickDrawer() {
 function pickClick(e) {
   const st = drawerState;
   const f = e.target.closest('[data-pick-filter]');
-  if (f) { const k = f.dataset.pickFilter; st.filters = st.filters.includes(k) ? st.filters.filter((x) => x !== k) : [...st.filters, k]; st.open = null; renderDrawer(); return true; }
+  if (f) {
+    const k = f.dataset.pickFilter, lvl = (x) => /^L\d$/.test(x);
+    // Spell levels: one at a time.
+    const others = st.list === 'spells' && lvl(k) ? st.filters.filter((x) => !lvl(x) || x === k) : st.filters;
+    st.filters = others.includes(k) ? others.filter((x) => x !== k) : [...others, k]; st.open = null; renderDrawer(); return true;
+  }
   if (e.target.closest('[data-pick-slot]')) { st.slot = ''; st.open = null; renderDrawer(); return true; }
+  if (e.target.closest('[data-pick-cls]')) { st.cls = ''; st.open = null; renderDrawer(); return true; }
   const o = e.target.closest('[data-pick-open]');
   if (o) { const i = Number(o.dataset.pickOpen); st.open = st.open === i ? null : i; $('#pick-list').innerHTML = pickList(); return true; }
   const a = e.target.closest('[data-pick-add]');
@@ -2086,6 +2161,15 @@ function pickClick(e) {
 }
 function addFromList(entry, then) {
   const c = char(), before = JSON.parse(JSON.stringify(c));
+  if (drawerState?.list === 'spells') {
+    const k = targetCaster(drawerState.target);
+    if (!k) { closeDrawer(); return; }
+    const sp = R.spellFromEntry(entry, drawerState.cls);
+    k.spells.push(sp);
+    closeDrawer(); touched(); render();
+    toast(`${sp.name} added at level ${sp.level}.`, 'Undo', () => restoreChar(before));
+    return;
+  }
   if (drawerState?.list === 'arms') {
     const x = targetThing(drawerState.target);
     if (!x) { closeDrawer(); return; }
