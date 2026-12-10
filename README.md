@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.14)
+## What it does (v0.15)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -69,6 +69,12 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   Skald) and by level. Tap a spell on the Daily tab for its details worked out at your caster level (close, medium and
   long ranges in feet, durations like "8 hours"), its save DC, a one-line summary in our own words, and your own notes.
   Spells you typed in by name get their details automatically when the name matches the list.
+- Race list: 40 races from the Core Rulebook, Advanced Race Guide and Ultimate Wilderness (Build → Identity). Picking
+  one sets size and speed and adds its ability adjustments (asking first whether the scores you typed already have
+  them). Racial traits show a summary in our own words; always-on bonuses are counted, situational ones (+4 AC against
+  giants) become switches on the Effects tab, once-a-day powers become counters on the Daily tab, and weapon
+  familiarity, a bonus feat and extra skill ranks are counted too. Swap in alternate racial traits from those books,
+  the Advanced Player's Guide and the Ultimate books.
 - Share a character as a link or QR code (menu → Share). The whole character is packed into the part of
   the link after `#`, which browsers never send to the server; opening the link offers to add it.
 
@@ -76,8 +82,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - `rules.js`: rules math only (no UI). `tests.html` checks it; open it in a browser.
 - `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
 - `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js`, `feats.js`, `items.js`,
-  `arms.js` and `spells.js` are built from the Archives of Nethys tables and pages with `tools/` scripts; rule numbers and game terms only, and
-  feat, item, magic arms and spell summaries in our own words.
+  `arms.js`, `spells.js` and `races.js` are built from the Archives of Nethys tables and pages with `tools/` scripts; rule numbers and game terms only, and
+  feat, item, magic arms, spell and racial trait summaries in our own words.
 - `app.js`, `index.html`, `style.css`: the app.
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline and install support.
 - `tools/make_icons.py`: redraws the icons (needs Pillow).
@@ -99,8 +105,12 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 8b. ~~Actions tab: what you can do this turn, by action type, greyed out once used~~ (0.9)
 9. ~~Feats as their own list, with switches for their bonuses~~ (0.11)
 10. ~~Spell details: range, duration, save and your own notes~~ (0.14)
+11. ~~Races from a list: ability adjustments, size, speed, languages, and racial traits with their bonuses counted~~ (0.15)
+12. Classes as a whole: every class from the books, with class features by level, their bonuses and daily uses
+13. Traits from a list, with their bonuses counted
+14. Companion sheet: animal companion, familiar or eidolon
 
-Later, maybe: an opt-in dice roller for players who want one.
+On hold: an opt-in dice roller for players who want one.
 
 ## Licensing
 Code and design are original. Game mechanics are Open Game Content under the OGL v1.0a; see `OGL.txt`, which holds the

@@ -1,0 +1,474 @@
+Aasimar|Native Outsider	Counts as an outsider with the native subtype	
+Aasimar|Darkvision	See in the dark to 60 ft	
+Aasimar|Skilled	+2 on Diplomacy and Perception (bloodlines may swap skills)	skill.diplomacy +2 racial ; skill.perception +2 racial
+Aasimar|Spell-Like Ability	Cast daylight once per day (bloodlines may swap the spell)	uses 1
+Aasimar|Celestial Resistance	Resist acid, cold and electricity 5	
+Aasimar|Deathless Spirit	Resist negative energy 5, no HP loss from negative levels, +2 saves vs death and drain	sw(Vs death, drain, negative energy or necromancy) save +2 racial
+Aasimar|Exalted Resistance	Spell resistance 5 + level against evil spells and evil outsiders	
+Aasimar|Celestial Crusader	+1 attack and AC against evil outsiders, plus Knowledge and Spellcraft help to identify them	sw(Vs evil outsiders) attack +1 insight & ac +1 insight
+Aasimar|Halo	Make light from your head at will; +2 Intimidate vs evil, +2 vs blinding and dazzling	
+Aasimar|Scion of Humanity	Counts as both native outsider and human; passes for human	
+Aasimar|Truespeaker	+2 on Linguistics and Sense Motive; extra languages per Linguistics rank	skill.linguistics +2 racial ; skill.sense +2 racial
+Aasimar|Heavenborn	+2 on Knowledge (planes); +1 caster level for good and light spells	skill.k_planes +2 racial
+Aasimar|Immortal Spark	+2 on Knowledge (history) and vs death effects; lesser age resistance once a day	skill.k_history +2 racial ; sw(Save vs death effects) save +2 racial ; uses 1
+Aasimar|Incorruptible	Once a day, ward yourself from evil with corruption resistance	uses 1
+Catfolk|Catfolk	Humanoid with the catfolk subtype	
+Catfolk|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Catfolk|Cat’s Luck	Once per day, roll a Reflex save twice and keep the better	uses 1
+Catfolk|Natural Hunter	+2 on Perception, Stealth and Survival	skill.perception +2 racial ; skill.stealth +2 racial ; skill.survival +2 racial
+Catfolk|Sprinter	+10 ft speed when charging, running or withdrawing	sw(Charging, running or withdrawing) speed +10 racial
+Catfolk|Scent	Scent ability instead of low-light vision	
+Catfolk|Cat’s Claws	Two claw attacks, 1d4 damage each	
+Catfolk|Clever Cat	+2 on Bluff, Diplomacy and Sense Motive	skill.bluff +2 racial ; skill.diplomacy +2 racial ; skill.sense +2 racial
+Catfolk|Curiosity	+4 Diplomacy to gather information; Knowledge (history) and (local) become class skills	
+Catfolk|Climber	Climb speed 20 ft	
+Catfolk|Nimble Faller	Land on your feet from falls; +1 CMD against trip	sw(Resisting trip) cmd +1 untyped
+Changeling|Humanoid	Humanoid with the changeling subtype	
+Changeling|Hag Racial Trait	Gain a special power based on your hag mother's type	
+Changeling|Claws	Two claw attacks, 1d4 damage each	
+Changeling|Natural Armor	+1 natural armor bonus to AC	ac +1 natural
+Changeling|Darkvision	See in the dark to 60 ft	
+Changeling|Object of Desire	+1 caster level with charm person and charm monster	
+Changeling|Mist Child	+5% miss chance against attacks when you have concealment	
+Changeling|Ocean's Daughter	+1 trait bonus on Swim; auto-succeed on Swim checks to avoid nonlethal damage	
+Dhampir|Dhampir	Humanoid with the dhampir subtype	
+Dhampir|Senses	Low-light vision and darkvision 60 ft	
+Dhampir|Manipulative	+2 on Bluff and Perception	skill.bluff +2 racial ; skill.perception +2 racial
+Dhampir|Undead Resistance	+2 on saves vs disease and mind-affecting effects	sw(Save vs disease or mind-affecting) save +2 racial
+Dhampir|Light Sensitivity	Dazzled in bright sunlight or daylight spell radius	
+Dhampir|Negative Energy Affinity	Positive energy harms you and negative energy heals you	
+Dhampir|Spell-Like Ability	Cast detect undead three times per day	uses 3
+Dhampir|Resist Level Drain	No penalties from energy drain; negative levels vanish after 24 hours	
+Dhampir|Vampiric Empathy	Talk to bats, rats and wolves; +2 Diplomacy with them	
+Dhampir|Dayborn	No light sensitivity; unhindered by daylight	
+Dhampir|Fangs	Bite when grappling for 1d3 damage; can bite helpless creatures	
+Drow|Elf	Counts as an elf	
+Drow|Darkvision	See in the dark to 120 ft	
+Drow|Drow Immunities	Immune to magic sleep; +2 on saves vs enchantments	sw(Save vs enchantment) save +2 racial
+Drow|Keen Senses	+2 on Perception	skill.perception +2 racial
+Drow|Poison Use	Skilled with poison; never poison yourself by accident	
+Drow|Spell Resistance	Spell resistance 6 + character level	
+Drow|Spell-Like Abilities	Dancing lights, darkness and faerie fire once each per day	uses 3
+Drow|Light Blindness	Blinded 1 round by sudden bright light, then dazzled	
+Drow|Weapon Familiarity	Proficient with hand crossbow, rapier and short sword	prof hand crossbow, rapier, short sword
+Drow|Surface Infiltrator	Low-light vision in place of darkvision and light blindness	
+Drow|Seducer	+1 DC for your enchantment spells; charm person once per day with high Wisdom	
+Drow|Blasphemous Covenant	+2 Diplomacy vs demons, +2 hp per HD for demons you summon, cheaper binding	
+Drow|Ambitious Schemer	Choose Bluff or Diplomacy as class skill and get +2 on it	
+Drow|Ancestral Grudge	+1 attack against dwarf and elf humanoids (not drow)	sw(Vs dwarves or elves) attack +1 untyped
+Drow|Darklands Stalker	Ignore difficult terrain underground; Nimble Moves free with Dex 13	
+Duergar|Dwarf	Counts as a dwarf	
+Duergar|Superior Darkvision	See in the dark to 120 ft	
+Duergar|Duergar Immunities	Immune to paralysis, phantasms and poison; +2 on saves vs spells and spell-like abilities	sw(Save vs spells or spell-like abilities) save +2 racial
+Duergar|Stability	+4 CMD against bull rush or trip while on the ground	sw(Resisting bull rush or trip) cmd +4 racial
+Duergar|Spell-Like Abilities	Enlarge person and invisibility once each per day, self only	uses 2
+Duergar|Light Sensitivity	Dazzled in bright light	
+Duergar|Blood Enmity	+1 attack against dwarf and elf humanoids	sw(Vs dwarves or elves) attack +1 racial
+Duergar|Deep Magic	+2 on caster level checks to beat spell resistance and on dispel checks	
+Duergar|Dwarf Traits	Take dwarf traits that replace stability or hardy	
+Duergar|Daysighted	No light sensitivity; darkvision only 60 ft	
+Dwarf|Darkvision	See in the dark to 60 ft	
+Dwarf|Defensive Training	+4 dodge AC against giants	sw(Fighting giants) ac +4 dodge
+Dwarf|Greed	+2 on Appraise for goods with precious metals or gems	
+Dwarf|Hatred	+1 attack against orcs and goblinoids	sw(Vs orcs or goblinoids) attack +1 untyped
+Dwarf|Hardy	+2 on saves vs poison, spells and spell-like abilities	sw(Save vs poison, spells or spell-likes) save +2 racial
+Dwarf|Stability	+4 CMD against bull rush or trip while on the ground	sw(Resisting bull rush or trip) cmd +4 racial
+Dwarf|Stonecunning	+2 Perception to notice unusual stonework, even when not looking	
+Dwarf|Weapon Familiarity	Proficient with battleaxe, heavy pick and warhammer; dwarven weapons count as martial	prof battleaxe, heavy pick, warhammer
+Dwarf|Minesight	Darkvision 90 ft, but dazzled in bright light and −2 saves vs light effects	
+Dwarf|Surface Survivalist	Wind and climate count as one step less severe; no darkvision	
+Dwarf|Deep Warrior	+2 dodge AC against aberrations and +2 to grapple them	sw(Fighting aberrations) ac +2 dodge
+Dwarf|Saltbeard	+2 on Profession (sailor) and Survival at sea; bonuses against aquatic creatures	sw(Vs aquatic or water creatures) attack +1 racial & ac +2 dodge
+Dwarf|Sky Sentinel	Higher-ground foes get no bonus; +1 attack, +2 dodge AC and +2 Perception vs fliers	sw(Vs flying creatures) attack +1 racial & ac +2 dodge
+Dwarf|Wyrmscourged	+1 attack and +2 dodge AC and saves against dragons and their abilities	sw(Vs dragons) attack +1 untyped & ac +2 dodge & save +2 dodge
+Dwarf|Craftsman	+2 on Craft and Profession checks tied to metal or stone	
+Dwarf|Lorekeeper	+2 on Knowledge (history) about dwarves and their foes, usable untrained	
+Dwarf|Magic Resistant	Spell resistance 5 + level (can lower it); −2 concentration for arcane spells	
+Dwarf|Stubborn	+2 Will vs charm and compulsion, plus a second save a round later	sw(Will vs charm or compulsion) save.will +2 racial
+Dwarf|Ancient Enmity	+1 attack against elves	sw(Vs elves) attack +1 racial
+Dwarf|Giant Hunter	+1 attack against giants; +2 Survival to track giants	sw(Vs giants) attack +1 untyped
+Dwarf|Xenophobic	Speak only Dwarven; +1 on saves vs mind-affecting effects except fear	sw(Vs mind-affecting, not fear) save +1 untyped
+Dwarf|Mountaineer	Immune to altitude sickness; keep Dex to AC on narrow or slippery surfaces	
+Dwarf|Relentless	+2 on bull rush and overrun maneuvers while both stand on the ground	sw(Bull rush or overrun) cmb +2 untyped
+Dwarf|Rock Stepper	Ignore difficult terrain from rubble or stairs when you take a 5-foot step	
+Dwarf|Stonesinger	Count as one level higher for earth spells and powers	
+Elf|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Elf|Elven Immunities	Immune to magic sleep; +2 on saves vs enchantments	sw(Save vs enchantment) save +2 racial
+Elf|Elven Magic	+2 on caster level checks to beat spell resistance; +2 Spellcraft to identify items	
+Elf|Keen Senses	+2 on Perception	skill.perception +2 racial
+Elf|Weapon Familiarity	Proficient with longbows, longswords, rapiers and shortbows; elven weapons count as martial	prof longbow, composite longbow, longsword, rapier, shortbow, composite shortbow
+Elf|Dreamspeaker	+1 DC for divination and sleep spells; dream once per day with high Charisma	
+Elf|Elemental Resistance	Resist one chosen energy type 5 (acid, cold, electricity or fire)	
+Elf|Lightbringer	Immune to light blindness and dazzle; light-based spells count as one level higher	
+Elf|Desert Runner	+4 on Constitution checks and Fortitude saves against fatigue, thirst and harsh climates	
+Elf|Envoy	Four utility spells once per day with Intelligence 11 (comprehend languages, detect magic and others)	
+Elf|Eternal Grudge	+1 attack against dwarves and orcs	sw(Vs dwarves or orcs) attack +1 untyped
+Elf|Silent Hunter	Smaller Stealth penalty when moving or running	
+Elf|Woodcraft	+1 on Knowledge (nature) and Survival, +2 in forests	skill.k_nature +1 racial ; skill.survival +1 racial
+Elf|Spirit of the Waters	+4 on Swim, always take 10 swimming; proficient with longspear, trident and net	skill.swim +4 racial ; prof longspear, trident, net
+Elf|Urbanite	+2 on Diplomacy to gather information and Sense Motive for hunches	
+Elf|Fleet-Footed	Run as a bonus feat; +2 on initiative	feat 1 ; init +2 racial
+Elf|Darkvision	Darkvision 60 ft, but dazzled in bright light	
+Elf|Arcane Focus	+2 on concentration to cast arcane spells defensively	
+Fetchling|Native Outsider	Outsider with the native subtype	
+Fetchling|Darkvision	See in the dark to 60 ft	
+Fetchling|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Fetchling|Skilled	+2 on Knowledge (planes) and Stealth	skill.k_planes +2 racial ; skill.stealth +2 racial
+Fetchling|Shadow Blending	Dim light gives 50% miss chance instead of 20%	
+Fetchling|Shadowy Resistance	Resist cold and electricity 5	
+Fetchling|Spell-Like Abilities	Disguise self once per day; shadow walk at 9th level and plane shift at 13th	uses 1
+Fetchling|Emissary	Once per day, roll Bluff or Diplomacy twice and keep the better	uses 1
+Fetchling|Shadow Magic	+1 DC for your illusion (shadow) spells	
+Fetchling|World Walker	+1 on Knowledge (nature) and (local) in place of the planes bonus	skill.k_nature +1 racial ; skill.k_local +1 racial
+Fetchling|Gloom Shimmer	Gain displacement at 9th level instead of shadow walk	
+Fetchling|Subtle Manipulator	Cast memory lapse once per day	uses 1
+Gathlain|Fey	Counts as a fey	
+Gathlain|Normal Speed	Base speed 30 ft, fly speed 40 ft (poor)	
+Gathlain|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Gathlain|Natural Armor	+1 natural armor bonus to AC	ac +1 natural
+Gathlain|Spell-Like Abilities	Entangle and feather step once each per day	uses 2
+Gathlain|Titled	Bluff, Diplomacy and Knowledge (nobility) become class skills	
+Gathlain|Tree-Born	No Constitution penalty; speed 20 ft, fly 30 ft (clumsy)	
+Gathlain|Flighty	Perception is a class skill; +2 on saves vs patterns and fascination	sw(Save vs patterns or fascination) save +2 racial
+Gathlain|Honey Whisperer	Use Handle Animal and wild empathy on vermin	
+Gathlain|Intense Curiosity	+4 on some Perception and Survival checks when taking 20	
+Gathlain|Otherworldly Gossip	+2 Diplomacy to gather information and +2 on one Knowledge skill	
+Gathlain|Tree Dialect	Cast speak with plants (trees only) once per day	uses 1
+Ghoran|+2 Natural Armor	+2 natural armor bonus to AC	ac +2 natural
+Ghoran|Plant	Plant type without the usual plant immunities	
+Ghoran|Delicious (Ex)	−2 on grapple escapes against biting creatures with grab	
+Ghoran|Natural Magic (Sp)	Detect poison, goodberry and purify food and drink once each per day with Cha 11	
+Ghoran|Seed (Ex)	Grow a duplicate of yourself from an expelled seed	
+Ghoran|Light Dependent	1d4 Constitution damage per day without sunlight	
+Ghoran|Past-Life Knowledge (Ex)	All Knowledge skills are class skills	
+Ghoran|Creator's Legacy	Treat Charisma as 2 higher for verdant sorcerer and bloodrager spells	
+Ghoran|Occult Scion	Psychic Sensitivity bonus feat; Knowledge (arcana) and (planes) class skills	feat 1
+Ghoran|Spelleater	Cast dispel magic once per day; +2 on dispel checks if favored class casts	uses 1
+Ghoran|Martial Recollection (Ex)	New bodies from seeds keep martial memories of past lives	
+Gillman|Aquatic	Humanoid with the aquatic subtype	
+Gillman|Normal Speed	Speed 30 ft on land and 30 ft swim; Swim is always a class skill	
+Gillman|Amphibious	Breathe both water and air	
+Gillman|Enchantment Resistance	+2 on saves vs enchantments (−2 vs aboleths)	sw(Save vs non-aboleth enchantment) save +2 racial
+Gillman|Water Dependent	Must stay submerged or suffer organ failure and death	
+Gillman|Slimehunter	+2 on saves vs aboleth spells and abilities	sw(Vs aboleth powers) save +2 racial
+Gillman|Riverfolk	Skin stays moist, so you can stay on land for long periods	
+Gillman|Throwback	Land-dwelling throwback: human subtype, no swim speed or water breathing	
+Gnome|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Gnome|Defensive Training	+4 dodge AC against giants	sw(Fighting giants) ac +4 dodge
+Gnome|Gnome Magic	+1 DC for your illusions; four minor spells once each per day with Charisma 11	
+Gnome|Hatred	+1 attack against reptilians and goblinoids	sw(Vs reptilians or goblinoids) attack +1 untyped
+Gnome|Illusion Resistance	+2 on saves vs illusions	sw(Save vs illusion) save +2 racial
+Gnome|Keen Senses	+2 on Perception	skill.perception +2 racial
+Gnome|Obsessive	+2 on one chosen Craft or Profession skill	
+Gnome|Weapon Familiarity	Gnome weapons count as martial weapons	
+Gnome|Bond to the Land	+2 dodge AC in one chosen favored terrain	sw(In your favored terrain) ac +2 dodge
+Gnome|Eternal Hope	+2 on saves vs fear and despair; once a day reroll a 1	sw(Save vs fear or despair) save +2 racial
+Gnome|Gift of Tongues	+1 on Bluff and Diplomacy; extra language per Linguistics rank	skill.bluff +1 untyped ; skill.diplomacy +1 untyped
+Gnome|Master Tinker	+1 on Disable Device and Knowledge (engineering); proficient with weapons you crafted	skill.disable +1 untyped ; skill.k_engineering +1 untyped
+Gnome|Warden of Nature	+2 dodge AC and +1 attack against aberrations, oozes and vermin	sw(Vs aberrations, oozes or vermin) ac +2 dodge & attack +1 untyped
+Gnome|Fell Magic	+1 DC for your necromancy spells; four minor spells once each per day with Wisdom 11	
+Gnome|Magical Linguist	+1 DC for language-dependent and glyph spells; extra language abilities	
+Gnome|Pyromaniac	Count as one level higher for fire spells and powers	
+Gnome|Explorer	+2 on Climb and on one chosen Knowledge skill	skill.climb +2 racial
+Gnome|Knack with Poison	+2 Fortitude vs poison; +2 on Craft (alchemy) to make poison	sw(Save vs poison) save.fort +2 racial
+Gnome|Darkvision	Darkvision 60 ft instead of low-light vision	
+Gnome|Academician	+2 on one chosen Knowledge skill	
+Goblin|Goblinoid	Humanoid with the goblinoid subtype	
+Goblin|Darkvision	See in the dark to 60 ft	
+Goblin|Skilled	+4 on Ride and Stealth	skill.ride +4 racial ; skill.stealth +4 racial
+Goblin|Cave Crawler	Climb speed 10 ft with +8 on Climb; speed changes from standard	
+Goblin|City Scavenger	+2 on Perception and Survival; forage in cities	skill.perception +2 racial ; skill.survival +2 racial
+Goblin|Eat Anything	+4 Survival to forage; +4 on saves vs ingested poisons and food sickness	
+Goblin|Hard Head, Big Teeth	Primary bite attack, 1d4 damage	
+Goblin|Over-Sized Ears	+4 on Perception	skill.perception +4 untyped
+Goblin|Tree Runner	+4 on Acrobatics and Climb	skill.acrobatics +4 racial ; skill.climb +4 racial
+Goblin|Weapon Familiarity	Proficient with dogslicer and horsechopper; goblin weapons count as martial	prof dogslicer, horsechopper
+Grippli|Grippli	Humanoid with the grippli subtype	
+Grippli|Natural Climber	Climb speed 20 ft	
+Grippli|Darkvision	See in the dark to 60 ft	
+Grippli|Camouflage	+4 Stealth in marshes and forests	
+Grippli|Swamp Stride	Move through swamp difficult terrain at full speed	
+Grippli|Weapon Familiarity	Proficient with nets	prof net
+Grippli|Jumper	Always counts as having a running start for jump checks	
+Grippli|Glider	Halve fall distance and glide while falling	
+Grippli|Toxic Skin (Ex)	Create poison once per day for weapons or your own skin	uses 1
+Grippli|Princely	Proficient with rapiers; +2 on Diplomacy and Intimidate	prof rapier ; skill.diplomacy +2 racial ; skill.intimidate +2 racial
+Half-Elf|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Half-Elf|Adaptability	Gain Skill Focus free at 1st level	feat 1
+Half-Elf|Elf Blood	Counts as both an elf and a human	
+Half-Elf|Elven Immunities	Immune to magic sleep; +2 on saves vs enchantments	sw(Save vs enchantment) save +2 racial
+Half-Elf|Keen Senses	+2 on Perception	skill.perception +2 racial
+Half-Elf|Multitalented	Two favored classes at 1st level, each giving extra HP or skill point	
+Half-Elf|Ancestral Arms	Exotic or martial weapon proficiency as a bonus feat	feat 1
+Half-Elf|Dual Minded	+2 on all Will saves	save.will +2 untyped
+Half-Elf|Integrated	+1 on Bluff, Disguise and Knowledge (local)	skill.bluff +1 untyped ; skill.disguise +1 untyped ; skill.k_local +1 untyped
+Half-Elf|Sociable	Retry a failed Diplomacy attitude change after failing by 5 or more	
+Half-Elf|Drow Magic	Dancing lights, darkness and faerie fire once each per day	uses 3
+Half-Elf|Water Child	+4 on Swim, always take 10 swimming; Aquan bonus language	skill.swim +4 racial
+Half-Elf|Wary	+1 on Sense Motive and Bluff	skill.sense +1 racial ; skill.bluff +1 racial
+Half-Elf|Drow-Blooded	Darkvision 60 ft with light blindness instead of low-light vision	
+Half-Elf|Arcane Training	One favored class only (arcane); use spell trigger and completion items	
+Half-Orc|Darkvision	See in the dark to 60 ft	
+Half-Orc|Intimidating	+2 on Intimidate	skill.intimidate +2 racial
+Half-Orc|Orc Blood	Counts as both a human and an orc	
+Half-Orc|Orc Ferocity	Once per day, fight on a round after dropping below 0 HP	uses 1
+Half-Orc|Weapon Familiarity	Proficient with greataxes and falchions; orc weapons count as martial	prof greataxe, falchion
+Half-Orc|Forest Walker	Low-light vision and +2 on Climb	skill.climb +2 racial
+Half-Orc|Skilled	One extra skill rank each level	ranks 1
+Half-Orc|Cavewight	+1 on Knowledge (dungeoneering) and Survival underground	
+Half-Orc|Rock Climber	+1 on Acrobatics and Climb	skill.acrobatics +1 racial ; skill.climb +1 racial
+Half-Orc|Scavenger	+2 on Appraise and on Perception for hidden objects, spoiled food and potions	skill.appraise +2 racial
+Half-Orc|Shaman’s Apprentice	Endurance as a bonus feat	feat 1
+Half-Orc|Plagueborn	+2 on saves vs disease, ingested poison, nausea and sickness	sw(Save vs disease, ingested poison, nauseated or sickened) save +2 racial
+Half-Orc|Acute Darkvision	Darkvision 90 ft	
+Half-Orc|Beastmaster	Whips and nets count as martial; +2 on Handle Animal	skill.handle +2 racial
+Half-Orc|Bestial	+2 on Perception	skill.perception +2 racial
+Half-Orc|Gatecrasher	+2 when smashing objects with Strength and on sunder attempts	
+Half-Orc|Sacred Tattoo	+1 luck bonus on all saving throws	save +1 luck
+Half-Orc|Toothy	Primary bite attack, 1d4 piercing damage	
+Half-Orc|Chain Fighter	Proficient with flails and heavy flails; dire flails and spiked chains count as martial	prof flail, heavy flail
+Half-Orc|City-Raised	Proficient with whips and longswords; +2 on Knowledge (local)	prof whip, longsword ; skill.k_local +2 racial
+Halfling|Fearless	+2 on saves vs fear (stacks with halfling luck)	sw(Save vs fear) save +2 racial
+Halfling|Halfling Luck	+1 on all saving throws	save +1 racial
+Halfling|Keen Senses	+2 on Perception	skill.perception +2 racial
+Halfling|Sure-Footed	+2 on Acrobatics and Climb	skill.acrobatics +2 racial ; skill.climb +2 racial
+Halfling|Weapon Familiarity	Proficient with slings; halfling weapons count as martial	prof sling
+Halfling|Craven	+1 initiative and +1 attack when flanking; −2 on saves vs fear, with speed and AC boosts when afraid	init +1 untyped ; sw(Flanking) attack +1 untyped
+Halfling|Wanderlust	+2 on Knowledge (geography) and Survival; movement spells at higher level	skill.k_geography +2 untyped ; skill.survival +2 untyped
+Halfling|Practicality	+2 on one Craft or Profession, on Sense Motive, and on saves vs illusions	skill.sense +2 untyped ; sw(Save vs illusion) save +2 untyped
+Halfling|Adaptable Luck	Three times per day, gain a +2 luck bonus on a chosen roll	uses 3
+Halfling|Underfoot	+1 dodge AC against larger foes; +1 Reflex vs trample	sw(Vs larger foes) ac +1 dodge
+Halfling|Low Blow	+1 on critical confirmation rolls against larger foes	
+Halfling|Polyglot	+2 on Linguistics, which is always a class skill	skill.linguistics +2 racial
+Halfling|Ingratiating	+2 on one Perform skill, and +2 on Craft and Profession	skill.craft +2 untyped ; skill.profession +2 untyped
+Halfling|Fleet of Foot	Normal speed: base speed 30 ft	
+Halfling|Outrider	+2 on Handle Animal and Ride	skill.handle +2 untyped ; skill.ride +2 untyped
+Halfling|Shiftless	+2 on Bluff and Sleight of Hand; Sleight of Hand is a class skill	skill.bluff +2 racial ; skill.sleight +2 racial
+Halfling|Swift as Shadows	Smaller Stealth penalties for moving and sniping	
+Halfling|Warslinger	Reload a sling as a free action	
+Hobgoblin|Goblinoid	Humanoid with the goblinoid subtype	
+Hobgoblin|Darkvision	See in the dark to 60 ft	
+Hobgoblin|Sneaky	+4 on Stealth	skill.stealth +4 racial
+Hobgoblin|Scarred	+1 natural armor from scars, but your eyes lose darkvision	ac +1 natural
+Hobgoblin|Bandy-Legged	+2 on Climb and Ride; +2 CMD vs bull rush and trip; speed 20 ft	skill.climb +2 racial ; skill.ride +2 racial ; sw(Resisting bull rush or trip) cmd +2 racial
+Hobgoblin|Battle-Hardened	+1 to CMD	cmd +1 untyped
+Hobgoblin|Engineer	+2 on Craft (alchemy) and Knowledge (engineering)	skill.k_engineering +2 racial
+Hobgoblin|Fearsome	+4 on Intimidate	skill.intimidate +4 racial
+Hobgoblin|Magehunter	+2 Spellcraft to identify spells being cast; +1 attack against spellcasters	sw(Vs arcane spellcasters) attack +1 racial
+Hobgoblin|Pit Boss	Proficient with whips; +1 to disarm and trip with a whip	prof whip
+Hobgoblin|Slave Hunter	+2 on Survival; +2 Fortitude vs disease	skill.survival +2 racial ; sw(Save vs disease) save.fort +2 racial
+Hobgoblin|Unfit	Proficient with one martial weapon; +1 on Bluff and Diplomacy	skill.bluff +1 racial ; skill.diplomacy +1 racial
+Human|Bonus Feat	One extra feat at 1st level	feat 1
+Human|Skilled	One extra skill rank at 1st level and each level after	ranks 1
+Human|Dual Talent	Choose two ability scores for +2 each; no bonus feat or extra skill ranks	
+Human|Adoptive Parentage	Gain languages and weapon familiarity from another race	
+Human|Eye for Talent	+2 on Sense Motive; allies like companions and familiars get +2 to an ability	skill.sense +2 racial
+Human|Focused Study	Skill Focus as a bonus feat at 1st, 8th and 16th level	feat 1
+Human|Heroic	Gain extra hero points each level	
+Human|Mixed Heritage	Pick a second Heart of the racial trait	
+Human|Heart of the Fields	Half-level bonus to one Craft or Profession; ignore fatigue once a day	
+Human|Heart of the Mountains	+2 on Climb; +2 on Acrobatics on narrow or uneven ground	skill.climb +2 racial
+Human|Heart of the Sea	+2 on Swim and Profession (sailor); double breath; +4 concentration underwater	skill.swim +2 racial
+Human|Heart of the Slums	+2 on Sleight of Hand and Stealth; +4 Survival in cities and underground	skill.sleight +2 racial ; skill.stealth +2 racial
+Human|Heart of the Snows	Cold climates one step milder; +2 saves against cold and slipping	
+Human|Heart of the Streets	+1 Reflex; +1 dodge AC beside two allies; crowds are not difficult terrain	save.ref +1 racial ; sw(Next to two or more allies) ac +1 dodge
+Human|Heart of the Sun	Hot climates one step milder; +2 Fortitude vs heat, swarms and poison	
+Human|Heart of the Wilderness	Half-level bonus on Survival; +5 Constitution checks to stabilize	
+Human|Silver Tongued	+2 on Diplomacy and Bluff; shift attitude further	skill.diplomacy +2 untyped ; skill.bluff +2 untyped
+Ifrit|Native Outsider	Outsider with the native subtype	
+Ifrit|Darkvision	See in the dark to 60 ft	
+Ifrit|Spell-Like Ability	Cast burning hands once per day	uses 1
+Ifrit|Energy Resistance	Resist fire 5	
+Ifrit|Fire Affinity	Fire sorcerers and domain casters get a Charisma or caster level boost	
+Ifrit|Wildfire Heart	+4 on initiative	init +4 racial
+Ifrit|Desert Mirage	+2 Stealth in deserts and +2 on saves against heat	
+Ifrit|Fire in the Blood	Fast healing 2 for 1 round whenever you take fire damage	
+Ifrit|Fire Insight	Summoned fire creatures last 2 rounds longer	
+Ifrit|Fire-Starter	Gain a +1 morale bonus after setting a creature on fire	
+Ifrit|Hypnotic	+1 DC for fascination effects; once a day force a reroll of a save	uses 1
+Ifrit|Efreeti Magic	Cast enlarge person or reduce person once per day	uses 1
+Ifrit|Forge-Hardened	+2 on Craft (armor and weapons) and saves vs fatigue and exhaustion	
+Kitsune|Kitsune	Humanoid with the kitsune and shapechanger subtypes	
+Kitsune|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Kitsune|Change Shape	Take a fixed human form; +10 Disguise to look human	
+Kitsune|Agile	+2 on Acrobatics	skill.acrobatics +2 racial
+Kitsune|Kitsune Magic	+1 DC for your enchantment spells; dancing lights 3/day with Charisma 11	
+Kitsune|Natural Weapons	Natural bite attack, 1d4 damage	
+Kitsune|Gregarious (Ex)	Winning someone over with Diplomacy gives you a Charisma-skill edge	
+Kitsune|Fast Shifter (Su)	Change shape as a move action	
+Kobold|Reptilian	Humanoid with the reptilian subtype	
+Kobold|Darkvision	See in the dark to 60 ft	
+Kobold|Armor	+1 natural armor bonus to AC	ac +1 natural
+Kobold|Crafty	+2 on Craft (traps), Perception and Profession (miner)	skill.perception +2 racial
+Kobold|Light Sensitivity	Dazzled in bright light	
+Kobold|Dragon-Scaled	Resistance matching a chosen chromatic dragon color	
+Kobold|Beast Bond	+2 on Handle Animal and Ride, both class skills	skill.handle +2 racial ; skill.ride +2 racial
+Kobold|Gliding Wings	Glide to fall safely with a DC 15 Fly check	
+Kobold|Jester	+2 on Diplomacy and Perform, both class skills	skill.diplomacy +2 racial ; skill.perform +2 racial
+Merfolk|Slow Speed	Land speed 5 ft, swim speed 50 ft	
+Merfolk|Aquatic	Humanoid with the aquatic subtype	
+Merfolk|Amphibious	Amphibious, but prefer to stay in water	
+Merfolk|Low-Light Vision	Low-light vision	
+Merfolk|Armor	+2 natural armor bonus to AC	ac +2 natural
+Merfolk|Legless	No legs, so you cannot be tripped	
+Merfolk|Darkvision	Darkvision 60 ft with light sensitivity	
+Merfolk|Seasinger	+2 on Perform (sing); +1 DC for language-dependent spells	
+Merfolk|Strongtail	Land speed 15 ft, swim speed 30 ft	
+Nagaji|Reptilian	Humanoid with the reptilian subtype	
+Nagaji|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Nagaji|Armored Scales	+1 natural armor bonus to AC	ac +1 natural
+Nagaji|Resistant	+2 on saves vs mind-affecting effects and poison	sw(Save vs mind-affecting or poison) save +2 racial
+Nagaji|Serpent’s Sense	+2 on Perception; +2 Handle Animal with reptiles	skill.perception +2 racial
+Nagaji|Hypnotic Gaze (Sp)	Hypnotize one target once per day	uses 1
+Orc|Orc	Humanoid with the orc subtype	
+Orc|Darkvision	See in the dark to 60 ft	
+Orc|Light Sensitivity	Dazzled in bright sunlight or daylight spell radius	
+Orc|Ferocity	Keep fighting below 0 HP, staggered and losing 1 HP a round	
+Orc|Weapon Familiarity	Proficient with greataxes and falchions; orc weapons count as martial	prof greataxe, falchion
+Orc|Squalid	+2 on saves vs nausea, sickened and disease	sw(Save vs nausea, sickened or disease) save +2 racial
+Orc|Smeller	Limited scent at half normal range	
+Orc|Dayrunner	No light sensitivity, but −2 on ranged attacks	
+Orc|Feral	+1 melee attack and damage at negative HP; Survival is a class skill	sw(At negative hit points) attack.melee +1 racial & damage.melee +1 racial
+Oread|Native Outsider	Outsider with the native subtype	
+Oread|Darkvision	See in the dark to 60 ft	
+Oread|Spell-Like Ability	Cast magic stone once per day	uses 1
+Oread|Energy Resistance	Resist acid 5	
+Oread|Earth Affinity	Earth sorcerers and domain casters get a Charisma or caster level boost	
+Oread|Crystalline Form	+2 AC against rays; once a day deflect a ray	sw(Vs ray attacks) ac +2 racial ; uses 1
+Oread|Earth Insight	Summoned earth creatures last 2 rounds longer	
+Oread|Fertile Soil	Verdant sorcerers and Plant domain casters get a boost	
+Oread|Stone in the Blood	Fast healing 2 for 1 round whenever you take acid damage	
+Oread|Granite Skin	+1 natural armor bonus to AC	ac +1 natural
+Oread|Ferrous Growth	Once a day, grow touched iron or steel into an object up to 10 lb	uses 1
+Oread|Mountain-Born	+2 on Acrobatics on narrow ledges, and other mountain benefits	
+Oread|Treacherous Earth	Once a day, turn a 10-ft area of ground into difficult terrain	uses 1
+Ratfolk|Ratfolk	Humanoid with the ratfolk subtype	
+Ratfolk|Darkvision	See in the dark to 60 ft	
+Ratfolk|Rodent Empathy	+4 Handle Animal to influence rodents	
+Ratfolk|Swarming	Two ratfolk can share a square and gain bonuses attacking together	
+Ratfolk|Tinker	+2 on Perception, Use Magic Device and alchemy crafting	skill.perception +2 racial ; skill.umd +2 racial
+Ratfolk|Unnatural	−4 on Charisma skills vs animals, with defensive bonuses against them	
+Ratfolk|Cornered Fury	At half HP with no ally within 30 ft, +2 melee attack and AC	sw(Half HP and no ally within 30 ft) attack.melee +2 racial & ac +2 racial
+Ratfolk|Scent	Scent, but −2 on sight or hearing Perception checks	
+Ratfolk|Skulk	+2 on Stealth; smaller penalty to hide after Bluff distraction	skill.stealth +2 racial
+Samsaran|Samsaran	Humanoid with the samsaran subtype	
+Samsaran|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Samsaran|Lifebound	+2 on saves vs death and negative energy, and on stabilizing	sw(Save vs death or negative energy) save +2 racial
+Samsaran|Samsaran Magic	Comprehend languages, deathwatch and stabilize once each per day with Charisma 11	
+Samsaran|Shards of the Past	Choose two skills: +2 racial bonus and class skills	
+Samsaran|Mystic Past Life (Su)	Add spells from another class's list to your own	
+Strix|Normal Speed	Land speed 30 ft, fly speed 60 ft (average)	
+Strix|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Strix|Darkvision	See in the dark to 60 ft	
+Strix|Hatred	+1 attack against humans	sw(Vs humans) attack +1 untyped
+Strix|Nocturnal	+2 on Perception and Stealth in dim light or darkness	
+Strix|Suspicious	+2 on saves vs illusions	sw(Save vs illusion) save +2 racial
+Strix|Dayguard	+2 on Perception; Perception is a class skill	skill.perception +2 racial
+Strix|Frightening	+2 on Intimidate	skill.intimidate +2 racial
+Strix|Wing-Clipped	Fly speed 20 ft (poor); DC 30 Fly to climb upward	
+Strix|Nimble	+1 on Reflex saves	save.ref +1 racial
+Strix|Tough	+1 on Fortitude saves	save.fort +1 racial
+Suli|Native Outsider	Outsider with the native subtype	
+Suli|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Suli|Negotiator	+2 on Diplomacy and Sense Motive	skill.diplomacy +2 racial ; skill.sense +2 racial
+Suli|Elemental Assault	Once a day, wrap your hands in energy for +1d6 damage of that type	uses 1
+Suli|Energy Resistance	Resist acid, cold, electricity and fire 5	
+Suli|Energy Strike (Su)	Elemental assault limited to one chosen energy type, with a bonus	
+Svirfneblin|Gnome	Humanoid with the gnome subtype	
+Svirfneblin|Defensive Training	+2 dodge bonus to AC	ac +2 dodge
+Svirfneblin|Senses	Darkvision 120 ft and low-light vision	
+Svirfneblin|Fortunate	+2 on all saving throws	save +2 racial
+Svirfneblin|Skilled	+2 on Stealth (+4 underground), Craft (alchemy) and Perception	skill.stealth +2 racial ; skill.perception +2 racial
+Svirfneblin|Hatred	+1 attack against reptilians and dwarves	sw(Vs reptilians or dwarves) attack +1 untyped
+Svirfneblin|Stonecunning	Stonecunning like a dwarf: +2 Perception to notice stonework	
+Svirfneblin|Spell Resistance	Spell resistance 11 + character level	
+Svirfneblin|Svirfneblin Magic	Nondetection constantly; several minor spells once per day each	
+Svirfneblin|Healthy	+4 Fortitude vs disease and poison	sw(Save vs disease or poison) save.fort +4 untyped
+Svirfneblin|Stoneseer	+1 caster level for earth spells; nondetection and earth spells	
+Sylph|Native Outsider	Outsider with the native subtype	
+Sylph|Darkvision	See in the dark to 60 ft	
+Sylph|Spell-Like Ability	Cast feather fall once per day	uses 1
+Sylph|Energy Resistance	Resist electricity 5	
+Sylph|Air Affinity	Air sorcerers and domain casters get a Charisma or caster level boost	
+Sylph|Air Insight	Summoned air creatures last 2 rounds longer	
+Sylph|Breeze-Kissed	+2 AC against nonmagical ranged attacks; once a day gust for a bull rush or trip	sw(Vs nonmagical ranged attacks) ac +2 racial ; uses 1
+Sylph|Storm in the Blood	Fast healing 2 for 1 round whenever you take electricity damage	
+Sylph|Like the Wind	+5 ft to base speed	speed +5 untyped
+Sylph|Thunderous Resilience	Resist sonic 5	
+Sylph|Sky Speaker	Talk to birds and flying animals once per day	uses 1
+Sylph|Weather Savvy	Predict the weather for the next 24 hours	
+Sylph|Whispering Wind	+4 on Stealth	skill.stealth +4 racial
+Tengu|Tengu	Humanoid with the tengu subtype	
+Tengu|Senses	Low-light vision	
+Tengu|Sneaky	+2 on Perception and Stealth	skill.perception +2 racial ; skill.stealth +2 racial
+Tengu|Gifted Linguist	+4 on Linguistics; two languages per Linguistics rank	skill.linguistics +4 racial
+Tengu|Swordtrained	Proficient with swordlike weapons	prof bastard sword, dagger, elven curve blade, falchion, greatsword, kukri, longsword, punching dagger, rapier, scimitar, short sword, two-bladed sword
+Tengu|Natural Weapon	Natural bite attack, 1d3 damage	
+Tengu|Carrion Sense	Limited scent for carrion and wounds, half normal range	
+Tengu|Glide	Glide to fall safely with a DC 15 Fly check	
+Tengu|Claw Attack	Two claw attacks, 1d3 damage, treated as Improved Unarmed Strike	
+Tengu|Exotic Weapon Training	Proficient with several exotic eastern weapons	
+Tiefling|Native Outsider	Outsider with the native subtype	
+Tiefling|Darkvision	See in the dark to 60 ft	
+Tiefling|Skilled	+2 on Bluff and Stealth (bloodlines may swap skills)	skill.bluff +2 racial ; skill.stealth +2 racial
+Tiefling|Spell-Like Ability	Cast darkness once per day (bloodlines may swap the spell)	uses 1
+Tiefling|Fiendish Resistance	Resist cold, electricity and fire 5	
+Tiefling|Fiendish Sorcery	Abyssal and infernal sorcerers get +2 effective Charisma	
+Tiefling|Scaled Skin	Resist one chosen energy 5 and +1 natural armor	ac +1 natural
+Tiefling|Prehensile Tail	Prehensile tail retrieves stowed items as a swift action	
+Tiefling|Soul Seer	Cast deathwatch at will	
+Tiefling|Beguiling Liar	+4 on Bluff to make a lie believable	
+Tiefling|Fiendish Sprinter	+10 ft speed when charging, running or withdrawing	sw(Charging, running or withdrawing) speed +10 racial
+Tiefling|Vestigial Wings	Small vestigial wings that help with jumping and falling	
+Tiefling|Maw or Claw	Choose a bite (1d6) or two claws (1d4)	
+Undine|Native Outsider	Outsider with the native subtype	
+Undine|Normal Speed	Land speed 30 ft and swim speed 30 ft; Swim is a class skill	
+Undine|Darkvision	See in the dark to 60 ft	
+Undine|Spell-Like Ability	Cast hydraulic push once per day	uses 1
+Undine|Energy Resistance	Resist cold 5	
+Undine|Water Affinity	Water sorcerers and domain casters get a Charisma or caster level boost	
+Undine|Deepsight	Darkvision 120 ft, but only underwater	
+Undine|Flesh Chameleon	Change your skin color to match human tones	
+Undine|Terrain Chameleon	Change your skin color to blend into underwater terrain	
+Undine|Water Sense	Blindsense 30 ft against creatures in the same water	
+Undine|Acid Breath	Acid breath weapon once per day, 5-ft cone	uses 1
+Undine|Amphibious	Aquatic subtype and amphibious	
+Undine|Nereid Fascination	Once a day, fascinate nearby humanoids with a 20-ft aura	uses 1
+Undine|Ooze Breath	Ooze breath weapon once per day, 5-ft cone of slime	uses 1
+Undine|Hydrated Vitality	Fast healing 2 for 1 round when fully submerged in natural water	
+Vanara|Vanara	Humanoid with the vanara subtype	
+Vanara|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Vanara|Nimble	+2 on Acrobatics and Stealth	skill.acrobatics +2 racial ; skill.stealth +2 racial
+Vanara|Prehensile Tail	Prehensile tail retrieves stowed items as a swift action	
+Vanara|Tree Stranger	All Knowledge skills are class skills; lose the climb speed	
+Vanara|Whitecape	+4 CMD vs bull rush and trip	sw(Resisting bull rush or trip) cmd +4 racial
+Vine Leshy|Leshy	Plant creature with leshy subtype, minus the usual plant immunities	
+Vine Leshy|Darkvision	See in the dark to 60 ft	
+Vine Leshy|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Vine Leshy|Pass without Trace	Constant pass without trace	
+Vine Leshy|Change Shape	Turn into a small vine as a swift action	
+Vine Leshy|Plantspeech	Speak with vines at will	
+Vine Leshy|Verdant Burst	When slain, heal nearby plants and sprout vines	
+Vine Leshy|Unassuming Foliage	+4 on Stealth in forests	
+Vine Leshy|Climber	+2 on Climb	skill.climb +2 racial
+Vine Leshy|Grapevine	Cast goodberry once per day	uses 1
+Vine Leshy|Agile	+2 Dexterity instead of +2 Constitution	
+Vine Leshy|Swamp Leshy	+2 on Swim and +4 Stealth in swamps	skill.swim +2 racial
+Vine Leshy|Poisonous	Imbue unarmed strikes with an irritating poison	
+Vishkanya|Vishkanya	Humanoid with the vishkanya subtype	
+Vishkanya|Low-Light Vision	Low-light vision: see twice as far in dim light	
+Vishkanya|Keen Senses	+2 on Perception	skill.perception +2 racial
+Vishkanya|Limber	+2 on Escape Artist and Stealth	skill.escape +2 racial ; skill.stealth +2 racial
+Vishkanya|Poison Resistance	Bonus on saves vs poison equal to your Hit Dice	
+Vishkanya|Poison Use	Skilled with poison; never poison yourself by accident	
+Vishkanya|Toxic	Coat a weapon in your own poison, Con modifier times a day	
+Vishkanya|Weapon Familiarity	Proficient with blowguns, kukris and shuriken	prof blowgun, kukri, shuriken
+Vishkanya|Sensual	+2 on one chosen Perform skill	
+Vishkanya|Subtle Appearance	+4 on Disguise to look fully human	
+Wayang|Wayang	Humanoid with the wayang subtype	
+Wayang|Darkvision	See in the dark to 60 ft	
+Wayang|Light and Dark	Once a day, react to positive and negative energy like an undead for 1 minute	uses 1
+Wayang|Lurker	+2 on Perception and Stealth	skill.perception +2 racial ; skill.stealth +2 racial
+Wayang|Shadow Magic	+1 DC for shadow spells; three minor spells once each per day with Charisma 11	
+Wayang|Shadow Resistance	+2 on saves vs shadow spells	sw(Save vs shadow spells) save +2 racial
+Wayang|Dissolution’s Child	Once a day, look like a 4-ft patch of shadow	uses 1

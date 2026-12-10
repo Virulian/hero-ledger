@@ -636,6 +636,45 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Details and notes survive saving', [back.casters[0].spells[0].d.s, back.casters[0].spells[0].notes], ['Fire burst, 1d6 per level', 'Aim high']);
 }
 
+// Races
+{
+  const dwarf = { n: 'Dwarf', ab: { con: 2, wis: 2, cha: -2 }, size: 'M', speed: 20, steady: true, lang: 'Common and Dwarven', u: 'RacesDisplay.aspx?ItemName=Dwarf',
+    traits: [{ n: 'Defensive Training', s: '+4 dodge AC vs giants', sw: [{ n: 'Fighting giants', fx: [['ac', 4, 'dodge']] }] },
+      { n: 'Hardy', s: '+2 saves vs poison and spells', sw: [{ n: 'Save vs poison or spells', fx: [['save', 2, 'racial']] }] },
+      { n: 'Weapon Familiarity', s: 'Battleaxe, heavy pick, warhammer', prof: ['battleaxe', 'heavy pick', 'warhammer'] }, { n: 'Greed', s: '+2 Appraise on gems' }] };
+  const h = R.normalize({ ...R.newCharacter('Dwarf'), classes: [{ ...R.newClass('wizard'), level: 3 }] });
+  h.abilities.con.base = 16; h.abilities.cha.base = 8;
+  R.setRace(h, R.raceFromEntry(dwarf), true);
+  let D = R.compute(h);
+  eq('Race adjustments come out of typed scores that already had them', [h.abilities.con.base, D.abilities.con.score, D.abilities.cha.score, D.abilities.wis.score], [14, 16, 8, 10]);
+  eq('Race sets size and speed', [h.size, h.speed.base, h.race], ['M', 20, 'Dwarf']);
+  eq('Race switches and proficiencies', [h.buffs.filter((b) => b.fromRace).map((b) => b.name), R.isProficient(h, { n: 'Warhammer', p: 'martial' })], [['Fighting giants', 'Save vs poison or spells'], true]);
+  h.gear.push({ ...R.newGear(), name: 'Breastplate', kind: 'armor', slot: 'body', cat: 'medium', ac: 6 });
+  eq('Slow and steady: armor doesn’t slow a dwarf', R.compute(R.normalize(h)).speed.total, 20);
+  R.swapTrait(h, { n: 'Giant Hunter', rep: ['Defensive Training'], s: '+1 attack vs giants', sw: [{ n: 'Vs giants', fx: [['attack', 1, 'untyped']] }] }, true);
+  eq('An alternate trait replaces one', [h.raceInfo.traits.find((t) => t.n === 'Defensive Training').off, h.buffs.filter((b) => b.fromRace).map((b) => b.name).sort()],
+    [true, ['Save vs poison or spells', 'Vs giants']]);
+  R.swapTrait(h, { n: 'Giant Hunter', rep: ['Defensive Training'] }, false);
+  eq('Taking it back out restores the original', [h.raceInfo.traits.find((t) => t.n === 'Defensive Training').off, h.raceInfo.traits.length], [undefined, 4]);
+  const back = R.normalize(JSON.parse(JSON.stringify(h)));
+  eq('Race survives saving', [back.raceInfo.n, back.raceInfo.traits.length, R.compute(back).abilities.con.score], ['Dwarf', 4, 16]);
+
+  const hum = R.normalize({ ...R.newCharacter('Human'), classes: [{ ...R.newClass('fighter'), level: 4 }] });
+  R.setRace(hum, R.raceFromEntry({ n: 'Human', ab: 'any', size: 'M', speed: 30,
+    traits: [{ n: 'Bonus Feat', feat: 1 }, { n: 'Skilled', ranks: 1 }, { n: 'Keen', fx: [['skill.perception', 2, 'racial']] }] }));
+  hum.raceInfo.pick = 'str';
+  D = R.compute(hum);
+  eq('Human: +2 to the chosen ability, bonus feat, extra rank per level', [D.abilities.str.score, R.featSlots(hum, 4).race, D.ranks.race], [12, 1, 4]);
+  eq('Always-on racial bonus counts', D.skills.find((s) => s.key === 'perception').total, 2);
+  R.swapTrait(hum, { n: 'Dual Talent', rep: ['+2 to One Ability Score', 'Bonus Feat', 'Skilled'] }, true);
+  hum.raceInfo.pick = 'str'; hum.raceInfo.pick2 = 'dex';
+  D = R.compute(hum);
+  eq('Dual Talent: two picks, no bonus feat or extra ranks', [D.abilities.str.score, D.abilities.dex.score, R.featSlots(hum, 4).race, D.ranks.race], [12, 12, 0, 0]);
+  eq('Typed-in race without the list still gets the human feat', R.featSlots({ race: 'Human', raceInfo: null }, 1).race, 1);
+  R.setRace(hum, null);
+  eq('Clearing the race removes its switches and adjustments', [R.compute(hum).abilities.str.score, hum.buffs.filter((b) => b.fromRace).length], [10, 0]);
+}
+
 // Sharing: packing a character into a link, and the QR code maker
 {
   const S = await import('./share.js'), Q = await import('./qr.js');

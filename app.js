@@ -2,7 +2,7 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.14.0';
+const APP_VERSION = '0.15.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -741,8 +741,9 @@ function viewBuild() {
   const c = char();
   const identity = `
     <div class="grid">${textIn('name', 'Character name')}</div>
-    <div class="grid g2 gap-top">${textIn('race', 'Race', 'e.g. Half-elf')}${textIn('alignment', 'Alignment', 'e.g. NG')}</div>
-    <div class="grid g2 gap-top">${textIn('deity', 'Deity')}${textIn('player', 'Player')}</div>
+    ${raceBlock(c)}
+    <div class="grid g2 gap-top">${textIn('alignment', 'Alignment', 'e.g. NG')}${textIn('deity', 'Deity')}</div>
+    <div class="grid g2 gap-top">${textIn('player', 'Player')}<div></div></div>
     <div class="grid g2 gap-top">${selectIn('size', 'Size', { list: R.SIZES.map((s) => [s.key, s.name]) })}
       <div class="field" style="justify-content:end">${checkIn('quadruped', 'Four-legged')}</div></div>
     <div class="grid g2 gap-top">${selectIn('xpTrack', 'XP speed', { list: [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast']] })}
@@ -775,7 +776,8 @@ function viewBuild() {
       ${numIn(`abilities.${a}.enh`, `${ABILITY_NAMES[a]} item bonus`, { min: 0, placeholder: '0', bare: true })}
       <div class="res"><b>${out(`abilities.${a}.mod`, 'signed')}</b><small>score ${out(`abilities.${a}.score`)}</small></div>
     </div>`).join('') +
-    `<p class="hint">Score = your permanent score (racial and level-up increases included). Item bonus = an enhancement item such as a belt or headband. Spells, rage and conditions go on the Effects tab instead.</p>`;
+    (c.raceInfo ? `<p class="hint">Score = your permanent score <b>before your race</b> (level-up increases included); ${esc(c.raceInfo.n)} adjustments
+      ${esc(raceAbText(c) || '(none chosen yet)')} are added for you.` : `<p class="hint">Score = your permanent score (racial and level-up increases included).`) + ` Item bonus = an enhancement item such as a belt or headband. Spells, rage and conditions go on the Effects tab instead.</p>`;
 
   const hp = `
     <div class="grid g2">${numIn('hp.rolled', 'Hit dice total', { min: 0 })}${numIn('hp.misc', 'Favored class, other')}</div>
@@ -793,7 +795,7 @@ function viewBuild() {
     <div class="grid g3 gap-top">${numIn('misc.fort', 'Fort other')}${numIn('misc.ref', 'Reflex other')}${numIn('misc.will', 'Will other')}</div>
     <div class="grid g3 gap-top">${numIn('misc.resistance', 'Resistance (all saves)', { min: 0 })}${numIn('misc.cmb', 'CMB other')}${numIn('misc.cmd', 'CMD other')}</div>
     <div class="gap-top">${checkIn('cmbUsesDex', 'CMB uses Dex')}</div>
-    <p class="hint">Extra skill ranks covers favored-class ranks, a human's bonus rank, and the like. Tiny and smaller creatures, and anyone with Agile Maneuvers in their feats, use Dex for CMB automatically.</p>`;
+    <p class="hint">Extra skill ranks covers favored-class ranks and the like${char().raceInfo ? ' (race ranks are counted for you)' : ', and a human’s bonus rank'}. Tiny and smaller creatures, and anyone with Agile Maneuvers in their feats, use Dex for CMB automatically.</p>`;
 
   const P = R.weaponProfs(c);
   const profRow = `<div class="sub-card"><div class="small-note">Proficient with${c.weaponProf.auto ? ' (from your class)' : ''}</div>
@@ -1463,6 +1465,17 @@ view.addEventListener('click', (e) => {
       const x = (b.dataset.kind === 'attack' ? c.attacks : c.gear).find((y) => y.id === b.dataset.id);
       x.props.splice(Number(b.dataset.i), 1); break;
     }
+    case 'race-pick': openPicker('races', 'race'); return;
+    case 'alt-pick': openPicker('racealt', 'alt'); return;
+    case 'alt-out': {
+      const before = JSON.parse(JSON.stringify(c)), t = c.raceInfo.traits.find((x) => R.traitKey(x.n) === b.dataset.id);
+      R.swapTrait(c, t, false); touched(); render(); toast(`${t.n} swapped back out.`, 'Undo', () => restoreChar(before)); return;
+    }
+    case 'race-clear': {
+      const before = JSON.parse(JSON.stringify(c));
+      R.setRace(c, null); touched(); render();
+      toast('Race taken off the list. Its adjustments and traits no longer count; the name stays.', 'Undo', () => restoreChar(before)); return;
+    }
     case 'spell-pick': openPicker('spells', 'spell', '', { kind: 'caster', id: b.dataset.k }); return;
     case 'spell-open': ui.spellOpen = ui.spellOpen === b.dataset.id ? null : b.dataset.id; render(); return;
     case 'gear-fx-del': c.gear.find((y) => y.id === b.dataset.id).effects.splice(Number(b.dataset.i), 1); break;
@@ -1841,6 +1854,9 @@ const BOOK_NAMES = { Core: 'Core Rulebook', APG: 'Advanced Player’s Guide', AC
 const featType = (t) => (e) => e.t.includes(t);
 const itemKind = (...ks) => (e) => ks.includes(e.k);
 const PICK_FILTERS = {
+  races: [['core', 'Core Rulebook', (e) => e.src.some((x) => x.startsWith('Core'))], ['any', '+2 to any ability', (e) => e.ab === 'any'],
+    ['small', 'Small', (e) => e.size === 'S'], ['medium', 'Medium', (e) => e.size === 'M'], ['fast', '30 ft or faster', (e) => e.speed >= 30]],
+  racealt: [['counted', 'Counted for you', (e) => !!(e.fx || e.sw || e.uses || e.prof || e.ranks || e.feat)]],
   items: [['armor', 'Armor', itemKind('armor')], ['shield', 'Shields', itemKind('shield')], ['gear', 'Gear', itemKind('gear', 'consumable')],
     ['ammo', 'Ammunition', itemKind('ammo')], ['wondrous', 'Wondrous', itemKind('wondrous')], ['ring', 'Rings', itemKind('ring')],
     ['rod', 'Rods & staves', itemKind('rod', 'staff')], ['magicarms', 'Magic armor', (e) => !!e.magic],
@@ -1860,6 +1876,7 @@ const PICK_FILTERS = {
 async function loadDb(name) {
   if (DB[name]) return DB[name];
   let list = (await import(`./data/${name}.js`)).default;
+  if (name === 'racealt') return DB.racealt || [];
   if (name === 'weapons') list = list.filter((e) => ['light', 'one', 'two', 'ranged'].includes(e.c) || e.p === 'firearm');
   // Specific magic weapons join the weapon list; magic armor, shields and ammunition join the gear list.
   if (name === 'weapons' || name === 'items') {
@@ -1871,6 +1888,8 @@ async function loadDb(name) {
 }
 async function openPicker(list, then, slot = '', target = null) {
   openDrawer({ type: 'pick', list, then, q: '', filters: [], open: null, loading: true, slot, target });
+  // A race's alternate traits: a small list made from the race list.
+  if (list === 'racealt') DB.racealt = ((await loadDb('races')).find((e) => e.n === char().raceInfo?.n)?.alt || []);
   await loadDb(list);
   if (drawerState?.type === 'pick' && list === 'spells') drawerState.cls = R.spellClass(targetCaster(target) || {}, char(), spellClasses());
   if (drawerState?.type === 'pick') { drawerState.loading = false; renderDrawer(); setTimeout(() => $('#pick-q')?.focus(), 50); }
@@ -1880,6 +1899,105 @@ function weaponLine(e) {
   const dice = D.size.key === 'S' ? e.dS : e.dM;
   return [dice, e.crit, e.type, e.range ? e.range + ' ft' : '', e.wt ? e.wt + ' lb' : '', e.src[0].split(' ')[0]].filter(Boolean).join(' · ');
 }
+// Races
+const SIZE_NAME = (k) => R.SIZES.find((x) => x.key === k)?.name || k;
+const abText = (ab) => Object.entries(ab).map(([a, v]) => `${v > 0 ? '+' : '−'}${Math.abs(v)} ${ABILITY_NAMES[a].slice(0, 3)}`).join(', ');
+const raceAbText = (c) => abText(R.raceAb(c));
+const entryAbText = (e) => (e.ab === 'any' ? '+2 to one ability of your choice' : abText(e.ab || {}));
+function traitTags(t) {
+  return [t.fx?.length ? '✓ counted' : '', ...(t.sw || []).map((w) => `switch: ${w.n}`), t.uses ? `${t.uses}/day counter` : '',
+    t.prof?.length ? '✓ proficiency' : '', t.ranks ? `+${t.ranks} skill rank per level` : '', t.feat ? `+${t.feat} feat` : ''].filter(Boolean);
+}
+const tagsHtml = (t) => traitTags(t).map((x) => `<span class="tag">${esc(x)}</span>`).join(' ');
+function raceBlock(c) {
+  const r = c.raceInfo;
+  if (!r) return `<div class="grid g2 gap-top">${textIn('race', 'Race', 'e.g. Half-elf')}
+      <div class="field" style="justify-content:end"><button class="btn small primary" data-act="race-pick">Choose from the race list</button></div></div>`;
+  const dual = r.ab === 'any' && r.traits.some((t) => !t.off && R.traitKey(t.n) === 'dual talent');
+  const anyGone = r.ab === 'any' && !dual && r.traits.some((t) => t.alt && !t.off && t.rep.some((x) => /one ability score/i.test(x)));
+  const pickList = [['', 'Choose…'], ...AB_LIST];
+  const traits = r.traits.map((t) => `<div class="trait-line ${t.off ? 'off' : ''}">
+      <div class="grow"><b>${t.off ? `<s>${esc(t.n)}</s>` : esc(t.n)}</b>${t.alt ? ' <span class="muted">(alternate)</span>' : ''}
+        <div class="muted">${t.off ? `Swapped out for ${esc(r.traits.filter((x) => x.alt && x.rep.some((y) => R.traitKey(y) === R.traitKey(t.n))).map((x) => x.n).join(', '))}` : esc(t.s || '')}</div>
+        ${t.off ? '' : `<div>${tagsHtml(t)}</div>`}</div>
+      ${t.alt ? `<button class="x" data-act="alt-out" data-id="${esc(R.traitKey(t.n))}" aria-label="Swap ${esc(t.n)} back out">×</button>` : ''}</div>`).join('');
+  return `<div class="sub-card race-card gap-top">
+    <div class="head" style="align-items:center"><div class="grow"><b>${esc(r.n)}</b>
+      <div class="muted">${esc([r.ab === 'any' ? '' : abText(r.ab), SIZE_NAME(r.size), `${r.speed} ft${r.steady ? ', armor and load never slow it' : ''}`].filter(Boolean).join(' · '))}</div></div>
+      <button class="btn small" data-act="race-pick">Change</button>
+      <button class="x" data-act="race-clear" aria-label="Take the race off the list">×</button></div>
+    ${r.ab === 'any' && !anyGone ? `<div class="grid g2 gap-top">${selectIn('raceInfo.pick', dual ? '+2 to (first)' : '+2 to one ability', { list: pickList })}
+      ${dual ? selectIn('raceInfo.pick2', '+2 to (second)', { list: pickList }) : '<div></div>'}</div>
+      <p class="hint" style="margin:4px 0 0">If the scores you typed already include this +2, lower that score by 2.</p>` : ''}
+    ${r.lang ? `<p class="muted" style="margin:8px 0 0">Languages: ${esc(r.lang)}${r.langMore ? `. With high Intelligence: ${esc(r.langMore)}` : ''}</p>` : ''}
+    <div class="trait-list gap-top">${traits}</div>
+    <div class="btn-row gap-top"><button class="btn small" data-act="alt-pick">Swap in an alternate trait</button>
+      ${r.u ? `<a class="btn small" href="https://aonprd.com/${encodeURI(r.u)}" target="_blank" rel="noopener">Full rules ↗</a>` : ''}</div>
+  </div>`;
+}
+function racePickRow(e, i, open) {
+  const cur = char().raceInfo?.n === e.n;
+  const books = e.src.map((x) => { const [b, pg] = x.split(' '); return `${BOOK_NAMES[b] || b}${pg ? ' p. ' + pg : ''}`; }).join(' · ');
+  return `<div class="pick-row ${open ? 'open' : ''}">
+    <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
+      <small>${esc([entryAbText(e), SIZE_NAME(e.size), e.speed + ' ft'].join(' · '))}</small></span>${cur ? '<span class="tag">✓ yours</span>' : ''}</button>
+    ${open ? `<div class="pick-body">
+      ${e.traits.map((t) => `<div><b>${esc(t.n)}</b> <span class="muted">${esc(t.s || '')}</span></div>`).join('')}
+      ${e.lang ? `<p class="muted" style="margin:6px 0 0">Languages: ${esc(e.lang)}</p>` : ''}
+      <p class="muted">${esc(books)}${e.alt?.length ? ` · ${e.alt.length} alternate traits` : ''}</p>
+      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${cur ? 'Start over with this race' : 'Choose this race'}</button>
+        <a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a></div>
+    </div>` : ''}</div>`;
+}
+function altPickRow(e, i, open) {
+  const r = char().raceInfo, have = r?.traits.some((t) => R.traitKey(t.n) === R.traitKey(e.n));
+  const books = e.src.map((x) => { const [b, pg] = x.split(' '); return `${BOOK_NAMES[b] || b}${pg ? ' p. ' + pg : ''}`; }).join(' · ');
+  return `<div class="pick-row ${open ? 'open' : ''}">
+    <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
+      <small>${esc(e.s || '')}</small></span>${have ? '<span class="tag">✓ yours</span>' : ''}</button>
+    ${open ? `<div class="pick-body">
+      <p>${e.rep.length ? `Replaces <b>${esc(e.rep.join(', '))}</b>` : 'Replaces nothing'}${e.mod ? ' (changes it)' : ''}</p>
+      <div>${tagsHtml(e)}</div>
+      <p class="muted">${esc(books)}</p>
+      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${have ? 'Swap it back out' : 'Swap it in'}</button>
+        <a class="btn small" href="https://aonprd.com/${encodeURI(r?.u || '')}" target="_blank" rel="noopener">Full rules ↗</a></div>
+    </div>` : ''}</div>`;
+}
+async function chooseRace(e, before) {
+  const c = char(), info = R.raceFromEntry(e);
+  closeDrawer();
+  let included = false;
+  const typed = ABILITIES.some((a) => R.num(c.abilities[a].base) !== 10);
+  if (!c.raceInfo && typed && info.ab !== 'any' && Object.keys(info.ab).length) {
+    included = await ask({ title: `Do your scores already include the ${e.n} adjustments?`,
+      body: `${esc(abText(info.ab))}. If they do, they come back out of the scores you typed, so they aren’t counted twice.`,
+      buttons: [{ label: 'Yes, they’re included', value: true, cls: 'primary' }, { label: 'No, add them', value: false }] });
+    if (included === null) return;
+  }
+  // +2 to any one ability: ask where it went if the scores were typed in with it.
+  let anyPick = '';
+  if (!c.raceInfo && typed && info.ab === 'any') {
+    anyPick = await ask({ title: `Is your ${e.n} +2 already in the scores you typed?`,
+      body: 'Pick the ability that got it, and it comes back out of that score so it isn’t counted twice. Otherwise choose where it goes on the Build page.',
+      buttons: [...ABILITIES.map((a) => ({ label: `${ABILITY_NAMES[a]} has it`, value: a })), { label: 'Not in my scores yet', value: 'none', cls: 'primary' }] });
+    if (anyPick === null) return;
+  }
+  // Extra skill ranks per level from the race (human Skilled): ask if the typed-in extra ranks already count them.
+  const perLevel = info.traits.reduce((t, x) => t + x.ranks, 0) * D.level;
+  let rankFix = false;
+  if (perLevel && R.num(c.extraRanks) >= perLevel && !(c.raceInfo && R.raceTraits(c).some((x) => x.ranks))) {
+    rankFix = await ask({ title: `Do your extra skill ranks (${R.num(c.extraRanks)}) include the ${e.n} ranks?`,
+      body: `${e.n}s get ${perLevel} at your level, now counted for you. If your extra ranks already include them, they come back out.`,
+      buttons: [{ label: `Yes, take ${perLevel} out`, value: true, cls: 'primary' }, { label: 'No, keep them', value: false }] });
+    if (rankFix === null) return;
+  }
+  R.setRace(c, info, included);
+  if (anyPick && anyPick !== 'none') { c.raceInfo.pick = anyPick; c.abilities[anyPick].base = R.num(c.abilities[anyPick].base) - 2; }
+  if (rankFix) c.extraRanks = R.num(c.extraRanks) - perLevel;
+  touched(); render();
+  toast(`${e.n}: ${SIZE_NAME(info.size)}, ${info.speed} ft.${info.ab === 'any' && !c.raceInfo.pick ? ' Choose where the +2 goes on the Build page.' : ''}`, 'Undo', () => restoreChar(before));
+}
+
 // Spells
 const cap = (t) => t.replace(/\b\w/g, (m) => m.toUpperCase());
 const targetCaster = (t) => (t ? char().casters.find((k) => k.id === t.id) : null);
@@ -2094,7 +2212,8 @@ function pickMatches() {
   const fs = PICK_FILTERS[st.list].filter(([k]) => st.filters.includes(k));
   const text = (e) => (st.list === 'feats' ? `${e.n} ${e.s || ''} ${e.t.join(' ')} ${e.pre || ''}`
     : st.list === 'items' ? `${e.n} ${e.s || ''} ${e.cat || ''} ${e.slot || ''} ${ITEM_KIND_NAMES[e.k] || ''} ${e.base || ''} ${e.mat || ''}`
-    : st.list === 'arms' ? `${e.n} ${e.s || ''} ${e.dmg || ''}` : st.list === 'spells' ? `${e.n} ${e.s || ''} ${e.sch || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''} ${e.base || ''} ${e.s || ''}`).toLowerCase();
+    : st.list === 'arms' ? `${e.n} ${e.s || ''} ${e.dmg || ''}` : st.list === 'races' ? `${e.n} ${e.traits.map((t) => `${t.n} ${t.s || ''}`).join(' ')}`
+    : st.list === 'racealt' ? `${e.n} ${e.s || ''} ${e.rep.join(' ')}` : st.list === 'spells' ? `${e.n} ${e.s || ''} ${e.sch || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''} ${e.base || ''} ${e.s || ''}`).toLowerCase();
   const inSlot = (e) => (!st.slot || itemTag(e) === R.slotTag(st.slot)) && (st.list !== 'arms' || propFits(e, st.target))
     && (st.list !== 'spells' || !st.cls || e.lv[st.cls] !== undefined);
   const hits = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && words.every((w) => text(e).includes(w)));
@@ -2112,6 +2231,8 @@ function pickList() {
     if (st.list === 'items') return itemPickRow(e, i, open);
     if (st.list === 'arms') return propPickRow(e, i, open);
     if (st.list === 'spells') return spellPickRow(e, i, open);
+    if (st.list === 'races') return racePickRow(e, i, open);
+    if (st.list === 'racealt') return altPickRow(e, i, open);
     const prof = R.isProficient(c, e);
     return `<div class="pick-row ${open ? 'open' : ''}">
       <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
@@ -2132,14 +2253,15 @@ function pickDrawer() {
   const st = drawerState;
   if (st.loading) return '<div class="grab"></div><h3>Loading the list…</h3>';
   const L = { feats: ['Feats', 'Search names, what they do, prerequisites'], items: ['Gear and magic items', 'Search names, what they do, slots'],
-    weapons: ['Weapons', 'Search names, specials, groups'], spells: [`Spells for ${esc(targetCaster(st.target)?.name || 'your list')}`, 'Search names, what they do, schools'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'] }[st.list];
+    weapons: ['Weapons', 'Search names, specials, groups'], races: ['Races', 'Search names and racial traits'],
+    racealt: [`Alternate traits for ${esc(char().raceInfo?.n || 'your race')}`, 'Search names, what they do, what they replace'], spells: [`Spells for ${esc(targetCaster(st.target)?.name || 'your list')}`, 'Search names, what they do, schools'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'] }[st.list];
   return `<div class="grab"></div><h3>${L[0]}</h3>
     <input id="pick-q" type="search" placeholder="${L[1]}" value="${esc(st.q)}" autocomplete="off" aria-label="Search ${L[0].toLowerCase()}">
     ${st.slot ? `<div class="toolbar gap-top"><button class="chip" data-pick-slot aria-pressed="true">✓ ${esc(R.SLOT_NAMES[st.slot])} slot only ×</button></div>` : ''}
     ${st.list === 'spells' && st.cls ? `<div class="toolbar gap-top"><button class="chip" data-pick-cls aria-pressed="true">✓ ${esc(cap(st.cls))} spells only ×</button></div>` : ''}
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
-    <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, and the Ultimate books (Open Game Content).</p>
+    <p class="hint">From the Core Rulebook, the Advanced Player’s and Advanced Class Guides, the Ultimate books${st.list.startsWith('race') ? ' and the Advanced Race Guide' : ''} (Open Game Content).</p>
     <div class="btn-row gap-top"><button class="btn ghost" data-act="close">Close</button></div>`;
 }
 function pickClick(e) {
@@ -2161,6 +2283,14 @@ function pickClick(e) {
 }
 function addFromList(entry, then) {
   const c = char(), before = JSON.parse(JSON.stringify(c));
+  if (drawerState?.list === 'races') { chooseRace(entry, before); return; }
+  if (drawerState?.list === 'racealt') {
+    const on = !c.raceInfo.traits.some((t) => R.traitKey(t.n) === R.traitKey(entry.n));
+    R.swapTrait(c, entry, on);
+    closeDrawer(); touched(); render();
+    toast(on ? `${entry.n} swapped in${entry.rep.length ? ` for ${entry.rep.join(', ')}` : ''}.` : `${entry.n} swapped back out.`, 'Undo', () => restoreChar(before));
+    return;
+  }
   if (drawerState?.list === 'spells') {
     const k = targetCaster(drawerState.target);
     if (!k) { closeDrawer(); return; }

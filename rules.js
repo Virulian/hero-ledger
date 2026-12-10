@@ -684,6 +684,7 @@ export function weaponProfs(c) {
     p.groups.forEach((g) => groups.add(g));
     if (p.names) names.push(p.names);
   }
+  for (const t of raceTraits(c)) if (t.prof.length) names.push(t.prof.join(', '));
   return { groups: [...groups], names: names.join(', '), known };
 }
 // "Crossbow, light" and "light crossbow" are the same weapon.
@@ -768,7 +769,7 @@ export const bySimplicity = (list) => [...list].sort((a, b) => actionRank(a.key)
 export function trackerMax(t, c) {
   const cls = (c.classes || []).find((x) => x.id === t.classId);
   const lvl = cls ? num(cls.level) : (c.classes || []).reduce((s, x) => s + num(x.level), 0);
-  const ab = t.ability && c.abilities[t.ability] ? mod(num(c.abilities[t.ability].base) + num(c.abilities[t.ability].enh)) : 0;
+  const ab = t.ability && c.abilities[t.ability] ? mod(abilityBase(c, t.ability)) : 0;
   const feats = trackerFeatBonus(c, t).reduce((x, f) => x + f.value, 0);
   return Math.max(0, num(t.base) + ab + Math.floor(lvl * num(t.perLevel)) + feats);
 }
@@ -1064,7 +1065,7 @@ export function casterLevel(c) {
 export function featUnmet(c, D, e) {
   const q = e.q || {}, out = [];
   for (const [a, need] of Object.entries(q.ab || {})) {
-    const have = num(c.abilities[a]?.base) + num(c.abilities[a]?.enh);
+    const have = abilityBase(c, a);
     if (have < need) out.push(`${ABILITY_NAMES[a]?.slice(0, 3) || a} ${need} (you have ${have})`);
   }
   if (q.bab && D.bab.total < q.bab) out.push(`BAB +${q.bab} (you have ${signed(D.bab.total)})`);
@@ -1087,10 +1088,89 @@ function skillRanks(c, name) {
     && (!defs[0].multi || !sub || /^any/.test(sub) || (s.sub || '').toLowerCase() === sub));
   return Math.max(0, ...entries.map((s) => num(s.ranks)));
 }
+// ---------- Races ----------
+// c.raceInfo: the race picked from the list (data/races.js), kept on the sheet so it doesn't need the list.
+// { n, u, ab: { con: 2, ... } or 'any' (+2 to one ability: pick, and pick2 with Dual Talent), size, speed, steady (armor and
+//   load never slow it), lang, langMore, traits: [{ n, s, fx: [[target, value, type]], sw: [{ n, fx }], uses, prof: [], ranks,
+//   feat, alt (an alternate trait), rep (the traits it replaces), off (replaced by an alternate) }] }
+// What a trait does: fx always-on bonuses, sw switches on the Effects tab, uses a daily counter, prof weapon proficiencies,
+// ranks extra skill ranks per level, feat bonus feats.
+export const traitKey = (n) => String(n || '').toLowerCase().replace(/\s*\((ex|su|sp)\)/g, '').trim();
+const cleanFx = (l) => (Array.isArray(l) ? l.filter((x) => Array.isArray(x) && typeof x[0] === 'string').map(([t, v, y]) => [t, num(v), y || 'untyped']) : []);
+export function newTrait(e, alt = false) {
+  const t = { n: String(e.n || 'Trait'), s: String(e.s || ''), fx: cleanFx(e.fx),
+    sw: Array.isArray(e.sw) ? e.sw.filter((w) => w && w.n).map((w) => ({ n: String(w.n), fx: cleanFx(w.fx) })) : [],
+    uses: num(e.uses), prof: Array.isArray(e.prof) ? e.prof.map(String) : [], ranks: num(e.ranks), feat: num(e.feat) };
+  if (alt || e.alt) { t.alt = true; t.rep = Array.isArray(e.rep) ? e.rep.map(String) : []; }
+  if (e.off) t.off = true;
+  return t;
+}
+export function raceFromEntry(e) {
+  return { n: e.n, u: e.u || '', ab: e.ab === 'any' ? 'any' : { ...(e.ab || {}) }, pick: '', pick2: '', size: e.size || 'M',
+    speed: num(e.speed) || 30, steady: !!e.steady, lang: e.lang || '', langMore: e.langMore || '', traits: (e.traits || []).map((t) => newTrait(t)) };
+}
+export const raceTraits = (c) => (c.raceInfo?.traits || []).filter((t) => !t.off);
+const hasTrait = (c, n) => raceTraits(c).some((t) => traitKey(t.n) === traitKey(n));
+// Ability adjustments from the race, e.g. { con: 2, wis: 2, cha: -2 }.
+export function raceAb(c) {
+  const r = c.raceInfo, out = {};
+  if (!r) return out;
+  if (r.ab === 'any') {
+    if (ABILITIES.includes(r.pick)) out[r.pick] = 2;
+    if (hasTrait(c, 'Dual Talent') && ABILITIES.includes(r.pick2) && r.pick2 !== r.pick) out[r.pick2] = 2;
+  } else for (const [a, v] of Object.entries(r.ab || {})) if (ABILITIES.includes(a)) out[a] = num(v);
+  return out;
+}
+// An ability score before effects: base + race + item (what prerequisites and skill ranks look at).
+export const abilityBase = (c, a) => num(c.abilities[a]?.base) + num(raceAb(c)[a]) + num(c.abilities[a]?.enh);
+// Always-on racial bonuses, labeled with the trait.
+function raceMods(c) {
+  const out = [];
+  for (const t of raceTraits(c)) for (const [target, value, type] of t.fx) out.push({ target, type, value, label: `${c.raceInfo.n} (${t.n.toLowerCase()})` });
+  return out;
+}
+// Swap an alternate trait in (it switches off the traits it replaces) or out (they come back).
+export function swapTrait(c, entry, on) {
+  const r = c.raceInfo;
+  if (!r) return;
+  const key = traitKey(entry.n), reps = (entry.rep || []).map(traitKey);
+  r.traits = r.traits.filter((t) => traitKey(t.n) !== key);
+  if (on) r.traits.push(newTrait(entry, true));
+  // A standard trait is off while any alternate that replaces it is in.
+  const out = new Set(r.traits.filter((t) => t.alt).flatMap((t) => t.rep.map(traitKey)));
+  for (const t of r.traits) if (!t.alt) { if (out.has(traitKey(t.n))) t.off = true; else delete t.off; }
+  if (r.ab === 'any' && out.has(traitKey('+2 to One Ability Score')) && !hasTrait(c, 'Dual Talent')) r.pick = '';
+  syncRace(c);
+  return reps;
+}
+// Keep the race's switches (Effects tab) and daily counters (Daily tab) in step with its traits.
+export function syncRace(c) {
+  const traits = raceTraits(c);
+  const wantSw = traits.flatMap((t) => t.sw.map((w) => ({ key: `${traitKey(t.n)}|${w.n}`, t, w })));
+  c.buffs = c.buffs.filter((b) => !b.fromRace || wantSw.some((x) => x.key === b.fromRace));
+  for (const { key, t, w } of wantSw) if (!c.buffs.some((b) => b.fromRace === key)) {
+    c.buffs.push({ id: uid(), preset: 'custom', name: w.n, active: false, rounds: '', trackerId: '', cl: '', durRounds: '',
+      effects: w.fx.map(([target, value, type]) => ({ target, value, type })), notes: `${c.raceInfo.n}: ${t.n}`, fromRace: key });
+  }
+  const wantUse = traits.filter((t) => t.uses > 0);
+  c.trackers = c.trackers.filter((k) => !k.fromRace || wantUse.some((t) => traitKey(t.n) === k.fromRace));
+  for (const t of wantUse) if (!c.trackers.some((k) => k.fromRace === traitKey(t.n))) {
+    c.trackers.push({ ...newTracker(c), name: t.n.replace(/\s*\((ex|su|sp)\)/i, ''), base: t.uses, notes: t.s, fromRace: traitKey(t.n) });
+  }
+}
+// Put a race on the character: size and speed come from it; switches and counters from its traits.
+// included: the typed-in scores already have the race's adjustments, so take them back out of the base scores.
+export function setRace(c, info, included = false) {
+  c.raceInfo = info;
+  c.race = info ? info.n : c.race;
+  if (info) { c.size = info.size; c.speed.base = info.speed; }
+  if (info && included) for (const [a, v] of Object.entries(raceAb(c))) c.abilities[a].base = num(c.abilities[a].base) - v;
+  syncRace(c);
+}
 // Feats a character gets from level and race (class bonus feats come on top).
 export function featSlots(c, level) {
-  const human = /^\s*human\b/i.test(c.race || '');
-  return { level: Math.floor((level + 1) / 2), race: human ? 1 : 0 };
+  const race = c.raceInfo ? raceTraits(c).reduce((t, x) => t + x.feat, 0) : /^\s*human\b/i.test(c.race || '') ? 1 : 0;
+  return { level: Math.floor((level + 1) / 2), race };
 }
 // Add a feat; feats with a switch also get that switch on the Effects and Actions tabs.
 export function addFeat(c, fields) {
@@ -1179,7 +1259,7 @@ export function compute(c) {
   const babBase = classes.reduce((t, cl) => t + babFor(cl.bab, num(cl.level)), 0);
   const acro = (c.skills || []).find((s) => s.key === 'acrobatics');
   const eff = collectEffects(c, { bab: babBase, acrobaticsRanks: num(acro?.ranks), cl: casterLevel(c) });
-  const mods = [...collectMods(c), ...featMods(c, level), ...itemMods(c), ...eff.mods];
+  const mods = [...collectMods(c), ...featMods(c, level), ...raceMods(c), ...itemMods(c), ...eff.mods];
   const pick = (...targets) => mods.filter((m) => targets.includes(m.target));
   const baseIdx = Math.max(0, SIZES.findIndex((s) => s.key === sizeOf(c.size).key));
   const size = SIZES[Math.min(SIZES.length - 1, Math.max(0, baseIdx + eff.flags.sizeStep))];
@@ -1188,7 +1268,7 @@ export function compute(c) {
   // Abilities
   D.abilities = {};
   for (const a of ABILITIES) {
-    const r = combine([base('Base score', num(c.abilities[a].base)), ...pick(a)]);
+    const r = combine([base('Base score', num(c.abilities[a].base)), fixed(c.raceInfo?.n || 'Race', num(raceAb(c)[a])), ...pick(a)]);
     D.abilities[a] = { score: r.total, mod: mod(r.total), total: mod(r.total), parts: r.parts };
   }
   const M = (a) => D.abilities[a].mod;
@@ -1272,7 +1352,7 @@ export function compute(c) {
 
   // Speed
   const baseSpeed = num(c.speed.base);
-  const slowBy = G.slowed ? slowedSpeed(baseSpeed) - baseSpeed : 0;
+  const slowBy = G.slowed && !c.raceInfo?.steady ? slowedSpeed(baseSpeed) - baseSpeed : 0;
   D.speed = combine([base('Base speed', baseSpeed),
     fixed(G.cat === 'medium' || G.cat === 'heavy' ? `Slowed by ${G.cat} armor` : `Slowed by ${G.load} load`, slowBy),
     fixed('Fleet', hasFeat(c, 'Fleet') && G.cat !== 'medium' && G.cat !== 'heavy' && G.load === 'light' ? 5 : 0), ...pick('speed')]);
@@ -1355,10 +1435,11 @@ export function compute(c) {
     return { id: e.id, key: e.key, name, ability: def.ability, cs, ranks, trained: !!def.trained,
       unusable: !!def.trained && ranks === 0, acp: !!def.acp, overMax: ranks > level, total: r.total, parts: r.parts };
   });
-  const intForRanks = mod(num(c.abilities.int.base) + num(c.abilities.int.enh));
+  const intForRanks = mod(abilityBase(c, 'int'));
+  const raceRanks = raceTraits(c).reduce((t, x) => t + x.ranks, 0) * level;
   const available = classes.reduce((t, cl) => t + Math.max(1, num(cl.ranks) + intForRanks) * num(cl.level), 0)
-    + num(c.extraRanks);
-  D.ranks = { used: c.skills.reduce((t, e) => t + num(e.ranks), 0), available };
+    + num(c.extraRanks) + raceRanks;
+  D.ranks = { used: c.skills.reduce((t, e) => t + num(e.ranks), 0), available, race: raceRanks };
 
   return D;
 }
@@ -1406,7 +1487,7 @@ export function newCharacter(name = 'New hero') {
   const abilities = {};
   for (const a of ABILITIES) abilities[a] = { base: 10, enh: 0 };
   return {
-    schema: 2, id: uid(), name, player: '', race: '', alignment: '', deity: '', size: 'M',
+    schema: 2, id: uid(), name, player: '', race: '', raceInfo: null, alignment: '', deity: '', size: 'M',
     quadruped: false, cmbUsesDex: false, notes: '',
     classes: [newClass('fighter')],
     abilities,
@@ -1456,6 +1537,8 @@ export function normalize(c) {
     used: c.combat?.used && typeof c.combat.used === 'object' ? { ...c.combat.used } : {} };
   out.actions = Array.isArray(c.actions) ? c.actions.map((a) => ({ ...newAction(), ...a, id: a.id || uid() })).filter((a) => ACTION_TYPES[a.type]) : [];
   out.weaponProf = { auto: c.weaponProf?.auto !== false, groups: Array.isArray(c.weaponProf?.groups) ? c.weaponProf.groups : [], names: c.weaponProf?.names || '' };
+  out.raceInfo = c.raceInfo && typeof c.raceInfo === 'object' && c.raceInfo.n ? { ...raceFromEntry({}), ...c.raceInfo,
+    ab: c.raceInfo.ab === 'any' ? 'any' : { ...(c.raceInfo.ab || {}) }, traits: (c.raceInfo.traits || []).map((t) => newTrait(t)) } : null;
   out.hiddenActions = Array.isArray(c.hiddenActions) ? c.hiddenActions.filter((k) => typeof k === 'string') : [];
   out.conditions = c.conditions && typeof c.conditions === 'object' ? { ...c.conditions } : {};
   out.gear = Array.isArray(c.gear) ? c.gear.map((g) => ({ ...newGear(), ...g, id: g.id || uid(),
