@@ -1,9 +1,10 @@
-# Usage: python tools/build_classes.py <class download folder> data/classes.js tools/class_summaries.tsv [tools/favored_summaries.tsv] [--dump folder] [--check]
+# Usage: python tools/build_classes.py <class download folder> data/classes.js tools/class_summaries.tsv [tools/favored_summaries.tsv]
+#          [--prestige <prestige download folder> tools/prestige_requirements.tsv] [--dump folder] [--check]
 # Builds the class list from the pages tools/fetch_classes.py saved: every class from our books, with hit die, BAB,
 # saves, skills, proficiencies, the level table (special, spells per day, spells known, extra columns) and features.
 # Summaries and what the app does for each feature come from our own tab-separated file:
 #   class|feature name <TAB> summary <TAB> effect code (may be empty; see the comment at the top of the output)
-import sys, os, re, html, json
+import sys, os, re, html, json, difflib
 src_dir, outp, sump = sys.argv[1:4]
 def text(s): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 def fix(s): return re.sub(r'(?<=\w)�(?=\w)', '’', s).replace('�', '—')
@@ -69,7 +70,7 @@ def split_special(s):
     return [x for x in out if x and x != '—' and x != '-']
 
 def fkey(n):
-    n = n.lower()
+    n = re.sub(r'^[+−-]?\d+\s+', '', n.lower())           # "+1 save bonus against poison"
     n = re.sub(r'\((ex|su|sp)\)', '', n)
     n = re.sub(r'\s*\([^)]*\)', '', n)                      # (+2 Str/Con), (1/day)
     n = re.sub(r'\s*[+−-]?\d+(d\d+)?(/day|/-|/—)?(\s*ft\.?)?\b.*$', '', n)  # +1, 1/day, 2d6, DR 1/-
@@ -117,6 +118,11 @@ def effects(code, key):
         elif re.fullmatch(r'feat \d+', it): out['feat'] = int(it.split()[1])
         elif re.fullmatch(r'from \d+', it): out['from'] = int(it.split()[1])
         elif it.startswith('prof '): out['prof'] = [w.strip() for w in it[5:].split(',') if w.strip()]
+        elif it == 'opt': out['opt'] = 1     # one of several options the class chooses from (shown as a list, not as a feature)
+        elif it.startswith('stack '):   # prestige levels count as levels of class:feature (* = any class)
+            ks = [w.strip() for w in it[6:].split(',') if w.strip()]
+            if all(re.fullmatch(r"[a-z*]+:[a-z' ]+", w) for w in ks): out['stack'] = ks
+            else: bad.append(f'{key}: {it}')
         else:
             b = bonus(it, key)
             if b: out.setdefault('fx', []).extend(b)
@@ -130,22 +136,49 @@ def weapons_of(t):
     if 'firearm' in t and 'proficient with all firearms' in t: groups.append('firearm')
     names = []
     m = re.search(r'(?:simple weapons|simple and martial weapons),? (?:plus|as well as|and) (?:the )?(.*?)(?:\.|;| and (?:all|light|with))', t)
-    if m: names.append(m.group(1))
+    if m and 'armor' not in m.group(1) and 'shield' not in m.group(1): names.append(m.group(1))
     m = re.search(r'proficient with (?:the following weapons: )?((?:club|dagger|[a-z ]+, ){2,}[^.]*?)\.', t)
     if m and not groups: names.append(m.group(1))
     return {'groups': groups, 'names': re.sub(r'\s+and\s+', ', ', ', '.join(names)).replace(', ,', ',').strip(' ,')}
 
+# Prestige classes (tools/fetch_prestige.py pages) go in the same list, marked pr. Their requirement checks are ours:
+#   Prestige|Requirement label <TAB> checks, separated by " ; ":  bab N | ranks Skill name N | ranks2 knowledge N (any two) |
+#   feat Name [or Name] | cast arcane|divine|alchemist|any N (spell level) | prof martial | feature name | lang Name | race a, b
+#   (none = shown, not checked)
+pages = [(os.path.join(src_dir, f), f[6:-5].replace('_', ' '), False) for f in sorted(os.listdir(src_dir)) if f.startswith('class_')]
+reqs = {}
+if '--prestige' in sys.argv:
+    pdir, rqp = sys.argv[sys.argv.index('--prestige') + 1:sys.argv.index('--prestige') + 3]
+    pages += [(os.path.join(pdir, f), f[2:-5].replace('_', ' '), True) for f in sorted(os.listdir(pdir)) if f.startswith('p_')]
+    if os.path.exists(rqp):
+        for line in open(rqp, encoding='utf-8'):
+            p_ = line.rstrip('\n').split('\t')
+            if len(p_) >= 2: reqs[p_[0]] = p_[1]
+REQ_FORMS = [r'bab \d+', r'ranks .+ \d+', r'ranks2 knowledge \d+', r'feat .+', r'cast (arcane|divine|alchemist|any) \d', r'prof martial', r'feature .+', r'lang .+', r'race .+']
+def req_checks(code, key):
+    out = []
+    for it in [x.strip() for x in code.split(' ; ') if x.strip() and x.strip() != 'none']:
+        if any(re.fullmatch(f, it) for f in REQ_FORMS): out.append(it)
+        else: bad.append(f'{key}: requirement {it}')
+    return out
 out, dump = [], []
-for f in sorted(os.listdir(src_dir)):
-    if not f.startswith('class_'): continue
-    t = open(os.path.join(src_dir, f), encoding='utf-8').read()
-    name = f[6:-5].replace('_', ' ')
+for path, name, pr in pages:
+    t = open(path, encoding='utf-8').read()
     i = t.find('<h1 class="title"')
     head_end = t.find('<h2 class="title">Class Features', i)
     src = books(t[i:head_end])
     if not src: continue
     key = name.lower()
-    e = {'k': key, 'n': name, 'src': src, 'u': 'ClassDisplay.aspx?ItemName=' + name}
+    e = {'k': key, 'n': name, 'src': src, 'u': ('PrestigeClassesDisplay' if pr else 'ClassDisplay') + '.aspx?ItemName=' + name}
+    if pr:
+        e['pr'] = 1
+        rq = t[t.find('<h2 class="title">Requirements</h2>'):t.find('<h2 class="title">Class Skills</h2>')]
+        e['req'] = []
+        for lab, body in re.findall(r'<b>(.*?)</b>\s*:?\s*(.*?)(?=<br|<h2|$)', rq, re.S):
+            lab = fix(text(lab)).strip(' :'); body = fix(text(body)).lstrip(': ')
+            rk = f'{name}|{lab}'
+            e['req'].append({'n': lab, 't': body, **({'chk': req_checks(reqs[rk], rk)} if rk in reqs else {})})
+            dump.append(f'{rk} | requirement | {body}')
     m = re.search(r'<b>Hit Die</b>:\s*d(\d+)', t); e['hd'] = int(m.group(1)) if m else 8
     m = re.search(r'Skill (?:Points|Ranks) at each Level</b>:\s*(\d+)', t); e['ranks'] = int(m.group(1)) if m else 2
     e['skills'] = skills_of(t[i:head_end])
@@ -159,16 +192,26 @@ for f in sorted(os.listdir(src_dir)):
     def colv(name): return [r[col[name]] if col.get(name) is not None and col[name] < len(r) else '' for r in data]
     babs = colv('base attack bonus')
     b20 = num_or(babs[-1].split('/')[0])
-    e['bab'] = {20: 'full', 15: '3/4', 10: '1/2'}.get(b20, '3/4')
+    if pr: e['bab'] = {1: 'full', 0.7: '3/4', 0.5: '1/2'}.get(round(b20 / len(data), 1), '3/4')
+    else: e['bab'] = {20: 'full', 15: '3/4', 10: '1/2'}.get(b20, '3/4')
     for s_, c_ in (('fort', 'fort save'), ('ref', 'ref save'), ('will', 'will save')):
-        e[s_] = 'good' if num_or(colv(c_)[0]) == 2 else 'poor'
+        e[s_] = 'good' if num_or(colv(c_)[0]) == (1 if pr else 2) else 'poor'
+    if pr:   # "+1 level of existing arcane spellcasting class" -> the levels it adds a caster level, by kind
+        sp = colv('spells per day')
+        kinds = []
+        for L, v in enumerate(sp, 1):
+            for kd in re.findall(r'\+1 level of (?:an )?(?:existing )?(?:(arcane|divine|alchemist)\b ?)?(?:spellcasting )?(?:class)?', v.lower()):
+                kd = kd or 'any'
+                if kd not in [x['kind'] for x in kinds]: kinds.append({'kind': kd, 'lv': []})
+                next(x for x in kinds if x['kind'] == kd)['lv'].append(L)
+        if kinds: e['adv'] = kinds
     special = colv('special')
     spell_cols = [h for h in hdr if re.fullmatch(r'0|\d+(st|nd|rd|th)', h.strip().lower())]
     known_cols = []
     if spell_cols:
         e['spd'] = [[num_or(r[col[h.lower()]]) if col[h.lower()] < len(r) else '' for h in spell_cols] for r in data]
         e['spdFrom'] = 0 if spell_cols[0] == '0' else 1
-    extra = [h for h in hdr if h.lower() not in ('level', 'base attack bonus', 'fort save', 'ref save', 'will save', 'special') and h not in spell_cols]
+    extra = [h for h in hdr if h.lower() not in ('level', 'base attack bonus', 'fort save', 'ref save', 'will save', 'special', 'spells per day') and h not in spell_cols]
     if extra: e['extra'] = {h: colv(h.lower()) for h in extra}
     # Spells known table
     m = re.search(r'<h2>Spells (?:Known|Prepared)</h2>\s*(<table.*?</table>)', t[k:k + 20000], re.S)
@@ -179,6 +222,7 @@ for f in sorted(os.listdir(src_dir)):
         e['knownFrom'] = 0 if kh[kc[0]].strip() == '0' else 1
     # Features: bold "Name: text" paragraphs from the proficiency paragraph to the next h2
     fs = t.find('<b>Weapon and Armor Proficienc', k)
+    if pr and (fs < 0 or fs > t.find('<h2 class="title">', k + 8) > 0): fs = t.find('<b>', k)
     fe_c = [x for x in (t.find('<h2 class="title">', fs), t.find('<h1 class="title">', fs + 10)) if x > 0]
     fe = min(fe_c) if fe_c else len(t)
     block = t[fs:fe]
@@ -190,7 +234,7 @@ for f in sorted(os.listdir(src_dir)):
     feats = {}
     for nm, body in zip(parts[1::2], parts[2::2]):
         nm = fix(text(nm)).strip(' :'); v = fix(text(body)).lstrip(': ')
-        if not v or nm.lower() in ('source', 'here', 'note from nethys', 'swashbuckler deeds'): continue
+        if not v or nm.lower() in ('source', 'here', 'note from nethys', 'swashbuckler deeds', 'example'): continue
         if nm not in feats: feats[nm] = v
         else: feats[nm] += ' ' + v
     prof = feats.pop('Weapon and Armor Proficiency', '') or feats.pop('Weapon and Armor Proficiencies', '')
@@ -213,7 +257,10 @@ for f in sorted(os.listdir(src_dir)):
     seen = set()
     for nm, v in feats.items():
         fk = fkey(nm)
-        lv = lv_of.get(fk) or next((ls for k2, ls in lv_of.items() if k2 and (k2.startswith(fk) or fk.startswith(k2))), [])
+        lv = lv_of.get(fk) or next((ls for k2, ls in lv_of.items() if k2 and (k2.startswith(fk) or fk.startswith(k2))), []) \
+            or next((ls for k2, ls in lv_of.items() if k2 and len(fk.split()) > 1 and set(fk.split()) <= set(k2.split())), []) \
+            or next((lv_of[k2] for k2 in difflib.get_close_matches(fk, list(lv_of), 1, 0.85)), [])
+        if pr and not lv and re.match(r'(spells|extracts) per day', nm.lower()): lv = sorted({L for x in e.get('adv', []) for L in x['lv']})
         sk = f'{name}|{nm}'
         fe_ = {'n': nm, 'lv': sorted(set(lv))}
         if sk in sums:

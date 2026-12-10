@@ -2,7 +2,7 @@
 import * as R from './rules.js';
 import * as Share from './share.js';
 
-const APP_VERSION = '0.17.0';
+const APP_VERSION = '0.18.0';
 const KEY = 'heroLedger.v1';
 const { ABILITIES, ABILITY_NAMES, signed } = R;
 
@@ -754,6 +754,7 @@ const ordinal = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2
 // The features a class has at its level, folded away under one line.
 // Favored class bonuses taken in this class: +1 HP, +1 skill rank or the race's option, each a count.
 function favoredBlock(c, cl) {
+  if (R.isPrestige(cl)) return '';
   const fc = cl.fc || R.newFc(), taken = R.fcTaken(cl), L = R.num(cl.level);
   const opts = R.fcOptions(c, cl), o = R.fcOption(c, cl), p = (f) => `classes.#${cl.id}.fc.${f}`;
   const said = [fc.hp && `+${fc.hp} HP`, fc.skill && `+${fc.skill} skill rank${fc.skill === 1 ? '' : 's'}`, fc.alt && `${fc.alt}× race option`].filter(Boolean).join(', ');
@@ -774,7 +775,7 @@ function classFeatureList(cl) {
   // The class's own features in order, then the archetypes'; replaced ones stay in the list, crossed out.
   const gone = e.features.filter((f) => !has.has(f.n) && (f.lv?.[0] || 1) <= L && ch[f.n]);
   const rows = [...fs.filter((f) => !f.arch), ...gone, ...fs.filter((f) => f.arch)];
-  const next = e.features.filter((f) => (f.lv?.[0] || 1) > L && !(ch[f.n] || []).some((x) => !x.alt && !x.at)).sort((a, b) => a.lv[0] - b.lv[0])[0];
+  const next = e.features.filter((f) => !f.opt && (f.lv?.[0] || 1) > L && !(ch[f.n] || []).some((x) => !x.alt && !x.at)).sort((a, b) => a.lv[0] - b.lv[0])[0];
   const line = (f) => {
     const by = ch[f.n] || [], out = !f.arch && !has.has(f.n);
     if (out) return `<div class="trait-line off"><div><b><s>${esc(f.n)}</s></b> <span class="muted">replaced by ${esc([...new Set(by.map((x) => x.a))].join(', '))}</span></div></div>`;
@@ -791,12 +792,13 @@ function classFeatureList(cl) {
     <summary>Class features at level ${L} <span class="muted">(${fs.length})</span></summary>
     <div class="trait-list">${rows.map(line).join('') || '<p class="hint">No features at this level.</p>'}</div>
     ${next ? `<p class="hint">Next: ${esc(next.n)} at ${ordinal(next.lv[0])} level.</p>` : ''}
+    ${R.classOptions(cl).length ? `<p class="hint">Options to choose from (see the full rules for when): ${esc(R.classOptions(cl).map((f) => f.n.replace(/\s*\((ex|su|sp)\)/i, '')).join(', '))}.</p>` : ''}
     <div class="btn-row"><a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a></div>
   </details>`;
 }
 // Archetypes on a class: one chip each, a button to add more, and a ▲ line for every clash.
 function archBlock(cl) {
-  if (!R.classEntry(cl)) return '';
+  if (!R.classEntry(cl) || R.isPrestige(cl)) return '';
   const arch = cl.arch || [], clashes = R.archClashes(cl);
   return `<div class="arch-row gap-top">
     ${arch.map((a) => `<span class="arch-chip"><a href="https://aonprd.com/${encodeURI(a.u || '')}" target="_blank" rel="noopener">${esc(a.n)}</a>
@@ -806,7 +808,30 @@ function archBlock(cl) {
     ${Object.entries(clashes.reduce((m, x) => { const k = x.a.join(' and '); (m[k] = m[k] || []).push(x.n.replace(/\s*\((ex|su|sp)\)/i, '')); return m; }, {}))
       .map(([who, what]) => `<p class="clash">▲ <b>${esc(who)}</b> both change <b>${esc(what.join(', '))}</b>. They don’t normally stack; keep both only if your GM agrees.</p>`).join('')}`;
 }
-const PRESET_LIST = [...Object.entries(R.CLASSES).map(([k, v]) => [k, v.name]).sort((a, b) => a[1].localeCompare(b[1])), ['custom', 'Custom / other']];
+const isPr = (k) => !!R.CLASSES[k]?.list?.pr;
+const PRESET_LIST = [...Object.entries(R.CLASSES).filter(([k]) => !isPr(k)).map(([k, v]) => [k, v.name]).sort((a, b) => a[1].localeCompare(b[1])),
+  ...Object.entries(R.CLASSES).filter(([k]) => isPr(k)).map(([k, v]) => [k, `${v.name} (prestige)`]).sort((a, b) => a[1].localeCompare(b[1])),
+  ['custom', 'Custom / other']];
+// A prestige class: its requirements (✓ met, ▲ not met, ? the app can't check) and which class its spellcasting advances.
+const REQ_MARK = { ok: ['✓', 'met'], no: ['▲', 'not met'], '?': ['?', 'not checked'] };
+function prestigeBlock(c, cl) {
+  const e = R.classEntry(cl);
+  if (!e?.pr) return '';
+  const reqs = R.prestigeReqs(c, D, cl), unmet = reqs.filter((r) => r.st === 'no').length;
+  const adv = (e.adv || []).map((a, i) => {
+    const ch = R.advanceChoices(c, a.kind), cur = (cl.adv || [])[i] || '';
+    const kind = { arcane: 'arcane', divine: 'divine', alchemist: 'alchemist', any: '' }[a.kind];
+    return `<label class="field gap-top"><span>Adds ${kind ? kind + ' ' : ''}caster levels to (at ${a.lv.length === 10 ? 'every level' : a.lv.map(ordinal).join(', ')})</span>
+      <select data-adv="${cl.id}" data-i="${i}">${ch.map((x) => `<option value="${x.id}" ${x.id === cur ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}
+        <option value="none" ${cur === 'none' || !ch.length ? 'selected' : ''}>${ch.length ? 'None' : `None: no ${kind || 'casting'} class yet`}</option></select></label>`;
+  }).join('');
+  return `<details class="class-feats" ${ui.reqOpen === cl.id || unmet ? 'open' : ''} data-req-open="${cl.id}">
+      <summary>Requirements ${unmet ? `<span class="tag warn">▲ ${unmet} not met</span>` : '<span class="muted">(prestige class)</span>'}</summary>
+      <div class="trait-list">${reqs.map((r) => `<div class="trait-line req-${r.st === '?' ? 'unk' : r.st}"><div><b><span aria-label="${REQ_MARK[r.st][1]}">${REQ_MARK[r.st][0]}</span> ${esc(r.n)}</b></div>
+        <div class="muted sm-text">${esc(r.t)}</div>${r.miss.length ? `<div class="sm-text clash-text">Missing: ${esc(r.miss.join(', '))}</div>` : ''}</div>`).join('')}</div>
+      ${unmet ? '<p class="hint">Taking the class anyway is allowed (your GM may have reasons); the ▲ stays as a reminder.</p>' : ''}
+    </details>${adv}`;
+}
 const BAB_LIST = [['full', 'Full (+1 per level)'], ['3/4', 'Three-quarter'], ['1/2', 'Half']];
 const SAVE_LIST = [['good', 'Good'], ['poor', 'Poor']];
 const AB_LIST = ABILITIES.map((a) => [a, ABILITY_NAMES[a]]);
@@ -841,7 +866,7 @@ function viewBuild() {
         ${favoredBlock(c, cl)}
         ${listClassFor(cl) ? `<div class="btn-row gap-top"><button class="btn small primary" data-act="class-use-list" data-id="${cl.id}">Use the ${esc(R.CLASSES[listClassFor(cl)].name)} from the class list</button></div>
           <p class="hint">Brings its features, daily uses and spells per day. Your level stays; its numbers replace the ones above.</p>` : ''}`
-      : `${archBlock(cl)}${classFeatureList(cl)}${favoredBlock(c, cl)}<p class="calc">d${cl.hd} · ${BAB_LIST.find((b) => b[0] === cl.bab)[1].toLowerCase()} BAB · good saves: ${['fort', 'ref', 'will'].filter((s) => cl[s] === 'good').map((s) => ({ fort: 'Fort', ref: 'Reflex', will: 'Will' }[s])).join(', ') || 'none'} · ${cl.ranks} + Int ranks/level</p>`}
+      : `${prestigeBlock(c, cl)}${archBlock(cl)}${classFeatureList(cl)}${favoredBlock(c, cl)}<p class="calc">d${cl.hd} · ${BAB_LIST.find((b) => b[0] === cl.bab)[1].toLowerCase()} BAB · good saves: ${['fort', 'ref', 'will'].filter((s) => cl[s] === 'good').map((s) => ({ fort: 'Fort', ref: 'Reflex', will: 'Will' }[s])).join(', ') || 'none'} · ${cl.ranks} + Int ranks/level</p>`}
     </div>`).join('') + `<div class="btn-row"><button class="btn small primary" data-act="level-up">▲ Add a level</button><button class="btn small" data-act="class-add">+ Add a class</button></div>
     <p class="calc">BAB <b>${out('bab.total', 'signed')}</b> · Fort <b>${out('saves.fort.total', 'signed')}</b> · Ref <b>${out('saves.ref.total', 'signed')}</b> · Will <b>${out('saves.will.total', 'signed')}</b></p>`;
 
@@ -1119,6 +1144,7 @@ function ask({ title, body = '', buttons }) {
 // The favored class bonus for the new level: defaults to what this class has been taking.
 function fcLevelChoice(c, pickId, st) {
   const cl = c.classes.find((x) => x.id === pickId) || (pickId.startsWith('new:') ? { preset: pickId.slice(4), fc: R.newFc() } : null);
+  if (cl && R.isPrestige(cl)) return '';
   const fc = cl?.fc || R.newFc(), o = cl ? R.fcOption(c, cl) : null;
   const usual = ['hp', 'skill', 'alt'].filter((k) => R.num(fc[k])).sort((a, b) => R.num(fc[b]) - R.num(fc[a]))[0] || '';
   const v = st.fcb ?? usual;
@@ -1129,18 +1155,25 @@ function fcLevelChoice(c, pickId, st) {
 function levelUpDrawer() {
   const c = char(), st = drawerState;
   const have = c.classes.filter((x) => x.preset !== 'custom' || x.name).map((x) => [x.id, `${x.name} ${R.num(x.level)} → ${R.num(x.level) + 1}`, x.hd]);
-  const others = [...Object.entries(R.CLASSES).filter(([k]) => !c.classes.some((x) => x.preset === k)).map(([k, v]) => ['new:' + k, v.name, v.hd])
+  const fresh = Object.entries(R.CLASSES).filter(([k]) => !c.classes.some((x) => x.preset === k));
+  const others = [...fresh.filter(([k]) => !isPr(k)).map(([k, v]) => ['new:' + k, v.name, v.hd])
     .sort((a, b) => a[1].localeCompare(b[1])), ['new:custom', 'Custom / other class', 8]];
-  const all = [...have, ...others];
+  const prestige = fresh.filter(([k]) => isPr(k)).map(([k, v]) => {
+    const miss = R.prestigeReqs(c, D, { preset: k, level: 0, bab: v.bab }).filter((r) => r.st === 'no').flatMap((r) => r.miss);
+    return ['new:' + k, v.name, v.hd, miss];
+  }).sort((a, b) => a[3].length - b[3].length || a[1].localeCompare(b[1]));
+  const all = [...have, ...others, ...prestige];
   const pick = all.find((o) => o[0] === st.pick) || all[0];
   const first = D.level === 0;
   const avg = first ? pick[2] : Math.floor(pick[2] / 2) + 1;
-  const opt = ([v, t, hd]) => `<button class="lib-item ${v === pick[0] ? 'picked' : ''}" data-lv-pick="${v}" aria-pressed="${v === pick[0]}">
-      <span class="grow"><b>${esc(t)}</b><small>d${hd} hit die</small></span><span class="plus" aria-hidden="true">${v === pick[0] ? '✓' : ''}</span></button>`;
+  const opt = ([v, t, hd, miss]) => `<button class="lib-item ${v === pick[0] ? 'picked' : ''}" data-lv-pick="${v}" aria-pressed="${v === pick[0]}">
+      <span class="grow"><b>${esc(t)}</b><small>d${hd} hit die${miss ? (miss.length ? ` · ▲ needs ${esc(miss.join(', '))}` : ' · requirements met (the ones the app can check)') : ''}</small></span><span class="plus" aria-hidden="true">${v === pick[0] ? '✓' : ''}</span></button>`;
   return `<div class="grab"></div><h3>Add a level</h3>
     <p class="hint" style="margin-top:4px">You're level ${D.level}. Pick the class that gets the new level.</p>
     <h3 class="lib-h">Your classes</h3><div class="lib">${have.map(opt).join('') || '<p class="hint">None yet.</p>'}</div>
-    <details class="sec more-classes" ${String(st.pick || '').startsWith('new:') ? 'open' : ''}><summary>Start a new class</summary><div class="lib">${others.map(opt).join('')}</div></details>
+    <details class="sec more-classes" ${String(st.pick || '').startsWith('new:') && !isPr(String(st.pick).slice(4)) ? 'open' : ''}><summary>Start a new class</summary><div class="lib">${others.map(opt).join('')}</div></details>
+    <details class="sec more-classes" ${isPr(String(st.pick || '').slice(4)) ? 'open' : ''}><summary>Start a prestige class</summary>
+      <p class="hint">Ones you qualify for come first. ▲ marks requirements you don't meet yet; taking it anyway is allowed.</p><div class="lib">${prestige.map(opt).join('')}</div></details>
     <label class="field gap-top"><span>Hit points rolled (d${pick[2]}, before Con)</span>
       <input id="lv-hp" type="number" inputmode="numeric" min="1" max="${pick[2]}" value="${esc(st.hp ?? avg)}"></label>
     <p class="hint">${first ? 'First level takes the full hit die.' : `Average is ${avg}.`} Con is added for you.</p>
@@ -1203,7 +1236,7 @@ function addLevel(pick) {
   if (pick.startsWith('new:')) { cl = R.newClass(pick.slice(4)); c.classes.push(cl); }
   else { cl = c.classes.find((x) => x.id === pick); cl.level = R.num(cl.level) + 1; }
   c.hp.rolled = R.num(c.hp.rolled) + rolled;
-  const fcb = $('#lv-fcb').value;
+  const fcb = $('#lv-fcb')?.value;
   if (fcb) { cl.fc = { ...R.newFc(), ...(cl.fc || {}) }; cl.fc[fcb] = R.num(cl.fc[fcb]) + 1; }
   closeDrawer(); touched(); render();
   toast(`${cl.name} ${cl.level}: now level ${D.level}, ${D.hp.max} max HP.`, 'Undo', () => {
@@ -1344,6 +1377,11 @@ view.addEventListener('input', (e) => {
 view.addEventListener('change', (e) => {
   const el = e.target;
   if (el.id === 'import-file') { importFile(el.files[0]); el.value = ''; return; }
+  if (el.dataset.adv) {   // which class a prestige class's spellcasting advances
+    const cl = char().classes.find((x) => x.id === el.dataset.adv);
+    if (cl) { cl.adv = Array.isArray(cl.adv) ? cl.adv : []; cl.adv[+el.dataset.i] = el.value; touched(); render(); }
+    return;
+  }
   if (!el.dataset.path || !(el.tagName === 'SELECT' || el.type === 'checkbox')) return;
   const path = el.dataset.path;
   setPath(char(), path, readInput(el));
@@ -1372,6 +1410,7 @@ view.addEventListener('toggle', (e) => {
   const d = e.target;
   if (d.dataset && d.dataset.sec) { store.settings.open[d.dataset.sec] = d.open; save(); }
   if (d.dataset && d.dataset.fcOpen) ui.fcOpen = d.open ? d.dataset.fcOpen : ui.fcOpen === d.dataset.fcOpen ? null : ui.fcOpen;
+  if (d.dataset && d.dataset.reqOpen) ui.reqOpen = d.open ? d.dataset.reqOpen : ui.reqOpen === d.dataset.reqOpen ? null : ui.reqOpen;
   if (d.dataset && d.dataset.classFeats) ui.classOpen = d.open ? d.dataset.classFeats : ui.classOpen === d.dataset.classFeats ? null : ui.classOpen;
 }, true);
 

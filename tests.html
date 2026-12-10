@@ -677,7 +677,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
 
 // Classes: the class list, features, spells per day from the tables, favored class bonuses
 {
-  eq('Every class from the books is in the list', Object.keys(R.CLASSES).length, 34);
+  eq('Every class from the books is in the list (34 classes, 18 prestige)', [Object.values(R.CLASSES).filter((x) => !x.list.pr).length, Object.values(R.CLASSES).filter((x) => x.list.pr).length], [34, 18]);
   eq('Skald from the list', ['hd', 'bab', 'fort', 'ref', 'will', 'ranks'].map((k) => R.CLASSES.skald[k]), [8, '3/4', 'good', 'poor', 'good', 4]);
   eq('Inquisitor class skills include Knowledge (arcana)', R.CLASSES.inquisitor.skills.includes('k_arcana'), true);
   const mk = (preset, level, extra = {}) => R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass(preset), level }], ...extra });
@@ -778,6 +778,41 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Archetype skill ranks per level', R.compute(w).ranks.available, 4 * 3);
   const back = R.normalize(JSON.parse(JSON.stringify(b)));
   eq('Archetypes survive saving', back.classes[0].arch.map((a) => a.n), ['Test Brute', 'Test Runner']);
+}
+
+// Prestige classes: own save table, caster level advances, stacking levels, requirements
+{
+  eq('Prestige saves: good +1 and poor +0 at 1st, +5/+3 at 10th', [R.saveFor('good', 1, true), R.saveFor('poor', 1, true), R.saveFor('good', 10, true), R.saveFor('poor', 10, true)], [1, 0, 5, 3]);
+  const mk = (...cls) => { const c = R.normalize({ ...R.newCharacter('P'), classes: cls.map(([p, l]) => ({ ...R.newClass(p), level: l })) }); R.syncClasses(c); return c; };
+  const ek = mk(['fighter', 1], ['wizard', 5], ['eldritch knight', 3]);
+  const wiz = ek.classes[1], eld = ek.classes[2];
+  eq('Eldritch knight advances the wizard by itself', eld.adv, [wiz.id]);
+  eq('Wizard 5 + eldritch knight 3 casts as a 7th-level wizard', R.spellLevelOf(ek, wiz), 7);
+  ek.casters = [R.newCaster(ek, wiz.id)];
+  let D = R.compute(ek), K = R.casterStats(ek.casters[0], ek, D);
+  eq('…caster level and spells per day from the 7th-level row', [K.cl, K.levels[4].table], [7, 1]);
+  eq('Prestige saves add to the base classes', D.saves.fort.total - R.mod(R.abilityBase(ek, 'con')), 2 + 1 + 2);
+  eq('Requirements met: martial weapons and 3rd-level arcane spells', R.prestigeReqs(ek, D, eld).map((r) => r.st), ['ok', 'ok']);
+  const wz = mk(['wizard', 3], ['eldritch knight', 1]);
+  wz.casters = [R.newCaster(wz, wz.classes[0].id)];
+  const rq = R.prestigeReqs(wz, R.compute(wz), wz.classes[1]);
+  eq('Requirements not met are named', [rq.map((r) => r.st), rq.flatMap((r) => r.miss)], [['no', 'no'], ['all martial weapons', 'arcane spells of level 3']]);
+  eld.adv = ['none']; R.syncClasses(ek);
+  eq('Choosing None stops the advance', [eld.adv, R.spellLevelOf(ek, wiz)], [['none'], 5]);
+
+  const mt = mk(['wizard', 3], ['cleric', 3], ['mystic theurge', 2]);
+  eq('Mystic theurge advances one arcane and one divine class', mt.classes[2].adv, [mt.classes[0].id, mt.classes[1].id]);
+  eq('…both by its levels', [R.spellLevelOf(mt, mt.classes[0]), R.spellLevelOf(mt, mt.classes[1])], [5, 5]);
+
+  const hv = mk(['cleric', 5], ['holy vindicator', 2]);
+  const ch = hv.trackers.find((t) => /channel/i.test(t.name) && t.fromClass?.startsWith(hv.classes[0].id));
+  eq('Holy vindicator levels stack with channel energy', !!ch && R.stackLevels(hv, hv.classes[0], 'Channel Energy (Su)'), 2);
+  const sd = mk(['fighter', 7], ['stalwart defender', 4]);
+  const st = sd.trackers.find((t) => /defensive stance/i.test(t.name));
+  eq('Stalwart defender stance rounds: 4 + Con, +2 per level after 1st', R.trackerMax(st, sd), 2 + R.mod(R.abilityBase(sd, 'con')) + 2 * 4);
+  eq('Stance is a switch', sd.buffs.some((b) => /defensive stance/i.test(b.name)), true);
+  eq('No favored class options for prestige classes', R.fcOptions({ ...sd, raceInfo: { n: 'Human' } }, sd.classes[1]), []);
+  eq('Option lists stay out of the feature list', [R.classFeatures(sd.classes[1]).some((f) => f.opt), R.classOptions(sd.classes[1]).length > 5], [false, true]);
 }
 
 // Sharing: packing a character into a link, and the QR code maker

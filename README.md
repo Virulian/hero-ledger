@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.17)
+## What it does (v0.18)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -82,6 +82,12 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   that scale with level (rage, inspire courage, judgments), daily pools become counters on the Daily tab (ki,
   grit, lay on hands, channel energy), and bonus feats raise the feat count. A counter or switch you already made
   is taken over instead of doubled. A custom class named after one in the list can switch to it in one tap.
+- Prestige classes from the Core Rulebook and the Advanced Player's Guide (18), taken from the Add a level drawer. Their
+  requirements show on the class card and in the drawer: ✓ met, ▲ not met (naming what's missing), ? when the app can't
+  check it (alignment, a deed). Taking one anyway is allowed. They use the prestige save table, add caster levels to the
+  casting class you pick (spells per day, spells known and caster level follow), and their levels stack with base class
+  features where the rules say so (channel energy, inspire courage, bombs). Option lists (defensive powers, mutagen
+  discoveries) are listed rather than counted.
 - Archetypes from the same books (plus the Advanced Race Guide), added on each class card. Features an archetype
   replaces are crossed out and stop counting (only at the levels it names, when it names some); features it changes
   stay and say so; its own features show with summaries and are counted like class features. Class skill, weapon
@@ -99,7 +105,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js`, `feats.js`, `items.js`,
   `arms.js`, `spells.js`, `races.js`, `classes.js` and `archetypes.js` are built from the Archives of Nethys tables and pages with `tools/` scripts;
   rule numbers and game terms only, and feat, item, magic arms, spell, racial trait, class feature and favored class
-  option and archetype summaries in our own words. `classes.js` is loaded at start, since the rules math needs it.
+  option and archetype summaries in our own words. `classes.js` (base and prestige classes; prestige requirement checks
+  are ours, in `tools/prestige_requirements.tsv`) is loaded at start, since the rules math needs it.
 - `app.js`, `index.html`, `style.css`: the app.
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline and install support.
 - `tools/make_icons.py`: redraws the icons (needs Pillow).
@@ -125,7 +132,7 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
 12. ~~Classes as a whole: every class from the books, with class features by level, their bonuses and daily uses,
     spells per day from the class tables, and favored class options~~ (0.16)
 13. ~~Archetypes: pick one or more per class, with clashes flagged~~ (0.17)
-14. Prestige classes
+14. ~~Prestige classes: requirements checked, spellcasting advanced, levels stacked~~ (0.18)
 15. Traits from a list, with their bonuses counted
 16. Companion sheet: animal companion, familiar or eidolon
 17. Book choices: turn books on or off in settings, removing their entries from every list, maybe with a

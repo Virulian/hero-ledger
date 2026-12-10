@@ -461,3 +461,217 @@ Inquisitor|Discern Lies (Sp)	Discern lies as the spell for rounds a day equal to
 Monk|Ki Pool (Su)	Half level + Wis ki points: extra flurry attack, +20 ft speed or +4 dodge AC; unarmed strikes beat more DR at 7th, 10th, 16th	uses 0 + 0.5/level + wis
 Ninja|Ki Pool (Su)	Half level + Cha ki points: extra attack on a full attack, +20 ft speed or +4 dodge AC; jumps count a running start	uses 0 + 0.5/level + cha
 Summoner|Summon Monster I (Sp)	Summon monster 3 + Cha times a day while the eidolon is away; creatures stay 1 min/level; spell level rises every 2 levels	uses 3 + cha
+Arcane Archer|Spells per Day	Adds a caster level to an existing arcane class at every level except 1st, 5th and 9th	
+Arcane Archer|Enhance Arrows (Su)	Arrows count as magic with a +1 bonus that grows, picking up elemental and aligned properties at higher levels	
+Arcane Archer|Imbue Arrow (Su)	Carries an area spell on an arrow so it bursts where the arrow lands, using bow range	
+Arcane Archer|Seeker Arrow (Su)	Fires an arrow that curves around corners to a known target and ignores cover and concealment	
+Arcane Archer|Phase Arrow (Su)	Once a day, shoots an arrow through nonmagical barriers, ignoring cover, concealment, armor and shields	
+Arcane Archer|Hail of Arrows (Su)	Once a day, replaces normal attacks with one arrow at every target in range, up to your class level	
+Arcane Archer|Arrow of Death (Su)	Crafts a slaying arrow that kills a damaged target who fails a Fortitude save (DC 20 + Cha)	
+Arcane Trickster|Spells per Day	Adds a caster level to an existing spellcasting class at every level	
+Arcane Trickster|Ranged Legerdemain (Su)	Uses Disable Device and Sleight of Hand from 30 feet away on light objects, at a +5 DC	
+Arcane Trickster|Sneak Attack	Adds +1d6 sneak attack damage every other level, stacking with other sources	
+Arcane Trickster|Impromptu Sneak Attack (Ex)	Once a day, makes one attack count as a sneak attack; more uses at higher levels	
+Arcane Trickster|Tricky Spells (Su)	Casts spells without somatic or verbal parts a few times daily, gaining more uses as levels rise	
+Arcane Trickster|Invisible Thief (Su)	Turns invisible as a free action for rounds per day equal to class level	
+Arcane Trickster|Surprise Spells	Adds sneak attack damage to damaging spells against flat-footed targets	
+Assassin|Sneak Attack	Adds +1d6 sneak attack damage at odd levels, stacking with other sources	
+Assassin|Death Attack (Ex)	After studying a target three rounds, a sneak attack can paralyze or kill it	
+Assassin|Poison Use	Handles poison safely with no risk of poisoning self when applying it	
+Assassin|Save Bonus against Poison	Gains a growing saving throw bonus against poison, +1 every two levels	
+Assassin|Uncanny Dodge (Ex)	Cannot be caught flat-footed, and keeps Dexterity bonus unless immobilized	
+Assassin|Hidden Weapons (Ex)	Adds class level to Sleight of Hand checks to keep weapons concealed	
+Assassin|True Death (Su)	Victims of death attack are harder to revive, needing a caster level check against 15 + class level	
+Assassin|Improved Uncanny Dodge (Ex)	Cannot be flanked except by rogues with far more levels than you have in this class	
+Assassin|Quiet Death (Ex)	After a surprise-round death attack kill, rolls Stealth to avoid being identified as the killer	
+Assassin|Hide in Plain Sight (Su)	Can hide while observed whenever within 10 feet of dim light, with nothing to hide behind	
+Assassin|Swift Death (Ex)	Once a day, performs a death attack without any study time	
+Assassin|Angel of Death (Su)	Once a day, a successful death attack can turn the victim's body to dust, blocking most revival	
+Battle Herald|Inspiring Command (Ex)	Grants inspire courage plus command abilities that scale; levels add to bard levels for inspire courage	stack bard:inspire courage
+Battle Herald|Inspire Hardiness	Command option giving allies damage reduction equal to the command bonus	opt
+Battle Herald|Inspired Tactics	Command option adding the bonus to crit confirmation, maneuvers and dodge AC against maneuver AoOs	opt
+Battle Herald|Keep Your Heads	Command option adding the bonus to allies' Will saves and concentration, with a healing scatter variant	opt
+Battle Herald|Pincer Maneuver	Command option adding the bonus to flanking attack and damage and dodge AC against movement AoOs	opt
+Battle Herald|Rally	Command option letting frightened allies reroll fear saves with the command bonus added	opt
+Battle Herald|Reveille	Command option letting allies retry saves versus fatigue, exhaustion or sleep, and wakes sleepers	opt
+Battle Herald|Sound the Charge	Command option adding the bonus to allies' attack and damage, and speeding up their charges	opt
+Battle Herald|Sound the Retreat	Command option giving allies Lightning Stance; requires a scatter ability	opt
+Battle Herald|Stand Firm	Command option adding the command bonus to allies' CMD and Fortitude saves	opt
+Battle Herald|Teamwork	Command option boosting allies' aid another attempts by the command bonus	opt
+Battle Herald|Tuck and Roll	Command option adding the command bonus to allies' Reflex saves and Acrobatics	opt
+Battle Herald|Improved Leadership (Ex)	Adds the command bonus to the Leadership score if you have that feat	
+Battle Herald|Voice of Authority (Ex)	Gets +2 on Diplomacy and Intimidate with shared language; allies hear her orders more easily	
+Battle Herald|Easy March (Ex)	Allies nearby can hustle or force march for hours equal to the command bonus without penalty	
+Battle Herald|Inspire Greatness (Ex)	Can inspire greatness through commands: one creature at first, two at 7th level, three at 10th	
+Battle Herald|Banner (Ex)	Flies a battle standard like a cavalier's; levels combine with cavalier levels for its bonuses	
+Battle Herald|Teamwork Feat	Gains a bonus teamwork feat and can share it with allies using the tactician ability	feat 1
+Battle Herald|Demanding Challenge (Ex)	Gains the cavalier's 12th-level demanding challenge ability	
+Battle Herald|Persistent Commands (Ex)	Active commands keep running for rounds equal to Charisma bonus if she is incapacitated	
+Battle Herald|Inspire Last Stand (Ex)	Grants self and nearby allies Diehard and inspire courage benefits while at negative hit points	
+Battle Herald|Complex Commands (Ex)	Can sustain several different commands together, each paying its own maintenance cost	
+Dragon Disciple|Spells per Day	Adds a caster level to an existing arcane class at every level except 1st, 5th and 9th	
+Dragon Disciple|Blood of Dragons	Level adds to sorcerer levels for bloodline powers, or grants draconic bloodline powers if none	
+Dragon Disciple|Natural Armor Increase (Ex)	Natural armor bonus rises by 1 at levels 1, 4 and 7	ac +min(3,floor((L+2)/3)) natural
+Dragon Disciple|Ability Boost (Ex)	Ability scores rise at levels 2, 4, 6 and 8 per the class table	
+Dragon Disciple|Bloodline Feat	Gains a bonus feat from the draconic bloodline list every three levels starting at 2nd	feat 1
+Dragon Disciple|Dragon Bite (Ex)	Grows a bite alongside bloodline claws, gaining added energy damage from 6th level	
+Dragon Disciple|Breath Weapon (Su)	Gains the breath weapon early, with an extra daily use once the bloodline grants it	
+Dragon Disciple|Blindsense (Ex)	Senses nearby creatures without sight out to 30 feet, increasing at 10th level	
+Dragon Disciple|Dragon Form (Sp)	Turns into a dragon like form of the dragon, upgrading to a stronger version twice daily at 10th	
+Dragon Disciple|Wings (Su)	Gains bloodline wings early; flight speed reaches 90 feet once the bloodline grants them	
+Duelist|Canny Defense (Ex)	In light armor with no shield, adds Intelligence bonus (up to class level) to AC while wielding a melee weapon	
+Duelist|Precise Strike (Ex)	Adds class level to damage with light or one-handed piercing weapons, but no shield or off-hand attacks	sw(Precise Strike) damage.melee +L untyped
+Duelist|Improved Reaction (Ex)	Gains a bonus to initiative, +2 at 2nd level and +4 at 8th	init +min(1,floor(L/2))*(2+2*min(1,max(0,L-7))) untyped
+Duelist|Parry (Ex)	Gives up an attack on a full attack to parry a melee attack against self or an adjacent ally	
+Duelist|Enhanced Mobility (Ex)	In light armor with no shield, gains +4 AC against attacks of opportunity from leaving threatened squares	
+Duelist|Combat Reflexes	Gains the Combat Reflexes feat effect while holding a light or one-handed piercing blade	
+Duelist|Grace (Ex)	Gains a +2 competence bonus on Reflex saves while in light or no armor and no shield	sw(Grace) save.ref +2 competence
+Duelist|Riposte (Ex)	Gets an attack of opportunity against a creature whose attack was successfully parried	
+Duelist|Acrobatic Charge (Ex)	Can charge over difficult terrain that would normally slow movement	
+Duelist|Elaborate Defense (Ex)	Fighting defensively or using total defense adds a dodge bonus to AC that grows every three levels	sw(Defensive) ac +floor(L/3) dodge
+Duelist|Deflect Arrows	Gains the Deflect Arrows feat effect with a light or one-handed piercing blade, hands full or not	
+Duelist|No Retreat (Ex)	Adjacent enemies that withdraw provoke an attack of opportunity from you	
+Duelist|Crippling Critical (Ex)	On a confirmed crit with a light or piercing weapon, imposes a choice of crippling effects	
+Eldritch Knight|Bonus Feat	Gains a bonus combat feat at levels 1, 5 and 9	feat 1
+Eldritch Knight|Diverse Training	Class levels count as fighter and arcane caster levels for meeting feat prerequisites	
+Eldritch Knight|Spells per Day	Adds a caster level to an existing arcane class at every level but 1st	
+Eldritch Knight|Spell Critical (Su)	After confirming a critical hit, casts a spell as a swift action targeting the victim without provoking	
+Holy Vindicator|Spells per Day	Adds a caster level to an existing divine class at every level except 1st, 5th and 9th	
+Holy Vindicator|Channel Energy (Su)	Class levels add to levels of any other class that grants channel energy	stack *:channel
+Holy Vindicator|Vindicator's Shield (Su)	Charges a worn shield with channeled energy for a sacred or profane AC bonus lasting a day or until hit	
+Holy Vindicator|Stigmata (Su)	Starts or stops bleeding wounds at will for bleed damage of half level, with other perks while active	
+Holy Vindicator|Faith Healing (Su)	Cure spells cast on self are empowered for free; improved at 8th level	
+Holy Vindicator|Divine Wrath (Sp)	On a crit, spends a 1st-level spell to cast doom on the target, with DC raised by weapon multiplier	
+Holy Vindicator|Bloodfire (Su)	While stigmata bleed, Channel Smite deals extra damage and may sicken and bleed the target	
+Holy Vindicator|Channel Smite	Receives the Channel Smite feat for free	feat 1
+Holy Vindicator|Versatile Channel (Su)	Channel energy can be shaped into a 30-foot cone or 120-foot line	
+Holy Vindicator|Divine Judgment (Sp)	On dropping a foe below zero, spends a 2nd-level spell to cast death knell on it	
+Holy Vindicator|Bloodrain (Su)	While stigmata bleed, channeled harm adds extra damage and leaves failed savers sickened and bleeding	
+Holy Vindicator|Divine Retribution (Sp)	On a crit, spends a 3rd-level spell to cast bestow curse on the target, with DC raised by multiplier	
+Horizon Walker|Favored Terrain	Picks favored terrains like a ranger, gaining more and raising existing bonuses at most levels	
+Horizon Walker|Terrain Mastery	In a mastered terrain, grants nearby allies +2 on several skills for rounds equal to Wisdom bonus	
+Horizon Walker|Astral Plane	Terrain option with extra fly speed where gravity is absent, plus other terrain-specific perks	opt
+Horizon Walker|Terrain Dominance	Treats a mastered terrain's bonus as favored enemy bonus against creatures native to it	
+Horizon Walker|Master of All Lands (Su)	All favored terrain bonuses rise by 2, every terrain counts as favored, and weather checks auto-succeed	
+Loremaster|Spells per Day/Spells Known	Adds a caster level to an existing spellcasting class at every level	
+Loremaster|Secret	Picks a loremaster secret at levels 1, 3, 5, 7 and 9	
+Loremaster|Lore	Adds half level to all Knowledge checks and can make them untrained	skill.knowledge +floor(L/2) untyped
+Loremaster|Bonus Languages	Learns any new language of choice at levels 4 and 8	
+Loremaster|Greater Lore (Ex)	Gets +10 circumstance bonus on Spellcraft checks to identify magic items	
+Loremaster|True Lore (Ex)	Once a day, gains the effect of legend lore or analyze dweomer	
+Master Chymist|Extracts per Day	Adds an alchemist caster level for extracts per day at most levels, skipping 1st, 4th and 8th	
+Master Chymist|Bomb-Thrower (Ex)	Alchemist and chymist levels combine to set bomb damage	stack alchemist:bomb
+Master Chymist|Mutagenic Form (Ex)	Mutagenic alter ego with its own personality and benefits when she assumes the form	
+Master Chymist|Mutate (Su)	Enters mutagenic form twice daily without drinking, using combined levels as effective alchemist level	
+Master Chymist|Advanced Mutagen (Su)	Chooses an advanced mutagen power at levels 2, 4, 6, 8 and 10	
+Master Chymist|Burly (Ex)	Advanced mutagen option giving Strength and Constitution check bonuses and CMB and CMD in mutagenic form	opt
+Master Chymist|Disguise (Ex)	Advanced mutagen option letting her look normal while keeping most mutagenic abilities, via Will saves	opt
+Master Chymist|Draconic Mutagen (Su)	Advanced mutagen option adding dragon features, resistances and a breath weapon in mutagenic form	opt
+Master Chymist|Dual Mind (Ex)	Advanced mutagen option giving +2 Will saves and a retry against failed enchantments	opt
+Master Chymist|Evasion (Ex)	Mutagenic form gets rogue-style evasion on Reflex saves	opt
+Master Chymist|Extended Mutagen (Ex)	Mutagen lasts twice as long	opt
+Master Chymist|Feral Mutagen (Ex)	Grants the alchemist feral mutagen discovery, counting for prerequisites	opt
+Master Chymist|Furious Mutagen (Ex)	Feral mutagen bite and claw damage dice go up one step; needs effective alchemist level 11	opt
+Master Chymist|Grand Mutagen (Ex)	Grants the grand mutagen discovery; needs effective alchemist level 16 and feral or advanced mutagen	opt
+Master Chymist|Greater Mutagen (Ex)	Grants the greater mutagen discovery; needs effective alchemist level 12 and feral or advanced mutagen	opt
+Master Chymist|Growth Mutagen (Su)	Mutagenic form grows one size like enlarge person; needs effective alchemist level 16 and a size spell	opt
+Master Chymist|Night Vision (Ex)	Mutagenic form gains darkvision 60 ft. and low-light vision	opt
+Master Chymist|Nimble (Ex)	In mutagenic form, gains half class level as a bonus to Dex checks, Dex skills and CMD, plus natural armor	opt
+Master Chymist|Restoring Change (Su)	Changing into or out of mutagenic form heals 1d8 plus character level	opt
+Master Chymist|Scent (Ex)	Mutagenic form gains the scent ability	opt
+Master Chymist|Brutality (Ex)	In mutagenic form, simple weapon and natural attacks deal +2 damage, rising to +4 at 7th and +6 at 9th	sw(Mutagenic form) damage +2+2*min(1,floor(L/7))+2*floor(L/9) untyped
+Master Spy|Art of Deception (Ex)	Adds full class level to Bluff, Disguise and Sense Motive checks	skill.bluff +L untyped ; skill.disguise +L untyped ; skill.sense +L untyped
+Master Spy|Master of Disguise (Ex)	Disguises take half as long and mismatched gender, race, age or size penalties shrink by 1	
+Master Spy|Sneak Attack (Ex)	Gains rogue sneak attack dice, +1d6 every third level, stacking with other sources	
+Master Spy|Glib Lie (Su)	Fools truth-detecting magic unless the caster beats a check of 15 plus class level	
+Master Spy|Mask Alignment (Su)	Can make her alignment aura read as any one alignment or none, as a standard action	
+Master Spy|Nonmagical Aura (Sp)	Can cast magic aura twice a day, only to make an object seem nonmagical	
+Master Spy|Superficial Knowledge (Ex)	Can fake untrained Knowledge and Profession checks about her cover, with a bonus of half class level	
+Master Spy|Concealed Thoughts (Su)	Controls what surface thoughts mind-reading magic picks up from her	
+Master Spy|Quick Change (Ex)	Disguise in 2d4 rounds at a −10 Disguise penalty, easing to −5 at 8th level	
+Master Spy|Elude Detection (Sp)	Gains a suppressible nondetection effect against divinations, using character level as caster level	
+Master Spy|Slippery Mind (Su)	Gains the rogue slippery mind talent against mental control, usable once per round	
+Master Spy|Shift Alignment (Su)	Can make all spells and items treat her as a chosen false alignment, helpful or harmful	
+Master Spy|Death Attack (Ex)	Gains the assassin death attack, stacking with other death attack levels for the DC	
+Master Spy|Fool Casting (Su)	Can fake being charmed or dominated after a successful save, leaving the caster deceived	
+Master Spy|Hidden Mind (Sp)	Gains a constant, suppressible mind blank at character level	
+Master Spy|Assumption (Su)	Full-round touch on a helpless creature makes divinations register her as that creature	
+Mystic Theurge|Spells per Day	Each level adds spells per day as if gaining a level in both an arcane and a divine caster class	
+Mystic Theurge|Combined Spells (Su)	Lets him cast spells of one class using slots of the other, spell level one higher, growing every two levels	
+Mystic Theurge|Spell Synthesis (Su)	Once a day casts two spells, one per class, in one action, with a save penalty and caster check bonus	
+Nature Warden|Spells per Day	Advances a divine caster class at levels 2, 3, 4, 6, 7, 8 and 10 for spells per day and caster level	
+Nature Warden|Companion Bond (Ex)	Levels stack with companion-granting classes for its strength; empathic link, shares terrain bonuses at 5th	
+Nature Warden|Natural Empathy (Ex)	Levels stack for wild empathy, which can also demoralize animals; later reaches magical beasts and vermin	
+Nature Warden|Mystic Harmony (Su)	Insight bonus to AC while in favored terrain, worth half the terrain bonus; lost if immobilized	
+Nature Warden|Wild Stride (Ex)	She and her companion ignore natural hazards of favored terrain; magically altered hazards still hinder	
+Nature Warden|Animal Speech (Sp)	Speaks with animals at will in favored terrain, once a day elsewhere, at class level caster level	
+Nature Warden|Silverclaw (Su)	Companion and summoned nature allies gain DR/silver equal to class level and silver natural weapons	
+Nature Warden|Favored Terrain (Ex)	Gains a favored terrain at 5th and again at 10th, stacking with ranger terrain	
+Nature Warden|Survivalist (Ex)	Improvised weapons and tools carry no penalty; at 10th, spend a minute to treat one as masterwork	
+Nature Warden|Woodforging (Sp)	Daily wood shape; wooden gear she shapes works as masterwork ironwood for her and can be made magical	
+Nature Warden|Companion Walk (Su)	Companion shares travel and polymorph spells she casts from the druid or ranger list	
+Nature Warden|Plant Speech (Sp)	Speaks with plants at will in favored terrain, once a day elsewhere	
+Nature Warden|Ironpaw (Su)	Companion and summons gain DR/cold iron equal to class level, instead of the silverclaw benefit	
+Nature Warden|Guarded Lands (Ex)	Can designate a square mile as guarded lands for favored terrain bonuses, plus a favored enemy	
+Nature Warden|Companion Soul (Su)	Companion's devotion bonus rises to +8; can scry on it daily and revive it with an eight-hour ritual	
+Pathfinder Chronicler|Bardic Knowledge (Ex)	Counts as the bard ability, with levels stacking with other classes giving it	
+Pathfinder Chronicler|Deep Pockets (Ex)	Carries unspecified gear worth 100 gp per class level, retrievable as a full-round action	
+Pathfinder Chronicler|Master Scribe (Ex)	Adds class level to Linguistics and scribe checks, and to Use Magic Device with scrolls	skill.linguistics +L untyped
+Pathfinder Chronicler|Live to Tell the Tale (Ex)	Once per two class levels each day, retry a save against an ongoing effect	uses 0 + 0.5/level
+Pathfinder Chronicler|Pathfinding (Ex)	+5 on Survival to avoid getting lost and Int checks vs maze; travels trackless land as if on a road	
+Pathfinder Chronicler|Bardic Performance (Su)	Gains bardic performance at an effective bard level two lower than class level, stacking with other classes	
+Pathfinder Chronicler|Improved Aid (Ex)	Aid another gives a +4 bonus instead of +2	
+Pathfinder Chronicler|Epic Tales (Su)	Writes a tale that conveys bardic performance effects to its reader, costing rounds of performance	
+Pathfinder Chronicler|Whispering Campaign (Ex)	Uses bardic performance to cast doom on a target or an enthrall-like effect on a group	
+Pathfinder Chronicler|Inspire Action (Su)	Bardic performance lets an ally take an extra move action, upgraded to a standard action at 9th	
+Pathfinder Chronicler|Call Down the Legends (Su)	Once a week summons 2d4 loyal 4th-level barbarian constructs, like a bronze horn of Valhalla	
+Pathfinder Chronicler|Greater Epic Tales (Su)	Epic tales improve: read aloud, the reader targets the effects and uses their own Charisma	
+Pathfinder Chronicler|Lay of the Exalted Dead (Su)	Once a week summons 1d4+1 loyal ghostly 5th-level barbarian constructs, like an iron horn of Valhalla	
+Rage Prophet|Spells per Day	Advances a divine caster class at levels 2, 3, 4, 6, 7, 9 and 10 for spells per day and caster level	
+Rage Prophet|Savage Seer	Levels stack with barbarian for rage powers and with oracle for revelations and curse; no new abilities	
+Rage Prophet|Spirit Guide (Sp)	Raging brings a free guidance spell; also three minor cantrip-like spell abilities once each per day	
+Rage Prophet|Rage Prophet Mystery	Picks up one more fixed-list oracle spell known at 2nd level and each even level after	
+Rage Prophet|Raging Healer (Su)	Self-targeted cure spells are castable during rage, no clarity of mind needed	
+Rage Prophet|Indomitable Caster (Ex)	Adds Constitution bonus to concentration checks	
+Rage Prophet|Ragecaster (Su)	Moment of clarity adds barbarian level to caster level; from 7th, Con bonus boosts spell DCs in rage	
+Rage Prophet|Spirit Guardian (Sp)	Guidance bonus grows to half class level versus fey, outsiders, undead, incorporeals; ghost touch gear	
+Rage Prophet|Enduring Rage (Su)	Can spend a spell slot to extend his rage by rounds equal to the slot's level	
+Rage Prophet|Raging Spellstrength (Su)	Personal-range spells are castable on himself during rage, no clarity of mind needed	
+Rage Prophet|Spirit Warrior (Su)	Guidance bonus versus fey, outsiders, undead, incorporeals equals class level; ghost touch is immediate	
+Rage Prophet|Greater Rage (Ex)	Rage bonuses improve to +6 morale on Strength and Constitution and +3 on Will saves	
+Shadowdancer|Hide in Plain Sight (Su)	Can hide while observed, if within 10 feet of dim light and without cover	
+Shadowdancer|Evasion (Ex)	Takes no damage on a successful Reflex save for half; light or no armor only	
+Shadowdancer|Darkvision (Ex)	Gains 60 feet of darkvision, or 30 feet more if already owned	
+Shadowdancer|Uncanny Dodge (Ex)	Cannot be caught flat-footed; gains the improved version if already granted by another class	
+Shadowdancer|Rogue Talent	One rogue talent at 3rd, 6th and 9th level; advanced talents allowed if she qualifies	
+Shadowdancer|Shadow Illusion (Sp)	Casts silent image, once a day per two levels, with Charisma-based DC	
+Shadowdancer|Summon Shadow (Su)	Summons a loyal shadow companion with her alignment, half her hit points and her attack and save bases	
+Shadowdancer|Shadow Call (Sp)	Casts shadow conjuration from 4th level, with more daily uses every two levels; greater version at 10th	
+Shadowdancer|Shadow Jump (Su)	Dimension-door-like travel between dim areas, with daily distance 40 ft. doubling every two levels	
+Shadowdancer|Defensive Roll (Ex)	Once a day can avoid a lethal blow, like the rogue defensive roll talent	uses 1 + 0/level
+Shadowdancer|Improved Uncanny Dodge (Ex)	Cannot be flanked except by rogues four or more levels above, stacking with other uncanny dodge classes	
+Shadowdancer|Slippery Mind (Ex)	Gains the rogue slippery mind talent against enchantment spells	
+Shadowdancer|Shadow Power (Sp)	Casts shadow evocation, once a day at 8th and twice at 10th, with Charisma-based DC	
+Shadowdancer|Improved Evasion (Ex)	Takes no damage on a successful Reflex save and half on a failed one	
+Shadowdancer|Shadow Master (Su)	While in dim light: DR 10/− and +2 luck on every save; her crits there blind the foe	sw(In dim light) save +2 luck
+Stalwart Defender|AC Bonus (Ex)	Gains a dodge bonus to AC starting at +1 and rising by 1 every third level, to +4 at 10th	ac +floor((L+2)/3) dodge
+Stalwart Defender|Defensive Stance (Ex)	Defensive stance grants dodge AC and morale Str and Con bonuses for rounds per day, growing with levels	uses 2 + 2/level + con rounds ; sw(Defensive stance) ac +2 dodge & str +4 morale & con +4 morale & save.will +2 morale
+Stalwart Defender|Defensive Powers (Ex)	Learns a defensive power at 2nd level and every two levels after, usable only while in stance	
+Stalwart Defender|Bulwark (Ex)	Adds armor check penalty to Bluff DCs against him and Acrobatics checks to slip past him	opt
+Stalwart Defender|Clear Mind (Ex)	Can reroll a failed Will save once per stance, keeping the second result	opt
+Stalwart Defender|Fearless Defense (Ex)	Immune to shaken and frightened while in stance; needs 4th level	opt
+Stalwart Defender|Halting Blow (Ex)	Foe stopped mid-move by his hit on an attack of opportunity; requires bulwark	opt
+Stalwart Defender|Immobile (Ex)	Adds class level to CMD against bull rush, overrun, pull, push and grapple movement; needs 4th level	opt
+Stalwart Defender|Increased Damage Reduction (Ex)	Class damage reduction rises by 1, selectable twice; needs 6th level	opt
+Stalwart Defender|Intercept (Ex)	Once a round takes a hit meant for an adjacent ally as an immediate action	opt
+Stalwart Defender|Internal Fortitude (Ex)	Immune to sickened and nauseated while in stance	opt
+Stalwart Defender|Mighty Resilience (Ex)	Negates extra damage and effects of one critical hit or sneak attack per stance; needs 6th level	opt
+Stalwart Defender|Renewed Defense (Ex)	Standard action heals 1d8 plus Constitution modifier, more dice every two levels, once a day	opt
+Stalwart Defender|Roused Defense (Ex)	Can enter stance while fatigued, then becomes exhausted afterward for ten minutes per round of stance	opt
+Stalwart Defender|Smash (Ex)	Extra shield bash or slam attack each round while in stance, with a small damage die and half Strength	opt
+Stalwart Defender|Unexpected Strike (Ex)	Once per stance makes an attack of opportunity against any foe entering a threatened square; needs 4th level	opt
+Stalwart Defender|Uncanny Dodge (Ex)	Cannot be caught flat-footed, even by invisible attackers	
+Stalwart Defender|Damage Reduction (Ex)	Gains DR 1/− at 5th, 3/− at 7th and 5/− at 10th, plus armor DR added on	
+Stalwart Defender|Improved Uncanny Dodge (Ex)	Cannot be flanked except by rogues four or more levels above him, stacking with other uncanny dodge classes	
+Stalwart Defender|Mobile Defense (Ex)	A single 5-foot step per round no longer breaks the defensive stance	
+Stalwart Defender|Last Word (Ex)	Daily, in stance, answers a would-be killing blow with a melee attack dealing doubled damage dice	

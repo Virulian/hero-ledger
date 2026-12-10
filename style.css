@@ -498,3 +498,7 @@ button.slot-item { width: 100%; background: none; border: 0; border-bottom: 1px 
 .class-feats .trait-line.arch { border-left-style: dashed; }
 .class-feats .trait-line.off { border-left-color: var(--border, #888); }
 .clash { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: var(--orange-soft); color: var(--orange); font-size: 14px; }
+/* Prestige class requirements: ✓ met, ▲ not met (orange), ? not checked */
+.class-feats .trait-line.req-no { border-left-color: var(--orange); }
+.class-feats .trait-line.req-unk { border-left-style: dotted; }
+.clash-text { color: var(--orange); }

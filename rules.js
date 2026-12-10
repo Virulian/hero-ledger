@@ -102,6 +102,7 @@ const WP = {
   shifter: ['', 'club, dagger, dart, quarterstaff, scimitar, scythe, sickle, shortspear, sling, spear'],
 };
 for (const [k, [groups, names = '']] of Object.entries(WP)) CLASSES[k].weapons = { groups: groups ? groups.split(' ') : [], names };
+for (const e of CLASS_LIST) if (e.pr) CLASSES[e.k].weapons = { groups: e.wp?.groups || [], names: e.wp?.names || '' };
 
 export const mod = (score) => Math.floor((score - 10) / 2);
 export const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
@@ -112,7 +113,10 @@ export function babFor(prog, level) {
   if (prog === '3/4') return Math.floor((level * 3) / 4);
   return Math.floor(level / 2);
 }
-export const saveFor = (prog, level) => (prog === 'good' ? 2 + Math.floor(level / 2) : Math.floor(level / 3));
+// Prestige classes have their own save table: +1 at 1st on a good save, +0 on a poor one.
+export const saveFor = (prog, level, prestige = false) => (prestige
+  ? Math.floor((level + 1) / (prog === 'good' ? 2 : 3))
+  : prog === 'good' ? 2 + Math.floor(level / 2) : Math.floor(level / 3));
 
 // Heavy-load limits (lbs) for Strength 1-29, Medium two-legged creature.
 const HEAVY = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 115, 130, 150, 175, 200, 230, 260, 300, 350,
@@ -498,23 +502,23 @@ export function spellDuration(dur, cl) {
 export const spellHasSave = (sv) => !!sv && !/^\s*(none|no)\b/i.test(sv);
 
 // A class's spells per day (or spells known) at spell level L from its level table; null when it has none there.
-function classTable(cls, key, L) {
-  const e = CLASSES[cls?.preset]?.list, lvl = Math.min(20, num(cls?.level));
+function classTable(cls, key, L, c) {
+  const e = CLASSES[cls?.preset]?.list, lvl = Math.min(20, c ? spellLevelOf(c, cls) : num(cls?.level));
   if (!e?.[key] || lvl < 1) return null;
   const v = e[key][lvl - 1]?.[L - (e[key + 'From'] ?? 1)];
   if (v === '' || v == null) return null;
   return key === 'spd' ? Math.max(0, num(v) + archSpd(cls)) : num(v);
 }
-export const tableSpells = (cls, L) => classTable(cls, 'spd', L);
-export const tableKnown = (cls, L) => classTable(cls, 'known', L);
+export const tableSpells = (cls, L, c) => classTable(cls, 'spd', L, c);
+export const tableKnown = (cls, L, c) => classTable(cls, 'known', L, c);
 // Everything the spell list needs for one caster: caster level, DCs and slots per spell level.
 // Spells per day come from the class table unless the player typed a number for that level.
 export function casterStats(k, c, D) {
   const cls = (c.classes || []).find((x) => x.id === k.classId);
-  const cl = k.cl !== '' && k.cl != null ? num(k.cl) : cls ? num(cls.level) : D.level;
+  const cl = k.cl !== '' && k.cl != null ? num(k.cl) : cls ? spellLevelOf(c, cls) : D.level;
   const ab = D.abilities[k.ability] || D.abilities.int;
   const levels = SPELL_LEVELS.map((L) => {
-    const typed = k.perDay[L] !== '' && k.perDay[L] != null, table = tableSpells(cls, L);
+    const typed = k.perDay[L] !== '' && k.perDay[L] != null, table = tableSpells(cls, L, c);
     const has = typed || table !== null;
     const spells = (k.spells || []).filter((sp) => num(sp.level) === L);
     const bonus = has ? bonusSpells(ab.mod, L) : 0;
@@ -523,7 +527,7 @@ export function casterStats(k, c, D) {
     const prepared = spells.reduce((t, sp) => t + num(sp.prepared), 0);
     const used = L === 0 ? 0 : k.style === 'prepared' ? spells.reduce((t, sp) => t + Math.min(num(sp.cast), num(sp.prepared)), 0) : Math.min(perDay, num(k.used[L]));
     const left = k.style === 'prepared' ? Math.max(0, prepared - used) : Math.max(0, perDay - used);
-    return { level: L, has, base, fromTable: !typed && table !== null, table, known: tableKnown(cls, L), bonus, perDay, used, left, prepared, overPrepared: k.style === 'prepared' && L > 0 && prepared > perDay,
+    return { level: L, has, base, fromTable: !typed && table !== null, table, known: tableKnown(cls, L, c), bonus, perDay, used, left, prepared, overPrepared: k.style === 'prepared' && L > 0 && prepared > perDay,
       dc: 10 + L + ab.mod, tooLow: ab.score < 10 + L, spells };
   });
   return { cl, abilityMod: ab.mod, concentration: cl + ab.mod, levels };
@@ -751,7 +755,8 @@ export const bySimplicity = (list) => [...list].sort((a, b) => actionRank(a.key)
 
 export function trackerMax(t, c) {
   const cls = (c.classes || []).find((x) => x.id === t.classId);
-  const lvl = cls ? num(cls.level) : (c.classes || []).reduce((s, x) => s + num(x.level), 0);
+  const fk = t.fromClass?.split('|')[1];
+  const lvl = cls ? num(cls.level) + (fk && !fk.includes(':') ? stackLevels(c, cls, fk) : 0) : (c.classes || []).reduce((s, x) => s + num(x.level), 0);
   const ab = t.ability && c.abilities[t.ability] ? mod(abilityBase(c, t.ability)) : 0;
   const feats = trackerFeatBonus(c, t).reduce((x, f) => x + f.value, 0);
   return Math.max(0, num(t.base) + ab + Math.floor(lvl * num(t.perLevel)) + feats + favoredUses(c, t));
@@ -1039,7 +1044,7 @@ export function casterLevel(c) {
   const lv = (c.classes || []).reduce((t, x) => t + num(x.level), 0);
   return Math.max(0, ...(c.casters || []).map((k) => {
     const cls = (c.classes || []).find((x) => x.id === k.classId);
-    return k.cl !== '' && k.cl != null ? num(k.cl) : cls ? num(cls.level) : lv;
+    return k.cl !== '' && k.cl != null ? num(k.cl) : cls ? spellLevelOf(c, cls) : lv;
   }));
 }
 
@@ -1079,7 +1084,8 @@ export const classEntry = (cl) => CLASSES[cl?.preset]?.list || null;
 const featureKey = (n) => String(n || '').toLowerCase().replace(/\s*\((ex|su|sp)\)/g, '').trim();
 const atLevel = (v, L) => (Array.isArray(v) ? num(v[Math.min(20, Math.max(1, L)) - 1]) : num(v));
 // A feature bonus at the class's level, plus an ability's bonus (never a penalty) when the feature adds one (a monk's Wis to AC).
-const fxValue = (c, cl, v, ab) => atLevel(v, num(cl.level)) + (ab ? Math.max(0, mod(abilityBase(c, ab))) : 0);
+// f: the feature, so prestige levels that stack with it count too.
+const fxValue = (c, cl, v, ab, f) => atLevel(v, num(cl.level) + (f ? stackLevels(c, cl, f.n) : 0)) + (ab ? Math.max(0, mod(abilityBase(c, ab))) : 0);
 // The features a class has at its current level, with the level each arrived at. Archetypes take out what they replace
 // (only the levels named, when they name some) and bring their own features, marked with arch.
 export function classFeatures(cl) {
@@ -1094,7 +1100,7 @@ export function classFeatures(cl) {
     const lv = (f.lv || []).filter((x) => !lost.includes(x));
     if (lost.length && !lv.length) continue;
     const g = { ...f, lv, from: lv.length ? lv[0] : 1 };
-    if (g.from <= L) base.push(g);
+    if (g.from <= L && !f.opt) base.push(g);
   }
   const own = (cl.arch || []).flatMap((a) => (a.features || []).map((f) => ({ ...f, from: f.lv?.length ? f.lv[0] : 1, arch: a.n })));
   return [...base, ...own.filter((f) => f.from <= L)];
@@ -1104,7 +1110,7 @@ const featureId = (f) => (f.arch ? f.arch.toLowerCase() + ':' : '') + featureKey
 function classMods(c) {
   const out = [];
   for (const cl of c.classes || []) for (const f of classFeatures(cl)) for (const [target, v, type, ab] of f.fx || []) {
-    out.push({ target, type, value: fxValue(c, cl, v, ab), label: `${cl.name} (${f.n.replace(/\s*\((ex|su|sp)\)/i, '').toLowerCase()})` });
+    out.push({ target, type, value: fxValue(c, cl, v, ab, f), label: `${cl.name} (${f.n.replace(/\s*\((ex|su|sp)\)/i, '').toLowerCase()})` });
   }
   return out;
 }
@@ -1117,6 +1123,12 @@ export const classBonusFeats = (c) => (c.classes || []).reduce((t, cl) => t + cl
 // Switches that last rounds (rage, inspire courage) spend the class's rounds counter while on.
 const plainName = (n) => String(n || '').toLowerCase().replace(/\s*\((ex|su|sp|rounds?)\)/g, '').trim().replace(/s$/, '');
 export function syncClasses(c) {
+  // Prestige spellcasting: point each advance at a fitting class until the player picks one ('none' = not used).
+  for (const pc of c.classes || []) (classEntry(pc)?.pr ? classEntry(pc).adv || [] : []).forEach((a, i) => {
+    pc.adv = Array.isArray(pc.adv) ? pc.adv : [];
+    if (pc.adv[i] === 'none' || (c.classes || []).some((x) => x.id === pc.adv[i])) return;
+    pc.adv[i] = advanceChoices(c, a.kind).find((x) => !pc.adv.includes(x.id))?.id || '';
+  });
   const sw = [], uses = [];
   for (const cl of c.classes || []) for (const f of classFeatures(cl)) {
     for (const w of f.sw || []) sw.push({ key: `${cl.id}|${featureId(f)}|${w.n}`, cl, f, w });
@@ -1141,7 +1153,7 @@ export function syncClasses(c) {
   };
   c.buffs = c.buffs.filter((b) => !b.fromClass || sw.some((x) => x.key === b.fromClass));
   for (const { key, cl, f, w } of sw) {
-    const effects = w.fx.map(([target, v, type, ab]) => ({ target, value: fxValue(c, cl, v, ab), type }));
+    const effects = w.fx.map(([target, v, type, ab]) => ({ target, value: fxValue(c, cl, v, ab, f), type }));
     const b = c.buffs.find((x) => x.fromClass === key);
     if (b) { b.effects = effects; continue; }
     if (c.buffs.some((x) => !x.fromClass && [w.n, f.n].some((n) => plainName(x.name) === plainName(n)))) continue;
@@ -1198,6 +1210,77 @@ export function classSkillsOf(cl) {
 const archRanks = (cl) => { const r = archBits(cl, 'ranks'); return r.length ? num(r[r.length - 1]) : null; };
 const archSpd = (cl) => archBits(cl, 'spd').reduce((t, x) => t + num(x), 0);
 
+// ---------- Prestige classes ----------
+// A prestige class (pr in the class list) has requirements (req [{ n, t, chk }]), its own save table, and usually adds caster
+// levels to a class the character already casts with: adv [{ kind arcane|divine|alchemist|any, lv levels }] in the list, and
+// cl.adv [class id per entry] on the sheet (filled in with the first fitting class until the player picks).
+export const isPrestige = (cl) => !!classEntry(cl)?.pr;
+const ARCANE = new Set('wizard sorcerer bard magus witch summoner arcanist bloodrager skald'.split(' '));
+const DIVINE = new Set('cleric druid oracle paladin ranger inquisitor warpriest shaman hunter antipaladin'.split(' '));
+// arcane | divine | alchemist, or '' when the app can't tell (a custom class).
+export function castKind(cl) {
+  const p = cl?.preset;
+  return ARCANE.has(p) ? 'arcane' : DIVINE.has(p) ? 'divine' : p === 'alchemist' || p === 'investigator' ? 'alchemist' : '';
+}
+// The classes a prestige class's spellcasting can advance: casting classes of the right kind (custom classes with a spell list
+// count for any kind, since the app can't tell).
+export function advanceChoices(c, kind) {
+  return (c.classes || []).filter((x) => !isPrestige(x) && (CASTER_DEFAULTS[x.preset] || (c.casters || []).some((k) => k.classId === x.id))
+    && (castKind(x) === '' || (kind === 'any' ? castKind(x) !== 'alchemist' : castKind(x) === kind)));
+}
+// Caster levels the prestige classes add to this class so far.
+export const advanceFor = (c, cls) => (c.classes || []).reduce((t, pc) => {
+  const adv = classEntry(pc)?.pr ? classEntry(pc).adv || [] : [];
+  return t + adv.reduce((n, a, i) => n + ((pc.adv || [])[i] === cls.id ? a.lv.filter((l) => l <= num(pc.level)).length : 0), 0);
+}, 0);
+// The level a class casts at: its own level plus prestige advances.
+export const spellLevelOf = (c, cls) => num(cls?.level) + (cls ? advanceFor(c, cls) : 0);
+// Prestige levels that stack with one of this class's features ("stack barbarian:rage", or "*:channel" for any class).
+export function stackLevels(c, cl, name) {
+  const k = featureKey(name);
+  return (c.classes || []).reduce((t, pc) => t + (pc !== cl && isPrestige(pc) && classFeatures(pc).some((g) => (g.stack || []).some((s) => {
+    const [cls, f] = s.split(':');
+    return (cls === '*' || cls === cl.preset) && k.startsWith(f);
+  })) ? num(pc.level) : 0), 0);
+}
+// The options a class chooses from (defensive powers, mutagen discoveries): opt features, kept out of the feature list.
+export const classOptions = (cl) => (classEntry(cl)?.features || []).filter((f) => f.opt);
+// Each requirement with ok / no / ? (the app can't check it, or can't tell) and what's missing.
+export function prestigeReqs(c, D, cl) {
+  const e = classEntry(cl);
+  if (!e?.pr) return [];
+  const others = (c.classes || []).filter((x) => x !== cl);
+  const feats = others.flatMap((x) => classFeatures(x).map((f) => featureKey(f.n)));
+  const one = (it) => {
+    let m;
+    if ((m = /^bab (\d+)$/.exec(it))) { const have = D.bab.total - babFor(cl.bab, num(cl.level)); return have >= +m[1] ? ['ok'] : ['no', `BAB +${m[1]} (you have ${signed(have)})`]; }
+    if ((m = /^ranks2 knowledge (\d+)$/.exec(it))) {
+      const n = (c.skills || []).filter((s) => /^k_/.test(s.key) && num(s.ranks) >= +m[1]).length;
+      return n >= 2 ? ['ok'] : ['no', `two Knowledge skills at ${m[1]} ranks (you have ${n})`];
+    }
+    if ((m = /^ranks (.+) (\d+)$/.exec(it))) {
+      const have = skillRanks(c, m[1]);
+      return have == null ? ['?'] : have >= +m[2] ? ['ok'] : ['no', `${m[1]} ${m[2]} ranks (you have ${have})`];
+    }
+    if ((m = /^feat (.+)$/.exec(it))) { const alts = m[1].split(' or '); return alts.some((n) => hasFeat(c, n)) ? ['ok'] : ['no', m[1]]; }
+    if ((m = /^cast (\w+) (\d)$/.exec(it))) {
+      const [, kind, L] = m;
+      const can = (c.casters || []).filter((k) => casterStats(k, c, D).levels[+L]?.perDay > 0).map((k) => castKind(others.find((x) => x.id === k.classId)));
+      if (can.some((x) => x && (kind === 'any' ? x !== 'alchemist' : x === kind))) return ['ok'];
+      return can.some((x) => x === '') ? ['?'] : ['no', `${kind === 'alchemist' ? 'extracts' : kind === 'any' ? 'spells' : kind + ' spells'} of level ${L}`];
+    }
+    if (it === 'prof martial') return weaponProfs(c).groups.includes('martial') ? ['ok'] : ['no', 'all martial weapons'];
+    if ((m = /^feature (.+)$/.exec(it))) return feats.some((k) => k.includes(m[1])) ? ['ok'] : ['no', `${m[1]} (class feature)`];
+    if ((m = /^lang (.+)$/.exec(it))) return new RegExp(m[1], 'i').test(`${c.raceInfo?.lang || ''} ${c.raceInfo?.langMore || ''} ${c.languages || ''}`) ? ['ok'] : ['?'];
+    return ['?'];
+  };
+  return (e.req || []).map((r) => {
+    if (!r.chk?.length) return { ...r, st: '?', miss: [] };
+    const res = r.chk.map(one), miss = res.filter((x) => x[0] === 'no').map((x) => x[1]);
+    return { ...r, st: miss.length ? 'no' : res.some((x) => x[0] === '?') ? '?' : 'ok', miss };
+  });
+}
+
 // ---------- Favored class ----------
 // Each class counts the favored class bonuses taken in it: hp (+1 HP), skill (+1 skill rank), alt (the race's option; pick
 // says which when the race has more than one for the class). The race option's bonus or extra uses are worked out here.
@@ -1205,6 +1288,7 @@ export const newFc = () => ({ hp: 0, skill: 0, alt: 0, pick: 0 });
 export const fcTaken = (cl) => num(cl?.fc?.hp) + num(cl?.fc?.skill) + num(cl?.fc?.alt);
 export function fcOptions(c, cl) {
   const e = classEntry(cl), r = c?.raceInfo?.n;
+  if (e?.pr) return [];
   return (e && r && e.fco?.[r]) || [];
 }
 export const fcOption = (c, cl) => { const o = fcOptions(c, cl); return o[Math.min(o.length - 1, num(cl?.fc?.pick))] || null; };
@@ -1422,7 +1506,7 @@ export function compute(c) {
   D.bab = combine(classes.length
     ? classes.map((cl) => base(`${cl.name || 'Class'} ${cl.level}`, babFor(cl.bab, num(cl.level))))
     : [base('No class levels', 0)]);
-  const baseSave = (s) => classes.map((cl) => base(`${cl.name || 'Class'} ${cl.level}`, saveFor(cl[s], num(cl.level))));
+  const baseSave = (s) => classes.map((cl) => base(`${cl.name || 'Class'} ${cl.level}`, saveFor(cl[s], num(cl.level), isPrestige(cl))));
 
   // Hit points
   const conHp = M('con') * level;

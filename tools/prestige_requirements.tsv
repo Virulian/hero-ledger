@@ -1,0 +1,53 @@
+Arcane Archer|Base Attack Bonus	bab 6
+Arcane Archer|Feats	feat Point-Blank Shot ; feat Precise Shot ; feat Weapon Focus
+Arcane Archer|Spells	cast arcane 1
+Arcane Trickster|Alignment	none
+Arcane Trickster|Skills	ranks Disable Device 4 ; ranks Escape Artist 4 ; ranks Knowledge (arcana) 4
+Arcane Trickster|Spells	cast arcane 2
+Arcane Trickster|Special	feature sneak attack
+Assassin|Alignment	none
+Assassin|Skills	ranks Disguise 2 ; ranks Stealth 5
+Assassin|Special	none
+Battle Herald|Base Attack Bonus	bab 4
+Battle Herald|Special	feature challenge ; feature inspire courage
+Battle Herald|Skills	ranks Diplomacy 5 ; ranks Intimidate 5 ; ranks Perform (oratory) 5 ; ranks Profession (soldier) 2
+Dragon Disciple|Race	none
+Dragon Disciple|Skills	ranks Knowledge (arcana) 5
+Dragon Disciple|Languages	lang Draconic
+Dragon Disciple|Spellcasting	cast arcane 1
+Duelist|Base Attack Bonus	bab 6
+Duelist|Skills	ranks Acrobatics 2 ; ranks Perform 2
+Duelist|Feats	feat Dodge ; feat Mobility ; feat Weapon Finesse
+Eldritch Knight|Weapon Proficiency	prof martial
+Eldritch Knight|Spells	cast arcane 3
+Holy Vindicator|Base Attack Bonus	bab 5
+Holy Vindicator|Special	feature channel
+Holy Vindicator|Skills	ranks Knowledge (religion) 5
+Holy Vindicator|Feats	feat Alignment Channel or Elemental Channel
+Holy Vindicator|Spells	cast divine 1
+Horizon Walker|Skills	ranks Knowledge (geography) 6
+Horizon Walker|Feats	feat Endurance
+Loremaster|Skills	ranks2 knowledge 7
+Loremaster|Feats	none
+Loremaster|Spells	none
+Master Chymist|Spells	cast alchemist 3
+Master Chymist|Special	feature mutagen
+Master Spy|Feats	feat Deceitful ; feat Iron Will
+Master Spy|Skills	ranks Bluff 7 ; ranks Disguise 7 ; ranks Perception 5 ; ranks Sense Motive 5
+Mystic Theurge|Skills	ranks Knowledge (arcana) 3 ; ranks Knowledge (religion) 3
+Mystic Theurge|Spells	cast arcane 2 ; cast divine 2
+Nature Warden|Base Attack Bonus	bab 4
+Nature Warden|Special	feature animal companion ; feature favored terrain ; feature wild empathy
+Nature Warden|Skills	ranks Handle Animal 5 ; ranks Knowledge (geography) 5 ; ranks Knowledge (nature) 5 ; ranks Survival 5
+Nature Warden|Spells	cast divine 2
+Pathfinder Chronicler|Skills	ranks Linguistics 3 ; ranks Perform (oratory) 5 ; ranks Profession (scribe) 5
+Pathfinder Chronicler|Special	none
+Rage Prophet|Base Attack Bonus	bab 5
+Rage Prophet|Special	none
+Rage Prophet|Skills	ranks Knowledge (religion) 5
+Rage Prophet|Spells	cast divine 1
+Shadowdancer|Skills	ranks Stealth 5 ; ranks Perform (dance) 2
+Shadowdancer|Feats	feat Combat Reflexes ; feat Dodge ; feat Mobility
+Stalwart Defender|Base Attack Bonus	bab 7
+Stalwart Defender|Feats	feat Dodge ; feat Endurance ; feat Toughness
+Stalwart Defender|Special	none
