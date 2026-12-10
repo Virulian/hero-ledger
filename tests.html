@@ -961,6 +961,32 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('An icon is an svg with its path', /^<svg class="ico def +" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6/.test(I.icon('shield')), true);
 }
 
+// Crests: letters from the name (titles left out), your own letters win, and a look per class
+{
+  const mk = (name, extra = {}) => ({ ...R.newCharacter(name), ...extra });
+  eq('Crest letters from the name', [I.crestLetters(mk('Sister Amara Dunmoor')), I.crestLetters(mk('Pip')), I.crestLetters(mk('Brannoc Ironvein')), I.crestLetters(mk('')), I.crestLetters(mk('the Bouncer'))],
+    ['AD', 'P', 'BI', '?', 'B']);
+  eq('Your own crest letters win, up to 3, in capitals', I.crestLetters(mk('Amara', { crest: 'sdx' })), 'SDX');
+  const cls = (preset, name, level = 1) => ({ ...R.newClass(preset), name, level });
+  const wiz = mk('W', { classes: [cls('wizard', 'Wizard', 7)] }), mix = mk('M', { classes: [cls('fighter', 'Fighter', 2), cls('cleric', 'Cleric', 5)] });
+  const hand = mk('H', { classes: [{ ...R.newClass('custom'), name: 'Skald', level: 4 }] }), none = mk('N', { classes: [] });
+  eq('Crest look: the highest class decides; a class typed by hand matches by name; no class falls back',
+    [I.crestLook(wiz).family, I.crestLook(mix).family, I.crestLook(hand).family, I.crestLook(none).icon], ['arcane', 'divine', 'cunning', 'shield']);
+  const all = JSON.parse(JSON.stringify((await import('./data/classes.js')).default)).map((e) => e.k);
+  eq('Every class in the list has a crest look', all.filter((k) => I.crestLook(mk('x', { classes: [cls(k, k, 1)] })).family === 'martial' && !['fighter', 'cavalier', 'samurai', 'brawler', 'stalwart defender', 'battle herald', 'duelist', 'gunslinger', 'swashbuckler'].includes(k)), []);
+  const multi = (...cl) => I.crestLook(mk('x', { classes: cl.map(([k, l]) => cls(k, k, l)) }));
+  eq('Multiclass crests: a second colour from the next class with 2+ levels in another family; not for a dip or the same family',
+    [multi(['fighter', 2], ['cleric', 5]).family2, multi(['wizard', 9], ['fighter', 1]).family2, multi(['fighter', 3], ['cavalier', 3]).family2,
+      multi(['rogue', 4], ['wizard', 4]).family + '/' + multi(['rogue', 4], ['wizard', 4]).family2, multi(['wizard', 6], ['fighter', 1], ['cleric', 2]).family2,
+      multi(['wizard', 5]).tint2],
+    ['martial', '', '', 'cunning/arcane', 'divine', '']);
+  { const a = I.crestSvg(mk('x', { classes: [cls('fighter', 'Fighter', 2), cls('cleric', 'Cleric', 5)] })), b = I.crestSvg(mk('y', { classes: [cls('fighter', 'Fighter', 2), cls('cleric', 'Cleric', 5)] }));
+    eq('A split crest draws the second half, each with its own clip id', [/class="crest lg split"/.test(a), a.match(/id="(crest-cut-\d+)"/)[1] !== b.match(/id="(crest-cut-\d+)"/)[1]], [true, true]); }
+  eq('Every crest badge has an icon', Object.values(I.ICONS).length > 0 && [wiz, mix, hand, none].every((c) => I.ICONS[I.crestLook(c).icon]), true);
+  const n = R.normalize({ ...mk('X'), crest: ' a b c d ', portrait: 'http://elsewhere/x.png' });
+  eq('Saved crest letters lose spaces and stop at 3; only an embedded picture is kept', [n.crest, 'portrait' in n], ['abc', false]);
+}
+
 // What's new: newest first, each with a title and notes
 {
   const v = CHANGES.map((ch) => ch.v.split('.').map(Number)), sorted = v.every((x, i) => !i || x[0] * 1e6 + x[1] * 1e3 + x[2] < v[i - 1][0] * 1e6 + v[i - 1][1] * 1e3 + v[i - 1][2]);
@@ -1165,6 +1191,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   const bytes = new Uint8Array([0, 1, 255, 254, 128, 7, 42]);
   eq('Base-43 round trip', [...S.fromB43(S.toB43(bytes))], [...bytes]);
   eq('Base-43 uses link-safe capitals only', /^[0-9A-Z$*+\-./:]+$/.test(S.toB43(bytes)), true);
+  { const pic = { ...R.newCharacter('Pic'), portrait: 'data:image/jpeg;base64,AAAA' }; eq('A picture is never put in a share link', 'portrait' in S.compact(pic), false); }
   eq('Base-43 rejects a cut-off text', (() => { try { S.fromB43('AB1C'); return 'ok'; } catch { return 'error'; } })(), 'error');
   const h = R.newCharacter('Sharer');
   h.classes = [R.newClass('bard')]; h.classes[0].level = 3;

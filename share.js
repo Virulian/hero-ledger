@@ -53,10 +53,10 @@ export function compact(c) {
     for (const [k, v] of Object.entries(o)) r[k] = INNER_IDS.includes(k) && typeof v === 'string' && v ? short(v) : walk(v);
     return r;
   };
-  const { id, updated, ...rest } = c;
+  const { id, updated, portrait, ...rest } = c;   // pictures stay on the phone: too big for a link
   const out = walk(rest);
   out.skills = out.skills.filter((s) => s.ranks || s.cs || s.misc || s.sub);
-  if (Array.isArray(out.pets)) out.pets = out.pets.map((p) => ({ ...p, skills: (p.skills || []).filter((s) => s.ranks || s.cs || s.misc || s.sub) }));
+  if (Array.isArray(out.pets)) out.pets = out.pets.map(({ portrait: _, ...p }) => ({ ...p, skills: (p.skills || []).filter((s) => s.ranks || s.cs || s.misc || s.sub) }));
   out.id = id;
   return out;
 }

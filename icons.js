@@ -64,6 +64,8 @@ export const ICONS = {
   rest: 'M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10Z',
   combat: 'M4 4h3l8.5 8.5-3 3L4 7ZM20 4h-3l-8.5 8.5 3 3L20 7ZM5 15.5l3.5 3.5M15.5 19l3.5-3.5M6.75 17.25 4 20M17.25 17.25 20 20',
   levelUp: 'M6 12.5l6-6 6 6M6 18.5l6-6 6 6',
+  leaf: 'M5 19C5 9.5 11 4 20 4c0 9.5-5.5 15-15 15ZM5 19l8.5-8.5',
+  paw: 'M12 12.5c2.3 0 4.2 1.7 4.2 3.8S14.3 20 12 20s-4.2-1.6-4.2-3.7 1.9-3.8 4.2-3.8Z' + circle(6, 10.5, 1.7) + circle(9.5, 6.5, 1.7) + circle(14.5, 6.5, 1.7) + circle(18, 10.5, 1.7),
   counter: 'M5 5v14M9 5v14M13 5v14M17 5v14M3 15.5l16-6',
 };
 // Blue for defence, orange for offence; the rest take the text colour.
@@ -99,3 +101,59 @@ export const slotIcon = (k) => (k === 'ring1' || k === 'ring2' ? 'ring' : k === 
 const TRACKER_NAMES = [[/\brage\b/i, 'rage'], [/perform/i, 'performance'], [/channel/i, 'channel'], [/lay on hands/i, 'layOnHands'],
   [/smite/i, 'smite'], [/\bki\b/i, 'ki'], [/stunning/i, 'stunning'], [/\bgrit\b/i, 'grit'], [/\bbombs?\b/i, 'bombs'], [/\bwand\b/i, 'wand']];
 export const trackerIcon = (t) => (ICONS[t.key] ? t.key : TRACKER_NAMES.find(([re]) => re.test(t.name || ''))?.[1] || 'counter');
+
+// ---------- Crests ----------
+// Each class belongs to a family with a colour, and gets a badge icon. The colour is decoration only (it never means
+// anything), and the setting "Class colours: off" turns every crest blue.
+export const FAMILY = { divine: '#e0b04a', martial: '#9aa7bd', arcane: '#9b7cf2', nature: '#4fb38a', cunning: '#d36f9a', fury: '#d9604f', ki: '#5ab0d8' };
+const CLASS_LOOK = {
+  cleric: ['divine', 'channel'], oracle: ['divine', 'wis'], paladin: ['divine', 'smite'], warpriest: ['divine', 'shield'], inquisitor: ['divine', 'eyes'],
+  'holy vindicator': ['divine', 'channel'], 'mystic theurge': ['divine', 'stunning'],
+  fighter: ['martial', 'melee'], cavalier: ['martial', 'shield'], samurai: ['martial', 'melee'], brawler: ['martial', 'str'], 'stalwart defender': ['martial', 'shield'],
+  'battle herald': ['martial', 'performance'], duelist: ['martial', 'melee'], gunslinger: ['martial', 'grit'], swashbuckler: ['martial', 'melee'],
+  wizard: ['arcane', 'int'], sorcerer: ['arcane', 'stunning'], arcanist: ['arcane', 'int'], magus: ['arcane', 'melee'], summoner: ['arcane', 'cha'], witch: ['arcane', 'rest'],
+  'arcane archer': ['arcane', 'ranged'], 'arcane trickster': ['arcane', 'wand'], 'eldritch knight': ['arcane', 'melee'], loremaster: ['arcane', 'scroll'],
+  druid: ['nature', 'leaf'], ranger: ['nature', 'ranged'], hunter: ['nature', 'ranged'], shaman: ['nature', 'wis'], shifter: ['nature', 'paw'],
+  'nature warden': ['nature', 'leaf'], 'horizon walker': ['nature', 'speed'],
+  rogue: ['cunning', 'melee'], bard: ['cunning', 'performance'], skald: ['cunning', 'performance'], investigator: ['cunning', 'scroll'], slayer: ['cunning', 'bab'],
+  ninja: ['cunning', 'ki'], assassin: ['cunning', 'melee'], shadowdancer: ['cunning', 'rest'], 'master spy': ['cunning', 'eyes'], 'pathfinder chronicler': ['cunning', 'scroll'],
+  vigilante: ['cunning', 'cha'], alchemist: ['cunning', 'potion'], 'master chymist': ['cunning', 'potion'],
+  barbarian: ['fury', 'rage'], bloodrager: ['fury', 'rage'], 'rage prophet': ['fury', 'rage'], antipaladin: ['fury', 'smite'], 'dragon disciple': ['fury', 'rage'],
+  monk: ['ki', 'ki'],
+};
+// The look of a character's crest: its highest-level class decides (the first one on a tie). Companions get a paw.
+// A multiclass character gets a second colour (family2, tint2) for a split shield: the next class with at least 2 levels
+// whose family differs from the main one. A one-level dip, or two classes of one family, keeps a single colour.
+const lookOf = (cls) => CLASS_LOOK[cls?.preset] || CLASS_LOOK[String(cls?.name || '').trim().toLowerCase()] || ['martial', 'shield'];
+export function crestLook(c) {
+  if (c?.pet) return { family: '', tint: '', icon: 'paw' };
+  const ranked = [...(c?.classes || [])].filter((x) => Number(x.level) > 0).sort((a, b) => Number(b.level) - Number(a.level));
+  const [family, ic] = lookOf(ranked[0]);
+  const second = ranked.slice(1).find((x) => Number(x.level) >= 2 && lookOf(x)[0] !== family);
+  const family2 = second ? lookOf(second)[0] : '';
+  return { family, tint: FAMILY[family], icon: ic, family2, tint2: family2 ? FAMILY[family2] : '' };
+}
+// Two letters from the name, leaving out titles: "Sister Amara Dunmoor" → AD, "Pip" → P. Your own letters win.
+const TITLES = new Set(['sir', 'lady', 'lord', 'dame', 'sister', 'brother', 'father', 'mother', 'master', 'mistress', 'the', 'of', 'de', 'van', 'von', 'la', 'le', 'du', 'captain', 'king', 'queen', 'prince', 'princess']);
+export function crestLetters(c) {
+  if (c?.crest) return String(c.crest).trim().slice(0, 3).toUpperCase();
+  const words = String(c?.name || '').split(/[\s-]+/).filter((w) => /\p{L}/u.test(w));
+  const kept = words.filter((w) => !TITLES.has(w.toLowerCase()));
+  const use = kept.length ? kept : words;
+  if (!use.length) return '?';
+  const first = (w) => w.match(/\p{L}/u)[0].toUpperCase();
+  return use.length === 1 ? first(use[0]) : first(use[0]) + first(use[use.length - 1]);
+}
+const CREST_PATH = 'M32 3L60 12V36C60 54 47 64 32 70C17 64 4 54 4 36V12Z';
+const CREST_BEND = 'M0 0H64V72Z';   // the upper-right half of a shield split "per bend", top left to bottom right
+let crestClip = 0;
+const CREST_INNER = 'M32 9L54 16V36C54 50 44 58 32 63C20 58 10 50 10 36V16Z';
+// The crest itself: a shield with the letters and a round class badge. size: 'lg' (banner), 'md', 'sm' (lists).
+export function crestSvg(c, size = 'lg', esc = (x) => x) {
+  const look = crestLook(c), letters = crestLetters(c);
+  const id = look.family2 ? `crest-cut-${++crestClip}` : '';
+  const split = id ? `<clipPath id="${id}"><path d="${CREST_BEND}"/></clipPath><path class="crest-fill2" clip-path="url(#${id})" d="${CREST_PATH}"/>
+      <path class="crest-bend" d="M8 7L58 64" clip-path="url(#${id}b)"/><clipPath id="${id}b"><path d="${CREST_PATH}"/></clipPath>` : '';
+  return `<span class="crest ${size}${id ? ' split' : ''}" aria-hidden="true"><svg viewBox="0 0 64 72"><path class="crest-fill" d="${CREST_PATH}"/>${split}<path class="crest-edge" d="${CREST_PATH}"/>${id ? `<path class="crest-edge2" clip-path="url(#${id})" d="${CREST_PATH}"/>` : ''}<path class="crest-inner" d="${CREST_INNER}"/></svg>
+    <span class="crest-letters${letters.length > 2 ? ' three' : ''}">${esc(letters)}</span><span class="crest-badge">${icon(look.icon)}</span></span>`;
+}

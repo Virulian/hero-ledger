@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.28)
+## What it does (v0.29)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -129,6 +129,13 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Look (0.28.1): style tokens for corners (--r-md 12px controls, --r-sm 6px tags, --radius 14px cards) and text on blue
   (--on-blue); weights 600/700/800 only. One tinted style for Use and Cast; Actions rows have a blue edge (double for
   your own). Text symbols in buttons replaced by icons; ▲ is kept for "outside the usual rules" only.
+- Hero banner (0.29): the Sheet opens with the character's banner: crest or picture, name in a system serif, race,
+  class and deity, HP bar, and AC / initiative / speed tiles. Crests (icons.js crestSvg) are a shield with initials
+  (titles skipped; your own up to 3 letters in Build → Identity) and a class badge; the highest-level class picks one
+  of seven families, each with a decorative colour (Menu → Look → Class colours, off = all blue). Multiclass: the next class
+  with 2+ levels in another family splits the shield per bend (a light line, each half's fill and edge in its colour). A picture is cropped
+  to 192 px JPEG, kept in the character and backups, and stripped from share links. Menu → Look → Sheet banner: Full
+  or Compact. The Menu's character list shows each crest.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   menu → What's new lists every version. New installs start with it seen.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
@@ -210,6 +217,9 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
     choice per book (its classes, items, races and so on) if a table needs it; then add more books one at a time
 18. ~~Icons, first set~~ (0.26) and ~~a paper-doll figure for the Worn card~~ (0.27); next: icons for spell schools,
     conditions and skills, and on the Actions tab
+19. Visual identity: ~~hero banner and crests~~ (0.29); next: the app's book-and-d20 mark in the top bar and a short
+    loading screen, ribbon-tab card headings with section icons, a display font, motion when numbers change, a
+    first-run welcome, illustrated empty states
 
 Left out for now: the unchained and occult classes (books outside the ten); added once the class framework settles.
 

@@ -1,6 +1,14 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.29.0', date: '2026-12-10', title: 'Hero banner', notes: [
+    'The top of the Sheet is now your character’s banner: a crest, the name in a book-style lettering, race, class and deity, the HP bar, and AC, initiative and speed.',
+    'The crest is a shield with your character’s initials and a badge for their class (a sun for clerics, a book for wizards, a paw for companions). It shows in your character list too.',
+    'Build → Identity: type your own crest letters (up to 3), or add a picture from your phone to use instead of the crest. Pictures stay on your phone and in backups; share links leave them out.',
+    'Each class family has its own colour on the crest and banner: gold for divine casters, steel for fighters, violet for arcane, green for nature, rose for skill classes, red for ragers, sky blue for monks. It’s only decoration.',
+    'Multiclass characters get a split shield: a line from corner to corner, with the second class’s colour on one side. A one-level dip, or two classes of the same family, keeps one colour.',
+    'Menu → Look: a Compact banner (one row, more of the sheet on screen) and Class colours on or off.',
+  ] },
   { v: '0.28.1', date: '2026-12-10', title: 'Tidying the look', notes: [
     'One set of corner roundings, text sizes and weights across every screen.',
     '“Use” and “Cast” buttons now look the same everywhere, and are easier to read in the dark theme.',

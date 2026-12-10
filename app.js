@@ -4,10 +4,10 @@ import * as Share from './share.js';
 import * as Samples from './samples.js';
 import * as Report from './report.js';
 import * as HB from './homebrew.js';
-import { icon, statIcon, gearIcon, slotIcon, trackerIcon } from './icons.js';
+import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.28.1';
+const APP_VERSION = '0.29.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -20,7 +20,7 @@ const { ABILITIES, ABILITY_NAMES, signed } = R;
 
 // ---------- Storage ----------
 const DEFAULT_SETTINGS = () => ({ theme: 'auto', tab: 'sheet', open: {}, wake: false, dimAfter: 2, textSize: 'normal', gearSort: 'slot',
-  firstUse: Date.now(), lastBackup: 0, seenVersion: '', haptics: true });
+  firstUse: Date.now(), lastBackup: 0, seenVersion: '', haptics: true, banner: 'full', classColours: true });
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
@@ -162,6 +162,47 @@ const tile = (key, label, value, cls = '', sub = '') => {
   return `<button class="stat ${cls}" data-show="${key}"><span class="lbl">${icon(statIcon(key))}${label}</span>${!isAb ? m : ''}<span class="big">${value}</span>${sub !== '' ? `<span class="sm">${sub}${isAb ? ' ' + m : ''}</span>` : ''}</button>`;
 };
 
+// ---------- Hero banner ----------
+// The top of the Sheet: crest (or the player's picture), name, race and class, HP, and AC, initiative and speed.
+// Menu → Look picks full or compact, and whether crests take their class's colour.
+const tintStyle = (c) => {
+  const L = crestLook(c);
+  return L.tint && store.settings.classColours !== false ? ` style="--tint:${L.tint}${L.tint2 ? `;--tint2:${L.tint2}` : ''}"` : '';
+};
+const crestOf = (c, size) => crestSvg(c, size, esc);
+const portraitOf = (c, size) => (c.portrait
+  ? `<span class="portrait ${size}"><img src="${esc(c.portrait)}" alt=""><span class="crest-badge">${icon(crestLook(c).icon)}</span></span>` : crestOf(c, size));
+function heroBanner(c, hp, low, pct, tempPct) {
+  const sub = c.pet ? `${c.pet.base?.n || ''} · ${R.PET_KINDS[c.pet.kind].toLowerCase()} of ${master().name || 'your character'}`
+    : [classLine(c), c.deity].filter(Boolean).join(' · ');
+  const bar = `<div class="bar" role="img" aria-label="${hp.current} of ${hp.max} hit points">
+      <span class="fill ${low ? 'low' : ''}" style="width:${pct}%"></span><span class="temp" style="width:${tempPct}%"></span></div>`;
+  const head = (size) => `<div class="hero-head">${portraitOf(c, size)}
+      <div class="hero-who"><div class="hero-name">${esc(c.name || 'Unnamed hero')}</div><div class="hero-sub">${esc(sub)}</div></div>`;
+  if (store.settings.banner === 'compact') {
+    return `<section class="card hero-banner compact"${tintStyle(c)}>${icon(crestLook(c).icon, 'hero-mark')}
+      ${head('md')}<button class="hero-hp" data-act="hp" aria-label="Hit points, tap to change"><b>${hp.current}</b><small>of ${hp.max} HP${hp.temp ? ` · +${hp.temp} temp` : ''}</small></button></div>
+      ${bar}${low ? `<p class="hp-status warn">${STATUS_TEXT[hp.status]}</p>` : ''}
+    </section>`;
+  }
+  const q = (key, label, value) => `<button class="hero-q" data-show="${key}"><span class="v">${icon(statIcon(key))}${value}</span><small>${label}</small></button>`;
+  return `<section class="card hero-banner"${tintStyle(c)}>${icon(crestLook(c).icon, 'hero-mark')}
+    ${head('lg')}</div>
+    ${bar}
+    <div class="hp-line"><span><b>${hp.current}</b> / ${hp.max} HP${mark('hp')}</span><span class="hp-status ${low ? 'warn' : ''}">${STATUS_TEXT[hp.status]}</span></div>
+    <div class="pills">
+      <span class="pill">Temp <b>${hp.temp}</b></span>
+      <span class="pill">Nonlethal <b>${hp.nonlethal}</b></span>
+      <span class="pill">Damage taken <b>${R.num(c.hp.damage)}</b></span>
+    </div>
+    <div class="hero-quick">${q('ac', 'AC', D.ac.total)}${q('init', 'Init', signed(D.init.total))}${q('speed', 'Speed', D.speed.total)}</div>
+    <div class="btn-row gap-top">
+      <button class="btn primary" data-act="hp">Damage / heal</button>
+      <button class="btn ghost" data-show="hp">How max HP adds up</button>
+    </div>
+  </section>`;
+}
+
 function viewSheet() {
   const c = char(), hp = D.hp;
   const pct = hp.max > 0 ? Math.max(0, Math.min(100, (hp.current / hp.max) * 100)) : 0;
@@ -181,23 +222,7 @@ function viewSheet() {
     ? `<button class="fx-strip" data-tab-go="effects"><span class="grow"><b>Active:</b> ${esc(D.effects.map((e) => e.name).join(', '))}</span><span class="go">Manage ›</span></button>`
     : '';
   return `${whatsNewCard()}${strip}
-  <section class="card">
-    <div class="hp-head">
-      <div class="hp-num">${icon('hp', 'hp-ico')}${hp.current}<small class="muted"> / ${hp.max}</small>${mark('hp')}</div>
-      <span class="hp-status ${low ? 'warn' : ''}">${STATUS_TEXT[hp.status]}</span>
-    </div>
-    <div class="bar" role="img" aria-label="${hp.current} of ${hp.max} hit points">
-      <span class="fill ${low ? 'low' : ''}" style="width:${pct}%"></span><span class="temp" style="width:${tempPct}%"></span></div>
-    <div class="pills">
-      <span class="pill">Temp <b>${hp.temp}</b></span>
-      <span class="pill">Nonlethal <b>${hp.nonlethal}</b></span>
-      <span class="pill">Damage taken <b>${R.num(c.hp.damage)}</b></span>
-    </div>
-    <div class="btn-row gap-top">
-      <button class="btn primary" data-act="hp">Damage / heal</button>
-      <button class="btn ghost" data-show="hp">How max HP adds up</button>
-    </div>
-  </section>
+  ${heroBanner(c, hp, low, pct, tempPct)}
 
   <section class="card">
     <h2>Abilities</h2>
@@ -1032,6 +1057,11 @@ function viewBuild() {
   const c = char();
   const identity = `
     <div class="grid">${textIn('name', 'Character name')}</div>
+    <div class="crest-edit gap-top"${tintStyle(c)}>${portraitOf(c, 'md')}
+      <div class="grow">${textIn('crest', 'Crest letters', `${crestLetters({ ...c, crest: '' })} (from the name)`)}
+        <div class="btn-row" style="margin-top:6px"><label class="btn small">${c.portrait ? 'Change picture' : 'Add a picture'}<input type="file" accept="image/*" id="portrait-in" hidden></label>
+          ${c.portrait ? '<button class="btn small ghost" data-act="portrait-off">Use the crest</button>' : ''}</div></div></div>
+    <p class="hint">The crest shows on the Sheet and in your character list. Its letters come from the name unless you type your own (up to 3). A picture stays on this phone and in backups, but isn’t sent in share links.</p>
     ${raceBlock(c)}
     <div class="grid g2 gap-top">${textIn('alignment', 'Alignment', 'e.g. NG')}${textIn('deity', 'Deity')}</div>
     <div class="grid g2 gap-top">${textIn('player', 'Player')}<div></div></div>
@@ -1209,7 +1239,7 @@ function viewMenu() {
     <h2>Characters</h2>
     ${chars.map((c) => {
       const d = c.id === store.activeId ? D : R.compute(c);
-      return `<button class="list-btn" data-act="switch" data-id="${c.id}">
+      return `<button class="list-btn char-btn" data-act="switch" data-id="${c.id}"${tintStyle(c)}>${portraitOf(c, 'sm')}
         <span class="grow"><div>${esc(c.name || 'Unnamed')}</div><small>${esc(classLine(c))} · HP ${d.hp.current}/${d.hp.max}</small></span>
         ${c.id === store.activeId ? '<span class="tag cls">open</span>' : ''}</button>`;
     }).join('')}
@@ -1284,6 +1314,15 @@ function viewMenu() {
       ${[['auto', 'Match phone'], ['dark', 'Dark'], ['light', 'Light']].map(([k, t]) =>
         `<button class="chip" data-act="theme" data-theme="${k}" aria-pressed="${theme === k}">${t}</button>`).join('')}
     </div>
+    <h3 class="lib-h">Sheet banner</h3>
+    <div class="toolbar" style="margin:0">
+      ${[['full', 'Full'], ['compact', 'Compact']].map(([k, t]) => `<button class="chip" data-act="banner" data-v="${k}" aria-pressed="${(store.settings.banner || 'full') === k}">${t}</button>`).join('')}
+    </div>
+    <h3 class="lib-h">Class colours</h3>
+    <div class="toolbar" style="margin:0">
+      ${[[true, 'On'], [false, 'Off']].map(([k, t]) => `<button class="chip" data-act="class-colours" data-on="${k}" aria-pressed="${(store.settings.classColours !== false) === k}">${t}</button>`).join('')}
+    </div>
+    <p class="hint" style="margin:6px 0 0">Each class family tints its crest and banner: gold for divine casters, steel for fighters, violet for arcane casters, green for nature, rose for skill classes, red for raging ones, sky blue for monks. Off makes them all blue. The colour is only decoration.</p>
     <h3 class="lib-h">Vibrate on taps</h3>
     <div class="toolbar" style="margin:0">
       ${[[true, 'On'], [false, 'Off']].map(([k, t]) => `<button class="chip" data-act="haptics" data-on="${k}" aria-pressed="${(store.settings.haptics !== false) === k}">${t}</button>`).join('')}
@@ -1695,6 +1734,9 @@ view.addEventListener('input', (e) => {
   }
   if (!el.dataset.path || el.tagName === 'SELECT' || el.type === 'checkbox') return;
   setPath(char(), el.dataset.path, readInput(el));
+  if (el.dataset.path === 'crest' || el.dataset.path === 'name') {   // keep the crest preview in step while typing
+    const box = $('.crest-edit .crest-letters'); if (box) box.textContent = crestLetters(char());
+  }
   const gn = el.dataset.path.match(/^gear\.#(\w+)\.name$/);
   if (gn) {
     const g = char().gear.find((x) => x.id === gn[1]);
@@ -1705,7 +1747,21 @@ view.addEventListener('input', (e) => {
   }
   touched(); refreshOutputs();
 });
+// A picture for the crest: cropped to a square and shrunk to 192 px so it stays small in storage.
+function readPortrait(file) {
+  const c = char(), url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const n = 192, side = Math.min(img.width, img.height), cv = document.createElement('canvas');
+    cv.width = cv.height = n;
+    cv.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, n, n);
+    URL.revokeObjectURL(url);
+    c.portrait = cv.toDataURL('image/jpeg', 0.82); touched(); render();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('That file couldn’t be read as a picture.'); };
+  img.src = url;
+}
 view.addEventListener('change', (e) => {
+  if (e.target.id === 'portrait-in') { if (e.target.files?.[0]) readPortrait(e.target.files[0]); return; }
   const el = e.target;
   if (el.id === 'import-file') { importFile(el.files[0]); el.value = ''; return; }
   if (el.id === 'bug-char') { ui.bugChar = el.checked; const pre = $('.report-preview'); if (pre) pre.textContent = bugReport(); return; }
@@ -1840,6 +1896,9 @@ view.addEventListener('click', (e) => {
     case 'share': openShare(); return;
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
     case 'check-update': checkUpdate(); return;
+    case 'banner': store.settings.banner = b.dataset.v; save(); render(); return;
+    case 'class-colours': store.settings.classColours = b.dataset.on === 'true'; save(); render(); return;
+    case 'portrait-off': { const c = char(); delete c.portrait; touched(); render(); return; }
     case 'haptics': store.settings.haptics = b.dataset.on === 'true'; save(); render(); return;
     case 'text-size': store.settings.textSize = b.dataset.size; applyTextSize(); save(); render(); return;
     case 'wake': store.settings.wake = !store.settings.wake; save(); render(); applyWake();
