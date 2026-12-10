@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.34.0';
+const APP_VERSION = '0.35.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1109,7 +1109,7 @@ function viewBuild() {
         ${favoredBlock(c, cl)}
         ${listClassFor(cl) ? `<div class="btn-row gap-top"><button class="btn small primary" data-act="class-use-list" data-id="${cl.id}">Use the ${esc(R.CLASSES[listClassFor(cl)].name)} from the class list</button></div>
           <p class="hint">Brings its features, daily uses and spells per day. Your level stays; its numbers replace the ones above.</p>` : ''}`
-      : `${prestigeBlock(c, cl)}${archBlock(cl)}${classFeatureList(cl)}${favoredBlock(c, cl)}<p class="calc">d${cl.hd} · ${BAB_LIST.find((b) => b[0] === cl.bab)[1].toLowerCase()} BAB · good saves: ${['fort', 'ref', 'will'].filter((s) => cl[s] === 'good').map((s) => ({ fort: 'Fort', ref: 'Reflex', will: 'Will' }[s])).join(', ') || 'none'} · ${cl.ranks} + Int ranks/level</p>`}
+      : `${prestigeBlock(c, cl)}${archBlock(cl)}${styleBlock(cl)}${classFeatureList(cl)}${favoredBlock(c, cl)}<p class="calc">d${cl.hd} · ${BAB_LIST.find((b) => b[0] === cl.bab)[1].toLowerCase()} BAB · good saves: ${['fort', 'ref', 'will'].filter((s) => cl[s] === 'good').map((s) => ({ fort: 'Fort', ref: 'Reflex', will: 'Will' }[s])).join(', ') || 'none'} · ${cl.ranks} + Int ranks/level</p>`}
     </div>`).join('') + `<div class="btn-row"><button class="btn small primary" data-act="level-up">${icon('levelUp')}Add a level</button><button class="btn small" data-act="class-add">+ Add a class</button></div>
     <p class="calc">BAB <b>${out('bab.total', 'signed')}</b> · Fort <b>${out('saves.fort.total', 'signed')}</b> · Ref <b>${out('saves.ref.total', 'signed')}</b> · Will <b>${out('saves.will.total', 'signed')}</b></p>`;
 
@@ -2707,7 +2707,7 @@ const PICK_FILTERS = {
   feats: [['Combat', 'Combat', featType('Combat')], ['General', 'General', featType('General')], ['Metamagic', 'Metamagic', featType('Metamagic')],
     ['Teamwork', 'Teamwork', featType('Teamwork')], ['Style', 'Style', featType('Style')], ['auto', 'Counted for you', (e) => !!R.featRule(e.n)],
     ['race', 'My race', (e) => !!e.q?.race && R.raceCountsAs(char()).some((r) => e.q.race.includes(r))],
-    ['mine', 'I qualify', (e) => !R.featUnmet(char(), D, e).length]],
+    ['mine', 'I qualify', (e) => waived(drawerState?.fslot, e) || !R.featUnmet(char(), D, e).length]],
   weapons: [['simple', 'Simple', (e) => e.p === 'simple'], ['martial', 'Martial', (e) => e.p === 'martial'], ['exotic', 'Exotic', (e) => e.p === 'exotic'],
     ['firearm', 'Firearms', (e) => e.p === 'firearm'], ['melee', 'Melee', (e) => e.c !== 'ranged' && e.p !== 'firearm'],
     ['ranged', 'Ranged', (e) => e.c === 'ranged' || e.p === 'firearm' || !!e.range], ['magic', 'Magic', (e) => e.k === 'magic'],
@@ -2897,7 +2897,7 @@ async function openPicker(list, then, slot = '', target = null) {
   await loadDb(list);
   if (drawerState?.type === 'pick' && list === 'feats' && target?.featSlot) {
     drawerState.fslot = target.featSlot === 'extra' ? null : featSlotsNow(char()).find((s) => s.key === target.featSlot) || null;
-    drawerState.featOnly = !!(drawerState.fslot && (drawerState.fslot.types.length || drawerState.fslot.also.length));
+    drawerState.featOnly = R.slotLimited(drawerState.fslot);
   }
   if (drawerState?.type === 'pick' && list === 'spells') drawerState.cls = R.spellClass(targetCaster(target) || {}, char(), spellClasses());
   if (drawerState?.type === 'pick') { drawerState.loading = false; renderDrawer(); setTimeout(() => $('#pick-q')?.focus(), 50); }
@@ -3280,13 +3280,13 @@ function featEntry(name) {
 const booksLine = (e) => e.src.map((b) => BOOK_NAMES[b] || b).join(' · ');
 const featLink = (n, cls = 'btn small') => `<a class="${cls}" href="https://aonprd.com/FeatDisplay.aspx?ItemName=${encodeURIComponent(n)}" target="_blank" rel="noopener">Full rules ↗</a>`;
 function featPickRow(e, i, open) {
-  const c = char(), unmet = R.featUnmet(c, D, e), have = R.hasFeat(c, e.n), rule = R.featRule(e.n);
+  const c = char(), unmet = waived(drawerState.fslot, e) ? [] : R.featUnmet(c, D, e), have = R.hasFeat(c, e.n), rule = R.featRule(e.n);
   return `<div class="pick-row ${open ? 'open' : ''}">
     <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
       <small>${esc(e.s || e.t.join(', '))}</small></span>${have ? '<span class="tag">✓ taken</span>' : unmet.length ? '<span class="tag warn">▲ needs more</span>' : ''}</button>
     ${open ? `<div class="pick-body">
       <p>${esc(e.t.join(' · '))} feat · ${esc(booksLine(e))}</p>
-      ${e.pre ? `<p>Prerequisites: ${esc(e.pre)}</p>` : '<p>No prerequisites.</p>'}
+      ${e.pre ? `<p>Prerequisites: ${esc(e.pre)}${waived(drawerState.fslot, e) ? ` (not needed: ${esc(drawerState.fslot.label)} waives them)` : ''}</p>` : '<p>No prerequisites.</p>'}
       ${unmet.length ? `<p class="warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
       ${rule ? `<p class="auto-note">✓ ${esc(rule.says)}</p>` : ''}
       <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${drawerState.target?.replace ? 'Change to this' : drawerState.fslot ? `Put in ${esc(drawerState.fslot.label)}` : have ? 'Add it again' : 'Add to my feats'}</button>${featLink(e.n)}</div>
@@ -3295,8 +3295,9 @@ function featPickRow(e, i, open) {
 // ---------- Feat slots (Build) ----------
 // Slots come from rules.js featSlotList: character level, race and class bonus feats, each with the kind of feat it takes.
 const featSlotsNow = (c) => R.featSlotList(c, featEntry);
-const slotFits = (slot, e) => !slot || (!slot.types.length && !slot.also.length) || e.t.some((t) => slot.types.includes(t))
-  || slot.also.some((n) => n.toLowerCase() === e.n.toLowerCase());
+const slotFits = (slot, e) => R.slotFits(slot, e);
+// A slot whose list waives prerequisites (monk bonus feats, combat style feats): what's missing doesn't count there.
+const waived = (slot, e) => !!(slot?.noPrereq && e && R.slotFits(slot, e) && R.slotLimited(slot));
 const slotName = (key) => (key === 'extra' ? 'extra feats' : featSlotsNow(char()).find((s) => s.key === key)?.label || 'a slot');
 function featCard(c, f, slot, slots) {
   const skillList = c.skills.map((sk) => { const d = D.skills.find((x) => x.id === sk.id); return [R.skillChoice(sk), d ? d.name : sk.key]; });
@@ -3309,7 +3310,7 @@ function featCard(c, f, slot, slots) {
         ${f.slot === 'extra' ? '' : '<option value="extra">Extra feat (not in a slot)</option>'}</select></label>
       ${slot && featEntry(f.name) ? `<button class="btn small" data-act="slot-change" data-id="${f.id}">Change</button>` : ''}</div>`;
   const e = featEntry(f.name), wrongKind = slot && e && !slotFits(slot, e);
-  const rule = R.featRule(f.name), unmet = e ? R.featUnmet(c, D, e) : [];
+  const rule = R.featRule(f.name), unmet = e && !waived(slot, e) ? R.featUnmet(c, D, e) : [];
   const p = (k) => `feats.#${f.id}.${k}`;
   const choice = rule?.choice === 'skill'
     ? `<div class="grid gap-top">${selectIn(p('choice'), 'Which skill?', { list: [['', 'Pick a skill'], ...skillList] })}</div>`
@@ -3329,15 +3330,23 @@ function featCard(c, f, slot, slots) {
     ${f.fx?.length && R.describeEffects(f.fx) ? `<p class="auto-note">✓ ${esc(R.describeEffects(f.fx))}</p>` : ''}
     ${choice}${choiceWarn}
     ${unmet.length ? `<p class="hint warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
-    ${e?.pre ? `<p class="hint">Prerequisites: ${esc(e.pre)}</p>` : ''}
+    ${e?.pre ? `<p class="hint">Prerequisites: ${esc(e.pre)}${waived(slot, e) ? ` (not needed: ${esc(slot.label)} waives them)` : ''}</p>` : ''}
     ${!e || f.notes || ui.featNote === f.id ? `<div class="grid gap-top">${textIn(p('notes'), 'Notes', e ? 'e.g. taken at 3rd level' : 'what it does')}</div>` : ''}
     ${e ? `<p class="feat-links">${e.hb ? '' : featLink(f.name, 'link')}${f.notes || ui.featNote === f.id ? '' : `${e.hb ? '' : ' · '}<button class="link" data-act="feat-note" data-id="${f.id}">Add a note</button>`}</p>` : ''}
   </div>`;
 }
+// A ranger's combat style (or any class with styles): the list its style feats come from.
+function styleBlock(cl) {
+  const st = R.classEntry(cl)?.styles;
+  if (!st || !R.classFeatures(cl).some((f) => f.fg?.some((g) => g.style))) return '';
+  const pick = st[cl.style];
+  return `<div class="grid gap-top">${selectIn(`classes.#${cl.id}.style`, 'Combat style', { list: [['', 'Pick a style'], ...Object.keys(st).filter((k) => k === cl.style || !offBook({ src: [st[k].src] })).map((k) => [k, k])] })}</div>
+    ${pick ? `<p class="hint">${esc(R.styleNow(cl).join(', '))}</p>` : '<p class="hint warn-note">▲ Pick a style: your combat style feats come from its list.</p>'}`;
+}
 function featFlag(c, f, slot) {
   const e = featEntry(f.name);
   if (f.granted || f.fromPet || slot?.name || !e) return '';
-  return R.featUnmet(c, D, e).length || (slot && !slotFits(slot, e)) ? '<span class="slot-flag" aria-label="needs a look">▲</span>' : '';
+  return (!waived(slot, e) && R.featUnmet(c, D, e).length) || (slot && !slotFits(slot, e)) ? '<span class="slot-flag" aria-label="needs a look">▲</span>' : '';
 }
 function featsSection(c) {
   if (!featsReady) { loadDb('feats').then(() => { if (store.settings.tab === 'build') render(); }); return '<p class="calc">Loading your feat slots…</p>'; }
@@ -3656,7 +3665,7 @@ function addFromList(entry, then) {
     return;
   }
   if (drawerState?.list === 'feats') {
-    const unmet = R.featUnmet(c, D, entry), rule = R.featRule(entry.n);
+    const unmet = waived(drawerState.fslot, entry) ? [] : R.featUnmet(c, D, entry), rule = R.featRule(entry.n);
     const tg = drawerState.target || {};
     if (tg.replace) R.removeFeat(c, tg.replace);
     const nf = R.addFeat(c, { name: entry.n, slot: tg.featSlot || '', ...(entry.hb ? { s: entry.s, fx: (entry.fx || []).map((x) => ({ ...x })) } : {}) });

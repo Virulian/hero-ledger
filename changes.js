@@ -1,6 +1,14 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.35.0', date: '2026-12-10', title: 'Bonus feat lists', notes: [
+    'Class bonus feat slots now open the right list: a monk’s slot shows only the monk bonus feats for that level, and the feats come without their prerequisites, as the class allows.',
+    'Rangers pick a combat style on the class card (Build → Classes & levels). The combat style slots then show that style’s feats, growing at 6th and 10th; prerequisites are waived.',
+    'Archetypes change the lists too: a Zen Archer’s slots use its archery list, an Ironskin Monk swaps in Power Attack and the sunder feats, a Wave Warden gets its aquatic slots at every level they come, and so on for every archetype in our books.',
+    'Feats a class or archetype hands you by name now fill their box for you: an alchemist’s Brew Potion and Throw Anything, a monk’s Improved Unarmed Strike and Stunning Fist, a gunslinger’s Gunsmithing and many more.',
+    'Sorcerers get bloodline feat slots at 7th, 13th and 19th, and bloodragers at 6th and every three levels after.',
+    'When a slot waives prerequisites, the feat list stops flagging them and says so: “(not needed: Ranger 2 waives them)”.',
+  ] },
   { v: '0.34.0', date: '2026-12-10', title: 'The Advanced Race Guide', notes: [
     'The Advanced Race Guide is now in the feat, spell, item and weapon lists, as it already was for races and archetypes: 184 more feats (like Adaptive Fortune and Elven Battle Training), 90 more spells, 114 more items, 14 more weapons and 5 more magic weapons, armors and abilities, each with a summary.',
     'Feats that need a race now check it: an elf feat on a dwarf shows “▲ You’re missing: Elf”. Half-elves and half-orcs count as human too, and drow as elves.',

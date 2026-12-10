@@ -735,7 +735,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   const monk = mk('monk', 4); monk.abilities.wis.base = 14; R.syncClasses(monk);
   eq('Monk 4: unarmored AC bonus adds Wis', monk.buffs.find((b) => b.name === 'Unarmored').effects.map((e) => e.value), [3, 3]);
   eq('Monk 4: ki pool half level + Wis', R.trackerMax(monk.trackers.find((t) => /ki pool/i.test(t.name)), monk), 4);
-  eq('Monk 4: bonus feats at 1st and 2nd', R.featSlots(monk, 4).cls, 2);
+  eq('Monk 4: bonus feats at 1st and 2nd, plus Improved Unarmed Strike and Stunning Fist', R.featSlots(monk, 4).cls, 4);
 
   const wiz = mk('wizard', 3); wiz.abilities.int.base = 16;
   wiz.casters = [R.newCaster(wiz, wiz.classes[0].id)];
@@ -1082,6 +1082,40 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     [w.feats.map((x) => [x.name, !!x.granted]), wz && R.kindText(wz)], [[['Scribe Scroll', true]], 'Metamagic, Item Creation or Spell Mastery feats']);
   w.classes = []; R.placeFeats(w, entryOf);
   eq('A granted feat goes when the class that gave it goes', w.feats.length, 0);
+}
+
+// Bonus feat lists: the monk list, combat styles, archetype lists and named bonus feats (tools/feat_grants.jsonl)
+{
+  const FL = (await import('./data/feats.js')).default, AR = (await import('./data/archetypes.js')).default;
+  const byN = Object.fromEntries(FL.map((e) => [e.n.toLowerCase(), e])), entryOf = (n) => byN[String(n).toLowerCase()] || null;
+  const arch = (k) => R.archFromEntry(AR.find((a) => a.k === k));
+  const mk = (preset, level, extra = {}) => R.normalize({ ...R.newCharacter('T'), race: 'Dwarf', classes: [{ ...R.newClass(preset), level, ...extra }] });
+  const clsSlots = (c) => R.featSlotList(c, entryOf).filter((s) => s.group.startsWith('cls:'));
+  const m = clsSlots(mk('monk', 6)), b2 = m.find((s) => s.label === 'Monk 2' && s.list), b6 = m.find((s) => s.label === 'Monk 6' && s.list);
+  eq('Monk 6: Improved Unarmed Strike and Stunning Fist free; bonus feats from the monk list, which grows at 6th; prerequisites waived',
+    [m.filter((s) => s.name).map((s) => s.name).sort(), R.kindText(b2), b2.list.includes('Dodge'), b2.list.includes('Mobility'), b6.list.includes('Mobility'), b6.noPrereq,
+      R.slotFits(b2, entryOf('Power Attack')), R.slotFits(b2, entryOf('Dodge'))],
+    [['Improved Unarmed Strike', 'Stunning Fist'], 'Monk bonus feats', true, false, true, true, false, true]);
+  const z = clsSlots(mk('monk', 6, { arch: [arch('monk|Zen Archer')] })), zl = z.filter((s) => s.list);
+  eq('Zen Archer: the monk bonus feats use its archery list instead, with no extra slot', [zl.map((s) => s.label), zl[0].list.includes('Point-Blank Shot'),
+    zl[0].list.includes('Scorpion Style'), R.kindText(zl[0])], [['Monk 1', 'Monk 2', 'Monk 6'], true, false, 'Zen Archer bonus feats']);
+  eq('A feature giving different feats is headed by its own name', [...new Set(z.filter((s) => s.name === 'Weapon Focus' || s.name === 'Weapon Specialization').map((s) => s.groupLabel))], ['Monk · Way of the Bow']);
+  const iron = clsSlots(mk('monk', 10, { arch: [arch('monk|Ironskin Monk')] })).find((s) => s.label === 'Monk 10' && s.list);
+  eq('Ironskin Monk: Power Attack and the sunder feats take the places of Dodge, Mobility and Spring Attack',
+    ['Power Attack', 'Greater Sunder', 'Dodge', 'Mobility', 'Spring Attack'].map((n) => iron.list.includes(n)), [true, true, false, false, false]);
+  const rc = mk('ranger', 6), before = clsSlots(rc).find((s) => s.label === 'Ranger 2');
+  rc.classes[0].style = 'Archery';
+  const r2 = clsSlots(rc).find((s) => s.label === 'Ranger 2'), r6 = clsSlots(rc).find((s) => s.label === 'Ranger 6');
+  eq('Ranger: combat style feats come from the chosen style, growing at 6th; Endurance at 3rd',
+    [!!before.note && !before.list, R.kindText(r2), r2.list.includes('Rapid Shot'), r2.list.includes('Manyshot'), r6.list.includes('Manyshot'), r6.noPrereq,
+      clsSlots(rc).some((s) => s.name === 'Endurance'), R.styleNow(rc.classes[0]).length], [true, 'Archery style feats', true, false, true, true, true, 7]);
+  const ww = clsSlots(mk('ranger', 10, { arch: [arch('ranger|Wave Warden')] }));
+  eq('Wave Warden: aquatic bonus feats at 2nd, 6th and 10th replace the combat style feats', ww.filter((s) => s.list).map((s) => s.label), ['Ranger 2', 'Ranger 6', 'Ranger 10']);
+  const so = clsSlots(mk('sorcerer', 7));
+  eq('Sorcerer 7: Eschew Materials free and a bloodline feat slot at 7th', [so.map((s) => s.label), so.map((s) => s.name || s.groupLabel)],
+    [['Sorcerer 1', 'Sorcerer 7'], ['Eschew Materials', 'Sorcerer · bloodline feats']]);
+  const al = mk('alchemist', 1); R.placeFeats(al, entryOf);
+  eq('Alchemist 1: Brew Potion and Throw Anything are added for you', al.feats.map((f) => [f.name, !!f.granted]).sort(), [['Brew Potion', true], ['Throw Anything', true]]);
 }
 
 // What's new: newest first, each with a title and notes

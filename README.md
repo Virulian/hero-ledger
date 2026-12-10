@@ -171,6 +171,14 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   with raceCountsAs() (half-elf and half-orc count as human, drow as elf, duergar as dwarf, svirfneblin as gnome). The
   weapons list also reads the site's Special table; weapon modifications are left out (a companion book). Item, weapon
   and ability names go through tools/titlecase.py in the build, so a rebuild keeps 0.31's title case.
+- Bonus feat lists (0.35): tools/feat_grants.jsonl, curated from every class and archetype feature that mentions a
+  bonus feat, says what each gives: fg grants (levels plus a named feat, a list by level ("choose"), feat types, the
+  ranger's combat style or the bloodline list; np when prerequisites are waived) and fm changes to the class's own
+  bonus feats (add to the list, set a new list, add types). tools/featgrants.py applies it in build_classes.py and
+  build_archetypes.py, which also take --dumpall folder to write every feature's rules text for curation. Combat styles
+  come from tools/combat_styles.json (the eleven from our books). rules.js grantKind() turns a grant into a slot with
+  list/listName/noPrereq; slotFits() checks it, and the app hides unmet prerequisites a slot waives. Sorcerer and
+  bloodrager bloodline feat slots are counted; their list waits for the bloodline choice.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   menu → What's new lists every version. New installs start with it seen.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an

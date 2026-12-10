@@ -1141,14 +1141,16 @@ export function classFeatures(cl) {
   const e = classEntry(cl), L = num(cl?.level);
   if (!e || L < 1) return [];
   const ch = archChanges(cl);
+  // A class feature an archetype only changes the list of (Ironskin Monk's bonus feats) stays, even if the page says replaces.
+  const modded = new Set((cl.arch || []).flatMap((a) => (a.features || []).flatMap((x) => (x.fm || []).map((m) => featureKey(m.f)))));
   const base = [];
   for (const f of e.features) {
-    const gone = (ch[f.n] || []).filter((x) => !x.alt);
+    const gone = (ch[f.n] || []).filter((x) => !x.alt && !(modded.has(featureKey(f.n)) && !x.at));
     if (gone.some((x) => !x.at)) continue;
     const lost = gone.flatMap((x) => x.at);
     const lv = (f.lv || []).filter((x) => !lost.includes(x));
     if (lost.length && !lv.length) continue;
-    const g = { ...f, lv, from: lv.length ? lv[0] : 1 };
+    const g = { ...f, lv, from: lv.length ? lv[0] : 1, ...(f.fg && lost.length ? { fg: f.fg.map((x) => ({ ...x, lv: x.lv.filter((l) => !lost.includes(l)) })) } : {}) };
     if (g.from <= L && !f.opt) base.push(g);
   }
   const own = (cl.arch || []).flatMap((a) => (a.features || []).map((f) => ({ ...f, from: f.lv?.length ? f.lv[0] : 1, arch: a.n })));
@@ -1164,8 +1166,9 @@ function classMods(c) {
   return out;
 }
 // Bonus feats from class levels (fighter bonus feats and the like): one each time the feature shows up so far.
-export const classBonusFeats = (c) => (c.classes || []).reduce((t, cl) => t + classFeatures(cl).filter((f) => f.feat)
-  .reduce((n, f) => n + f.feat * Math.max(1, (f.lv || []).filter((x) => x <= num(cl.level)).length), 0), 0);
+export const classBonusFeats = (c) => (c.classes || []).reduce((t, cl) => t + classFeatures(cl).reduce((n, f) => n + (f.fg
+  ? f.fg.reduce((m, g) => m + g.lv.filter((x) => x <= num(cl.level)).length, 0)
+  : num(f.feat) * Math.max(1, (f.lv || []).filter((x) => x <= num(cl.level)).length)), 0), 0);
 // Keep the class features' switches (Effects tab) and counters (Daily tab) in step with the classes and their levels.
 // A counter the player already made for the feature (same name, or the same preset) is taken over instead of doubled, and
 // is only untagged, never deleted, if the class goes. A switch the player already has (same name) stops the class adding one.
@@ -1867,7 +1870,37 @@ export function slotKind(text, entryOf = () => null) {
   return { name: '', types, also, note: /\blist\b|such as|requires|monk bonus/i.test(t) || (m && !named) ? t : '' };
 }
 const orList = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} or ${l[l.length - 1]}` : l[0] || '');
-export const kindText = (s) => (s.name ? s.name : s.types.length ? `${orList([...s.types, ...s.also])} feats` : 'any feat');
+export const kindText = (s) => (s.name ? s.name : s.list ? s.listName : s.types.length ? `${orList([...s.types, ...s.also])} feats` : 'any feat');
+// A slot that takes only some feats (a type, a list, a few named ones), and whether a feat list entry fits it.
+export const slotLimited = (s) => !!(s && (s.types.length || s.also.length || s.list));
+export const slotFits = (s, e) => !slotLimited(s) || !!e && ((e.t || []).some((t) => s.types.includes(t))
+  || [...s.also, ...(s.list || [])].some((n) => featKey(n) === featKey(e.n)));
+// Names from a tiered list ({ "1": [...], "6": [...] }) open at class level lv.
+const tierNames = (tiers, lv) => Object.entries(tiers || {}).filter(([k]) => num(k) <= lv).flatMap(([, l]) => l);
+// The kind of feat one class slot takes at class level lv: from the feature's grant (data: fg) or its description, then
+// changed by archetype features that alter the class's list (data: fm, aimed at the feature by name).
+function grantKind(g, lv, f, cl, mods, entryOf) {
+  const k = { name: '', types: [], also: [], note: '', list: null, listName: '', noPrereq: !!g.np };
+  const who = cl.name || titleCase(cl.preset || 'Class');
+  if (g.named) { if (entryOf(g.named)) k.name = entryOf(g.named).n; else k.note = `${g.named} (not in the feat list)`; }
+  else if (g.choose) { k.list = tierNames(g.choose, lv); k.listName = `${f.arch || who} bonus feats`; }
+  else if (g.style) {
+    const st = classEntry(cl)?.styles?.[cl.style];
+    if (st) { k.list = tierNames(st.fl, lv); k.listName = `${cl.style} style feats`; } else k.note = 'Pick a combat style on the class card for its list';
+  } else if (g.bloodline) k.note = 'From your bloodline’s list of bonus feats';
+  else if (g.types) { k.types = [...g.types]; k.also = [...(g.plus || [])]; }
+  return applyMods(k, lv, f, mods);
+}
+// The feats a class's chosen combat style offers at its level now.
+export const styleNow = (cl) => tierNames(classEntry(cl)?.styles?.[cl.style]?.fl, num(cl.level));
+function applyMods(k, lv, f, mods) {
+  for (const m of mods.filter((x) => !f.arch && featureKey(x.f) === featureKey(f.n))) {
+    if (m.set) Object.assign(k, { list: tierNames(m.set, lv), listName: `${m.by} bonus feats`, types: [], also: [], name: '', noPrereq: !!m.np || k.noPrereq });
+    if (m.add) { const a = tierNames(m.add, lv); if (k.list) k.list = [...k.list, ...a]; else k.also = [...k.also, ...a]; }
+    if (m.addTypes) k.types = [...new Set([...k.types, ...m.addTypes])];
+  }
+  return k;
+}
 export function featSlotList(c, entryOf = () => null) {
   const out = [];
   const add = (group, groupLabel, label, key, kind) => out.push({ group, groupLabel, label, key, types: [], also: [], name: '', note: '', ...kind });
@@ -1885,12 +1918,26 @@ export function featSlotList(c, entryOf = () => null) {
       add(g, `${raceName} · ${kindText({ ...k })}`, t.n, `${g}:${i}`, k);
     }
   } else if (/^\s*human\b/i.test(c.race || '')) add('race:human', 'Human · any feat', 'Bonus feat', 'race:human:0', {});
-  for (const cl of c.classes || []) for (const f of classFeatures(cl).filter((x) => x.feat)) {
-    const L = num(cl.level), lvls = (f.lv || []).filter((x) => x <= L), at = lvls.length ? lvls : [f.from || 1];
-    const k = slotKind(f.s, entryOf), g = `cls:${cl.id}:${featureId(f)}`, name = cl.name || titleCase(cl.preset || 'Class');
-    for (const lv of at) for (let i = 0; i < num(f.feat); i++)
-      add(g, `${name} · ${k.name || (k.types.length ? kindText(k) : traitKey(f.n) === 'bonus feat' || traitKey(f.n) === 'bonus feats' ? 'bonus feats' : f.n.replace(/\s*\((ex|su|sp)\)/i, ''))}`,
-        `${name} ${lv}`, `${g}:${lv}${i ? ':' + i : ''}`, k);
+  for (const cl of c.classes || []) {
+    const feats = classFeatures(cl), L = num(cl.level), name = cl.name || titleCase(cl.preset || 'Class');
+    const mods = feats.flatMap((f) => (f.fm || []).map((m) => ({ ...m, by: f.arch || name })));
+    for (const f of feats.filter((x) => x.fg || x.feat)) {
+      const g = `cls:${cl.id}:${featureId(f)}`, plain = f.n.replace(/\s*\((ex|su|sp)\)/i, '');
+      // Older data: feat N and a description to read the kind from.
+      const grants = f.fg || [{ lv: (f.lv || []).filter((x) => x <= L).length ? f.lv : [f.from || 1], n: num(f.feat), old: true }];
+      const perLv = {};
+      for (const gr of grants) for (const lv of gr.lv.filter((x) => x <= L)) {
+        const k = gr.old ? applyMods({ ...slotKind(f.s, entryOf), list: null, listName: '', noPrereq: false }, lv, f, mods) : grantKind(gr, lv, f, cl, mods, entryOf);
+        const label = k.name || (slotLimited(k) ? kindText(k) : gr.bloodline ? 'bloodline feats' : traitKey(f.n) === 'bonus feat' || traitKey(f.n) === 'bonus feats' ? 'bonus feats' : plain);
+        for (let n = 0; n < (gr.old ? gr.n : 1); n++) {
+          const i = perLv[lv] = (perLv[lv] ?? -1) + 1;
+          add(g, `${name} · ${label}`, `${name} ${lv}`, `${g}:${lv}${i ? ':' + i : ''}`, k);
+        }
+      }
+      // One feature giving different things (Way of the Bow: Weapon Focus, then Weapon Specialization) is headed by its own name.
+      const mine = out.filter((x) => x.group === g);
+      if (new Set(mine.map((x) => x.groupLabel)).size > 1) for (const x of mine) x.groupLabel = `${name} · ${plain}`;
+    }
   }
   return out;
 }
@@ -1910,8 +1957,7 @@ export function placeFeats(c, entryOf = () => null) {
     f.slot = s.key; taken.set(s.key, f);
     const i = loose.indexOf(f); if (i >= 0) loose.splice(i, 1);
   };
-  const types = (f) => entryOf(f.name)?.t || [];
-  const fits = (s, f) => types(f).some((t) => s.types.includes(t)) || s.also.some((n) => featKey(n) === featKey(f.name));
+  const fits = (s, f) => slotFits(s, entryOf(f.name) || { n: f.name, t: [] });
   for (const s of slots.filter((x) => x.name && !x.fixed)) {
     if (taken.has(s.key)) continue;
     // A feat you already have by that name moves into the slot that gives it (freeing the slot it was in).
@@ -1920,12 +1966,12 @@ export function placeFeats(c, entryOf = () => null) {
     if (f) put(f, s);
     else taken.set(s.key, addFeat(c, { name: s.name, slot: s.key, granted: s.key }));
   }
-  for (const s of slots.filter((x) => x.types.length || x.also.length)) {
+  for (const s of slots.filter((x) => slotLimited(x))) {
     if (taken.has(s.key)) continue;
     const f = loose.find((x) => fits(s, x));
     if (f) put(f, s);
   }
-  for (const s of slots.filter((x) => !x.name && !x.fixed && !x.types.length)) if (!taken.has(s.key) && loose.length) put(loose[0], s);
+  for (const s of slots.filter((x) => !x.name && !x.fixed && !slotLimited(x))) if (!taken.has(s.key) && loose.length) put(loose[0], s);
   for (const f of loose) if (f.slot) f.slot = '';
   return slots;
 }

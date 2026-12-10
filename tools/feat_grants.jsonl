@@ -1,0 +1,393 @@
+{"key": "Alchemist|Brew Potion (Ex)", "grants": [{"lv": [1], "named": "Brew Potion", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "alchemist|Chirurgeon|Anaesthetic", "grants": [{"lv": [5], "named": "Skill Focus"}], "modifies": [], "note": "Skill Focus (Heal)."}
+{"key": "alchemist|Metamorph|Mutagen (Ex)", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "Alchemist|Throw Anything (Ex)", "grants": [{"lv": [1], "named": "Throw Anything"}], "modifies": [], "note": ""}
+{"key": "alchemist|Vivisectionist|Sneak Attack", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "Arcanist|Arcane Reservoir (Su)", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "arcanist|Blade Adept|Adept Exploits", "grants": [], "modifies": [], "note": "OPTIONAL: exploits taken in place of other exploits; Student of the Blade grants one of Arcane Strike, Weapon Finesse, Weapon Focus (bonded weapon) per selection; Weapon Specialization exploit (5th+) grants Weapon Specialization (bonded weapon) without prerequisites other than Weapon Focus."}
+{"key": "arcanist|Blood Arcanist|Bloodline", "grants": [], "modifies": [], "note": "Explicitly does not gain the bloodline's bonus feats; no slot."}
+{"key": "arcanist|Brown-Fur Transmuter|Transmutation Supremacy (Su)", "grants": [], "modifies": [], "note": "Transmutation spells treated as affected by Extend Spell; no slot."}
+{"key": "arcanist|Eldritch Font|Font of Power", "grants": [], "modifies": [], "note": "Mentions metamagic feats only; no slot."}
+{"key": "Arcanist|Spells", "grants": [], "modifies": [], "note": "Mentions metamagic feats only; no feat slot."}
+{"key": "arcanist|Unlettered Arcanist|Familiar", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "barbarian|Cave Dweller|Skills", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "barbarian|Feral Gnasher|Impromptu Armament (Ex)", "grants": [{"lv": [2], "named": "Throw Anything"}], "modifies": [], "note": "OPTIONAL: can take Catch Off-Guard in place of a rage power."}
+{"key": "barbarian|Feral Gnasher|Improvised Weapon Mastery (Ex)", "grants": [{"lv": [5], "named": "Improvised Weapon Mastery"}], "modifies": [], "note": ""}
+{"key": "barbarian|Pack Hunter|Bonus Feats", "grants": [], "modifies": [], "note": "OPTIONAL: whenever she would gain a rage power, can instead select a teamwork feat (must meet prerequisites). Feats: any Teamwork feat."}
+{"key": "barbarian|Wildborn|Bonus Feats", "grants": [], "modifies": [], "note": "OPTIONAL: at 4th, 10th and 16th level can choose a bonus feat instead of a rage power from: Alertness, Animal Affinity, Athletic, Great Fortitude, Improvised Weapon Mastery, Iron Will, Lightning Reflexes, Self-Sufficient, Stealthy, Throw Anything."}
+{"key": "barbarian|Wildborn|Weapon and Armor Proficiencies", "grants": [{"lv": [1], "named": "Improved Unarmed Strike"}, {"lv": [1], "named": "Catch Off-Guard"}], "modifies": [], "note": ""}
+{"key": "bard|Arcane Duelist|Arcane Bond (Ex)", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "bard|Arcane Duelist|Arcane Strike", "grants": [{"lv": [1], "named": "Arcane Strike"}], "modifies": [], "note": ""}
+{"key": "bard|Arcane Duelist|Bonus Feats", "grants": [{"lv": [2], "named": "Combat Casting"}, {"lv": [6], "named": "Disruptive"}, {"lv": [10], "named": "Spellbreaker"}, {"lv": [14], "named": "Penetrating Strike"}, {"lv": [18], "named": "Greater Penetrating Strike"}], "modifies": [], "note": ""}
+{"key": "bard|Cultivator|Class Skills", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "bard|Fey Courtier|Summon Fey Allies", "grants": [{"lv": [3], "named": "Augment Summoning"}], "modifies": [], "note": ""}
+{"key": "bard|Geisha|Scribe Scroll", "grants": [{"lv": [1], "named": "Scribe Scroll"}], "modifies": [], "note": ""}
+{"key": "bard|Magician|Arcane Bond (Ex)", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "bard|Magician|Bardic Performance", "grants": [], "modifies": [], "note": "Metamagic Mastery applies a metamagic feat without increased casting time; no slot."}
+{"key": "bard|Magician|Improved Counterspell", "grants": [{"lv": [1], "named": "Improved Counterspell"}], "modifies": [], "note": ""}
+{"key": "bard|Masked Performer|Bardic Performance", "grants": [], "modifies": [], "note": "Stage Combat temporarily grants benefit of a combat feat while performing; no slot."}
+{"key": "bard|Sea Singer|Familiar", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "Battle Herald|Reveille", "grants": [], "modifies": [], "note": "Allies gain benefit of Wind Stance (scatter); no slot."}
+{"key": "Battle Herald|Sound the Retreat", "grants": [], "modifies": [], "note": "Allies gain benefit of Lightning Stance; no slot."}
+{"key": "Battle Herald|Teamwork Feat", "grants": [{"lv": [6], "types": ["Teamwork"]}], "modifies": [], "note": ""}
+{"key": "bloodrager|Blood Conduit|Contact Specialist (Ex)", "grants": [{"lv": [1], "choose": {"1": ["Improved Bull Rush", "Improved Grapple", "Improved Reposition", "Improved Trip", "Improved Unarmed Strike"]}, "noPrereq": true}], "modifies": [], "note": "Also adds these five feats to his bloodline feat list (bloodline feats handled separately)."}
+{"key": "Bloodrager|Bloodline", "grants": [], "modifies": [], "note": "Bloodline bonus feats at 6th and every 3 levels thereafter (6, 9, 12, 15, 18), chosen from the bloodline's own list; must meet prerequisites."}
+{"key": "Bloodrager|Bloodline Feat", "new": {"s": "Bonus feat from your bloodline’s list at 6th and every three levels after"}, "grants": [{"lv": [6, 9, 12, 15, 18], "bloodline": true}], "modifies": [], "note": ""}
+{"key": "bloodrager|Crossblooded Rager|Bonus Feats", "grants": [], "modifies": [], "note": "Crossblooded: bloodline bonus feats may be chosen from the combined list of both bloodlines."}
+{"key": "bloodrager|Crossblooded Rager|Drawbacks", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "Bloodrager|Eschew Materials", "grants": [{"lv": [4], "named": "Eschew Materials"}], "modifies": [], "note": ""}
+{"key": "bloodrager|Metamagic Rager|Meta-Rage (Su)", "grants": [], "modifies": [], "note": "When taking a bloodline feat, may choose a metamagic feat instead (bloodline feats handled separately); applies metamagic feats via bloodrage rounds."}
+{"key": "bloodrager|Rageshaper|Furious Transformation (Su)", "grants": [], "modifies": [], "note": "Spell treated as if having Extend Spell; no slot."}
+{"key": "Brawler|Bonus Combat Feats", "grants": [{"lv": [2, 5, 8, 11, 14, 17, 20], "types": ["Combat"]}], "modifies": [], "note": "Must be combat feats that affect or improve her defenses or melee attacks; may retrain one at 5th and every 3 levels thereafter."}
+{"key": "Brawler|Brawler’s Cunning (Ex)", "grants": [], "modifies": [], "note": "Int counts as 13 for combat feat prerequisites; no slot."}
+{"key": "Brawler|Brawler’s Flurry (Ex)", "grants": [], "modifies": [], "note": "Has Two-Weapon Fighting (8th Improved, 15th Greater Two-Weapon Fighting) only when using brawler's flurry; no slot."}
+{"key": "brawler|Exemplar|Field Instruction (Ex)", "grants": [], "modifies": [], "note": "Grants a known teamwork feat to allies; no slot."}
+{"key": "brawler|Living Avalanche|Earth Discipline (Ex)", "grants": [{"lv": [2], "named": "Improved Overrun", "noPrereq": true}, {"lv": [5], "named": "Improved Bull Rush", "noPrereq": true}], "modifies": [], "note": "Replaces the brawler's bonus combat feats at 2nd and 5th level."}
+{"key": "Brawler|Martial Flexibility (Ex)", "grants": [], "modifies": [], "note": "Temporarily gains benefit of combat feats; no permanent slot."}
+{"key": "brawler|Shield Champion|Returning Shield (Ex)", "grants": [{"lv": [9], "named": "Greater Shield Focus"}], "modifies": [], "note": "Must meet prerequisites."}
+{"key": "brawler|Shield Champion|Throw Shield (Ex)", "grants": [{"lv": [11], "named": "Shield Master"}], "modifies": [], "note": "Must meet prerequisites for Shield Master. Treated as having Far Shot for thrown-shield range only."}
+{"key": "brawler|Snakebite Striker|Class Skills", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "brawler|Strangler|Class Skills", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "Brawler|Unarmed Strike", "grants": [{"lv": [1], "named": "Improved Unarmed Strike"}], "modifies": [], "note": ""}
+{"key": "brawler|Verdant Grappler|Green Grasp (Su)", "grants": [{"lv": [2], "named": "Improved Grapple"}], "modifies": [], "note": "Replaces the brawler's bonus combat feat at 2nd level."}
+{"key": "brawler|Verdant Grappler|Phytological Anatomy (Su)", "grants": [], "modifies": [], "note": "No new slot; replaces the brawler's bonus combat feat at 11th level."}
+{"key": "brawler|Wild Child|Animal Companion (Ex)", "grants": [], "modifies": [], "note": "No new slot; replaces the brawler's bonus combat feats at 2nd, 8th, 14th and 20th levels."}
+{"key": "brawler|Wild Child|Class Skills", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "brawler|Wild Child|Wild Tricks (Ex)", "grants": [], "modifies": [], "note": "No new slot; replaces the brawler's bonus combat feats at 5th, 11th and 17th levels."}
+{"key": "cavalier|Beast Rider|Exotic Mount (Ex)", "grants": [], "modifies": [], "note": "The mount (not the cavalier) gets Endurance as a bonus feat; no slot for the character."}
+{"key": "Cavalier|Bonus Feat", "grants": [{"lv": [6, 12, 18], "types": ["Combat"]}], "modifies": [], "note": ""}
+{"key": "cavalier|Daring Champion|Champion’s Finesse (Ex)", "grants": [], "modifies": [], "note": "Gains benefit of and counts as having Weapon Finesse; Cha for combat feat prerequisites; no slot."}
+{"key": "cavalier|Daring General|Aides-de-Camp (Ex)", "grants": [{"lv": [6], "named": "Leadership", "noPrereq": true}], "modifies": [], "note": "Modified Leadership (warrior followers, full-BAB cohorts); extra cohort at 12th and 18th. Replaces the cavalier bonus feats at 6th, 12th and 18th."}
+{"key": "cavalier|Daring General|Supreme Tactician (Ex)", "grants": [], "modifies": [], "note": "Grants teamwork feats via tactician; no slot."}
+{"key": "cavalier|Emissary|Battlefield Agility (Ex)", "grants": [{"lv": [5], "named": "Mobility"}], "modifies": [], "note": "The mount also gains Mobility."}
+{"key": "cavalier|Emissary|Bonus Feats", "grants": [], "modifies": [{"feature": "Bonus Feat", "add": {"1": ["Endurance", "Fleet", "Run"]}}], "note": ""}
+{"key": "cavalier|Emissary|In or Out of the Saddle (Ex)", "grants": [{"lv": [1], "named": "Mounted Combat"}], "modifies": [], "note": ""}
+{"key": "cavalier|Emissary|Mounted Acrobatics (Ex)", "grants": [{"lv": [9], "named": "Trick Riding", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "cavalier|Emissary|Mounted Dervish (Ex)", "grants": [{"lv": [14], "named": "Mounted Skirmisher", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "cavalier|Fell Rider|Rampage (Ex)", "grants": [{"lv": [3], "named": "Trample"}], "modifies": [], "note": ""}
+{"key": "cavalier|Gendarme|Bonus Feats", "grants": [{"lv": [1, 5, 8, 11, 14, 17, 20], "choose": {"1": ["Improved Bull Rush", "Mounted Combat", "Power Attack", "Ride-By Attack", "Spirited Charge", "Spring Attack", "Unseat"]}}], "modifies": [], "note": "Bonus feats at 1st, 5th and every 3 levels thereafter, from the list; once all listed feats are taken, any combat feat may be chosen instead. Replaces tactician, greater/master tactician and the cavalier's normal bonus feats (6/12/18)."}
+{"key": "Cavalier|Greater Tactician (Ex)", "grants": [{"lv": [9], "types": ["Teamwork"]}], "modifies": [], "note": ""}
+{"key": "cavalier|Green Knight|Implacable Knight (Ex)", "grants": [{"lv": [1], "named": "Endurance"}, {"lv": [1], "named": "Diehard"}], "modifies": [], "note": ""}
+{"key": "cavalier|Honor Guard|Intercept (Ex)", "grants": [{"lv": [3], "named": "Bodyguard", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "cavalier|Hussar|Skillful Rider (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces the cavalier bonus feats at 6th, 12th and 18th level."}
+{"key": "Cavalier|Master Tactician (Ex)", "grants": [{"lv": [17], "types": ["Teamwork"]}], "modifies": [], "note": ""}
+{"key": "cavalier|Musketeer|Gifted Firearm (Ex)", "grants": [{"lv": [1], "named": "Gunsmithing"}], "modifies": [], "note": "At 8th level gains the benefit of Improved Critical while focused (not a slot)."}
+{"key": "cavalier|Musketeer|Swift Powder (Ex)", "grants": [{"lv": [4], "named": "Rapid Reload"}], "modifies": [], "note": "Rapid Reload (musket) or Rapid Reload (pistol)."}
+{"key": "Cavalier|Small Cavaliers", "grants": [], "modifies": [], "note": "The mount (not the cavalier) gets Light Armor Proficiency as a bonus feat; no slot for the character."}
+{"key": "cavalier|Strategist|Drill Instructor (Ex)", "grants": [], "modifies": [], "note": "No feat slot; grants a known teamwork feat to allies via challenge."}
+{"key": "cavalier|Strategist|Strategic Supremacy (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces the cavalier's 18th-level bonus feat."}
+{"key": "cavalier|Strategist|Tactical Advantage (Ex)", "grants": [], "modifies": [], "note": "No feat slot; movement when using tactician."}
+{"key": "Cavalier|Tactician (Ex)", "grants": [{"lv": [1], "types": ["Teamwork"]}], "modifies": [], "note": ""}
+{"key": "cleric|Cloistered Cleric|Scribe Scroll (Su)", "grants": [{"lv": [4], "named": "Scribe Scroll"}], "modifies": [], "note": ""}
+{"key": "cleric|Crusader|Bonus Feat", "grants": [{"lv": [1, 5, 10, 15, 20], "choose": {"1": ["Armor Proficiency, Heavy", "Improved Shield Bash", "Martial Weapon Proficiency", "Saving Shield", "Shield Focus", "Tower Shield Proficiency", "Weapon Focus"], "10": ["Exotic Weapon Proficiency", "Greater Shield Focus", "Greater Weapon Focus", "Improved Critical", "Shield Slam", "Shield Specialization", "Weapon Specialization"], "20": ["Greater Shield Specialization", "Greater Weapon Specialization"]}}], "modifies": [], "note": "Heavy Armor Proficiency = Armor Proficiency, Heavy. Weapon Focus, Greater Weapon Focus, Improved Critical, Weapon Specialization and Greater Weapon Specialization must be for the deity's favored weapon. Only class- and level-based prerequisites are waived (other prerequisites still apply), so noPrereq is not set."}
+{"key": "cleric|Demonic Apostle|Demonic Familiar", "grants": [], "modifies": [], "note": "No feat slot; gets a quasit familiar without needing Improved Familiar."}
+{"key": "cleric|Evangelist|Public Speaker", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "cleric|Forgemaster|Craft Magic Arms and Armor", "grants": [{"lv": [3], "named": "Craft Magic Arms and Armor"}], "modifies": [], "note": ""}
+{"key": "cleric|Forgemaster|Divine Smith (Su)", "grants": [], "modifies": [], "note": "No feat slot; reduces metamagic level adjustment on certain spells."}
+{"key": "cleric|Theologian|Domain Secret (Ex)", "grants": [], "modifies": [], "note": "No feat slot; applies metamagic to domain spells without needing the feat."}
+{"key": "cleric|Undead Lord|Bonus Feats", "grants": [{"lv": [1], "named": "Command Undead"}, {"lv": [10], "choose": {"1": ["Channel Smite", "Extra Channel", "Improved Channel", "Quick Channel", "Skeleton Summoner", "Undead Master"]}}], "modifies": [], "note": ""}
+{"key": "Dragon Disciple|Bloodline Feat", "grants": [{"lv": [2, 5, 8], "choose": {"1": ["Blind-Fight", "Great Fortitude", "Improved Initiative", "Power Attack", "Quicken Spell", "Skill Focus", "Toughness"]}}], "modifies": [], "note": "Draconic bloodline bonus feats; Skill Focus is Fly or Knowledge (arcana)."}
+{"key": "druid|Ape Shaman|Bonus Feat", "grants": [{"lv": [9, 13, 17], "choose": {"1": ["Diehard", "Endurance", "Great Fortitude", "Improved Bull Rush", "Toughness"]}}], "modifies": [], "note": ""}
+{"key": "druid|Bat Shaman|Bonus Feat", "grants": [{"lv": [9, 13, 17], "choose": {"1": ["Acrobatic", "Agile Maneuvers", "Improved Initiative", "Lightning Reflexes", "Skill Focus"]}}], "modifies": [], "note": "Skill Focus (Perception)."}
+{"key": "druid|Bear Shaman|Bonus Feat", "grants": [{"lv": [9, 13, 17], "choose": {"1": ["Diehard", "Endurance", "Great Fortitude", "Improved Great Fortitude", "Toughness"]}}], "modifies": [], "note": ""}
+{"key": "druid|Boar Shaman|Bonus Feat", "grants": [{"lv": [9, 13, 17], "choose": {"1": ["Bleeding Critical", "Blind-Fight", "Diehard", "Improved Overrun"]}}], "modifies": [], "note": ""}
+{"key": "druid|Dragon Shaman|Bonus Feat", "grants": [{"lv": [9, 13, 17], "choose": {"1": ["Combat Casting", "Dazzling Display", "Magical Aptitude", "Skill Focus", "Spell Penetration"]}}], "modifies": [], "note": "Skill Focus (Knowledge [arcana])."}
+{"key": "druid|Eagle Shaman|Bonus Feat", "grants": [{"lv": [9, 13, 17], "choose": {"1": ["Flyby Attack", "Improved Lightning Reflexes", "Lightning Reflexes", "Skill Focus", "Wind Stance"]}}], "modifies": [], "note": "Skill Focus (Perception). Flyby Attack is a Bestiary (monster) feat, not in our feat list.", "unknown": ["Flyby Attack"]}
+{"key": "druid|Feral Child|Favored Terrain (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "druid|Feral Child|Illiteracy", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "druid|Feral Child|Improved Unarmed Strike", "grants": [{"lv": [1], "named": "Improved Unarmed Strike"}], "modifies": [], "note": ""}
+{"key": "druid|Feral Child|Native Cunning (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "druid|Leshy Warden|Leshy Familiar (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "druid|Lion Shaman|Bonus Feat", "grants": [{"lv": [9, 13, 17], "choose": {"1": ["Dodge", "Lunge", "Improved Iron Will", "Iron Will", "Skill Focus"]}}], "modifies": [], "note": "Skill Focus (Acrobatics)."}
+{"key": "druid|Naga Aspirant|Augmented Form (Su)", "grants": [], "modifies": [], "note": "No feat slot; naga form augmentations."}
+{"key": "druid|Saurian Shaman|Bonus Feat", "grants": [{"lv": [9, 13, 17], "choose": {"1": ["Improved Overrun", "Nimble Moves", "Power Attack", "Skill Focus", "Vital Strike"]}}], "modifies": [], "note": "Skill Focus (Intimidate)."}
+{"key": "druid|Serpent Shaman|Bonus Feat", "grants": [{"lv": [9, 13, 17], "choose": {"1": ["Combat Expertise", "Improved Feint", "Skill Focus", "Stealthy", "Strike Back"]}}], "modifies": [], "note": "Skill Focus (Bluff)."}
+{"key": "druid|Shark Shaman|Bonus Feat", "grants": [{"lv": [9, 13, 17], "choose": {"1": ["Bleeding Critical", "Improved Initiative", "Lightning Reflexes", "Self-Sufficient", "Skill Focus"]}}], "modifies": [], "note": "Skill Focus (Swim)."}
+{"key": "druid|Skinshaper|Skinshaping (Su)", "grants": [], "modifies": [], "note": "No feat slot; gains the benefit of Improved Unarmed Strike while skinshaping."}
+{"key": "druid|Treesinger|Wild Shape (Su)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "druid|Undine Adept|Augment Summoning (Su)", "grants": [], "modifies": [], "note": "No feat slot; water-subtype summons gain the benefits of Augment Summoning."}
+{"key": "druid|Wolf Shaman|Bonus Feat", "grants": [{"lv": [9, 13, 17], "choose": {"1": ["Greater Trip", "Improved Trip", "Mobility", "Skill Focus", "Spring Attack"]}}], "modifies": [], "note": "Skill Focus (Stealth)."}
+{"key": "Duelist|Combat Reflexes", "grants": [], "modifies": [], "note": "Gains benefit of Combat Reflexes with light or one-handed piercing weapons; no slot."}
+{"key": "Duelist|Deflect Arrows", "grants": [], "modifies": [], "note": "Gains benefit of Deflect Arrows with light or one-handed piercing weapons, no free hand needed; no slot."}
+{"key": "Eldritch Knight|Bonus Feat", "grants": [{"lv": [1, 5, 9], "types": ["Combat"]}], "modifies": [], "note": ""}
+{"key": "fighter|Airborne Ambusher|Combat Flyer (Ex)", "grants": [], "modifies": [{"feature": "Bonus Feats", "add": {"2": ["Flyby Attack", "Hover"]}}], "note": "Flyby Attack and Hover are Bestiary (monster) feats, not in our feat list.", "unknown": ["Flyby Attack", "Hover"]}
+{"key": "Fighter|Bonus Feats", "grants": [{"lv": [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20], "types": ["Combat"]}], "modifies": [], "note": "May retrain one bonus feat at 4th and every four levels thereafter."}
+{"key": "fighter|Brawler|Stand Still", "grants": [{"lv": [13], "named": "Stand Still", "noPrereq": true}], "modifies": [], "note": "Combat Reflexes prerequisite waived. If he already has Stand Still, any other combat feat instead."}
+{"key": "fighter|Cad|Catch Off-Guard", "grants": [{"lv": [3], "named": "Catch Off-Guard"}], "modifies": [], "note": ""}
+{"key": "fighter|Cavern Sniper|Imbued Shot (Su)", "grants": [], "modifies": [], "note": "No feat slot; replaces the 1st-level fighter bonus feat."}
+{"key": "fighter|Cavern Sniper|Quick and Deadly (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces the 4th-level fighter bonus feat."}
+{"key": "fighter|Crossbowman|Pinpoint Targeting", "grants": [{"lv": [15], "named": "Pinpoint Targeting"}], "modifies": [], "note": ""}
+{"key": "fighter|Dragoon|Leaping Lance (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "fighter|Dragoon|Piercing Lance (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "fighter|Dragoon|Skilled Rider (Ex)", "grants": [{"lv": [1], "named": "Mounted Combat"}, {"lv": [1], "named": "Skill Focus"}], "modifies": [], "note": "Skill Focus (Ride). Replaces the 1st-level fighter bonus feat."}
+{"key": "fighter|Foehammer|Hammer Master (Ex)", "grants": [], "modifies": [], "note": "No feat slot; hammer-group combat feats apply to the whole group."}
+{"key": "fighter|Gladiator|Bonus Feats", "grants": [], "modifies": [{"feature": "Bonus Feats", "addTypes": ["Performance"]}], "note": ""}
+{"key": "fighter|Gladiator|Weapon and Armor Proficiency", "grants": [{"lv": [1], "named": "Performance Weapon Mastery"}], "modifies": [], "note": "In addition to the normal 1st-level fighter bonus feat."}
+{"key": "fighter|Martial Master|Martial Flexibility (Ex)", "grants": [], "modifies": [], "note": "No feat slot; temporary use of combat feats."}
+{"key": "fighter|Skirmisher|Conditioning (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces the 2nd-level fighter bonus feat."}
+{"key": "fighter|Tactician|Bonus Feats", "grants": [], "modifies": [{"feature": "Bonus Feats", "add": {"1": ["Skill Focus"]}, "addTypes": ["Teamwork"]}], "note": ""}
+{"key": "fighter|Tactician|Strategic Training (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces the 1st-level fighter bonus feat."}
+{"key": "fighter|Tactician|Tactician (Ex)", "grants": [{"lv": [5], "types": ["Teamwork"]}], "modifies": [], "note": "Gains the cavalier tactician ability at 5th level, which includes a teamwork feat as a bonus feat (must meet prerequisites)."}
+{"key": "fighter|Tribal Fighter|Battle Focus (Ex)", "grants": [{"lv": [1], "named": "Improved Unarmed Strike"}], "modifies": [], "note": "Replaces the 1st-level fighter bonus feat."}
+{"key": "fighter|Tribal Fighter|Tribal Weapon Training (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "fighter|Unarmed Fighter|Takedown (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces the 12th-level bonus feat."}
+{"key": "fighter|Unarmed Fighter|Trick Throw (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces the 8th-level bonus feat."}
+{"key": "fighter|Unarmed Fighter|Unarmed Style", "grants": [{"lv": [1], "named": "Improved Unarmed Strike"}, {"lv": [1], "types": ["Style"], "noPrereq": true}], "modifies": [], "note": "Any single style feat; need not meet all its prerequisites, but style feats granting extra Elemental Fist uses require Elemental Fist. Replaces the 1st-level bonus feat."}
+{"key": "fighter|Unbreakable|Heroic Defiance (Ex)", "grants": [{"lv": [9], "named": "Heroic Defiance"}], "modifies": [], "note": "If he already has Heroic Defiance, any combat feat instead."}
+{"key": "fighter|Unbreakable|Heroic Recovery (Ex)", "grants": [{"lv": [5], "named": "Heroic Recovery"}], "modifies": [], "note": "If he already has Heroic Recovery, any combat feat instead."}
+{"key": "fighter|Unbreakable|Tough as Nails", "grants": [{"lv": [1], "named": "Endurance"}, {"lv": [1], "named": "Diehard"}], "modifies": [], "note": "Text spells it 'Die Hard'. Replaces the 1st-level fighter bonus feat."}
+{"key": "fighter|Viking|Berserker (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "fighter|Viking|Rage Powers (Ex)", "grants": [], "modifies": [], "note": "No feat slot; from 6th level, each fighter bonus feat may instead be taken as a rage power."}
+{"key": "fighter|Weapon Master|Mirror Move (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "Gunslinger|Bonus Feats", "grants": [{"lv": [4, 8, 12, 16, 20], "types": ["Combat", "Grit"]}], "modifies": [], "note": ""}
+{"key": "gunslinger|Buccaneer|Bonus Feat", "grants": [], "modifies": [{"feature": "Bonus Feats", "add": {"1": ["Expert Driver", "Master Siege Engineer", "Siege Engineer", "Siege Gunner", "Skilled Driver"]}}], "note": "Expert Driver and Skilled Driver for water vehicles only."}
+{"key": "gunslinger|Buccaneer|Deeds", "grants": [{"lv": [1], "named": "Sea Legs"}], "modifies": [], "note": "Seadog's Gait deed (1st level) grants Sea Legs as a bonus feat."}
+{"key": "gunslinger|Buccaneer|Exotic Pet (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "gunslinger|Buccaneer|Sword and Pistol", "grants": [{"lv": [9], "named": "Sword and Pistol", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "gunslinger|Bushwhacker|Sneak Shot (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces the gunslinger bonus feats at 4th, 8th, 12th, 16th and 20th level."}
+{"key": "gunslinger|Commando|Deeds", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "gunslinger|Commando|Favored Terrain (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "gunslinger|Commando|Track (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces the 4th-level bonus feat."}
+{"key": "gunslinger|Gulch Gunner|Grit (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "gunslinger|Gun Tank|Armor Training (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces the gunslinger bonus feats at 4th level and every four levels thereafter."}
+{"key": "Gunslinger|Gunsmith", "grants": [{"lv": [1], "named": "Gunsmithing"}], "modifies": [], "note": ""}
+{"key": "gunslinger|Maverick|Deeds", "grants": [], "modifies": [], "note": "No feat slot: while she has at least 1 grit point she gains the benefit of Improved Unarmed Strike (3rd) and Dazzling Display (3rd, Gun Twirl deed); conditional deed benefits, not permanent feats."}
+{"key": "gunslinger|Musket Master|Rapid Reloader", "grants": [{"lv": [1], "named": "Rapid Reload"}], "modifies": [], "note": "Rapid Reload (muskets)."}
+{"key": "Holy Vindicator|Channel Smite", "grants": [{"lv": [5], "named": "Channel Smite"}], "modifies": [], "note": ""}
+{"key": "Horizon Walker|Astral Plane", "grants": [], "modifies": [], "note": "OPTIONAL: choosing Underground for terrain mastery grants Blind-Fight as a bonus feat (instead of another terrain's benefit)."}
+{"key": "hunter|Chameleon Adept|Shifting Companion (Su)", "grants": [], "modifies": [], "note": "No feat slot; replaces teamwork feats and hunter tactics."}
+{"key": "hunter|Courtly Hunter|Skill Bond (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces hunter tactics and the bonus teamwork feats."}
+{"key": "hunter|Divine Hunter|Domain", "grants": [], "modifies": [], "note": "No feat slot; replaces teamwork feats."}
+{"key": "hunter|Feral Hunter|Precise Summoned Animal (Ex)", "grants": [], "modifies": [], "note": "No feat slot; shares teamwork feats with summoned animals."}
+{"key": "hunter|Feral Hunter|Summon Pack (Sp)", "grants": [], "modifies": [], "note": "No feat slot; replaces the teamwork feats at 6th, 9th, 12th, 15th and 18th level."}
+{"key": "hunter|Forester|Bonus Feat (Ex)", "grants": [{"lv": [2, 7, 13, 19], "types": ["Combat"]}], "modifies": [], "note": "Must meet prerequisites. Replaces precise companion."}
+{"key": "hunter|Forester|Tactician (Ex)", "grants": [], "modifies": [], "note": "No feat slot; grants the benefit of one of her teamwork feats to allies."}
+{"key": "Hunter|Hunter Tactics (Ex)", "grants": [], "modifies": [], "note": "Shares teamwork feats with the animal companion; no slot."}
+{"key": "hunter|Packmaster|Pack Bond (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "hunter|Packmaster|Teamwork Feat (Ex)", "grants": [], "modifies": [], "note": "No feat slot; at any level she would gain a bonus teamwork feat she may instead extend her companion benefits to one more companion."}
+{"key": "hunter|Patient Ambusher|Additional Traps (Ex or Su)", "grants": [], "modifies": [], "note": "No feat slot; replaces teamwork feats."}
+{"key": "Hunter|Precise Companion (Ex)", "grants": [{"lv": [2], "choose": {"1": ["Precise Shot", "Outflank"]}, "noPrereq": true}], "modifies": [], "note": "If Outflank is chosen, the animal companion gains it too."}
+{"key": "Hunter|Raise Animal Companion (Sp)", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "Hunter|Teamwork Feat", "grants": [{"lv": [3, 6, 9, 12, 15, 18], "types": ["Teamwork"]}], "modifies": [], "note": "Can swap the most recent bonus teamwork feat."}
+{"key": "hunter|Treestrider|Brachiation (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "hunter|Treestrider|Improved Unarmed Strike (Ex)", "grants": [{"lv": [2], "named": "Improved Unarmed Strike"}], "modifies": [], "note": "Replaces precise companion."}
+{"key": "hunter|Verminous Hunter|Vermin Companion (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "inquisitor|Cloaked Wolf|Unleashed Fury (Ex)", "grants": [{"lv": [3], "named": "Quick Draw"}, {"lv": [6, 9, 12, 15, 18], "choose": {"1": ["Alertness", "Catch Off-Guard", "Deceitful", "Deft Hands", "Dodge", "Improved Initiative", "Improved Unarmed Strike", "Improvised Weapon Mastery", "Lookout", "Mobility", "Spring Attack", "Stunning Fist", "Throw Anything"]}}], "modifies": [], "note": "Must meet prerequisites; can retrain the most recent of these feats (Wis mod/day). Replaces solo tactics and teamwork feats."}
+{"key": "inquisitor|Kinslayer|Greater Brand (Su)", "grants": [], "modifies": [], "note": "No feat slot; each teamwork feat may instead be taken as a slayer's brand modification."}
+{"key": "inquisitor|Kinslayer|Undead Sense (Sp)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "Inquisitor|Orisons", "grants": [], "modifies": [], "note": "Mentions metamagic feats only; no slot."}
+{"key": "inquisitor|Preacher|Determination (Ex)", "grants": [], "modifies": [], "note": "No feat slot; each bonus teamwork feat may instead add a daily use of determination."}
+{"key": "inquisitor|Sacred Huntsmaster|Hunter Tactics (Ex)", "grants": [], "modifies": [], "note": "No feat slot; shares teamwork feats with the animal companion."}
+{"key": "inquisitor|Sacred Huntsmaster|Raise Animal Companion (Sp)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "inquisitor|Secret Seeker|Occult Lore (Su)", "grants": [], "modifies": [], "note": "No slot by default: only if she gains Psychic Sensitivity (or access to all occult skill unlocks) does she receive Psychic Maestro as a bonus feat (Occult Adventures, not in our feat list)."}
+{"key": "inquisitor|Sin Eater|Speak with Dead (Sp)", "grants": [], "modifies": [], "note": "No feat slot; replaces the 6th-level bonus teamwork feat."}
+{"key": "Inquisitor|Solo Tactics (Ex)", "grants": [], "modifies": [], "note": "Allies treated as having her teamwork feats for her bonuses; no slot."}
+{"key": "inquisitor|Spellbreaker|Defense against Magic (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces all bonus teamwork feats."}
+{"key": "inquisitor|Tactical Leader|Tactician (Ex)", "grants": [{"lv": [3, 9, 18], "types": ["Teamwork"]}], "modifies": [], "note": "Must meet prerequisites. Replaces solo tactics and teamwork feats."}
+{"key": "Inquisitor|Teamwork Feat", "grants": [{"lv": [3, 6, 9, 12, 15, 18], "types": ["Teamwork"]}], "modifies": [], "note": "Can swap the most recent bonus teamwork feat."}
+{"key": "investigator|Infiltrator|Check Modifier", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "investigator|Majordomo|Delegate (Ex)", "grants": [{"lv": [1, 4, 7, 10, 13, 16, 19], "types": ["Teamwork"]}], "modifies": [], "note": "Bonus teamwork feat at 1st and every 3 investigator levels thereafter."}
+{"key": "investigator|Natural Philosopher|Class Skills", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "investigator|Spiritualist|Commune with Spirits (Sp)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "investigator|Star Watcher|Investigator Talents", "grants": [], "modifies": [], "note": "OPTIONAL: the Horoscopic Scrolls investigator talent grants Scribe Scroll as a bonus feat (instead of another talent)."}
+{"key": "investigator|Steel Hound|Packing Heat (Ex)", "grants": [{"lv": [2], "named": "Amateur Gunslinger"}, {"lv": [2], "named": "Gunsmithing"}], "modifies": [], "note": ""}
+{"key": "magus|Bladebound|Black Blade Ability Descriptions", "grants": [], "modifies": [], "note": "No feat slot; gains Alertness only while wielding the black blade."}
+{"key": "Magus|Bonus Feats", "grants": [{"lv": [5, 11, 17], "types": ["Combat", "Item Creation", "Metamagic"]}], "modifies": [], "note": ""}
+{"key": "magus|Eldritch Scion|Bloodline", "grants": [], "modifies": [], "note": "No feat slot; bloodrager bloodline without its bonus feats."}
+{"key": "magus|Eldritch Scion|Greater Spell Combat (Ex)", "grants": [], "modifies": [], "note": "No feat slot; alters greater spell combat."}
+{"key": "magus|Eldritch Scion|Improved Spell Combat (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "magus|Elemental Knight|Elemental Matrix (Su)", "grants": [{"lv": [4], "named": "Incremental Elemental Assault"}], "modifies": [], "note": ""}
+{"key": "Magus|Improved Spell Recall (Su)", "grants": [], "modifies": [], "note": "Mentions metamagic feats only; no slot."}
+{"key": "magus|Kensai|Weapon Focus (Ex)", "grants": [{"lv": [1], "named": "Weapon Focus"}], "modifies": [], "note": "Weapon Focus with the kensai's chosen weapon."}
+{"key": "magus|Soul Forger|Arcane Bond (Su)", "grants": [], "modifies": [], "note": "No feat slot; weapon arcane bond."}
+{"key": "magus|Spell Dancer|Arcane Movement (Su)", "grants": [], "modifies": [], "note": "No feat slot; replaces the magus bonus feat at 5th level."}
+{"key": "magus|Spell Dancer|Spell Dance (Su)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "magus|Staff Magus|Quarterstaff Master (Ex)", "grants": [{"lv": [1], "named": "Quarterstaff Master", "noPrereq": true}], "modifies": [], "note": "Benefit only in no armor or light armor."}
+{"key": "Master Chymist|Draconic Mutagen (Su)", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "monk|Black Asp|Black Asp’s Path (Ex)", "grants": [{"lv": [3], "named": "Adder Strike", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "Monk|Bonus Feat", "grants": [{"lv": [1, 2, 6, 10, 14, 18], "choose": {"1": ["Catch Off-Guard", "Combat Reflexes", "Deflect Arrows", "Dodge", "Improved Grapple", "Scorpion Style", "Throw Anything"], "6": ["Gorgon's Fist", "Improved Bull Rush", "Improved Disarm", "Improved Feint", "Improved Trip", "Mobility"], "10": ["Improved Critical", "Medusa's Wrath", "Snatch Arrows", "Spring Attack"]}, "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "monk|Flowing Monk|Bonus Feat", "grants": [], "modifies": [{"feature": "Bonus Feat", "set": {"1": ["Agile Maneuvers", "Combat Reflexes", "Deflect Arrows", "Dodge", "Improved Reposition", "Improved Trip", "Nimble Moves", "Weapon Finesse"], "6": ["Acrobatic Steps", "Bodyguard", "Improved Disarm", "Improved Feint", "Ki Throw", "Mobility", "Second Chance", "Sidestep"], "10": ["In Harm's Way", "Repositioning Strike", "Snatch Arrows", "Spring Attack", "Tripping Strike"]}}], "note": "Replaces the monk bonus feat list."}
+{"key": "monk|Flowing Monk|Unbalancing Counter (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces the monk bonus feat at 2nd level."}
+{"key": "monk|Gray Disciple|Gray Heart (Sp)", "grants": [], "modifies": [], "note": "No feat slot; replaces high jump and the monk bonus feat at 6th level."}
+{"key": "monk|Hungry Ghost Monk|Punishing Kick (Ex)", "grants": [{"lv": [1], "named": "Punishing Kick", "noPrereq": true}], "modifies": [], "note": "Replaces Stunning Fist."}
+{"key": "monk|Ironskin Monk|Bonus Feat", "grants": [], "modifies": [{"feature": "Bonus Feat", "set": {"1": ["Catch Off-Guard", "Combat Reflexes", "Deflect Arrows", "Improved Grapple", "Scorpion Style", "Throw Anything", "Power Attack"], "6": ["Gorgon's Fist", "Improved Bull Rush", "Improved Disarm", "Improved Feint", "Improved Trip", "Improved Sunder"], "10": ["Improved Critical", "Medusa's Wrath", "Snatch Arrows", "Greater Sunder"]}}], "note": "Power Attack, Improved Sunder and Greater Sunder take the places of Dodge, Mobility and Spring Attack."}
+{"key": "monk|Maneuver Master|Bonus Feat", "grants": [], "modifies": [{"feature": "Bonus Feat", "add": {"1": ["Improved Bull Rush", "Improved Dirty Trick", "Improved Disarm", "Improved Drag", "Improved Grapple", "Improved Overrun", "Improved Reposition", "Improved Steal", "Improved Sunder", "Improved Trip"], "6": ["Greater Bull Rush", "Greater Dirty Trick", "Greater Disarm", "Greater Drag", "Greater Grapple", "Greater Overrun", "Greater Reposition", "Greater Steal", "Greater Sunder", "Greater Trip"], "10": ["Bull Rush Strike", "Disarming Strike", "Repositioning Strike", "Sundering Strike", "Tripping Strike"]}}], "note": "In addition to the normal monk list: any Improved combat maneuver feat; any Greater combat maneuver feat from 6th; any maneuver Strike feat from 10th."}
+{"key": "monk|Martial Artist|Bonus Feats", "grants": [{"lv": [12], "choose": {"1": ["Catch Off-Guard", "Combat Reflexes", "Deflect Arrows", "Dodge", "Improved Grapple", "Scorpion Style", "Throw Anything"], "6": ["Gorgon's Fist", "Improved Bull Rush", "Improved Disarm", "Improved Feint", "Improved Trip", "Mobility"], "10": ["Improved Critical", "Medusa's Wrath", "Snatch Arrows", "Spring Attack"]}, "noPrereq": true}], "modifies": [], "note": "One extra bonus feat from the monk bonus feat list (as the class feature allows)."}
+{"key": "monk|Master of Many Styles|Bonus Feat", "grants": [{"lv": [1, 2, 6, 10, 14, 18], "types": ["Style"], "plus": ["Elemental Fist"], "noPrereq": true}], "modifies": [], "note": "Replaces the monk bonus feats. Prerequisites waived except for Elemental Fist. From 6th, a slot may instead be a wildcard style slot."}
+{"key": "monk|Monk of the Empty Hand|Bonus Feat", "grants": [], "modifies": [{"feature": "Bonus Feat", "add": {"6": ["Improved Dirty Trick", "Improved Steal", "Improvised Weapon Mastery"]}}], "note": ""}
+{"key": "monk|Monk of the Four Winds|Elemental Fist (Su)", "grants": [{"lv": [1], "named": "Elemental Fist", "noPrereq": true}], "modifies": [], "note": "Replaces Stunning Fist."}
+{"key": "monk|Monk of the Lotus|Touch of Serenity (Su)", "grants": [{"lv": [1], "named": "Touch of Serenity", "noPrereq": true}], "modifies": [], "note": "Replaces Stunning Fist."}
+{"key": "monk|Monk of the Sacred Mountain|Iron Monk (Ex)", "grants": [{"lv": [2], "named": "Toughness"}], "modifies": [], "note": ""}
+{"key": "monk|Qinggong Monk|Ki Power", "grants": [], "modifies": [], "note": "OPTIONAL: ki powers replace monk abilities; feat ki powers only let her act as if she had the feat until her next turn (any feat on the ki power list, prerequisites waived). Not a feat slot."}
+{"key": "monk|Sage Counselor|Cunning Fist (Ex)", "grants": [{"lv": [1], "named": "Combat Expertise", "noPrereq": true}, {"lv": [2], "named": "Improved Feint", "noPrereq": true}, {"lv": [6], "named": "Greater Feint", "noPrereq": true}], "modifies": [], "note": "Replaces the monk bonus feats at 1st, 2nd, and 6th; ignores the Int prerequisite on feats requiring Combat Expertise."}
+{"key": "monk|Sage Counselor|Feinting Flurry", "grants": [], "modifies": [], "note": "No feat slot; replaces the monk bonus feat at 10th level."}
+{"key": "monk|Sensei|Insightful Strike (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces evasion and the monk bonus feat at 2nd level."}
+{"key": "monk|Sensei|Mystic Wisdom (Su)", "grants": [], "modifies": [], "note": "No feat slot; replaces the monk bonus feats at 6th, 10th, and 14th level."}
+{"key": "monk|Sohei|Bonus Feats", "grants": [], "modifies": [{"feature": "Bonus Feat", "add": {"1": ["Mounted Combat", "Mounted Archery", "Mounted Shield", "Mounted Skirmisher", "Ride-By Attack", "Spirited Charge", "Trample", "Trick Riding", "Unseat", "Cavalry Formation"]}}], "note": "May select mounted combat feats as monk bonus feats (list = Mounted Combat and feats in its chain)."}
+{"key": "monk|Sohei|Skills", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "monk|Student of Stone|Bonus Feat", "grants": [], "modifies": [{"feature": "Bonus Feat", "add": {"6": ["Elemental Fist"], "10": ["Shaitan Style"], "14": ["Shaitan Skin"], "18": ["Shaitan Earthblast"]}}], "note": "Elemental Fist taken this way deals only acid damage."}
+{"key": "Monk|Stunning Fist (Ex)", "grants": [{"lv": [1], "named": "Stunning Fist", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "monk|Tetori|Bonus Feat", "grants": [{"lv": [1], "named": "Improved Grapple"}, {"lv": [2], "named": "Stunning Pin"}, {"lv": [6], "named": "Greater Grapple"}, {"lv": [10], "named": "Pinning Knockout"}, {"lv": [14], "named": "Chokehold"}, {"lv": [18], "named": "Neckbreaker"}], "modifies": [], "note": "Fixed feats replace the monk's normal bonus feats (text says 'Choke Hold' = Chokehold)."}
+{"key": "Monk|Unarmed Strike", "grants": [{"lv": [1], "named": "Improved Unarmed Strike"}], "modifies": [], "note": ""}
+{"key": "monk|Underfoot Adept|Underfoot Grace (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces the monk bonus feat at 1st level."}
+{"key": "monk|Underfoot Adept|Underfoot Trip (Ex)", "grants": [{"lv": [1], "named": "Improved Trip", "noPrereq": true}], "modifies": [], "note": "Replaces Stunning Fist."}
+{"key": "monk|Wanderer|Far Traveler (Ex)", "grants": [], "modifies": [], "note": "No feat slot (language or weapon proficiency); replaces the monk bonus feat at 1st level."}
+{"key": "monk|Wanderer|Free Step (Su)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "monk|Wanderer|Long Walk (Ex)", "grants": [{"lv": [3], "named": "Endurance"}], "modifies": [], "note": ""}
+{"key": "monk|Water Dancer|Burn (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "monk|Water Dancer|Elemental Focus (Su and Sp)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "monk|Water Dancer|Nereid’s Grace (Su)", "grants": [], "modifies": [], "note": "No feat slot; replaces the monk bonus feat at 1st level."}
+{"key": "monk|Water Dancer|Unarmed Strike", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "monk|Water Dancer|Wild Talents", "grants": [], "modifies": [], "note": "No feat slot (wild talents); replaces the monk bonus feats at 2nd, 6th, 10th, 14th, and 18th."}
+{"key": "monk|Weapon Adept|Perfect Strike (Ex)", "grants": [{"lv": [1], "named": "Perfect Strike", "noPrereq": true}], "modifies": [], "note": "Replaces Stunning Fist."}
+{"key": "monk|Weapon Adept|Way of the Weapon Master (Ex)", "grants": [{"lv": [2], "named": "Weapon Focus"}, {"lv": [6], "named": "Weapon Specialization", "noPrereq": true}], "modifies": [], "note": "Weapon Focus with one monk weapon; Weapon Specialization with the same weapon."}
+{"key": "monk|Wildcat|Bonus Feat", "grants": [], "modifies": [{"feature": "Bonus Feat", "add": {"6": ["Improved Dirty Trick", "Improved Reposition", "Improved Steal"], "10": ["Quick Dirty Trick", "Quick Reposition", "Quick Steal"]}}], "note": ""}
+{"key": "monk|Zen Archer|Bonus Feats", "grants": [], "modifies": [{"feature": "Bonus Feat", "set": {"1": ["Combat Reflexes", "Deflect Arrows", "Dodge", "Far Shot", "Point-Blank Shot", "Precise Shot", "Rapid Shot"], "6": ["Focused Shot", "Improved Precise Shot", "Manyshot", "Mobility", "Parting Shot"], "10": ["Improved Critical", "Pinpoint Targeting", "Shot on the Run", "Snatch Arrows"]}}], "note": "Replaces the monk bonus feat list; prerequisites waived."}
+{"key": "monk|Zen Archer|Perfect Strike (Ex)", "grants": [{"lv": [1], "named": "Perfect Strike", "noPrereq": true}], "modifies": [], "note": "Usable with any bow. Replaces Stunning Fist."}
+{"key": "monk|Zen Archer|Point Blank Master (Ex)", "grants": [{"lv": [3], "named": "Point-Blank Master", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "monk|Zen Archer|Way of the Bow (Ex)", "grants": [{"lv": [2], "named": "Weapon Focus"}, {"lv": [6], "named": "Weapon Specialization", "noPrereq": true}], "modifies": [], "note": "Weapon Focus with one type of bow; Weapon Specialization with the same bow."}
+{"key": "oracle|Ancient Lorekeeper|Elven Arcana (Ex)", "grants": [], "modifies": [], "note": "No feat slot; bonus spells known."}
+{"key": "oracle|Elementalist Oracle|Elemental Revelation (Su)", "grants": [], "modifies": [], "note": "No feat slot; applies Elemental Spell effect for free."}
+{"key": "oracle|Planar Oracle|Final Revelation", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "oracle|Purifier|Revelations", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "oracle|Warsighted|Martial Flexibility (Ex)", "grants": [], "modifies": [], "note": "No feat slot; temporarily gains the benefit of combat feats."}
+{"key": "paladin|Divine Hunter|Precise Shot", "grants": [{"lv": [1], "named": "Precise Shot", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "paladin|Gray Paladin|Weakened Grace", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "paladin|Holy Guide|Teamwork Feat (Ex)", "grants": [{"lv": [6], "types": ["Teamwork"]}], "modifies": [], "note": "Must meet prerequisites."}
+{"key": "paladin|Holy Gun|Have Gun", "grants": [{"lv": [1], "named": "Amateur Gunslinger"}, {"lv": [1], "named": "Gunsmithing"}], "modifies": [], "note": ""}
+{"key": "paladin|Holy Tactician|Battlefield Presence (Su)", "grants": [], "modifies": [], "note": "No feat slot; shares a teamwork feat with allies."}
+{"key": "paladin|Holy Tactician|Masterful Presence (Su)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "paladin|Holy Tactician|Tactical Acumen (Ex)", "grants": [{"lv": [3, 7, 11, 15, 19], "types": ["Teamwork"]}], "modifies": [], "note": "Must meet prerequisites."}
+{"key": "paladin|Hospitaler|Channel Positive Energy (Su)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "paladin|Hunting Paladin|Hunt Evil (Su)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "paladin|Shining Knight|Skilled Rider (Ex and Su)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "paladin|Stonelord|Earth Channel (Su)", "grants": [{"lv": [4], "named": "Elemental Channel"}], "modifies": [], "note": "Elemental Channel (earth)."}
+{"key": "paladin|Tranquil Guardian|", "grants": [], "modifies": [], "note": "Archetype header; no feat slot."}
+{"key": "paladin|Tranquil Guardian|Touch of Serenity (Su)", "grants": [{"lv": [1], "named": "Touch of Serenity", "noPrereq": true}], "modifies": [], "note": "Replaces smite evil."}
+{"key": "Ranger|Combat Style Feat (Ex)", "grants": [{"lv": [2, 6, 10, 14, 18], "style": true, "noPrereq": true}], "modifies": [], "note": "From the chosen combat style (tools/combat_styles.json)."}
+{"key": "ranger|Divine Tracker|Favored Weapon", "grants": [], "modifies": [], "note": "CONDITIONAL: gains Improved Unarmed Strike as a bonus feat at 1st level only if the deity's favored weapon is unarmed strike; otherwise weapon proficiency, no feat."}
+{"key": "Ranger|Endurance", "grants": [{"lv": [3], "named": "Endurance"}], "modifies": [], "note": ""}
+{"key": "ranger|Falconer|Swoop for the Kill (Ex)", "grants": [], "modifies": [], "note": "No feat slot; replaces the combat style feat at 6th level."}
+{"key": "ranger|Hooded Champion|Panache (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "ranger|Sentinel|Sense Intruder (Su)", "grants": [], "modifies": [], "note": "No feat slot; replaces the combat style feat at 6th; from 10th, combat style feats may be traded for radius."}
+{"key": "ranger|Summit Sentinel|Roots of the Mountain (Su)", "grants": [{"lv": [2], "named": "Toughness"}], "modifies": [], "note": "Replaces the ranger's combat style feats."}
+{"key": "ranger|Trophy Hunter|Firearm Style", "grants": [{"lv": [2], "named": "Amateur Gunslinger"}, {"lv": [2], "named": "Exotic Weapon Proficiency"}], "modifies": [], "note": "Exotic Weapon Proficiency (firearms). OPTIONAL: at 6th, 10th, 14th, 18th takes a grit feat (types Grit) or a gunslinger deed, ranger's choice."}
+{"key": "ranger|Wave Warden|Aquatic Prowess Feat (Ex)", "grants": [{"lv": [2, 6, 10, 14, 18], "choose": {"1": ["Dodge", "Mobility", "Net Adept", "Net and Trident", "Net Maneuvering", "Precise Shot", "Rapid Reload", "Sea Hunter", "Two-Weapon Fighting"], "6": ["Improved Two-Weapon Fighting", "Net Trickery", "Spring Attack"], "10": ["Greater Two-Weapon Fighting", "Improved Precise Shot"]}, "noPrereq": true}], "modifies": [], "note": "Replaces combat style feats, with the same armor limitations."}
+{"key": "ranger|Wave Warden|Favored Terrain (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "ranger|Wild Stalker|Rage of the Wild (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "rogue|Chameleon|Misdirection (Ex)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "rogue|Consigliere|Bonus Feats (Ex)", "grants": [], "modifies": [], "note": "OPTIONAL: from 4th, can take one teamwork feat instead of a rogue talent; from 12th, any number of times (types Teamwork)."}
+{"key": "rogue|Consigliere|Convincing Attitude (Ex)", "grants": [{"lv": [1], "named": "Persuasive"}], "modifies": [], "note": ""}
+{"key": "rogue|Consigliere|Field Boss (Ex)", "grants": [], "modifies": [], "note": "No feat slot; shares a teamwork feat with allies."}
+{"key": "rogue|Fey Prankster|Greater Dirty Trick", "grants": [{"lv": [6], "named": "Greater Dirty Trick", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "rogue|Fey Prankster|Improved Dirty Trick", "grants": [{"lv": [2], "named": "Improved Dirty Trick", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "rogue|Filcher|Filch (Ex)", "grants": [{"lv": [4], "named": "Improved Steal"}], "modifies": [], "note": ""}
+{"key": "rogue|Filcher|Superior Filching (Ex)", "grants": [{"lv": [8], "named": "Greater Steal"}], "modifies": [], "note": ""}
+{"key": "rogue|Heister|Ferret’s Grace (Ex)", "grants": [{"lv": [4], "named": "Stealthy"}], "modifies": [], "note": ""}
+{"key": "rogue|Pirate|Sea Legs (Ex)", "grants": [{"lv": [1], "named": "Sea Legs", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "rogue|Sharper|Sticky Fingers (Ex)", "grants": [{"lv": [2], "named": "Improved Steal", "noPrereq": true}, {"lv": [6], "named": "Greater Steal", "noPrereq": true}, {"lv": [8], "named": "Quick Steal", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "rogue|Swordmaster|Trance (Ex)", "grants": [], "modifies": [], "note": "No feat slot; trances grant the benefits of some feats."}
+{"key": "Samurai|Bonus Feat", "grants": [{"lv": [6, 12, 18], "types": ["Combat"]}], "modifies": [], "note": ""}
+{"key": "Samurai|Mount (Ex)", "grants": [], "modifies": [], "note": "The mount (not the samurai) gets Light Armor Proficiency as a bonus feat; no slot for the character."}
+{"key": "shaman|Speaker for the Past|Mysteries of the Past", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "Shaman|Spirit Magic", "grants": [], "modifies": [], "note": "Mentions metamagic feats only; no slot."}
+{"key": "shaman|Spirit Warden|Rebuke Spirits (Su)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "shaman|Unsworn Shaman|Wandering Spirit (Su)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "shaman|Visionary|Bonus Feat", "grants": [{"lv": [4], "named": "Diviner's Delving", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "Shifter|Shifter Aspect (Su)", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "shifter|Verdant Shifter|Speak with Plants (Sp)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "skald|Battle Scion|Battle Prowess (Ex)", "grants": [], "modifies": [], "note": "OPTIONAL: whenever she would gain a rage power (3rd and every 3 levels), can instead take a combat feat or teamwork feat (types Combat, Teamwork); must meet prerequisites."}
+{"key": "skald|Boaster|Endurance", "grants": [{"lv": [1], "named": "Endurance"}], "modifies": [], "note": "Replaces Scribe Scroll."}
+{"key": "skald|Boaster|Greater Endurance", "grants": [{"lv": [6], "choose": {"1": ["Deathless Initiate", "Deathless Master", "Deathless Zealot", "Deep Diver", "Deny Death", "Diehard", "Fast Healer", "Heroic Defiance", "Heroic Recovery", "Improved Stalwart", "Stalwart", "Tenacious Survivor"]}}], "modifies": [], "note": "Any feat with Endurance as a prerequisite; must qualify."}
+{"key": "skald|Boaster|Raging Song (Su)", "grants": [], "modifies": [], "note": "No feat slot; songs share feat benefits with allies."}
+{"key": "Skald|Scribe Scroll", "grants": [{"lv": [1], "named": "Scribe Scroll"}], "modifies": [], "note": ""}
+{"key": "skald|Spell Warrior|Greater Counterspell (Su)", "grants": [{"lv": [17], "named": "Parry Spell", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "skald|Spell Warrior|Improved Counterspell", "grants": [{"lv": [1], "named": "Improved Counterspell"}], "modifies": [], "note": "Replaces Scribe Scroll."}
+{"key": "skald|Warlord|Intimidating Prowess", "grants": [{"lv": [1], "named": "Intimidating Prowess"}], "modifies": [], "note": "Replaces Scribe Scroll."}
+{"key": "skald|Warlord|Minions (Ex)", "grants": [{"lv": [7], "named": "Leadership"}], "modifies": [], "note": ""}
+{"key": "slayer|Cleaner|Deceitful", "grants": [{"lv": [1], "named": "Deceitful"}], "modifies": [], "note": ""}
+{"key": "slayer|Cleaner|Mislead (Sp)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "slayer|Deliverer|Ex-Deliverers", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "slayer|Vanguard|Tactician (Ex)", "grants": [{"lv": [2], "types": ["Teamwork"]}], "modifies": [], "note": "Must meet prerequisites."}
+{"key": "slayer|Velvet Blade|Treacherous Blade (Ex)", "grants": [{"lv": [7], "named": "Betrayer", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "Sorcerer|Bloodline", "grants": [], "modifies": [], "note": "Bloodline bonus feats at 7th and every six levels thereafter (7, 13, 19), chosen from the bloodline's own list; must meet prerequisites."}
+{"key": "Sorcerer|Bloodline Feat", "new": {"s": "Bonus feat from your bloodline’s list at 7th, 13th and 19th"}, "grants": [{"lv": [7, 13, 19], "bloodline": true}], "modifies": [], "note": ""}
+{"key": "sorcerer|Crossblooded|Bonus Feat", "grants": [], "modifies": [], "note": "Bloodline bonus feats chosen from the combined lists of both bloodlines (note only)."}
+{"key": "sorcerer|Eldritch Scrapper|Martial Flexibility (Ex)", "grants": [], "modifies": [], "note": "No feat slot; temporarily gains the benefit of combat feats."}
+{"key": "Sorcerer|Eschew Materials", "grants": [{"lv": [1], "named": "Eschew Materials"}], "modifies": [], "note": ""}
+{"key": "sorcerer|Wishcrafter|Heart’s Desire (Su)", "grants": [], "modifies": [], "note": "No feat slot; replaces the bloodline bonus feat at 7th level."}
+{"key": "sorcerer|Wishcrafter|Perfect Wishcraft (Su)", "grants": [], "modifies": [], "note": "No feat slot; replaces the bloodline bonus feat at 19th level."}
+{"key": "sorcerer|Wishcrafter|Twisted Wish (Su)", "grants": [], "modifies": [], "note": "No feat slot; replaces the bloodline bonus feat at 13th level."}
+{"key": "summoner|Broodmaster|Eidolon Brood", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "Summoner|Cantrips", "grants": [], "modifies": [], "note": "Mentions metamagic feats only; no slot."}
+{"key": "summoner|Leshy Caller|Summon Nature’s Ally (Sp)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "summoner|Master Summoner|Augment Summoning", "grants": [{"lv": [2], "named": "Augment Summoning", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "summoner|Shaitan Binder|Shaitan Magic (Su)", "grants": [], "modifies": [], "note": "No feat slot."}
+{"key": "Summoner|Twin Eidolon (Su)", "grants": [], "modifies": [], "note": "Keeps racial bonus feats in eidolon form; no slot."}
+{"key": "Swashbuckler|Bonus Feats", "grants": [{"lv": [4, 8, 12, 16, 20], "types": ["Combat"]}], "modifies": [], "note": "Swashbuckler levels count as fighter levels for combat feat prerequisites; may retrain one at 4th and every 4 levels thereafter."}
+{"key": "swashbuckler|Daring Infiltrator|Bonus Feats", "grants": [], "modifies": [{"feature": "Bonus Feats", "add": {"4": ["Alertness", "Antagonize", "Cosmopolitan", "Deceitful", "Deft Hands", "Disarming Threat", "Persuasive", "Prodigy", "Skill Focus"]}}], "note": "In addition to combat feats, bonus feats (4th, 8th, 12th, 16th, 20th) may come from this list.", "unknown": ["Disarming Threat"]}
+{"key": "swashbuckler|Flying Blade|Flying Blade Training (Ex)", "grants": [], "modifies": [], "note": "Benefit of Improved Critical with daggers/starknives; not a feat slot."}
+{"key": "swashbuckler|Guiding Blade|Daring Teamwork (Ex)", "grants": [{"lv": [1, 4, 8, 12, 16, 20], "types": ["Teamwork"]}], "modifies": [], "note": "Bonus teamwork feat at 1st, 4th and every 4 levels thereafter; replaces swashbuckler bonus feats."}
+{"key": "swashbuckler|Inspired Blade|Inspired Finesse (Ex)", "grants": [{"lv": [1], "named": "Weapon Focus"}], "modifies": [], "note": "Weapon Focus (rapier). Also counts as having Weapon Finesse for prerequisites (not a slot)."}
+{"key": "swashbuckler|Inspired Blade|Rapier Training (Ex)", "grants": [], "modifies": [], "note": "Benefit of Improved Critical with rapiers; not a feat slot."}
+{"key": "swashbuckler|Musketeer|Musketeer Instruction (Ex)", "grants": [{"lv": [1], "named": "Rapid Reload"}, {"lv": [1], "named": "Gunsmithing"}], "modifies": [], "note": "Rapid Reload (musket). Counts as having Weapon Finesse for prerequisites (not a slot)."}
+{"key": "swashbuckler|Mysterious Avenger|Avenger Finesse (Ex)", "grants": [], "modifies": [], "note": "Alters swashbuckler finesse; no feat slot."}
+{"key": "swashbuckler|Mysterious Avenger|Greater Charmed Life (Ex)", "grants": [], "modifies": [], "note": "Replaces the 4th-level swashbuckler bonus feat; grants no feat."}
+{"key": "swashbuckler|Picaroon|Two-Weapon Finesse (Ex)", "grants": [], "modifies": [], "note": "Benefits of / counts as having Weapon Finesse and Two-Weapon Fighting; not a slot."}
+{"key": "Swashbuckler|Swashbuckler Finesse (Ex)", "grants": [], "modifies": [], "note": "Gains benefit of and counts as having Weapon Finesse (light/one-handed piercing weapons); Cha replaces Int for combat feat prerequisites; no slot."}
+{"key": "Swashbuckler|Swashbuckler Weapon Training (Ex)", "grants": [], "modifies": [], "note": "Gains benefit of Improved Critical with light/one-handed piercing weapons; no slot."}
+{"key": "swashbuckler|Veiled Blade|Deeds", "grants": [], "modifies": [], "note": "Quick Draw deed gives the benefits of Quick Draw while she has panache; not a slot."}
+{"key": "vigilante|Brute|Brute Talents", "grants": [], "modifies": [], "note": "OPTIONAL: vigilante talents in place of other talents: Awesome Blow talent (8th+) grants Awesome Blow (monster feat, ignores prerequisites, vigilante identity only); Total Destruction talent grants Throw Anything."}
+{"key": "vigilante|Brute|Weapon and Armor Proficiency", "grants": [{"lv": [1], "named": "Improved Unarmed Strike"}], "modifies": [], "note": ""}
+{"key": "vigilante|Cabalist|Cabalist Talents", "grants": [], "modifies": [], "note": "OPTIONAL: Necromantic Focus vigilante talent grants Spell Focus (necromancy)."}
+{"key": "vigilante|Gunmaster|Gunmaster", "grants": [{"lv": [1], "named": "Gunsmithing"}], "modifies": [], "note": "Gains the gunslinger's gunsmith ability, which includes Gunsmithing as a bonus feat."}
+{"key": "vigilante|Mounted Fury|Mount (Ex)", "grants": [], "modifies": [], "note": "Mount gets Light Armor Proficiency (mount's feat, not the character's). OPTIONAL: may select a teamwork feat in place of a vigilante talent; from 10th level each such choice also gives an additional teamwork feat (retroactive at 10th for earlier picks)."}
+{"key": "vigilante|Psychometrist|Occult Awareness", "grants": [{"lv": [1], "named": "Psychic Sensitivity"}], "modifies": [], "note": "Replaces the 1st-level social talent.", "unknown": ["Psychic Sensitivity"]}
+{"key": "vigilante|Warlock|Warlock Talents", "grants": [], "modifies": [], "note": "OPTIONAL: Arcane Striker vigilante talent grants Arcane Strike."}
+{"key": "vigilante|Wildsoul|Feline", "grants": [], "modifies": [], "note": "At 2nd level may take Aspect of the Beast ignoring prerequisites (permission only, no slot)."}
+{"key": "vigilante|Zealot|Weapon Proficiencies", "grants": [], "modifies": [], "note": "Only if the deity's favored weapon is unarmed strike. Only when the deity’s favored weapon is the unarmed strike, so no slot is counted."}
+{"key": "Warpriest|Bonus Feats", "grants": [{"lv": [3, 6, 9, 12, 15, 18], "types": ["Combat"]}], "modifies": [], "note": "Treats warpriest level as BAB and as fighter level for qualifying for these feats."}
+{"key": "warpriest|Champion of the Faith|Detect Alignment (Sp)", "grants": [], "modifies": [], "note": "Replaces the 3rd-level warpriest bonus feat; grants no feat."}
+{"key": "warpriest|Champion of the Faith|Sacred Weapon (Su)", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "warpriest|Cult Leader|Hide in Plain Sight (Su)", "grants": [], "modifies": [], "note": "Replaces the 12th-level warpriest bonus feat; grants no feat."}
+{"key": "warpriest|Cult Leader|Sneak Attack (Ex)", "grants": [], "modifies": [], "note": "Replaces warpriest bonus feats at 3rd, 9th and 15th; grants no feat."}
+{"key": "warpriest|Cult Leader|Weapon and Armor Proficiency", "grants": [], "modifies": [], "note": "Removes the warpriest's Weapon Focus bonus feat (focus weapon); grants no feat."}
+{"key": "warpriest|Disenchanter|Banish Enchantment (Su)", "grants": [], "modifies": [], "note": "Replaces the 6th-level warpriest bonus feat; grants no feat."}
+{"key": "warpriest|Disenchanter|Bonus Feats (Ex)", "grants": [], "modifies": [{"feature": "Bonus Feats", "set": {"1": ["Great Fortitude", "Improved Counterspell", "Iron Will", "Lightning Reflexes", "Skill Focus", "Spell Focus"], "6": ["Dispel Synergy", "Improved Great Fortitude", "Improved Iron Will", "Improved Lightning Reflexes"], "12": ["Destructive Dispel", "Dispelling Critical", "Parry Spell", "Ray Shield"]}, "noPrereq": true}], "note": "Skill Focus (Spellcraft), Spell Focus (abjuration). Prerequisites waived for these bonus feats."}
+{"key": "warpriest|Divine Commander|Battle Tactician (Ex)", "grants": [{"lv": [3], "types": ["Teamwork"]}], "modifies": [], "note": "Must meet prerequisites. Replaces the 3rd-level bonus feat."}
+{"key": "warpriest|Divine Commander|Bless Army (Su)", "grants": [], "modifies": [], "note": "Replaces the 15th-level warpriest bonus feat; grants no feat."}
+{"key": "warpriest|Divine Commander|Blessed Mount (Su)", "grants": [], "modifies": [], "note": "Replaces the 6th-level warpriest bonus feat; grants no feat."}
+{"key": "warpriest|Divine Commander|Greater Battle Tactician (Ex)", "grants": [{"lv": [12], "types": ["Teamwork"]}], "modifies": [], "note": "Must meet prerequisites. Replaces the 12th-level bonus feat."}
+{"key": "warpriest|Divine Commander|Mount (Ex)", "grants": [], "modifies": [], "note": "Mount gets Light Armor Proficiency (mount's feat, not the character's)."}
+{"key": "Warpriest|Focus Weapon", "grants": [{"lv": [1], "named": "Weapon Focus"}], "modifies": [], "note": "Weapon Focus with any weapon (not limited to deity's favored weapon)."}
+{"key": "warpriest|Forgepriest|Bonus Feats", "grants": [], "modifies": [{"feature": "Bonus Feats", "addTypes": ["Item Creation"]}], "note": "May select item creation feats in addition to combat feats."}
+{"key": "warpriest|Forgepriest|Craft Magic Arms and Armor", "grants": [{"lv": [3], "named": "Craft Magic Arms and Armor"}], "modifies": [], "note": "Replaces the 3rd-level warpriest bonus feat."}
+{"key": "warpriest|Forgepriest|Heat of the Forge (Su)", "grants": [], "modifies": [], "note": "Replaces the 6th-level warpriest bonus feat; grants no feat."}
+{"key": "Warpriest|Sacred Armor (Su)", "grants": [], "modifies": [], "note": "No feats involved."}
+{"key": "warpriest|Sacred Fist|Blessed Fortitude (Su)", "grants": [], "modifies": [], "note": "Replaces the 3rd-level warpriest bonus feat; grants no feat."}
+{"key": "warpriest|Sacred Fist|Bonus Style Feat", "grants": [{"lv": [6, 12, 18], "types": ["Style"]}], "modifies": [], "note": "Must meet prerequisites (warpriest levels count as monk levels). At 12th and 18th may instead take a feat that has a style feat as a prerequisite. Replaces bonus feats at 6th, 12th, 18th."}
+{"key": "warpriest|Sacred Fist|Miraculous Fortitude (Su)", "grants": [], "modifies": [], "note": "Replaces the 9th-level warpriest bonus feat; grants no feat."}
+{"key": "warpriest|Sacred Fist|Unarmed Strike", "grants": [{"lv": [1], "named": "Improved Unarmed Strike"}], "modifies": [], "note": "Replaces focus weapon."}
+{"key": "Warpriest|Sacred Weapon (Su)", "grants": [], "modifies": [], "note": "Uses Weapon Focus to designate sacred weapons; no slot."}
+{"key": "witch|Beast-Bonded|Transfer Feats (Ex)", "grants": [], "modifies": [], "note": "May give any feat she gains to her familiar instead; no extra slot."}
+{"key": "witch|Bonded Witch|Bonded Item (Sp)", "grants": [], "modifies": [], "note": "No feats granted (mentions metamagic only)."}
+{"key": "Witch|Cantrips", "grants": [], "modifies": [], "note": "Mentions metamagic feats only; no slot."}
+{"key": "witch|Scarred Witch Doctor|Fetish Mask (Su)", "grants": [], "modifies": [], "note": "At 5th level may craft on her mask as if she had Craft Wondrous Item; acts as if, not a slot."}
+{"key": "witch|Season Witch|Season of the Witch (Su)", "grants": [], "modifies": [], "note": "Grants a bonus hex, not a feat."}
+{"key": "Wizard|Arcane Bond (Ex or Sp)", "grants": [], "modifies": [], "note": "Adds abilities to bonded object as if having item creation feats; no slot."}
+{"key": "Wizard|Arcane School", "grants": [], "modifies": [], "note": "Mentions metamagic feats only; no slot."}
+{"key": "Wizard|Bonus Feats", "grants": [{"lv": [5, 10, 15, 20], "types": ["Metamagic", "Item Creation"], "plus": ["Spell Mastery"]}], "modifies": [], "note": ""}
+{"key": "wizard|Cruoromancer|Blood Ability (Su)", "grants": [], "modifies": [], "note": "Replaces the 15th-level wizard bonus feat; grants no feat."}
+{"key": "wizard|Cruoromancer|Blood Command (Su)", "grants": [], "modifies": [], "note": "Replaces the 5th-level wizard bonus feat; grants no feat."}
+{"key": "wizard|Cruoromancer|Blood Desecration (Su)", "grants": [], "modifies": [], "note": "Replaces the 10th-level wizard bonus feat; grants no feat."}
+{"key": "Wizard|Scribe Scroll", "grants": [{"lv": [1], "named": "Scribe Scroll"}], "modifies": [], "note": ""}
+{"key": "wizard|Scrollmaster|Improved Scroll Casting (Su)", "grants": [], "modifies": [], "note": "Replaces the 10th-level wizard bonus feat; grants no feat."}
+{"key": "wizard|Scrollmaster|Scroll Blade (Su)", "grants": [], "modifies": [], "note": "Feats affecting short swords (e.g. Weapon Focus) apply; not a slot."}
+{"key": "wizard|Scrollmaster|Scroll Shield (Su)", "grants": [], "modifies": [], "note": "No feats granted."}
+{"key": "wizard|Siege Mage|Siege Engineer", "grants": [{"lv": [1], "named": "Siege Engineer", "noPrereq": true}], "modifies": [], "note": "Replaces Scribe Scroll."}
+{"key": "wizard|Spellslinger|Gunsmith", "grants": [{"lv": [1], "named": "Gunsmithing"}], "modifies": [], "note": "Replaces Scribe Scroll."}
+{"key": "wizard|Spirit Whisperer|Spirit Hex", "grants": [], "modifies": [], "note": "Hexes at 5th, 10th, 15th; the 10th and 15th replace wizard bonus feats. No feat granted."}
+{"key": "wizard|Spirit Whisperer|Spirit Link (Su)", "grants": [], "modifies": [], "note": "Replaces the 20th-level wizard bonus feat; grants no feat."}
+{"key": "wizard|Wind Listener|Abjuration Sense (Ex)", "grants": [], "modifies": [], "note": "Replaces the 5th-level wizard bonus feat; grants no feat."}
+{"key": "wizard|Wind Listener|Listening to the Wind (Sp)", "grants": [], "modifies": [], "note": "Replaces the 15th-level wizard bonus feat; grants no feat."}
+{"key": "wizard|Wind Listener|Wispy Form (Ex)", "grants": [], "modifies": [], "note": "Replaces the 10th-level wizard bonus feat; grants no feat."}

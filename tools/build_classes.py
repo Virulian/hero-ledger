@@ -163,6 +163,12 @@ def req_checks(code, key):
         else: bad.append(f'{key}: requirement {it}')
     return out
 out, dump = [], []
+# Bonus feats (tools/feat_grants.jsonl, see tools/featgrants.py) and combat styles (tools/combat_styles.json: class ->
+# style -> { src, fl: { level: [feats] } }, the styles from our books).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import featgrants
+FG, FG_used = featgrants.load(), set()
+STYLES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'combat_styles.json'), encoding='utf-8'))
 for path, name, pr in pages:
     t = open(path, encoding='utf-8').read()
     i = t.find('<h1 class="title"')
@@ -271,7 +277,9 @@ for path, name, pr in pages:
                 del fe_['from']
         flist.append(fe_)
         seen.add(fk)
-        dump.append(f'{sk} | levels {",".join(map(str, fe_["lv"])) or "?"} | {v[:900]}')
+        dump.append(f'{sk} | levels {",".join(map(str, fe_["lv"])) or "?"} | {v[:4000]}')
+    featgrants.apply(flist, f'{name}|', FG, FG_used)
+    if name in STYLES: e['styles'] = STYLES[name]
     e['features'] = flist
     e['unmatched'] = sorted(k2 for k2 in lv_of if k2 and not any(k2 == fkey(x['n']) or fkey(x['n']).startswith(k2) or k2.startswith(fkey(x['n'])) for x in flist))
     out.append(e)
@@ -318,6 +326,10 @@ if '--check' in sys.argv:
     for x in out:
         print(f"{x['n']:13} d{x['hd']} {x['bab']:4} {x['fort'][0]}{x['ref'][0]}{x['will'][0]} r{x['ranks']} sk{len(x['skills'])} wp={x['wp']} cast={x.get('cast')} "
               f"spd={'y' if x.get('spd') else '-'}{x.get('spdFrom', '')} known={'y' if x.get('known') else '-'} extra={list(x.get('extra', {}))} feats={len(x['features'])} unmatched={x['unmatched']}")
+if '--dumpall' in sys.argv:   # every feature with its rules text, for curating (feat lists and the like)
+    k = sys.argv[sys.argv.index('--dumpall') + 1]
+    os.makedirs(k, exist_ok=True)
+    open(os.path.join(k, 'all.txt'), 'w', encoding='utf-8').write('\n'.join(dump) + '\n')
 if '--dump' in sys.argv:
     k = sys.argv[sys.argv.index('--dump') + 1]
     os.makedirs(k, exist_ok=True)

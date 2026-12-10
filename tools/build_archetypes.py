@@ -131,6 +131,8 @@ def match_feature(name, cls):
 ALIAS = {'poison immunity': 'poison resistance'}
 
 out, dump = [], []
+import featgrants
+FG, FG_used = featgrants.load(), set()
 for fixed, where in sorted(lists.items()):
     f = os.path.join(src_dir, 'a_' + re.sub(r'[^\w+-]+', '_', fixed) + '.html')
     if not os.path.exists(f): continue
@@ -190,7 +192,8 @@ for fixed, where in sorted(lists.items()):
                 lvls = [g['lv'][0] for g in CLS[cls]['features'] if g['n'] in rl and g.get('lv')]
                 fe['lv'] = [min(lvls)] if lvls else [1]
             fl.append(fe)
-            dump.append(f'{fk} | level {fe["lv"][0]} | {v[:900]}')
+            dump.append(f'{fk} | level {fe["lv"][0]} | {v[:4000]}')
+        featgrants.apply(fl, f'{cls}|{shown}|', FG, FG_used)
         e['features'] = fl
         # Features the archetype only changes stay on the sheet (alt); the rest are gone.
         for r in e['rep']:
@@ -198,6 +201,8 @@ for fixed, where in sorted(lists.items()):
         out.append(e)
 
 out.sort(key=lambda e: (e['c'], e['n']))
+FG_left = sorted(k for k in FG if k.count('|') == 2 and k not in FG_used and not FG[k].get('new'))
+if FG_left: print('feat_grants lines matching no archetype feature:', len(FG_left), FG_left[:20])
 clean = lambda x: {k: v for k, v in x.items() if v not in ('', None, [], {}) or k == 'wp'}   # wp [] = no weapon groups
 with open(outp, 'w', encoding='utf-8') as fo:
     fo.write("// Archetypes from the Advanced Player's Guide, Advanced Class Guide, Advanced Race Guide and the Ultimate books.\n")
@@ -205,12 +210,16 @@ with open(outp, 'w', encoding='utf-8') as fo:
     fo.write('// k class|name, n name, c class, rep class features replaced [{ n, at levels (only those), alt only changed }], repText replaced things\n')
     fo.write('// that aren\'t class features, s summary, csAdd/csRem class skills, wp weapon groups, prof/unprof weapons gained/lost,\n')
     fo.write('// spd fewer spells per day, ranks skill ranks per level, features [{ n, lv, how replaces|alters, rep class features it takes the place of,\n')
-    fo.write('//   s, fx, sw, uses, feat }] as in classes.js.\n')
+    fo.write('//   s, fx, sw, uses, feat, fg bonus feat slots, fm changes to the class’s bonus feats }] as in classes.js.\n')
     fo.write('export default [\n' + ',\n'.join(json.dumps({**clean(x), 'features': [clean(y) for y in x['features']]}, ensure_ascii=False) for x in out) + '\n];\n')
 nf = sum(len(x['features']) for x in out)
 print('archetypes', len(out), 'features', nf, 'without summary', sum(1 for x in out for y in x['features'] if 's' not in y) + sum(1 for x in out if 's' not in x))
 print('unmatched replaced names', sum(len(x.get('repText', [])) for x in out))
 print('bad', len(bad)); [print('  ', b) for b in bad[:40]]
+if '--dumpall' in sys.argv:   # every feature with its rules text, for curating (feat lists and the like)
+    k = sys.argv[sys.argv.index('--dumpall') + 1]
+    os.makedirs(k, exist_ok=True)
+    open(os.path.join(k, 'all.txt'), 'w', encoding='utf-8').write('\n'.join(dump) + '\n')
 if '--dump' in sys.argv:
     k = sys.argv[sys.argv.index('--dump') + 1]
     os.makedirs(k, exist_ok=True)
