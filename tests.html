@@ -987,6 +987,17 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Saved crest letters lose spaces and stop at 3; only an embedded picture is kept', [n.crest, 'portrait' in n], ['abc', false]);
 }
 
+// Card headings and the app mark: every heading's icon exists; the mark is one svg with the orange ribbon
+{
+  const src = await (await fetch('./app.js', { cache: 'reload' })).text();
+  const used = [...src.matchAll(/head\([^)]*?, '(\w+)'\)/g)].map((m) => m[1]);
+  const actions = [...src.matchAll(/ACTION_ICON = \{([^}]*)\}/g)][0][1].match(/'(\w+)'/g).map((x) => x.slice(1, -1));
+  eq('Every card heading has an icon that exists', [used.length > 25, [...used, ...actions].filter((k) => !I.ICONS[k])], [true, []]);
+  eq('No card heading is left without the heading helper', [...src.matchAll(/<h2>(?!\$\{title\})/g)].length, 0);
+  const m = I.markSvg(30);
+  eq('The mark is an svg at the size asked, with its ribbon', [/^<svg class="mark /.test(m), /width="30"/.test(m), /mark-rib/.test(m), (m.match(/<svg/g) || []).length], [true, true, true, 1]);
+}
+
 // What's new: newest first, each with a title and notes
 {
   const v = CHANGES.map((ch) => ch.v.split('.').map(Number)), sorted = v.every((x, i) => !i || x[0] * 1e6 + x[1] * 1e3 + x[2] < v[i - 1][0] * 1e6 + v[i - 1][1] * 1e3 + v[i - 1][2]);

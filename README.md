@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.29)
+## What it does (v0.30)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -136,6 +136,11 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   with 2+ levels in another family splits the shield per bend (a light line, each half's fill and edge in its colour). A picture is cropped
   to 192 px JPEG, kept in the character and backups, and stripped from share links. Menu → Look → Sheet banner: Full
   or Compact. The Menu's character list shows each crest.
+- Ribbons and mark (0.30): every card heading goes through head(title, icon) in app.js: a bookmark ribbon hanging
+  from the card's top edge in the class colour (--tint, set on the page by applyTint), a tinted icon tab, or plain
+  (Menu → Look → Card headings). The book-and-d20 mark (icons.js markSvg) is the Menu button, or sits at the left
+  (Look → App mark). index.html has a loading screen with the mark; app.js fades it after the first draw (at least
+  0.55 s from page start), and a CSS fallback fades it after 4 s if the app never starts.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   menu → What's new lists every version. New installs start with it seen.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
@@ -217,8 +222,8 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
     choice per book (its classes, items, races and so on) if a table needs it; then add more books one at a time
 18. ~~Icons, first set~~ (0.26) and ~~a paper-doll figure for the Worn card~~ (0.27); next: icons for spell schools,
     conditions and skills, and on the Actions tab
-19. Visual identity: ~~hero banner and crests~~ (0.29); next: the app's book-and-d20 mark in the top bar and a short
-    loading screen, ribbon-tab card headings with section icons, a display font, motion when numbers change, a
+19. Visual identity: ~~hero banner and crests~~ (0.29), ~~the app mark, loading screen and ribbon headings~~ (0.30);
+    next: a display font, motion when numbers change, a
     first-run welcome, illustrated empty states
 
 Left out for now: the unchained and occult classes (books outside the ten); added once the class framework settles.

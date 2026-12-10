@@ -622,3 +622,39 @@ button, a.btn, summary, .slot, .stat { transition: transform .08s ease, filter .
 .char-btn { gap: 12px; }
 .crest-edit { display: flex; gap: 14px; align-items: flex-start; }
 .crest-edit .grow { flex: 1; min-width: 0; }
+
+/* ---------- The app mark and card headings ---------- */
+:root { --on-tint: var(--on-blue); }
+.mark { flex: none; display: block; }
+.icon-btn.mark-btn svg.mark { width: 32px; height: 32px; stroke: none; }
+.top .top-mark { margin-right: 2px; }
+/* Ribbon: a bookmark hanging from the card's top edge, in the class colour, with the card's icon. */
+.card { position: relative; }
+.hd { display: flex; align-items: center; gap: 8px; }
+.hd .hd-t { font-family: var(--serif); text-transform: none; letter-spacing: .01em; font-size: 18px; font-weight: 700; color: var(--text); line-height: 1.2; }
+.hd-ribbon { padding-left: 38px; min-height: 24px; }
+.hd-ribbon .bm { position: absolute; left: 13px; top: -1px; width: 28px; height: 36px; padding-top: 6px; display: grid; justify-items: center; align-content: start;
+  background: var(--tint); color: var(--on-tint); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.hd-ribbon .bm .ico { width: 16px; height: 16px; stroke-width: 2; }
+.hd .bm .ico, .hd .hd-tab .ico { color: inherit; }   /* the heading's colour, not the icon's blue/orange tone */
+/* Tab: a tinted icon square and a fading rule. */
+.hd-tab .hd-tab { width: 26px; height: 26px; border-radius: var(--r-sm); display: grid; place-items: center; flex: none;
+  background: color-mix(in srgb, var(--tint) 22%, var(--surface)); color: var(--tint); }
+.hd-tab::after { content: ""; flex: 1; height: 1px; min-width: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--tint) 55%, transparent), transparent); }
+.card-head .hd-tab::after { display: none; }
+.card-head { align-items: center; }
+/* What's new is news about the app, not the character: its ribbon stays blue. */
+.whats-new .hd-ribbon .bm { background: var(--blue); color: var(--on-blue); }
+
+/* ---------- Loading screen ---------- */
+.splash { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; align-content: center; gap: 14px; background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--blue) 14%, var(--bg)) 0, var(--bg) 62%);
+  transition: opacity .3s ease; animation: splash-out .3s 4s forwards; }   /* fades by itself if the app never starts */
+@keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+.splash.gone { opacity: 0; pointer-events: none; }
+.splash .word { font-family: var(--serif); font-size: 30px; font-weight: 700; letter-spacing: .02em; color: var(--text); }
+.splash .splash-tag { color: var(--muted); font-size: 13px; margin-top: -8px; }
+.splash .mark { animation: mark-rise .6s ease-out both; }
+.splash .mark-rib { animation: mark-drop .45s .4s ease-out both; transform-box: fill-box; transform-origin: top; }
+@keyframes mark-rise { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes mark-drop { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .splash .mark, .splash .mark-rib { animation: none; } .splash { transition: none; } }

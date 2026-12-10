@@ -66,6 +66,16 @@ export const ICONS = {
   levelUp: 'M6 12.5l6-6 6 6M6 18.5l6-6 6 6',
   leaf: 'M5 19C5 9.5 11 4 20 4c0 9.5-5.5 15-15 15ZM5 19l8.5-8.5',
   paw: 'M12 12.5c2.3 0 4.2 1.7 4.2 3.8S14.3 20 12 20s-4.2-1.6-4.2-3.7 1.9-3.8 4.2-3.8Z' + circle(6, 10.5, 1.7) + circle(9.5, 6.5, 1.7) + circle(14.5, 6.5, 1.7) + circle(18, 10.5, 1.7),
+  // Card headings
+  coin: 'M4 8c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 8v4c0 1.7 3.6 3 8 3s8-1.3 8-3V8M4 12v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4',
+  sparkle: 'M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21M5.6 5.6l2.5 2.5M15.9 15.9l2.5 2.5M5.6 18.4l2.5-2.5M15.9 8.1l2.5-2.5' + circle(12, 12, 2.2),
+  spiral: 'M12 12.5a1.5 1.5 0 1 1 1.5-1.5 3 3 0 0 1-3 3A4.5 4.5 0 0 1 6 9.5a6 6 0 0 1 6-6 7.5 7.5 0 0 1 7.5 7.5 9 9 0 0 1-9 9',
+  share: circle(6, 12, 2.5) + circle(18, 6, 2.5) + circle(18, 18, 2.5) + 'M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8',
+  save: 'M12 4v10M7.5 9.5 12 14l4.5-4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3',
+  phone: 'M8 3h8a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM11 18h2',
+  info: circle(12, 12, 9) + 'M12 11v6M12 7.5v.5',
+  flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
+  people: circle(9, 8, 3.2) + circle(17, 9, 2.5) + 'M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14.2c3 .1 5.5 2.4 5.5 5.8',
   counter: 'M5 5v14M9 5v14M13 5v14M17 5v14M3 15.5l16-6',
 };
 // Blue for defence, orange for offence; the rest take the text colour.
@@ -156,4 +166,14 @@ export function crestSvg(c, size = 'lg', esc = (x) => x) {
       <path class="crest-bend" d="M8 7L58 64" clip-path="url(#${id}b)"/><clipPath id="${id}b"><path d="${CREST_PATH}"/></clipPath>` : '';
   return `<span class="crest ${size}${id ? ' split' : ''}" aria-hidden="true"><svg viewBox="0 0 64 72"><path class="crest-fill" d="${CREST_PATH}"/>${split}<path class="crest-edge" d="${CREST_PATH}"/>${id ? `<path class="crest-edge2" clip-path="url(#${id})" d="${CREST_PATH}"/>` : ''}<path class="crest-inner" d="${CREST_INNER}"/></svg>
     <span class="crest-letters${letters.length > 2 ? ' three' : ''}">${esc(letters)}</span><span class="crest-badge">${icon(look.icon)}</span></span>`;
+}
+
+// ---------- The app's mark ----------
+// The book and d20 from the app icon, drawn small (readable from 20 px). Its ribbon is the one place orange is decoration.
+export function markSvg(px = 28, cls = '') {
+  return `<svg class="mark ${cls}" width="${px}" height="${px}" viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="5" width="28" height="38" rx="3" fill="#dcd8cc"/>
+    <rect x="8" y="4" width="29" height="38" rx="3.5" fill="#3d6fd6"/><rect x="8" y="4" width="5.5" height="38" rx="2" fill="#2c55ad"/>
+    <g fill="none" stroke="#b9d4ff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M25 13.2 32.6 17.6V26.4L25 30.8 17.4 26.4V17.6Z"/><path d="M25 17 29.4 24.8H20.6Z"/>
+    <path d="M25 13.2V17M17.4 17.6 25 17M32.6 17.6 25 17M17.4 17.6 20.6 24.8M32.6 17.6 29.4 24.8M17.4 26.4 20.6 24.8M32.6 26.4 29.4 24.8M25 30.8 20.6 24.8M25 30.8 29.4 24.8"/></g>
+    <path class="mark-rib" d="M28.5 40h4.5v7.5l-2.25-1.9-2.25 1.9Z" fill="#ffa64d"/></svg>`;
 }

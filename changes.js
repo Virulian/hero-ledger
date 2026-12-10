@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.30.0', date: '2026-12-10', title: 'Ribbons and the Hero Ledger mark', notes: [
+    'Every card has a heading with its own icon on a bookmark ribbon hanging from the top edge, in your character’s class colour (blue when Class colours are off).',
+    'The Menu button is now the Hero Ledger book-and-d20 mark. It still opens the Menu.',
+    'A short loading screen with the mark while the app starts.',
+    'Menu → Look: Card headings (Ribbon, Tab or Plain) and App mark (on the Menu button, or at the left of the top bar with the usual menu button).',
+  ] },
   { v: '0.29.0', date: '2026-12-10', title: 'Hero banner', notes: [
     'The top of the Sheet is now your character’s banner: a crest, the name in a book-style lettering, race, class and deity, the HP bar, and AC, initiative and speed.',
     'The crest is a shield with your character’s initials and a badge for their class (a sun for clerics, a book for wizards, a paw for companions). It shows in your character list too.',

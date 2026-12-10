@@ -4,10 +4,10 @@ import * as Share from './share.js';
 import * as Samples from './samples.js';
 import * as Report from './report.js';
 import * as HB from './homebrew.js';
-import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters } from './icons.js';
+import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.29.0';
+const APP_VERSION = '0.30.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -20,7 +20,7 @@ const { ABILITIES, ABILITY_NAMES, signed } = R;
 
 // ---------- Storage ----------
 const DEFAULT_SETTINGS = () => ({ theme: 'auto', tab: 'sheet', open: {}, wake: false, dimAfter: 2, textSize: 'normal', gearSort: 'slot',
-  firstUse: Date.now(), lastBackup: 0, seenVersion: '', haptics: true, banner: 'full', classColours: true });
+  firstUse: Date.now(), lastBackup: 0, seenVersion: '', haptics: true, banner: 'full', classColours: true, headings: 'ribbon', topMark: 'menu' });
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
@@ -139,14 +139,15 @@ function renderTop() {
   const order = [m, ...(m.pets || [])], next = order[(order.indexOf(c) + 1) % order.length];
   const line = c.pet ? `${c.pet.base?.n || ''} · ${R.PET_KINDS[c.pet.kind].toLowerCase()} of ${m.name || 'your character'}`
     : `${classLine(c)}${c.classes.filter((x) => R.num(x.level) > 0).length > 1 ? ` · level ${D.level}` : ''}`;
-  $('#top').innerHTML = `
+  const markLeft = store.settings.topMark === 'left';
+  $('#top').innerHTML = `${markLeft ? markSvg(30, 'top-mark') : ''}
     <div class="who"><div class="name">${esc(c.name || 'Unnamed hero')}</div>
       <div class="line">${esc(line)}${D.size.key !== 'M' ? ` · ${D.size.name}` : ''}</div></div>
     ${order.length > 1 ? `<button class="icon-btn pet-btn" data-act="pet-flip" aria-label="Switch to ${esc(next.name || 'your character')}" ${c.pet ? 'aria-pressed="true"' : ''}>${PAW}</button>` : ''}
     <button class="icon-btn" data-act="build" aria-label="Build: class, abilities, weapons, feats" ${store.settings.tab === 'build' ? 'aria-current="page"' : ''}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></button>
-    <button class="icon-btn" data-act="menu" aria-label="Menu: characters, backup, settings" ${store.settings.tab === 'menu' ? 'aria-current="page"' : ''}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>${backupDue() ? '<span class="dot" title="Time for a backup"></span>' : ''}</button>
+    <button class="icon-btn${markLeft ? '' : ' mark-btn'}" data-act="menu" aria-label="Menu: characters, backup, settings" ${store.settings.tab === 'menu' ? 'aria-current="page"' : ''}>
+      ${markLeft ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' : markSvg(32)}${backupDue() ? '<span class="dot" title="Time for a backup"></span>' : ''}</button>
     <button class="hp-chip ${low ? 'low' : ''}" data-act="hp" aria-label="Hit points, tap to change">
       <small>${icon('hp')}HP</small>${hp.current}${hp.temp ? `<span class="muted">+${hp.temp}</span>` : ''} / ${hp.max}</button>`;
 }
@@ -161,6 +162,17 @@ const tile = (key, label, value, cls = '', sub = '') => {
   const m = mark(markKey(key));
   return `<button class="stat ${cls}" data-show="${key}"><span class="lbl">${icon(statIcon(key))}${label}</span>${!isAb ? m : ''}<span class="big">${value}</span>${sub !== '' ? `<span class="sm">${sub}${isAb ? ' ' + m : ''}</span>` : ''}</button>`;
 };
+
+// ---------- Card headings ----------
+// Every card's heading carries an icon. Menu → Look picks the style: a bookmark ribbon hanging from the card's top edge
+// (the default), a tinted icon tab with a fading rule, or plain. Ribbons and tabs take the class colour (--tint).
+const ACTION_ICON = { standard: 'combat', move: 'speed', full: 'melee', swift: 'init', free: 'sparkle' };
+function head(title, ic) {
+  const style = store.settings.headings || 'ribbon';
+  if (style === 'plain') return `<h2>${title}</h2>`;
+  const tag = style === 'ribbon' ? `<span class="bm">${icon(ic)}</span>` : `<span class="hd-tab">${icon(ic)}</span>`;
+  return `<h2 class="hd hd-${style}">${tag}<span class="hd-t">${title}</span></h2>`;
+}
 
 // ---------- Hero banner ----------
 // The top of the Sheet: crest (or the player's picture), name, race and class, HP, and AC, initiative and speed.
@@ -225,14 +237,14 @@ function viewSheet() {
   ${heroBanner(c, hp, low, pct, tempPct)}
 
   <section class="card">
-    <h2>Abilities</h2>
+    ${head('Abilities', 'str')}
     <div class="grid g3">
       ${ABILITIES.map((a) => tile('abilities.' + a, a.toUpperCase(), signed(D.abilities[a].mod), '', D.abilities[a].score)).join('')}
     </div>
   </section>
 
   <section class="card">
-    <h2>Defense</h2>
+    ${head('Defense', 'shield')}
     <div class="grid g3">
       ${tile('ac', 'AC', D.ac.total, 'hero')}${tile('touch', 'Touch', D.touch.total, 'hero')}${tile('flat', 'Flat-foot', D.flat.total, 'hero')}
     </div>
@@ -245,7 +257,7 @@ function viewSheet() {
   </section>
 
   <section class="card">
-    <h2>Offense</h2>
+    ${head('Offense', 'melee')}
     <div class="grid g4">
       ${tile('init', 'Init', signed(D.init.total), 'mini')}${tile('bab', 'BAB', signed(D.bab.total), 'mini')}
       ${tile('cmb', 'CMB', signed(D.cmb.total), 'mini')}${tile('speed', 'Speed', D.speed.total, 'mini', 'ft')}
@@ -257,7 +269,7 @@ function viewSheet() {
   </section>
 
   ${c.pet ? petCard(c) : `<section class="card">
-    <div class="card-head"><h2>Load</h2><button class="link" data-tab-go="gear">Gear ›</button></div>
+    <div class="card-head">${head('Load', 'bag')}<button class="link" data-tab-go="gear">Gear ›</button></div>
     <div class="grid g3">
       <div class="stat mini ${D.gear.load !== 'light' ? 'warn' : ''}"><span class="lbl">Carrying</span><span class="big">${+D.gear.weight.toFixed(1)}</span><span class="sm">lb · ${D.gear.loadName.toLowerCase()}</span></div>
       <div class="stat mini"><span class="lbl">Light</span><span class="big">${D.carry.light}</span><span class="sm">lb or less</span></div>
@@ -281,7 +293,7 @@ function petCard(c) {
   const flags = R.petFlags(m, c);
   const qual = [e.senses, e.sq, adv?.sq].filter(Boolean).join(', ');
   return `<section class="card">
-    <div class="card-head"><h2>${esc(R.PET_KINDS[P.kind])}</h2><button class="link" data-act="pet-flip" data-id="${m.id}">${esc(m.name || 'Master')} ›</button></div>
+    <div class="card-head">${head(esc(R.PET_KINDS[P.kind]), 'paw')}<button class="link" data-act="pet-flip" data-id="${m.id}">${esc(m.name || 'Master')} ›</button></div>
     <p class="calc">${esc(e.n || '')} · ${P.kind === 'familiar' ? `master level ${C.L}` : `effective druid level ${C.L}`} · ${C.hd} Hit Dice${C.tricks ? ` · ${C.tricks} bonus tricks` : ''}</p>
     ${flags.map((f) => `<p class="hint warn-note">▲ ${esc(f)}.</p>`).join('')}
     <p><b>Speed</b> ${esc(e.speed || '—')}${qual ? ` · ${esc(qual)}` : ''}</p>
@@ -311,7 +323,7 @@ function eidolonCard(c) {
   const flags = R.petFlags(m, c), evo = P.evo || [];
   const senses = ['darkvision 60 ft', ...evo.filter((x) => EVO_SENSES.includes(x.n)).map((x) => x.n.toLowerCase())].join(', ');
   return `<section class="card">
-    <div class="card-head"><h2>Eidolon</h2><button class="link" data-act="pet-flip" data-id="${m.id}">${esc(m.name || 'Summoner')} ›</button></div>
+    <div class="card-head">${head('Eidolon', 'paw')}<button class="link" data-act="pet-flip" data-id="${m.id}">${esc(m.name || 'Summoner')} ›</button></div>
     <p class="calc">${esc(e.n || '')} · ${esc(SIZE_NAME(E.size))} · summoner level ${C.L} · ${C.hd} Hit Dice</p>
     ${flags.map((f) => `<p class="hint warn-note">▲ ${esc(f)}.</p>`).join('')}
     <p><b>Speed</b> ${esc(E.speed || '—')} · ${esc(senses)}</p>
@@ -411,7 +423,7 @@ function xpCard() {
   const span = X.next == null ? 1 : X.next - X.prev;
   const pct = X.next == null ? 100 : Math.max(0, Math.min(100, ((X.xp - X.prev) / span) * 100));
   return `<section class="card">
-    <div class="card-head"><h2>Experience</h2><span class="muted sm-text">${{ slow: 'Slow', medium: 'Medium', fast: 'Fast' }[c.xpTrack]} track</span></div>
+    <div class="card-head">${head('Experience', 'levelUp')}<span class="muted sm-text">${{ slow: 'Slow', medium: 'Medium', fast: 'Fast' }[c.xpTrack]} track</span></div>
     <div class="weight"><b>${X.xp.toLocaleString()}</b> XP</div>
     <div class="bar"><span class="fill" style="width:${pct}%"></span></div>
     <p class="calc">${X.next == null ? 'Top level reached.' : `Level ${X.level + 1} at <b>${X.next.toLocaleString()}</b> XP · <b>${X.toNext.toLocaleString()}</b> to go.`}</p>
@@ -551,7 +563,7 @@ function wornCard() {
   const editing = ui.gearEdit && c.gear.find((g) => g.id === ui.gearEdit && g.slot);
   return `
   <section class="card">
-    <div class="card-head"><h2>Worn</h2><span class="muted small-note">${filled} of ${R.SLOTS.length} slots</span></div>
+    <div class="card-head">${head('Worn', 'body')}<span class="muted small-note">${filled} of ${R.SLOTS.length} slots</span></div>
     <div class="doll"><div class="col">${DOLL[0].map((k) => dollSlot(k, cont, clashes, misfits)).join('')}</div>
       <div class="fig-col">${dollFigure(cont, clashes, misfits)}</div>
       <div class="col">${DOLL[1].map((k) => dollSlot(k, cont, clashes, misfits)).join('')}</div></div>
@@ -634,7 +646,7 @@ function viewGear() {
 
   return wornCard() + `
   <section class="card">
-    <div class="card-head"><h2>Load</h2><span class="load-tag ${G.load}">${G.load === 'light' ? '' : '▲ '}${esc(G.loadName)}</span></div>
+    <div class="card-head">${head('Load', 'bag')}<span class="load-tag ${G.load}">${G.load === 'light' ? '' : '▲ '}${esc(G.loadName)}</span></div>
     <div class="weight"><b>${+G.weight.toFixed(1)}</b> lb carried</div>
     <div class="loadbar" role="img" aria-label="${G.weight} of ${cap.heavy} pounds, ${G.loadName}">
       <span class="seg l" style="width:${pct(cap.light)}%"></span><span class="seg m" style="width:${pct(cap.medium) - pct(cap.light)}%"></span><span class="seg h"></span>
@@ -645,7 +657,7 @@ function viewGear() {
   </section>
 
   <section class="card">
-    <h2>Money</h2>
+    ${head('Money', 'coin')}
     <div class="grid g4">${COIN_LIST.map(([k, t]) => numIn('money.' + k, t, { min: 0 })).join('')}</div>
     <p class="calc">Worth <b data-out="worth">${D.worth}</b> gp in all.</p>
     <div class="coin-row gap-top">
@@ -658,7 +670,7 @@ function viewGear() {
   </section>
 
   <section class="card">
-    <h2>Carried, not worn</h2>
+    ${head('Carried, not worn', 'bag')}
     <div class="toolbar sort-chips"><span class="small-note">Sort by</span>${[['slot', 'Slot'], ['name', 'Name'], ['weight', 'Weight']].map(([k, t]) =>
         `<button class="chip" data-act="gear-sort" data-sort="${k}" aria-pressed="${sort === k}">${t}</button>`).join('')}</div>
     ${rows || '<p class="hint" style="margin-top:0">Nothing here. Add armor, ammunition and gear from the list, or make your own.</p>'}
@@ -749,7 +761,7 @@ function casterCard(k) {
     return `<div class="slot-level">${head}${warn ? `<div class="warns">${warn}</div>` : ''}${body}</div>`;
   }).join('');
   return `<section class="card">
-    <div class="card-head"><h2>${esc(k.name || 'Spells')}</h2><button class="link" data-act="cst-edit" data-id="${k.id}" aria-expanded="${ui.cstEdit === k.id}">${ui.cstEdit === k.id ? 'Close' : 'Edit'}</button></div>
+    <div class="card-head">${head(esc(k.name || 'Spells'), 'scroll')}<button class="link" data-act="cst-edit" data-id="${k.id}" aria-expanded="${ui.cstEdit === k.id}">${ui.cstEdit === k.id ? 'Close' : 'Edit'}</button></div>
     <p class="calc" style="margin-top:0">Caster level <b>${K.cl}</b> · concentration <b>${signed(K.concentration)}</b> · ${ABILITY_NAMES[k.ability]} ${signed(K.abilityMod)} · ${k.style}</p>
     ${levels || '<p class="hint">Tap Edit and fill in your spells per day.</p>'}
     ${ui.cstEdit === k.id ? casterEditor(k, K) : ''}
@@ -779,7 +791,7 @@ function viewDaily() {
   </section>
 
   <section class="card">
-    <h2>Daily uses</h2>
+    ${head('Daily uses', 'rest')}
     ${trackers || '<p class="hint" style="margin-top:0">Track rage, channel energy, ki, wand charges and the like.</p>'}
     <div class="btn-row gap-top">
       <button class="btn ${ui.trkLib ? 'primary' : ''}" data-act="trk-lib" aria-expanded="${ui.trkLib}">+ Add from list</button>
@@ -791,7 +803,7 @@ function viewDaily() {
   ${c.casters.map(casterCard).join('')}
 
   <section class="card">
-    <h2>Spellcasting</h2>
+    ${head('Spellcasting', 'wand')}
     <div class="btn-row">
       ${casterClasses.map((x) => `<button class="btn" data-act="cst-add" data-cls="${x.id}">+ ${esc(x.name)} spells</button>`).join('')}
       <button class="btn" data-act="cst-add" data-cls="">+ ${casterClasses.length || c.casters.length ? 'Other' : 'Add a'} spell list</button>
@@ -895,7 +907,7 @@ function viewEffects() {
   const conds = c.conditions || {};
   const active = D.effects.length
     ? `<section class="card">
-        <div class="card-head"><h2>Active now</h2><button class="link" data-act="fx-clear">Turn all off</button></div>
+        <div class="card-head">${head('Active now', 'sparkle')}<button class="link" data-act="fx-clear">Turn all off</button></div>
         ${D.effects.map((a) => `<div class="fx-active">
           <div class="nm">${esc(a.name)}${a.kind === 'condition' ? ' <span class="tag warn">condition</span>' : ''}</div>
           <div class="sum">${esc(a.summary || 'No numbers change; see the note.')}</div>
@@ -928,7 +940,7 @@ function viewEffects() {
 
   return `${active}
   <section class="card">
-    <h2>Buffs &amp; combat options</h2>
+    ${head('Buffs &amp; combat options', 'sparkle')}
     ${rows || '<p class="hint" style="margin-top:0">No buffs saved yet. Add the spells and abilities you use often; they stay here, ready to switch on.</p>'}
     <div class="btn-row gap-top">
       <button class="btn ${ui.library ? 'primary' : ''}" data-act="fx-library" aria-expanded="${ui.library}">+ Add from list</button>
@@ -938,7 +950,7 @@ function viewEffects() {
   </section>
 
   <section class="card">
-    <h2>Conditions</h2>
+    ${head('Conditions', 'spiral')}
     <div class="cond-grid">
       ${Object.entries(R.CONDITIONS).map(([k, d]) => `<button class="cond" data-act="cond" data-k="${k}" aria-pressed="${!!conds[k]}"
         title="${esc(R.describeEffects(d.effects) || d.note)}">${conds[k] ? '<span aria-hidden="true">✓ </span>' : ''}${esc(d.name)}${conds[k] && c.condRounds[k] ? ` <small>· ${c.condRounds[k]} rd</small>` : ''}</button>`).join('')}
@@ -1218,7 +1230,7 @@ function whatsNewCard() {
   const fresh = seen ? CHANGES.filter((ch) => newerThan(ch.v, seen)) : CHANGES.slice(0, 1);
   if (!fresh.length) return '';
   return `<section class="card whats-new">
-    <div class="card-head"><h2>What’s new</h2><span class="muted small-note">version ${esc(APP_VERSION)}</span></div>
+    <div class="card-head">${head('What’s new', 'sparkle')}<span class="muted small-note">version ${esc(APP_VERSION)}</span></div>
     ${fresh.slice(0, 3).map(changeBlock).join('')}
     ${fresh.length > 3 ? `<p class="hint">And ${fresh.length - 3} earlier update${fresh.length - 3 === 1 ? '' : 's'}: menu → What’s new.</p>` : ''}
     <div class="btn-row gap-top"><button class="btn primary" data-act="news-seen">Got it</button></div>
@@ -1226,7 +1238,7 @@ function whatsNewCard() {
 }
 function newsCard() {
   return `<section class="card">
-    <h2>What’s new</h2>
+    ${head('What’s new', 'sparkle')}
     <p class="hint" style="margin-top:0">You’re on version ${esc(APP_VERSION)}. Every update, newest first:</p>
     ${CHANGES.map((ch, i) => `<details class="change-d" ${i === 0 ? 'open' : ''}><summary>${esc(ch.v)} · ${esc(ch.title)}</summary><ul>${ch.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>`).join('')}
   </section>`;
@@ -1236,7 +1248,7 @@ function viewMenu() {
   const chars = [...store.characters].sort((a, b) => (b.updated || 0) - (a.updated || 0));
   return `
   <section class="card">
-    <h2>Characters</h2>
+    ${head('Characters', 'people')}
     ${chars.map((c) => {
       const d = c.id === store.activeId ? D : R.compute(c);
       return `<button class="list-btn char-btn" data-act="switch" data-id="${c.id}"${tintStyle(c)}>${portraitOf(c, 'sm')}
@@ -1251,21 +1263,21 @@ function viewMenu() {
   </section>
 
   <section class="card">
-    <h2>Sample characters</h2>
+    ${head('Sample characters', 'people')}
     <p class="hint" style="margin-top:0">Ready-made characters for trying things out. Adding one makes a new copy; your own characters aren’t touched.</p>
     ${Samples.SAMPLES.map(({ key: k, name: n, blurb }) => `<button class="list-btn" data-act="sample-add" data-key="${k}">
       <span class="grow"><div>${esc(n)}</div><small>${esc(blurb)}</small></span><span class="plus" aria-hidden="true">+</span></button>`).join('')}
   </section>
 
   <section class="card">
-    <h2>Compendium</h2>
+    ${head('Compendium', 'int')}
     <p class="hint" style="margin-top:0">Browse the rules lists without a character in mind: search, filter and sort them, and add anything you like to ${esc(char().name || 'this character')}.</p>
     ${COMP_LISTS.map(([k, n, blurb]) => `<button class="list-btn" data-act="comp-open" data-list="${k}">
       <span class="grow"><div>${esc(n)}</div><small>${esc(blurb)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}
   </section>
 
   <section class="card">
-    <h2>Homebrew</h2>
+    ${head('Homebrew', 'potion')}
     <p class="hint" style="margin-top:0">Your own feats, gear, weapons, spells, traits, companions and familiars. They join the lists with a Homebrew tag and filter, and the app counts their bonuses like any others. ${HB.countOf(store.homebrew) ? `You have ${esc(HB.summary(store.homebrew))}.` : 'None yet.'}</p>
     <div class="toolbar">${Object.entries(HB.HB_LISTS).map(([k, t]) => `<button class="chip" data-act="hb-new" data-list="${k}">+ ${esc(t)}</button>`).join('')}</div>
     <div class="btn-row gap-top">${HB.countOf(store.homebrew) ? '<button class="btn" data-act="hb-export">Send to a file</button>' : ''}
@@ -1278,7 +1290,7 @@ function viewMenu() {
   ${newsCard()}
 
   <section class="card">
-    <h2>Report a problem</h2>
+    ${head('Report a problem', 'flag')}
     <p class="hint" style="margin-top:0">Something wrong, missing or confusing? Describe it and send it to whoever gave you the app. The app adds the details that help find it: its version, your phone and browser, the tab you were on, and any errors it hit recently.</p>
     <label class="field"><span>What happened, and what did you expect?</span><textarea id="bug-text" rows="4" placeholder="e.g. My AC went down by 2 when I put on my ring">${esc(ui.bugText || '')}</textarea></label>
     <label class="check gap-top"><input type="checkbox" id="bug-char" ${ui.bugChar ? 'checked' : ''}> Include ${esc(char().name || 'this character')}, so the problem can be seen</label>
@@ -1289,13 +1301,13 @@ function viewMenu() {
   </section>
 
   <section class="card">
-    <h2>Share</h2>
+    ${head('Share', 'share')}
     <p class="hint" style="margin-top:0">Send a character to another phone, or from a PC to your phone, as a link or a QR code. Nothing is uploaded: the whole character rides inside the link.</p>
     <div class="btn-row gap-top"><button class="btn primary" data-act="share">Share ${esc(char().name || 'this character')}</button></div>
   </section>
 
   <section class="card">
-    <h2>Backup</h2>
+    ${head('Backup', 'save')}
     ${backupDue() ? `<p class="hint warn-text" style="margin-top:0">▲ ${store.settings.lastBackup ? `Your last backup was ${daysAgo(store.settings.lastBackup)}, and your characters have changed since.` : 'You haven\u2019t made a backup yet.'} Export one now: clearing Chrome\u2019s data or losing the phone would erase your characters.</p>`
       : `<p class="hint" style="margin-top:0">${store.settings.lastBackup ? `Last backup ${daysAgo(store.settings.lastBackup)}.` : 'No backup yet.'} Characters live on this device only. Export a backup file now and then, and import it to move a character to another device.</p>`}
     <div class="btn-row gap-top">
@@ -1309,10 +1321,18 @@ function viewMenu() {
   </section>
 
   <section class="card">
-    <h2>Look</h2>
+    ${head('Look', 'eyes')}
     <div class="toolbar" style="margin:0">
       ${[['auto', 'Match phone'], ['dark', 'Dark'], ['light', 'Light']].map(([k, t]) =>
         `<button class="chip" data-act="theme" data-theme="${k}" aria-pressed="${theme === k}">${t}</button>`).join('')}
+    </div>
+    <h3 class="lib-h">Card headings</h3>
+    <div class="toolbar" style="margin:0">
+      ${[['ribbon', 'Ribbon'], ['tab', 'Tab'], ['plain', 'Plain']].map(([k, t]) => `<button class="chip" data-act="headings" data-v="${k}" aria-pressed="${(store.settings.headings || 'ribbon') === k}">${t}</button>`).join('')}
+    </div>
+    <h3 class="lib-h">App mark</h3>
+    <div class="toolbar" style="margin:0">
+      ${[['menu', 'On the Menu button'], ['left', 'At the left']].map(([k, t]) => `<button class="chip" data-act="top-mark" data-v="${k}" aria-pressed="${(store.settings.topMark || 'menu') === k}">${t}</button>`).join('')}
     </div>
     <h3 class="lib-h">Sheet banner</h3>
     <div class="toolbar" style="margin:0">
@@ -1322,7 +1342,7 @@ function viewMenu() {
     <div class="toolbar" style="margin:0">
       ${[[true, 'On'], [false, 'Off']].map(([k, t]) => `<button class="chip" data-act="class-colours" data-on="${k}" aria-pressed="${(store.settings.classColours !== false) === k}">${t}</button>`).join('')}
     </div>
-    <p class="hint" style="margin:6px 0 0">Each class family tints its crest and banner: gold for divine casters, steel for fighters, violet for arcane casters, green for nature, rose for skill classes, red for raging ones, sky blue for monks. Off makes them all blue. The colour is only decoration.</p>
+    <p class="hint" style="margin:6px 0 0">Each class family tints its crest, banner and card ribbons: gold for divine casters, steel for fighters, violet for arcane casters, green for nature, rose for skill classes, red for raging ones, sky blue for monks. Off makes them all blue. The colour is only decoration.</p>
     <h3 class="lib-h">Vibrate on taps</h3>
     <div class="toolbar" style="margin:0">
       ${[[true, 'On'], [false, 'Off']].map(([k, t]) => `<button class="chip" data-act="haptics" data-on="${k}" aria-pressed="${(store.settings.haptics !== false) === k}">${t}</button>`).join('')}
@@ -1336,7 +1356,7 @@ function viewMenu() {
   </section>
 
   <section class="card">
-    <h2>Screen</h2>
+    ${head('Screen', 'phone')}
     <button class="fx-toggle" data-act="wake" aria-pressed="${!!store.settings.wake}">
       <span class="grow"><b>Keep the screen on</b><small>While Hero Ledger is open, your phone won\u2019t lock.</small></span>
       <span class="state">${store.settings.wake ? 'On' : 'Off'}</span><span class="sw" aria-hidden="true"></span></button>
@@ -1350,7 +1370,7 @@ function viewMenu() {
   </section>
 
   <section class="card">
-    <h2>About</h2>
+    ${head('About', 'info')}
     <p class="legal" style="margin-top:0">Hero Ledger ${APP_VERSION}. A character sheet for first-edition d20 fantasy play. Game mechanics follow the Open Game Content
     published under the Open Game License v1.0a; all wording and design here are original. See <a href="OGL.txt" target="_blank" rel="noopener">OGL.txt</a>.</p>
     <div class="btn-row"><button class="btn small" data-act="check-update">Check for updates</button></div>
@@ -1446,8 +1466,15 @@ $('#view').addEventListener('touchend', (e) => {
 
 // ---------- Rendering ----------
 const VIEWS = { sheet: viewSheet, actions: viewActions, effects: viewEffects, gear: viewGear, daily: viewDaily, skills: viewSkills, build: viewBuild, menu: viewMenu };
+// The open character's class colour tints the whole page (card ribbons, tabs); blue when class colours are off.
+function applyTint() {
+  const L = crestLook(char()), on = store.settings.classColours !== false && L.tint, root = document.documentElement.style;
+  if (on) { root.setProperty('--tint', L.tint); root.setProperty('--on-tint', '#14161c'); }
+  else { root.removeProperty('--tint'); root.removeProperty('--on-tint'); }
+}
 function render() {
   const pet = !!char().pet;
+  applyTint();
   const tab = VIEWS[store.settings.tab] && !(pet && ['gear', 'daily'].includes(store.settings.tab)) ? store.settings.tab : 'sheet';
   document.querySelectorAll('#tabs [data-tab="gear"], #tabs [data-tab="daily"]').forEach((b) => { b.hidden = pet; });
   renderTop();
@@ -1896,6 +1923,8 @@ view.addEventListener('click', (e) => {
     case 'share': openShare(); return;
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
     case 'check-update': checkUpdate(); return;
+    case 'headings': store.settings.headings = b.dataset.v; save(); render(); return;
+    case 'top-mark': store.settings.topMark = b.dataset.v; save(); render(); return;
     case 'banner': store.settings.banner = b.dataset.v; save(); render(); return;
     case 'class-colours': store.settings.classColours = b.dataset.on === 'true'; save(); render(); return;
     case 'portrait-off': { const c = char(); delete c.portrait; touched(); render(); return; }
@@ -2307,7 +2336,7 @@ function viewActions() {
     const list = R.bySimplicity(all.filter((a) => a.type === type && !c.hiddenActions.includes(a.key)));
     const used = c.combat.on && !R.canAct(c, type);
     return `<section class="card act-sec ${used ? 'used' : ''}">
-      <div class="card-head"><h2>${title}</h2><span class="act-st">${secStatus(c, type)}</span></div>
+      <div class="card-head">${head(title, ACTION_ICON[type] || 'combat')}<span class="act-st">${secStatus(c, type)}</span></div>
       <div class="act-list">${list.map((a) => `<span class="act-item">
           <button class="act-btn ${a.own ? 'own' : ''}" data-act="act-do" data-key="${esc(a.key)}"><b>${esc(a.name)}</b>${a.sub ? `<small>${esc(a.sub)}</small>` : ''}</button>
           ${edit ? (a.own ? `<button class="x" data-act="act-edit" data-id="${a.own.id}" aria-label="Edit ${esc(a.name)}">✎</button>`
@@ -2317,7 +2346,7 @@ function viewActions() {
     </section>`;
   }).join('');
   const orphan = c.actions.find((a) => a.id === ui.actEdit && !all.some((x) => x.own === a)) ;
-  return `${switches.length ? `<section class="card"><h2>On your attacks</h2><div class="toolbar">${switches.map((b) =>
+  return `${switches.length ? `<section class="card">${head('On your attacks', 'melee')}<div class="toolbar">${switches.map((b) =>
       `<button class="chip" data-act="fx-toggle" data-id="${b.id}" aria-pressed="${!!b.active}">${esc(b.name)}</button>`).join('')}</div></section>` : ''}
     ${secs}
     ${orphan ? actionEditor(orphan) : ''}
@@ -3109,7 +3138,7 @@ function booksCard() {
   const m = master(), off = m.booksOff || [], others = store.characters.filter((x) => x.id !== m.id);
   const have = ownedOffBook(m), loading = off.length && ['feats', 'traits', 'weapons', 'items', 'spells', 'races'].some((l) => !DB_BASE[l]);
   return `<section class="card">
-    <h2>Books for ${esc(m.name || 'this character')}</h2>
+    ${head(`Books for ${esc(m.name || 'this character')}`, 'int')}
     <p class="hint" style="margin-top:0">Switch off books your game doesn’t use. Their feats, spells, gear, classes, races and the rest leave ${esc(m.name || 'this character')}’s lists (each list still offers them in a line at the bottom). Anything ${esc(m.name || 'it')} already has stays, marked ▲. Each character keeps its own choice, so two campaigns can differ.</p>
     <div class="book-list">${R.BOOKS.map((b) => `<label class="check"><input type="checkbox" data-book="${b}" ${b === 'Core' || !off.includes(b) ? 'checked' : ''} ${b === 'Core' ? 'disabled' : ''}> ${esc(BOOK_NAMES[b] || b)}${b === 'Core' ? ' <span class="muted">(always)</span>' : ''}</label>`).join('')}</div>
     ${others.length ? `<label class="field gap-top"><span>Copy the choice from</span><select id="books-copy"><option value="">Another character…</option>
@@ -3565,6 +3594,9 @@ applyTextSize();
 applyWake();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 render();
+// The loading screen (in index.html) stays at least half a second from page start so its mark can rise, then fades.
+{ const sp = document.getElementById('splash');
+  if (sp) setTimeout(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 350); }, Math.max(0, 550 - performance.now())); }
 receiveLink();
 refreshArchetypes();
 
