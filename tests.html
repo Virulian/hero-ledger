@@ -909,13 +909,13 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
 {
   const S = await import('./samples.js');
   const want = {
-    brannoc: 'lv6 hp70 ac21 init3 F9 R4 W4 bab6 cmb11 cmd22 | Greataxe 13/10, Throwing axe 11/5, Heavy crossbow 7/0 |  | ',
-    ilyandre: 'lv7 hp44 ac15 init9 F4 R6 W7 bab3 cmb2 cmd16 | Quarterstaff 2/-1, Light crossbow 6/0 | cl7 0:4/4 1:6/6 2:4/4 3:3/3 4:2/2 | Wand of magic missile (CL 1) charges=30',
-    amara: 'lv8 hp75 ac21 init4 F9 R3 W13 bab6 cmb7 cmd18 | Heavy mace 8/2, Light crossbow 6/0 | cl8 0:4/4 1:7/7 2:6/6 3:5/5 4:4/4 | Channel Energy=6, Wand of cure light wounds charges=32',
+    brannoc: 'lv6 hp70 ac21 init3 F9 R4 W4 bab6 cmb11 cmd22 | Greataxe 13/10, Throwing Axe 11/5, Heavy Crossbow 7/0 |  | ',
+    ilyandre: 'lv7 hp44 ac15 init9 F4 R6 W7 bab3 cmb2 cmd16 | Quarterstaff 2/-1, Light Crossbow 6/0 | cl7 0:4/4 1:6/6 2:4/4 3:3/3 4:2/2 | Wand of Magic Missile (CL 1) charges=30',
+    amara: 'lv8 hp75 ac21 init4 F9 R3 W13 bab6 cmb7 cmd18 | Heavy Mace 8/2, Light Crossbow 6/0 | cl8 0:4/4 1:7/7 2:6/6 3:5/5 4:4/4 | Channel Energy=6, Wand of Cure Light Wounds charges=32',
     pip: 'lv5 hp43 ac20 init4 F4 R8 W5 bab3 cmb1 cmd15 | Rapier 4/0, Shortbow 7/0 | cl5 0:6/0 1:4/5 2:3/3 | Bardic Performance (rounds)=16',
-    kaelen: 'lv10 hp89 ac19 init8 F9 R6 W9 bab7 cmb10 cmd24 | Longsword 12/4, Composite longbow 9/0 | cl10 0:4/4 1:6/6 2:4/4 3:4/4 4:3/3 | ',
-    rusk: 'lv6 hp51 ac20 init2 F9 R5 W12 bab4 cmb6 cmd18 | Scimitar 7/3, Sling 6/2 | cl6 0:4/4 1:5/5 2:4/4 3:3/3 | Orc Ferocity=1, Wand of cure light wounds charges=20',
-    tibbet: 'lv6 hp51 ac14 init8 F5 R5 W6 bab4 cmb3 cmd15 | Light crossbow 7/0, Dagger 5/0 | cl6 0:6/0 1:4/6 2:3/4 | Summon Monster I=8, Bond Senses (rounds)=6, Wand of mage armor charges=25',
+    kaelen: 'lv10 hp89 ac19 init8 F9 R6 W9 bab7 cmb10 cmd24 | Longsword 12/4, Composite Longbow 9/0 | cl10 0:4/4 1:6/6 2:4/4 3:4/4 4:3/3 | ',
+    rusk: 'lv6 hp51 ac20 init2 F9 R5 W12 bab4 cmb6 cmd18 | Scimitar 7/3, Sling 6/2 | cl6 0:4/4 1:5/5 2:4/4 3:3/3 | Orc Ferocity=1, Wand of Cure Light Wounds charges=20',
+    tibbet: 'lv6 hp51 ac14 init8 F5 R5 W6 bab4 cmb3 cmd15 | Light Crossbow 7/0, Dagger 5/0 | cl6 0:6/0 1:4/6 2:3/4 | Summon Monster I=8, Bond Senses (rounds)=6, Wand of Mage Armor charges=25',
   };
   const wantPet = { rusk: 'Ember lv6 hp45 ac19 F7 R8 W3 bab4 cmb7 cmd20 | Bite 8 1d6 +4 | 16/17/15/2/12/6 | Perception 8, Stealth 8',
     tibbet: 'Bramblejack lv5 hp37 ac20 F5 R3 W4 bab5 cmb10 cmd22 | Claw ×4 11 1d6 +5 | 21/14/13/7/10/11 | Acrobatics 10, Intimidate 8, Perception 16, Stealth 10' };
@@ -996,6 +996,28 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('No card heading is left without the heading helper', [...src.matchAll(/<h2>(?!\$\{title\})/g)].length, 0);
   const m = I.markSvg(30);
   eq('The mark is an svg at the size asked, with its ribbon', [/^<svg class="mark /.test(m), /width="30"/.test(m), /mark-rib/.test(m), (m.match(/<svg/g) || []).length], [true, true, true, 1]);
+}
+
+// Title case for names from the books, and the display fonts
+{
+  eq('Title case: words capitalised, small words and units kept, hyphens and brackets handled',
+    ['brass knuckles', 'bag of holding', 'Bec de corbin', 'Canvas (sq. yd.)', 'Arrow, iron-tipped distance (20)', "Thieves' tools", 'Mug/tankard', 'the end', '+1 longsword', 'Designating (greater)'].map(R.titleCase),
+    ['Brass Knuckles', 'Bag of Holding', 'Bec de Corbin', 'Canvas (sq. yd.)', 'Arrow, Iron-Tipped Distance (20)', "Thieves' Tools", 'Mug/Tankard', 'The End', '+1 Longsword', 'Designating (Greater)']);
+  const lists = {};
+  for (const l of ['items', 'weapons', 'arms']) lists[l] = (await import(`./data/${l}.js`)).default;
+  eq('Every item, weapon and magic ability name is already in title case', Object.entries(lists).flatMap(([l, d]) => d.filter((e) => R.titleCase(e.n) !== e.n).map((e) => l + ': ' + e.n)).slice(0, 5), []);
+  const old = { ...R.newCharacter('Old'), gear: [{ ...R.newGear(), name: 'Brass knuckles', base: 'Brass knuckles' }, { ...R.newGear(), name: 'Lucky knuckles', base: 'Brass knuckles' }, { ...R.newGear(), name: 'my rock' }],
+    attacks: [{ ...R.newAttack({ name: 'Bastard sword', base: 'Bastard sword' }), props: [{ n: 'Designating (greater)', b: 1 }] }] };
+  const n = R.normalize(JSON.parse(JSON.stringify(old)));
+  eq('Saved gear named as it came from the list follows the new case; renamed gear and your own items keep their names',
+    [n.gear.map((g) => [g.name, g.base || '']), n.attacks[0].name, n.attacks[0].props[0].n],
+    [[['Brass Knuckles', 'Brass Knuckles'], ['Lucky knuckles', 'Brass Knuckles'], ['my rock', '']], 'Bastard Sword', 'Designating (Greater)']);
+  const sw = await (await fetch('./sw.js', { cache: 'reload' })).text();
+  const fonts = ['cinzel', 'alegreya', 'fell', 'marcellus', 'cormorant', 'uncial'];
+  const got = await Promise.all(fonts.map(async (f) => { const r = await fetch(`./fonts/${f}.woff2`, { cache: 'reload' }); const b = new Uint8Array(await r.arrayBuffer()); return r.ok && String.fromCharCode(...b.slice(0, 4)) === 'wOF2'; }));
+  const lic = await Promise.all(fonts.map(async (f) => (await fetch(`./fonts/${f}-OFL.txt`, { cache: 'reload' })).ok));
+  eq('Each display font is a real woff2 file, has its licence, and is kept for offline use', [got, lic, fonts.filter((f) => !sw.includes(`./fonts/${f}.woff2`))],
+    [fonts.map(() => true), fonts.map(() => true), []]);
 }
 
 // What's new: newest first, each with a title and notes

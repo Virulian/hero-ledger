@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.30)
+## What it does (v0.31)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -141,6 +141,14 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   (Menu → Look → Card headings). The book-and-d20 mark (icons.js markSvg) is the Menu button, or sits at the left
   (Look → App mark). index.html has a loading screen with the mark; app.js fades it after the first draw (at least
   0.55 s from page start), and a CSS fallback fades it after 4 s if the app never starts.
+- Display font (0.31): names, card titles, crests and the loading screen use var(--serif): Cinzel by default, or
+  Alegreya, IM Fell English, Marcellus, Cormorant Garamond, Uncial Antiqua or the phone's book serif (Menu → Look →
+  Display font; html[data-font], set early by a one-line script in index.html so the loading screen matches). The
+  fonts are self-hosted Latin subsets in fonts/ (about 150 KB together, cached for offline), each under the SIL Open
+  Font License with its OFL.txt beside it.
+- Title case (0.31): item, weapon and magic-ability names in data/ are title case; rules.js titleCase() holds the rules
+  (small words and units stay lower) and normalize() moves saved gear and attacks along when their name still matches
+  their base entry.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   menu → What's new lists every version. New installs start with it seen.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
@@ -176,6 +184,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   builds each and checks its key numbers, so a change that moves one shows up.
 - `icons.js`: the line icons (24×24 paths) and which icon a stat, gear item, slot or daily counter gets.
 - `changes.js`: the patch notes, newest first. Add an entry with every release.
+- `fonts/`: the display fonts (woff2, Latin letters only) and each one's licence (`*-OFL.txt`, SIL Open Font License).
 - `homebrew.js`: the homebrew editor's fields per list, the checks every homebrew entry goes through (from the editor,
   a saved store or an imported file), and merging an imported file.
 - `report.js`: the problem report text and the small error log kept on the phone.
@@ -222,8 +231,8 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
     choice per book (its classes, items, races and so on) if a table needs it; then add more books one at a time
 18. ~~Icons, first set~~ (0.26) and ~~a paper-doll figure for the Worn card~~ (0.27); next: icons for spell schools,
     conditions and skills, and on the Actions tab
-19. Visual identity: ~~hero banner and crests~~ (0.29), ~~the app mark, loading screen and ribbon headings~~ (0.30);
-    next: a display font, motion when numbers change, a
+19. Visual identity: ~~hero banner and crests~~ (0.29), ~~the app mark, loading screen and ribbon headings~~ (0.30),
+    ~~a display font~~ (0.31); next: motion when numbers change, a
     first-run welcome, illustrated empty states
 
 Left out for now: the unchained and occult classes (books outside the ten); added once the class framework settles.

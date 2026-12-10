@@ -22,7 +22,7 @@ export const SAMPLES = [
     traits: ['Reactionary', 'Tunnel Fighter', 'Highlander', 'Pride'],
     weapons: [['Greataxe', { enh: 1, wear: true }], ['Throwing axe', { qty: 3 }], ['Heavy crossbow']],
     gear: [['Full plate', { enh: 1, wear: true }], ['Belt of Giant Strength +2', { wear: true }], ['Cloak of Resistance +1', { wear: true }],
-      ['Backpack (common)'], ['Potion of cure light wounds', { qty: 3, kind: 'consumable' }]],
+      ['Backpack (common)'], ['Potion of Cure Light Wounds', { qty: 3, kind: 'consumable' }]],
     money: { gp: 412 },
     notes: 'Sample character. Raised in a mountain hold, Brannoc left to repay a debt of honor and never quite stopped swinging.',
   },
@@ -35,7 +35,7 @@ export const SAMPLES = [
     traits: ['Warrior of Old', ['Magical Lineage', 'Fireball']],
     weapons: [['Quarterstaff'], ['Light crossbow']],
     gear: [['Headband of Vast Intelligence +2', { wear: true }], ['Cloak of Resistance +1', { wear: true }], ['Ring of Protection +1', { wear: true }],
-      ['Bracers of Armor +1', { wear: true }], ['Spellbook'], ['Spell component pouch'], ['Wand of magic missile (CL 1)', { charges: 30 }]],
+      ['Bracers of Armor +1', { wear: true }], ['Spellbook'], ['Spell component pouch'], ['Wand of Magic Missile (CL 1)', { charges: 30 }]],
     money: { gp: 1120 },
     notes: 'Sample character. A scholar of the old elven war-schools who believes the best argument is a well-placed fireball.',
     spells: [{ cls: 'wizard', lv: {
@@ -55,7 +55,7 @@ export const SAMPLES = [
     weapons: [['Heavy mace', { enh: 1, wear: true }], ['Light crossbow']],
     gear: [['Breastplate', { enh: 1, wear: true }], ['Heavy steel', { enh: 1, wear: true }], ['Headband of Inspired Wisdom +2', { wear: true }],
       ['Cloak of Resistance +1', { wear: true }], ['Ring of Protection +1', { wear: true }], ['Holy symbol (silver)'],
-      ['Wand of cure light wounds', { charges: 32 }]],
+      ['Wand of Cure Light Wounds', { charges: 32 }]],
     money: { gp: 1835 },
     notes: 'Sample character. Domains: Healing and Sun. A field medic of the Dawnflower who walks into the fight to pull people out of it.',
     spells: [{ cls: 'cleric', lv: {
@@ -109,7 +109,7 @@ export const SAMPLES = [
     traits: ['Resilient', 'Indomitable Faith'],
     weapons: [['Scimitar', { enh: 1, wear: true }], ['Sling']],
     gear: [['Hide', { enh: 1, wear: true }], ['Heavy wooden', { enh: 1, wear: true }], ['Headband of Inspired Wisdom +2', { wear: true }],
-      ['Cloak of Resistance +1', { wear: true }], ['Backpack (common)'], ['Wand of cure light wounds', { charges: 20 }]],
+      ['Cloak of Resistance +1', { wear: true }], ['Backpack (common)'], ['Wand of Cure Light Wounds', { charges: 20 }]],
     money: { gp: 980 },
     notes: 'Sample character. Rusk keeps the old grove at the edge of the burned lands, and Ember keeps Rusk.',
     spells: [{ cls: 'druid', lv: {
@@ -129,7 +129,7 @@ export const SAMPLES = [
     traits: ['Reactionary', 'Classically Schooled'],
     weapons: [['Light crossbow'], ['Dagger']],
     gear: [['Bracers of Armor +1', { wear: true }], ['Headband of Alluring Charisma +2', { wear: true }], ['Cloak of Resistance +1', { wear: true }],
-      ['Backpack (common)'], ['Wand of mage armor', { charges: 25 }]],
+      ['Backpack (common)'], ['Wand of Mage Armor', { charges: 25 }]],
     money: { gp: 640 },
     notes: 'Sample character. Tibbet found Bramblejack in a dream of thorns and has not had a quiet night, or a lonely one, since.',
     spells: [{ cls: 'summoner', lv: {

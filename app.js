@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.30.0';
+const APP_VERSION = '0.31.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -20,7 +20,7 @@ const { ABILITIES, ABILITY_NAMES, signed } = R;
 
 // ---------- Storage ----------
 const DEFAULT_SETTINGS = () => ({ theme: 'auto', tab: 'sheet', open: {}, wake: false, dimAfter: 2, textSize: 'normal', gearSort: 'slot',
-  firstUse: Date.now(), lastBackup: 0, seenVersion: '', haptics: true, banner: 'full', classColours: true, headings: 'ribbon', topMark: 'menu' });
+  firstUse: Date.now(), lastBackup: 0, seenVersion: '', haptics: true, banner: 'full', classColours: true, headings: 'ribbon', topMark: 'menu', font: 'cinzel' });
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
@@ -1326,6 +1326,11 @@ function viewMenu() {
       ${[['auto', 'Match phone'], ['dark', 'Dark'], ['light', 'Light']].map(([k, t]) =>
         `<button class="chip" data-act="theme" data-theme="${k}" aria-pressed="${theme === k}">${t}</button>`).join('')}
     </div>
+    <h3 class="lib-h">Display font</h3>
+    <div class="toolbar" style="margin:0">
+      ${FONTS.map(([k, t]) => `<button class="chip font-chip" data-act="font" data-v="${k}" aria-pressed="${(store.settings.font || 'cinzel') === k}">${t}</button>`).join('')}
+    </div>
+    <p class="hint" style="margin:6px 0 0">For character names, card titles and crests. Everything else keeps the plain font.</p>
     <h3 class="lib-h">Card headings</h3>
     <div class="toolbar" style="margin:0">
       ${[['ribbon', 'Ribbon'], ['tab', 'Tab'], ['plain', 'Plain']].map(([k, t]) => `<button class="chip" data-act="headings" data-v="${k}" aria-pressed="${(store.settings.headings || 'ribbon') === k}">${t}</button>`).join('')}
@@ -1923,6 +1928,7 @@ view.addEventListener('click', (e) => {
     case 'share': openShare(); return;
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
     case 'check-update': checkUpdate(); return;
+    case 'font': store.settings.font = b.dataset.v; applyFont(); save(); render(); return;
     case 'headings': store.settings.headings = b.dataset.v; save(); render(); return;
     case 'top-mark': store.settings.topMark = b.dataset.v; save(); render(); return;
     case 'banner': store.settings.banner = b.dataset.v; save(); render(); return;
@@ -3548,6 +3554,12 @@ async function receiveLink() {
 addEventListener('hashchange', receiveLink);
 
 // ---------- Theme, toast, updates ----------
+// The display font for names, card titles, crests and the loading screen (style.css html[data-font]).
+const FONTS = [['cinzel', 'Cinzel'], ['alegreya', 'Alegreya'], ['fell', 'IM Fell English'], ['marcellus', 'Marcellus'], ['cormorant', 'Cormorant'], ['uncial', 'Uncial'], ['book', 'Book serif']];
+function applyFont() {
+  const f = store.settings.font || 'cinzel';
+  if (f === 'cinzel' || !FONTS.some(([k]) => k === f)) delete document.documentElement.dataset.font; else document.documentElement.dataset.font = f;
+}
 function applyTheme() {
   const t = store.settings.theme;
   if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
@@ -3590,6 +3602,7 @@ async function checkUpdate() {
 }
 
 applyTheme();
+applyFont();
 applyTextSize();
 applyWake();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);

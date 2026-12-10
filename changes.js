@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.31.0', date: '2026-12-10', title: 'A proper display font', notes: [
+    'Character names, card titles, crests and the loading screen now use Cinzel, carved capitals in the style of a fantasy book cover.',
+    'Menu → Look → Display font: Cinzel, Alegreya, IM Fell English, Marcellus, Cormorant, Uncial or the phone’s own book serif. Each choice is shown in its own font, and all of them work offline.',
+    'Item, weapon and magic ability names are now in title case: “Brass Knuckles”, “Bag of Holding”, “Bec de Corbin”.',
+    'Gear you already carry follows along if it still has the name it came with; anything you renamed keeps your name.',
+  ] },
   { v: '0.30.0', date: '2026-12-10', title: 'Ribbons and the Hero Ledger mark', notes: [
     'Every card has a heading with its own icon on a bookmark ribbon hanging from the top edge, in your character’s class colour (blue when Class colours are off).',
     'The Menu button is now the Hero Ledger book-and-d20 mark. It still opens the Menu.',

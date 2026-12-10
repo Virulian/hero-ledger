@@ -304,7 +304,23 @@ export function newProp(e) {
   if (e.fx && e.fx.length) p.fx = e.fx.map((x) => ({ ...x }));
   return p;
 }
-const cleanProps = (a) => (Array.isArray(a) ? a.filter((p) => p && typeof p.n === 'string').map(newProp) : []);
+// Names of things from the books are in title case ("Brass Knuckles"); small words stay lower except first ("Bag of
+// Holding", "Bec de Corbin"), and so do units ("Canvas (sq. yd.)"). The item and weapon lists were converted with these rules.
+const SMALL_WORDS = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'from', 'in', 'into', 'of', 'on', 'or', 'the', 'to', 'vs', 'with', 'nor',
+  'per', 'than', 'via', 'de', 'du', 'des', 'la', 'le', 'en', 'y']);
+const KEEP_LOWER = new Set(['sq', 'yd', 'mi', 'ft', 'lb', 'lbs', 'gp', 'sp', 'cp', 'oz', 'x']);
+const capPart = (p, first) => (!p || !/^\p{Ll}/u.test(p) || KEEP_LOWER.has(p) || (!first && SMALL_WORDS.has(p)) ? p : p[0].toUpperCase() + p.slice(1));
+export function titleCase(name) {
+  let first = true;
+  return String(name ?? '').split(' ').map((tok) => {
+    const [, pre, word, post] = tok.match(/^([(\["“]*)(.*?)([)\]"”,:;.!?]*)$/s);
+    if (pre) first = true;
+    const out = pre + word.split(/([-/])/).map((x, i) => (i % 2 ? x : capPart(x, i === 0 && first))).join('') + post;
+    first = post.endsWith(':');
+    return out;
+  }).join(' ');
+}
+const cleanProps = (a) => (Array.isArray(a) ? a.filter((p) => p && typeof p.n === 'string').map((p) => newProp({ ...p, n: titleCase(p.n) })) : []);
 
 // ---------- Worn slots ----------
 // Where gear is worn or held. 'both' means held in both hands (a two-handed weapon). Armor and shields
@@ -2212,6 +2228,13 @@ export function normalize(c) {
   out.gear = Array.isArray(c.gear) ? c.gear.map((g) => ({ ...newGear(), ...g, id: g.id || uid(),
     effects: Array.isArray(g.effects) ? g.effects.filter((e) => e && typeof e.target === 'string') : [],
     props: cleanProps(g.props), material: MATERIALS[g.material] ? g.material : '' })) : [];
+  // 0.31: names from the books went to title case. Gear and attacks still named as they came from the list follow;
+  // ones the player renamed keep their name.
+  for (const x of [...out.gear, ...out.attacks]) {
+    if (typeof x.base !== 'string' || !x.base) continue;
+    const t = titleCase(x.base);
+    if (t !== x.base) { if (x.name === x.base) x.name = t; x.base = t; }
+  }
   // Before slots, armor and shields were just "worn": give them their natural slot.
   for (const g of out.gear) {
     if (g.worn && !g.slot) g.slot = defaultSlot(g) || 'body';

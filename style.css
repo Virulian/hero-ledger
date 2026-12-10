@@ -574,7 +574,27 @@ button, a.btn, summary, .slot, .stat { transition: transform .08s ease, filter .
 
 /* ---------- Crests and the hero banner ---------- */
 /* --tint is the class family's colour (icons.js FAMILY), set inline; blue when class colours are off. */
-:root { --tint: var(--blue); --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+:root { --tint: var(--blue); --book: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; --serif: "HL Cinzel", var(--book); }
+/* Display fonts (SIL Open Font License; licences in fonts/). Each file holds one weight, declared for the whole range
+   so headings never get a fake bold. size-adjust evens out how big each one looks. Menu → Look → Display font. */
+@font-face { font-family: "HL Cinzel"; src: url(fonts/cinzel.woff2) format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 92%; }
+@font-face { font-family: "HL Alegreya"; src: url(fonts/alegreya.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "HL Fell"; src: url(fonts/fell.woff2) format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 106%; }
+@font-face { font-family: "HL Marcellus"; src: url(fonts/marcellus.woff2) format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 96%; }
+@font-face { font-family: "HL Cormorant"; src: url(fonts/cormorant.woff2) format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 112%; }
+@font-face { font-family: "HL Uncial"; src: url(fonts/uncial.woff2) format("woff2"); font-weight: 400 800; font-display: swap; size-adjust: 88%; }
+html[data-font="alegreya"] { --serif: "HL Alegreya", var(--book); }
+html[data-font="fell"] { --serif: "HL Fell", var(--book); }
+html[data-font="marcellus"] { --serif: "HL Marcellus", var(--book); }
+html[data-font="cormorant"] { --serif: "HL Cormorant", var(--book); }
+html[data-font="uncial"] { --serif: "HL Uncial", var(--book); }
+html[data-font="book"] { --serif: var(--book); }
+.crest-letters, .hero-name, .hd .hd-t, .splash .word { font-synthesis: none; }
+.font-chip[data-v="cinzel"] { font-family: "HL Cinzel"; } .font-chip[data-v="alegreya"] { font-family: "HL Alegreya"; }
+.font-chip[data-v="fell"] { font-family: "HL Fell"; } .font-chip[data-v="marcellus"] { font-family: "HL Marcellus"; }
+.font-chip[data-v="cormorant"] { font-family: "HL Cormorant"; } .font-chip[data-v="uncial"] { font-family: "HL Uncial"; }
+.font-chip[data-v="book"] { font-family: var(--book); }
+.font-chip { font-size: 16px; }
 .crest, .portrait { position: relative; flex: none; display: inline-block; }
 .crest.lg { width: 64px; height: 72px; } .crest.md { width: 48px; height: 54px; } .crest.sm { width: 38px; height: 43px; }
 .crest svg { width: 100%; height: 100%; display: block; }
