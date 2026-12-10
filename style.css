@@ -202,7 +202,7 @@ input[type="number"] { -moz-appearance: textfield; }
 input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 textarea { min-height: 90px; resize: vertical; }
 .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
-.ab-row { display: grid; grid-template-columns: 52px 1fr 1fr 64px; gap: 8px; align-items: end; padding: 6px 0; }
+.ab-row { display: grid; grid-template-columns: 66px 1fr 1fr 64px; gap: 8px; align-items: end; padding: 6px 0; }
 .ab-row { align-items: center; padding: 4px 0; }
 .ab-row .key { font-weight: 750; }
 .ab-row .res { text-align: center; line-height: 1.1; }
@@ -521,3 +521,26 @@ button.slot-item { width: 100%; background: none; border: 0; border-bottom: 1px 
 /* Homebrew editor */
 .hb-form { display: grid; gap: 12px; }
 .hb-form .fx-line { margin-bottom: 8px; }
+
+/* Line icons (icons.js): same weight as the tab bar. Blue marks defence, orange offence. */
+.ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }
+.ico.def { color: var(--blue); }
+.ico.off { color: var(--orange); }
+.ico.dash path { stroke-dasharray: 3 2.4; }
+.stat .lbl { display: inline-flex; align-items: center; gap: 5px; }
+.stat .lbl .ico { width: 15px; height: 15px; }
+.stat .lbl .ico:not(.def):not(.off) { color: var(--text); }
+.hp-chip small .ico { width: 11px; height: 11px; margin-right: 2px; vertical-align: -1px; color: var(--blue); }
+.hp-num .hp-ico { width: 24px; height: 24px; margin-right: 6px; vertical-align: -2px; }
+.atk .n .ico, .gear-main .grow div .ico { margin-right: 2px; }
+.gear-main .grow div .ico { color: var(--muted); }
+.ab-row .key { display: flex; align-items: center; gap: 6px; }
+.head-ico { align-self: end; padding-bottom: 12px; }
+.slot small .ico { width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; }
+.whats-new { border-color: var(--blue); }
+.change h3 { font-size: 15px; margin: 10px 0 4px; }
+.change ul, .change-d ul { margin: 0; padding-left: 20px; }
+.change li, .change-d li { margin: 3px 0; font-size: 14px; }
+.change-d { border-top: 1px solid var(--line); padding: 8px 0; }
+.change-d summary { font-weight: 650; cursor: pointer; }
+.change-d ul { margin-top: 6px; }

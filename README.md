@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.25)
+## What it does (v0.26)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -118,6 +118,11 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   of their books is on, and homebrew always stays. Each list ends with "Show N more from books switched off", which
   brings them back marked ▲. Anything the character already has from a switched-off book stays, with a ▲ on its card
   and a list on the Books card. Another character's choice can be copied over; it rides along in share links and backups.
+- Icons (0.26): small line icons in the tab bar's style on the ability scores, HP, AC, saves, CMD, initiative, BAB,
+  CMB, speed and attacks, on gear rows (by kind, name or slot), the Worn card's slots, weapon cards and daily counters.
+  Each has its own shape; blue marks defence and orange offence, as a hint only. Our own drawings, in `icons.js`.
+- What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
+  menu → What's new lists every version. New installs start with it seen.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
   elf evoker 7, a human cleric 8 of Sarenrae, a gnome arcane duelist bard 5, a half-elf fighter 1 / wizard 5 /
   eldritch knight 4, a half-orc druid 6 with a wolf and a gnome summoner 6 with a four-armed eidolon. Each is built fresh from the rules lists, as a new copy.
@@ -149,6 +154,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - `rules.js`: rules math only (no UI). `tests.html` checks it; open it in a browser.
 - `samples.js`: the sample characters as short recipes, and the builder that turns one into a character. `tests.html`
   builds each and checks its key numbers, so a change that moves one shows up.
+- `icons.js`: the line icons (24×24 paths) and which icon a stat, gear item, slot or daily counter gets.
+- `changes.js`: the patch notes, newest first. Add an entry with every release.
 - `homebrew.js`: the homebrew editor's fields per list, the checks every homebrew entry goes through (from the editor,
   a saved store or an imported file), and merging an imported file.
 - `report.js`: the problem report text and the small error log kept on the phone.
@@ -193,6 +200,8 @@ Offline caching is off on localhost so edits show up straight away; add `?sw` to
     lists, counted like built-in entries, kept in Backup and shareable as a file~~ (0.23)
 17. ~~Book choices: turn books on or off, per character, removing their entries from every list~~ (0.25); a finer
     choice per book (its classes, items, races and so on) if a table needs it; then add more books one at a time
+18. ~~Icons, first set~~ (0.26); next: a paper-doll figure for the Worn card, icons for spell schools, conditions and
+    skills, and on the Actions tab
 
 Left out for now: the unchained and occult classes (books outside the ten); added once the class framework settles.
 

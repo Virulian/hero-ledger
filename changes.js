@@ -1,0 +1,40 @@
+// What changed in each version, newest first, in plain words for the people using the app.
+// The app shows the new entries once after an update (menu → What's new keeps them all).
+export default [
+  { v: '0.26.0', date: '2026-12-10', title: 'Icons', notes: [
+    'Small icons make the sheet quicker to scan: a fist for Strength, a feather for Dexterity, a shield for AC, a tower for Fortitude and so on.',
+    'Blue icons are defence (AC, saves, HP) and orange ones are offence (attack bonus, weapons, initiative). Each icon also has its own shape, so colour is only a hint.',
+    'Gear shows what each item is (armour, shield, potion, scroll, wand, arrows) or where it’s worn (head, neck, ring, feet…). The Worn card’s slots and the Daily tab’s counters have icons too.',
+    'This “What’s new” note, shown once after each update. Menu → What’s new lists every version.',
+  ] },
+  { v: '0.25.0', date: '2026-12-10', title: 'Book choices', notes: [
+    'Menu → Books: switch off books your game doesn’t use. Their feats, spells, gear, classes, races and the rest leave that character’s lists.',
+    'Each character keeps its own choice, so two campaigns can differ. A choice can be copied from another character.',
+    'Anything a character already has from a switched-off book stays, marked ▲.',
+  ] },
+  { v: '0.24.1', date: '2026-12-10', title: 'Two fixes', notes: [
+    'Armour, shields and weapons made for a Small character weigh half as much (and more for Large).',
+    'Daily uses count headbands and other worn ability bonuses, but not spells or conditions.',
+  ] },
+  { v: '0.24.0', date: '2026-12-10', title: 'Summoner’s eidolon', notes: [
+    'Summoners get “+ Eidolon”: pick a base form, then spend evolution points from a list of 67 evolutions.',
+    'New sample character: Tibbet Larkspur, a gnome summoner, with his eidolon Bramblejack.',
+  ] },
+  { v: '0.23.0', date: '2026-12-10', title: 'Homebrew', notes: [
+    'Menu → Homebrew: make your own feats, spells, gear, weapons, traits, companions and familiars. They appear in the lists beside the official ones.',
+    'Send your homebrew to your players as a file; importing it adds the entries to their lists.',
+  ] },
+  { v: '0.22.0', date: '2026-12-10', title: 'Compendium', notes: [
+    'Menu → Compendium: browse every list without adding anything.',
+    'Every list can be sorted (by level, cost, weight and so on).',
+  ] },
+  { v: '0.21.0', date: '2026-12-10', title: 'Companions', notes: [
+    'Animal companions, mounts and familiars with their own sheets. The paw button in the top bar switches between you and them.',
+  ] },
+  { v: '0.20.1', date: '2026-12-10', title: 'Report a problem', notes: [
+    'Menu → Report a problem: describe what went wrong and send it from your phone, with the character attached if you like.',
+  ] },
+  { v: '0.20.0', date: '2026-12-10', title: 'Sample characters', notes: [
+    'Menu → Sample characters: ready-made heroes to try the app with.',
+  ] },
+];

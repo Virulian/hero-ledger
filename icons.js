@@ -1,0 +1,95 @@
+// Small line icons, drawn on a 24×24 grid in the same style as the tab bar (stroke only, round ends).
+// Each icon has its own outline so it reads without colour; colour (blue defence, orange offence) only groups them.
+// Our own drawings: no icon set, no licence.
+const HAND = 'M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5M14 10.5V5.5a1.5 1.5 0 0 1 3 0V12M17 12V8.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4 15.5a1.6 1.6 0 0 1 2.5-2L8 15';
+const SHIELD = 'M12 3l8 3v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6Z';
+const HEART = 'M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10Z';
+const BOOT = 'M8 3h5v9.5l5.3 2.2a2.6 2.6 0 0 1 1.7 2.4V20H5.5V3H8ZM5.5 16.5H20M5.5 6.5H13';
+const circle = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+
+export const ICONS = {
+  // Ability scores
+  str: 'M7 11V8.5a1.5 1.5 0 0 1 3 0V11M10 10V7.5a1.5 1.5 0 0 1 3 0V10.5M13 10.5V8a1.5 1.5 0 0 1 3 0v3M16 11a1.5 1.5 0 0 1 3 0v3.5a6.5 6.5 0 0 1-6.5 6.5H12a6 6 0 0 1-6-6v-2a2 2 0 0 1 2-2h2.5a1.5 1.5 0 0 1 0 3H9',
+  dex: 'M20 3C11 3 6 9 6 16v5M6 16h5c6 0 9-6 9-13M9.5 11.5h5.5',
+  con: HEART + 'M6.5 12.5h3l1.5-3 2.2 4.5 1.3-1.5h3',
+  int: 'M3 5.5c3-1 6-1 9 1v13c-3-2-6-2-9-1ZM21 5.5c-3-1-6-1-9 1v13c3-2 6-2 9-1Z',
+  wis: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z' + circle(12, 12, 3),
+  cha: 'M3.5 17.5h17l1-10-5 3.5L12 4.5 7.5 11l-5-3.5ZM3.5 20.5h17',
+  // Defence
+  hp: HEART,
+  shield: SHIELD + 'M12 6.5v12M7.5 10.5h9',
+  touch: SHIELD,                       // drawn dashed: armour doesn't count
+  flat: SHIELD + 'M4 4l16 16',
+  fort: 'M6 21V9h12v12ZM6 9V4.5h2.5v2h2v-2h3v2h2v-2H18V9M10.5 21v-3.5a1.5 1.5 0 0 1 3 0V21',
+  ref: 'M4 19c5 0 7-13 14-13M15 3l3 3-3 3M3 10h4M3 14h3',
+  will: 'M15 21v-3h2a2 2 0 0 0 2-2v-2.5l1.5-.6L19 10A7 7 0 1 0 8 16v5M11.5 6.5l.9 1.8 1.8.9-1.8.9-.9 1.8-.9-1.8-1.8-.9 1.8-.9Z',
+  anchor: 'M12 6v14.5M8.5 9.5h7M5 14a7 7 0 0 0 14 0M3.5 15.5 5 13.5l2 1.5M20.5 15.5 19 13.5l-2 1.5' + circle(12, 4.2, 1.8),
+  // Offence and movement
+  init: circle(12, 13.5, 7.5) + 'M12 13.5V10M10 2.5h4M12 2.5V6M18.5 6.5 20 5',
+  bab: circle(12, 12, 8.5) + circle(12, 12, 4.5) + 'M12 11.9v.2',
+  cmb: 'M3 12h6.5M7 9l3 3-3 3M21 12h-6.5M17 9l-3 3 3 3',
+  speed: BOOT,
+  melee: 'M4 4h3.5l10 10-3.5 3.5L4 7.5ZM12.5 19.5l7-7M16.5 16.5l4 4',
+  ranged: 'M4 4c9 0 16 7 16 16M4 4l16 16M5 19 18 6M18 6h-4M18 6v4',
+  // Gear kinds and slots
+  armor: 'M8 3.5 4 5.5v6l2.5 1V20h11v-7.5l2.5-1v-6l-4-2c-.7 2-2.2 3-4 3s-3.3-1-4-3ZM6.5 12.5h11',
+  ammo: 'M5 19 18 6M18 6h-4.5M18 6v4.5M5 19l-2.5-.5M5 19l.5 2.5M7.5 16.5l-2.5-.5M7.5 16.5l.5 2.5',
+  potion: 'M10 3h4M10.5 3v5L6 15.5A3.5 3.5 0 0 0 9 21h6a3.5 3.5 0 0 0 3-5.5L13.5 8V3M7.6 14h8.8',
+  scroll: 'M8 4h10.5a2 2 0 0 1 0 4H17v10a2.5 2.5 0 0 1-2.5 2.5H5.5a2 2 0 0 1 0-4H7V6a2 2 0 0 1 2-2M7 16.5h7.5a2 2 0 0 0 0 4M10 9h4M10 12.5h4',
+  wand: 'M4 20 15 9M17 3v3M15.5 4.5h3M20.5 8.5v2M19.5 9.5h2M12.5 4v1.5',
+  bag: 'M9 6.5 7.5 3.5h9L15 6.5M7 8.5C5 10.5 4 13.5 4 16c0 3 2.5 5 8 5s8-2 8-5c0-2.5-1-5.5-3-7.5ZM8.5 6.5h7',
+  head: 'M4 16a8 8 0 0 1 16 0v4h-5v-4H9v4H4Z',
+  headband: 'M3.5 13c0-2 3.8-3.5 8.5-3.5s8.5 1.5 8.5 3.5-3.8 3.5-8.5 3.5S3.5 15 3.5 13ZM12 4.5l1.6 2.2L12 9 10.4 6.7Z',
+  eyes: circle(7, 14, 3.5) + circle(17, 14, 3.5) + 'M10.5 14h3M3.5 14 2 9.5M20.5 14 22 9.5',
+  neck: 'M5 3c0 5 3 8 7 8s7-3 7-8M12 11v1.5M12 12.5l3.5 4-3.5 4.5-3.5-4.5Z',
+  shoulders: 'M9 3.5h6l1 2.5 3.5 14.5H4.5L8 6ZM9.5 6.5h5',
+  body: 'M8 3h8l2 4.5-2 1 2 12.5H6l2-12.5-2-1ZM12 3v18',
+  chest: 'M8.5 3 5 5v15h6.5V9.5M15.5 3 19 5v15h-6.5V9.5M8.5 3l3 6.5M15.5 3l-3 6.5',
+  belt: 'M2.5 9.5h19v5h-19ZM9.5 8h5v8h-5ZM12 10.5v3',
+  wrists: 'M7 4h10l-1 16H8ZM7.4 9h9.2M7.7 15h8.6',
+  hands: HAND + 'M6 19.5 4.5 22',
+  ring: circle(12, 15, 6) + 'M12 9 9.5 6l1.5-2.5h2L14.5 6Z',
+  feet: BOOT,
+  held: HAND,
+  // Daily uses
+  rage: 'M12 21c-4 0-6.5-2.7-6.5-6 0-4 3.5-5.5 3.5-10 3 1.5 5.5 4.5 5.5 8 1-1 1.5-2.5 1.5-3.5 2 1.5 2.5 4 2.5 5.5 0 3.3-2.5 6-6.5 6Z',
+  performance: 'M9 18V5l11-2v13' + circle(6.5, 18, 2.5) + circle(17.5, 16, 2.5),
+  channel: circle(12, 12, 4) + 'M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8',
+  layOnHands: HAND + 'M19 2.5v4M17 4.5h4',
+  smite: 'M14.5 3.5l6 6-3 3-6-6ZM11.5 9.5 3.5 17.5l3 3 8-8',
+  ki: circle(12, 12, 9) + 'M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9M12 7.4v.2M12 16.4v.2',
+  stunning: 'M12 3l2 5.5 5.5.5-4.2 3.6 1.4 5.4L12 15l-4.7 3 1.4-5.4L4.5 9 10 8.5Z',
+  grit: 'M3 7.5h15v4.5h-5l-1.2 2.5h-2.6L8.5 20H5l1.5-8H3ZM18 8.5h3M10.5 12v2.5',
+  bombs: circle(10.5, 14.5, 6.5) + 'M15 10l2.5-2.5M17.5 7.5l.5-2.5M17.5 7.5l2.5-.5M19.5 4l1-1',
+  counter: 'M5 5v14M9 5v14M13 5v14M17 5v14M3 15.5l16-6',
+};
+// Blue for defence, orange for offence; the rest take the text colour.
+const TONE = { hp: 'def', shield: 'def', touch: 'def', flat: 'def', fort: 'def', ref: 'def', will: 'def', anchor: 'def',
+  init: 'off', bab: 'off', cmb: 'off', melee: 'off', ranged: 'off' };
+export function icon(name, cls = '') {
+  const d = ICONS[name];
+  if (!d) return '';
+  return `<svg class="ico ${TONE[name] || ''} ${name === 'touch' ? 'dash' : ''} ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+
+// Which icon a stat on the sheet gets, by its key.
+export const STAT_ICON = { ac: 'shield', touch: 'touch', flat: 'flat', 'saves.fort': 'fort', 'saves.ref': 'ref', 'saves.will': 'will',
+  cmd: 'anchor', cmdFlat: 'anchor', init: 'init', bab: 'bab', cmb: 'cmb', speed: 'speed', melee: 'melee', ranged: 'ranged', hp: 'hp' };
+export const statIcon = (key) => (key.startsWith('abilities.') ? key.slice(10) : STAT_ICON[key] || '');
+
+// A gear item's icon: its kind first (armor, shield, ammo, uses-up), then a guess from the name
+// (potion, scroll, wand), then the slot it's worn in, then a bag.
+const NAME_ICON = [[/\b(potion|elixir|oil|flask|vial|antitoxin|alchemist)/i, 'potion'], [/\bscroll\b/i, 'scroll'],
+  [/\b(wand|rod|staff)\b/i, 'wand'], [/\b(arrows?|bolts?|bullets?|darts?|shot)\b/i, 'ammo']];
+export function gearIcon(g) {
+  if (g.kind === 'armor') return 'armor';
+  if (g.kind === 'shield') return 'shield';
+  if (g.kind === 'ammo') return 'ammo';
+  const byName = NAME_ICON.find(([re]) => re.test(g.name || ''));
+  if (byName) return byName[1];
+  if (g.kind === 'consumable') return 'potion';
+  const tag = (g.fits || [])[0];
+  return tag && ICONS[tag] ? tag : 'bag';
+}
+export const slotIcon = (k) => (k === 'ring1' || k === 'ring2' ? 'ring' : k === 'right' || k === 'left' || k === 'both' ? 'held' : ICONS[k] ? k : '');
+export const trackerIcon = (t) => (ICONS[t.key] ? t.key : /wand/i.test(t.name || '') ? 'wand' : 'counter');

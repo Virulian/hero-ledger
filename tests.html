@@ -15,6 +15,8 @@
 <ol id="log"></ol>
 <script type="module">
 import * as R from './rules.js';
+import * as I from './icons.js';
+import CHANGES from './changes.js';
 const log = document.getElementById('log');
 let pass = 0, fail = 0;
 function eq(name, got, want) {
@@ -941,6 +943,26 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     }
   }
   eq('Clerics get domain slots in their spells per day (8th level: 5/4/4/3)', R.CLASSES.cleric.list.spd[7].slice(1, 5), [5, 4, 4, 3]);
+}
+
+// Icons: every stat, gear kind, slot and daily use has one
+{
+  eq('Stats get their icons', ['abilities.str', 'abilities.cha', 'ac', 'saves.will', 'cmd', 'speed', 'ranged', 'nope'].map(I.statIcon),
+    ['str', 'cha', 'shield', 'will', 'anchor', 'speed', 'ranged', '']);
+  eq('Gear: kind first, then the name, then the slot, then a bag',
+    [{ kind: 'armor', name: 'Chain shirt' }, { kind: 'shield', name: 'Buckler' }, { kind: 'item', name: 'Potion of cure light wounds' },
+      { kind: 'item', name: 'Wand of magic missile' }, { kind: 'ammo', name: 'Arrows (20)' }, { kind: 'item', name: 'Cloak of resistance +1', fits: ['shoulders'] },
+      { kind: 'item', name: 'Bedroll' }, { kind: 'consumable', name: 'Torch' }].map(I.gearIcon),
+    ['armor', 'shield', 'potion', 'wand', 'ammo', 'shoulders', 'bag', 'potion']);
+  eq('Every slot and tag has an icon', [...R.SLOTS.map(([k]) => k), ...R.TAGS.map(([k]) => k), 'both'].filter((k) => !I.ICONS[I.slotIcon(k)]), []);
+  eq('Every daily-use preset has an icon; others get a tally', [...Object.keys(R.TRACKER_PRESETS).filter((k) => !I.ICONS[I.trackerIcon({ key: k })]), I.trackerIcon({ key: '', name: 'Lucky coin' })], ['counter']);
+  eq('An icon is an svg with its path', /^<svg class="ico def +" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6/.test(I.icon('shield')), true);
+}
+
+// What's new: newest first, each with a title and notes
+{
+  const v = CHANGES.map((ch) => ch.v.split('.').map(Number)), sorted = v.every((x, i) => !i || x[0] * 1e6 + x[1] * 1e3 + x[2] < v[i - 1][0] * 1e6 + v[i - 1][1] * 1e3 + v[i - 1][2]);
+  eq('Changes run newest first, each with a title and notes', [sorted, CHANGES.every((ch) => ch.title && ch.notes.length)], [true, true]);
 }
 
 // Book choices: each character can switch books off (never the Core Rulebook)

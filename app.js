@@ -4,8 +4,10 @@ import * as Share from './share.js';
 import * as Samples from './samples.js';
 import * as Report from './report.js';
 import * as HB from './homebrew.js';
+import { icon, statIcon, gearIcon, slotIcon, trackerIcon } from './icons.js';
+import CHANGES from './changes.js';
 
-const APP_VERSION = '0.25.0';
+const APP_VERSION = '0.26.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -18,7 +20,7 @@ const { ABILITIES, ABILITY_NAMES, signed } = R;
 
 // ---------- Storage ----------
 const DEFAULT_SETTINGS = () => ({ theme: 'auto', tab: 'sheet', open: {}, wake: false, dimAfter: 2, textSize: 'normal', gearSort: 'slot',
-  firstUse: Date.now(), lastBackup: 0 });
+  firstUse: Date.now(), lastBackup: 0, seenVersion: '' });
 function loadStore() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
@@ -31,7 +33,7 @@ function loadStore() {
     }
   } catch (e) { console.warn('Load failed', e); }
   const c = R.newCharacter('New hero');
-  return { schema: 1, activeId: c.id, characters: [c], homebrew: HB.emptyHomebrew(), settings: { ...DEFAULT_SETTINGS(), open: { identity: true, classes: true, abilities: true } } };
+  return { schema: 1, activeId: c.id, characters: [c], homebrew: HB.emptyHomebrew(), settings: { ...DEFAULT_SETTINGS(), seenVersion: APP_VERSION, open: { identity: true, classes: true, abilities: true } } };
 }
 let store = loadStore();
 queueMicrotask(() => save()); // keep any upgrade of old saves
@@ -146,7 +148,7 @@ function renderTop() {
     <button class="icon-btn" data-act="menu" aria-label="Menu: characters, backup, settings" ${store.settings.tab === 'menu' ? 'aria-current="page"' : ''}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>${backupDue() ? '<span class="dot" title="Time for a backup"></span>' : ''}</button>
     <button class="hp-chip ${low ? 'low' : ''}" data-act="hp" aria-label="Hit points, tap to change">
-      <small>HP</small>${hp.current}${hp.temp ? `<span class="muted">+${hp.temp}</span>` : ''} / ${hp.max}</button>`;
+      <small>${icon('hp')}HP</small>${hp.current}${hp.temp ? `<span class="muted">+${hp.temp}</span>` : ''} / ${hp.max}</button>`;
 }
 
 // ---------- Sheet tab ----------
@@ -157,7 +159,7 @@ const STATUS_TEXT = {
 const tile = (key, label, value, cls = '', sub = '') => {
   const isAb = key.startsWith('abilities.');
   const m = mark(markKey(key));
-  return `<button class="stat ${cls}" data-show="${key}"><span class="lbl">${label}</span>${!isAb ? m : ''}<span class="big">${value}</span>${sub !== '' ? `<span class="sm">${sub}${isAb ? ' ' + m : ''}</span>` : ''}</button>`;
+  return `<button class="stat ${cls}" data-show="${key}"><span class="lbl">${icon(statIcon(key))}${label}</span>${!isAb ? m : ''}<span class="big">${value}</span>${sub !== '' ? `<span class="sm">${sub}${isAb ? ' ' + m : ''}</span>` : ''}</button>`;
 };
 
 function viewSheet() {
@@ -168,7 +170,7 @@ function viewSheet() {
   const attacks = D.attacks.length
     ? D.attacks.map((a) => `
       <div class="atk">
-        <button data-show="attacks.#${a.id}.hit"><div class="n">${esc(a.name)}</div>
+        <button data-show="attacks.#${a.id}.hit"><div class="n">${icon(a.kind === 'ranged' ? 'ranged' : 'melee')} ${esc(a.name)}</div>
           <div class="meta">${a.kind === 'ranged' ? 'Ranged' : 'Melee'} · crit ${esc(a.crit)}${a.notes ? ' · ' + esc(a.notes) : ''}</div></button>
         <button data-show="attacks.#${a.id}.dmg" style="text-align:right"><div class="hit">${mark('hit.' + a.id)}${iters(a.attacks)}</div>
           <div class="meta">${mark('dmg.' + a.id)}${esc(a.damageText)} dmg</div></button>
@@ -178,10 +180,10 @@ function viewSheet() {
   const strip = D.effects.length
     ? `<button class="fx-strip" data-tab-go="effects"><span class="grow"><b>Active:</b> ${esc(D.effects.map((e) => e.name).join(', '))}</span><span class="go">Manage ›</span></button>`
     : '';
-  return `${strip}
+  return `${whatsNewCard()}${strip}
   <section class="card">
     <div class="hp-head">
-      <div class="hp-num">${hp.current}<small class="muted"> / ${hp.max}</small>${mark('hp')}</div>
+      <div class="hp-num">${icon('hp', 'hp-ico')}${hp.current}<small class="muted"> / ${hp.max}</small>${mark('hp')}</div>
       <span class="hp-status ${low ? 'warn' : ''}">${STATUS_TEXT[hp.status]}</span>
     </div>
     <div class="bar" role="img" aria-label="${hp.current} of ${hp.max} hit points">
@@ -365,7 +367,7 @@ function petBuild(c) {
 }
 function petAbilities() {
   return `<div class="ab-row ab-head"><span></span><span>Score</span><span>Item bonus</span><span>Mod</span></div>` + ABILITIES.map((a) => `
-    <div class="ab-row"><div class="key">${a.toUpperCase()}</div><div class="res"><b>${out(`abilities.${a}.score`)}</b></div>
+    <div class="ab-row"><div class="key">${icon(a)}${a.toUpperCase()}</div><div class="res"><b>${out(`abilities.${a}.score`)}</b></div>
       ${numIn(`abilities.${a}.enh`, `${ABILITY_NAMES[a]} item bonus`, { min: 0, placeholder: '0', bare: true })}
       <div class="res"><b>${out(`abilities.${a}.mod`, 'signed')}</b></div></div>`).join('')
     + '<p class="hint">Scores come from the creature, its level and its increases. Tap a score on the Sheet tab to see how it adds up.</p>';
@@ -482,7 +484,7 @@ function dollSlot(k, cont, clashes, misfits) {
   const arm = k === 'armor' && list[0]?.kind === 'gear' && isArmor(list[0].thing) ? `<small>${esc(armorText(list[0].thing))}</small>`
     : fx ? `<small>${esc(fx)}</small>` : '';
   return `<button class="slot ${list.length ? 'on' : ''} ${clash || odd ? 'clash' : ''} ${k === 'armor' ? 'big' : ''}" data-act="slot-open" data-slot="${k}">
-    <small>${R.SLOT_NAMES[k]}${both ? ' · both hands' : ''}</small>
+    <small>${icon(slotIcon(k))}${R.SLOT_NAMES[k]}${both ? ' · both hands' : ''}</small>
     <span>${list.length ? list.map(({ thing }) => esc(thingName(thing))).join(' + ') : 'Empty'}</span>${arm}
     ${clash ? `<em>▲ ${list.length} in one slot</em>` : ''}${odd ? '<em>▲ not usually worn here</em>' : ''}</button>`;
 }
@@ -554,7 +556,7 @@ function viewGear() {
   const row = (g, also) => `
     <div class="gear-row ${g.carried === false ? 'away' : ''}">
       <button class="gear-main" data-act="gear-edit" data-id="${g.id}" aria-expanded="${ui.gearEdit === g.id}">
-        <span class="grow"><div>${esc(g.name || 'Item')}${offTag(listEntry('items', g.base || g.name))}</div><small>${esc([also, gearMeta(g)].filter(Boolean).join(' · '))}</small></span></button>
+        <span class="grow"><div>${icon(gearIcon(g))} ${esc(g.name || 'Item')}${offTag(listEntry('items', g.base || g.name))}</div><small>${esc([also, gearMeta(g)].filter(Boolean).join(' · '))}</small></span></button>
       ${isArmor(g) ? `<button class="chip" data-act="gear-wear" data-id="${g.id}">Wear</button>` : ''}
       ${counted(g) ? `<span class="stepper"><button data-act="gear-qty" data-id="${g.id}" data-d="-1" aria-label="One fewer">−</button>
         <output>${R.num(g.qty)}</output><button data-act="gear-qty" data-id="${g.id}" data-d="1" aria-label="One more">+</button></span>` : ''}
@@ -702,7 +704,7 @@ function viewDaily() {
     const max = R.trackerMax(t, c), left = Math.max(0, max - R.num(t.used));
     return `<div class="gear-row">
       <button class="gear-main" data-act="trk-edit" data-id="${t.id}" aria-expanded="${ui.trkEdit === t.id}">
-        <span class="grow"><div>${esc(t.name || 'Counter')}</div><small>${left} of ${max} left${R.trackerFeatBonus(c, t).length ? ' (with feats)' : ''}${t.reset === 'never' ? ' · doesn’t refill' : ''}${t.notes ? ' · ' + esc(t.notes) : ''}</small>${pips(left, max)}</span></button>
+        <span class="grow"><div>${icon(trackerIcon(t))} ${esc(t.name || 'Counter')}</div><small>${left} of ${max} left${R.trackerFeatBonus(c, t).length ? ' (with feats)' : ''}${t.reset === 'never' ? ' · doesn’t refill' : ''}${t.notes ? ' · ' + esc(t.notes) : ''}</small>${pips(left, max)}</span></button>
       <span class="stepper"><button data-act="trk" data-id="${t.id}" data-d="-1" aria-label="Get one back">+</button>
         <button class="cast" data-act="trk" data-id="${t.id}" data-d="1" ${left ? '' : 'disabled'}>Use</button></span>
     </div>${ui.trkEdit === t.id ? trackerEditor(t) : ''}`;
@@ -1031,7 +1033,7 @@ function viewBuild() {
   const abilities = `<div class="ab-row ab-head"><span></span><span>Score</span><span>Item bonus</span><span>Mod</span></div>` +
     ABILITIES.map((a) => `
     <div class="ab-row">
-      <div class="key">${a.toUpperCase()}</div>
+      <div class="key">${icon(a)}${a.toUpperCase()}</div>
       ${numIn(`abilities.${a}.base`, `${ABILITY_NAMES[a]} score`, { min: 0, bare: true })}
       ${numIn(`abilities.${a}.enh`, `${ABILITY_NAMES[a]} item bonus`, { min: 0, placeholder: '0', bare: true })}
       <div class="res"><b>${out(`abilities.${a}.mod`, 'signed')}</b><small>score ${out(`abilities.${a}.score`)}</small></div>
@@ -1068,7 +1070,7 @@ function viewBuild() {
     const a = D.attacks.find((x) => x.id === w.id);
     const p = (f) => `attacks.#${w.id}.${f}`;
     return `<div class="sub-card">
-      <div class="head">${textIn(p('name'), 'Weapon', 'e.g. Longsword')}
+      <div class="head"><span class="head-ico">${icon(w.kind === 'ranged' ? 'ranged' : 'melee')}</span>${textIn(p('name'), 'Weapon', 'e.g. Longsword')}
         <button class="x" data-act="attack-remove" data-id="${w.id}" aria-label="Remove weapon">×</button></div>
       ${w.natural ? '' : offNote(listEntry('weapons', w.base || w.name))}
       <div class="grid g3 gap-top">
@@ -1141,6 +1143,31 @@ async function addSample(key) {
     toast(`${c.name} added. Delete it from the menu when you're done.`);
   } catch (e) { toast('Couldn’t build the sample: ' + e.message); }
 }
+// ---------- What's new ----------
+// Versions as numbers to compare: '0.24.1' → [0, 24, 1].
+const verNum = (v) => String(v || '0').split('.').map(Number);
+const newerThan = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+const changeBlock = (ch) => `<div class="change"><h3>${esc(ch.v)} · ${esc(ch.title)}</h3><ul>${ch.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></div>`;
+// Shown at the top of the Sheet once after an update: everything since the version last seen (just the newest if unknown).
+function whatsNewCard() {
+  const seen = store.settings.seenVersion;
+  if (seen === APP_VERSION) return '';
+  const fresh = seen ? CHANGES.filter((ch) => newerThan(ch.v, seen)) : CHANGES.slice(0, 1);
+  if (!fresh.length) return '';
+  return `<section class="card whats-new">
+    <div class="card-head"><h2>What’s new</h2><span class="muted small-note">version ${esc(APP_VERSION)}</span></div>
+    ${fresh.slice(0, 3).map(changeBlock).join('')}
+    ${fresh.length > 3 ? `<p class="hint">And ${fresh.length - 3} earlier update${fresh.length - 3 === 1 ? '' : 's'}: menu → What’s new.</p>` : ''}
+    <div class="btn-row gap-top"><button class="btn primary" data-act="news-seen">Got it</button></div>
+  </section>`;
+}
+function newsCard() {
+  return `<section class="card">
+    <h2>What’s new</h2>
+    <p class="hint" style="margin-top:0">You’re on version ${esc(APP_VERSION)}. Every update, newest first:</p>
+    ${CHANGES.map((ch, i) => `<details class="change-d" ${i === 0 ? 'open' : ''}><summary>${esc(ch.v)} · ${esc(ch.title)}</summary><ul>${ch.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>`).join('')}
+  </section>`;
+}
 function viewMenu() {
   const theme = store.settings.theme;
   const chars = [...store.characters].sort((a, b) => (b.updated || 0) - (a.updated || 0));
@@ -1184,6 +1211,8 @@ function viewMenu() {
   </section>
 
   ${booksCard()}
+
+  ${newsCard()}
 
   <section class="card">
     <h2>Report a problem</h2>
@@ -1745,6 +1774,7 @@ view.addEventListener('click', (e) => {
       return;
     }
     case 'export-one': exportJson([c], (c.name || 'character').replace(/[^\w-]+/g, '_')); return;
+    case 'news-seen': store.settings.seenVersion = APP_VERSION; save(); render(); return;
     case 'export-all': exportJson(store.characters, 'all-characters', HB.countOf(store.homebrew) ? { homebrew: store.homebrew } : {}); return;
     case 'import': $('#import-file').click(); return;
     case 'share': openShare(); return;
