@@ -640,6 +640,27 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       [/add\('abil:channel' \+ i, 'standard'/.test(rulesSrc), /add\('abil:bomb', 'standard', 'Throw a bomb'/.test(rulesSrc), /t\.used = R\.num\(t\.used\) \+ cost;/.test(app), /function trackerRoll\(t, d = \{\}\)/.test(app),
         /key: 'smite', label:[^\n]*mult: true/.test(app), /smite: !!ui\.smiteOn/.test(app)], [true, true, true, true, true, true]);
     eq('Heal me ends the mercies you ticked; companions can be healed by channel or a touch on someone else', [/if \(a === 'heal' && st\.abil\?\.key === 'touch'\)/.test(app), /data-sact="heal-pet"/.test(app)], [true, true]); }
+  // Counters from the rules text (0.57)
+  { const U = (await import('./data/text/uses.js')).default;
+    const mk = (preset, level, more = {}) => { const h = R.normalize(R.newCharacter('T')); h.classes = [{ ...R.newClass(preset), level, ...more }]; h.abilities.wis.base = 16; return h; };
+    const rule = (h) => h.trackers.filter((t) => t.fromRule).map((t) => [t.name, R.trackerMax(t, h)]);
+    let h = mk('cleric', 8, { picks: [{ k: 'domain', n: 'Sun' }, { k: 'domain', n: 'Healing' }] });
+    h.feats = [{ id: 'f1', name: 'Stunning Fist' }]; R.syncRuleUses(h, U);
+    const got = rule(h);
+    eq('Cleric 8 (Wis 16) with Stunning Fist, Sun and Healing: a counter each for the feat and the domain powers, none for the domains themselves',
+      [got.find((x) => x[0] === 'Stunning Fist')?.[1], got.find((x) => x[0] === 'Rebuke Death')?.[1], got.find((x) => x[0] === 'Nimbus of Light (rounds)')?.[1], got.some((x) => /^(Sun|Healing)\b/.test(x[0]))],
+      [2, 6, 8, false]);
+    eq('Its note says where it came from', h.trackers.find((t) => t.name === 'Stunning Fist').notes, 'Feat: 1 per 4 levels a day');
+    const sf = h.trackers.find((t) => t.name === 'Stunning Fist');
+    h.trackers = h.trackers.filter((t) => t !== sf); h.usesOff = [sf.fromRule]; R.syncRuleUses(h, U);
+    eq('A deleted one stays gone (usesOff); with it cleared it comes back', [h.trackers.some((t) => t.name === 'Stunning Fist'), (h.usesOff = [], R.syncRuleUses(h, U), h.trackers.some((t) => t.name === 'Stunning Fist'))], [false, true]);
+    h = mk('cleric', 8, { picks: [{ k: 'domain', n: 'Healing' }] }); h.trackers.push({ ...R.newTracker(h), name: 'Rebuke death', base: 9 }); R.syncRuleUses(h, U);
+    eq('A counter you made with the same name is used instead of a second one', h.trackers.filter((t) => /rebuke/i.test(t.name)).map((t) => [t.base, t.adopted]), [[9, true]]);
+    eq('Hand-made class counters come first: a barbarian gets no second rage counter', (h = mk('barbarian', 5), R.syncClasses(h), R.syncRuleUses(h, U), h.trackers.filter((t) => /rage/i.test(t.name)).length), 1);
+    const smite = (L) => { const x = mk('paladin', L); R.syncClasses(x); R.syncRuleUses(x, U); return R.trackerMax(x.trackers.find((t) => /smite evil/i.test(t.name)), x); };
+    eq('Smite Evil: once at 1st, twice at 4th, 7 times at 19th', [smite(1), smite(3), smite(4), smite(19)], [1, 1, 2, 7]);
+    const ws = (L) => { const x = mk('druid', L); R.syncClasses(x); R.syncRuleUses(x, U); const t = x.trackers.find((q) => /wild shape/i.test(q.name)); return t ? R.trackerMax(t, x) : 0; };
+    eq('Wild Shape: none before 4th, once at 4th, twice at 6th, 3 times at 8th', [ws(3), ws(4), ws(6), ws(8)], [0, 1, 2, 3]); }
   // Rules text and attributes (0.56): every list's full text, keyed the way the app looks it up
   { const idx = (await import('./data/text/index.js')).default, T = {}, sw = await (await fetch('./sw.js', { cache: 'reload' })).text();
     for (const f of Object.keys(idx)) T[f] = (await import(`./data/text/${f}.js`)).default;

@@ -877,7 +877,8 @@ export function trackerMax(t, c) {
   const lvl = cls ? num(cls.level) + (fk && !fk.includes(':') ? stackLevels(c, cls, fk) : 0) : (c.classes || []).reduce((s, x) => s + num(x.level), 0);
   const ab = t.ability && c.abilities[t.ability] ? mod(steadyScore(c, t.ability)) : 0;
   const feats = trackerFeatBonus(c, t).reduce((x, f) => x + f.value, 0);
-  return Math.max(0, num(t.base) + ab + Math.floor(lvl * num(t.perLevel)) + feats + favoredUses(c, t));
+  // Rounded down after the base, so a base like 0.667 with 1/3 per level gives "once at 1st, +1 at 4th and every 3 after".
+  return Math.max(0, Math.floor(num(t.base) + lvl * num(t.perLevel) + 1e-6) + ab + feats + favoredUses(c, t));
 }
 
 // ---------- Rest ----------
@@ -1741,6 +1742,51 @@ export function syncTraits(c) {
   c.trackers = c.trackers.filter((k) => !k.fromTrait || wantUse.some((t) => t.id === k.fromTrait));
   for (const t of wantUse) if (!c.trackers.some((k) => k.fromTrait === t.id)) {
     c.trackers.push({ ...newTracker(c), name: t.n, base: t.uses, notes: t.s, fromTrait: t.id });
+  }
+}
+// Counters made from the rules text (0.57): everything the character has whose text gives uses a day (data/text/uses.js
+// from tools/ship_rules.py: feats, traits, racial traits, class and archetype features, class choices and their powers
+// once the class level reaches them) gets a counter marked fromRule. Hand-made counts come first: a class feature, trait
+// or racial trait that already has a counter (fromClass, fromTrait, fromRace) is skipped, and a counter the player made
+// with the same name is taken over (adopted) instead of doubled. Deleting one records it in c.usesOff, so it stays gone.
+export function ruleUsesFor(c, U) {
+  const out = [], k = traitKey;
+  if (!U) return out;
+  const add = (key, n, u, kind, classId = '') => out.push({ key, n: String(n).replace(/\s*\((ex|su|sp)(\s+or\s+(ex|su|sp))?\)/i, ''), u, kind, classId });
+  for (const f of c.feats || []) { const u = U.feat?.[k(f.name)]; if (u) add(`feat:${k(f.name)}`, f.name, u, 'Feat'); }
+  for (const t of c.traits || []) { const u = !t.uses && U.trait?.[k(t.n)]; if (u) add(`trait:${k(t.n)}`, t.n, u, 'Trait'); }
+  for (const t of raceTraits(c)) { const u = !t.uses && U.race?.[`${k(c.raceInfo?.n)}|${k(t.n)}`]; if (u) add(`race:${k(t.n)}`, t.n, u, `${c.raceInfo.n} racial trait`); }
+  for (const cl of c.classes || []) {
+    const cname = classEntry(cl)?.n || cl.name || '', L = num(cl.level);
+    for (const f of classFeatures(cl)) {
+      const u = !f.uses && (f.arch ? U.af?.[`${cl.preset}|${k(f.arch)}|${k(f.n)}`] : U.cf?.[`${k(cname)}|${k(f.n)}`]);
+      if (u) add(`cf:${cl.id}|${k(f.n)}`, f.n, u, `${cl.name || cname}${f.arch ? ` (${f.arch})` : ''} class feature`, cl.id);
+    }
+    for (const p of cl.picks || []) {
+      if (!p.k || !p.n) continue;
+      // A domain, bloodline or school counts its powers one by one; its own line only stands in when it has none.
+      const pw = U.pw?.[`${p.k}|${k(p.n)}`], u = !pw && U.ch?.[`${p.k}|${k(p.n)}`];
+      if (u) add(`ch:${cl.id}|${p.k}|${k(p.n)}`, p.n, u, `${cl.name || cname} ${p.k}`, cl.id);
+      for (const [pn, [pu, lv, name]] of Object.entries(pw || {})) {
+        if (num(lv) <= L) add(`pw:${cl.id}|${p.k}|${k(p.n)}|${pn}`, name || pn, pu, `${p.n} ${p.k.replace(/^druid /, '')}`, cl.id);
+      }
+    }
+  }
+  return out;
+}
+export function syncRuleUses(c, U) {
+  if (!U) return;
+  const want = ruleUsesFor(c, U), off = new Set(c.usesOff || []);
+  c.trackers = c.trackers.filter((t) => !t.fromRule || t.adopted || want.some((w) => w.key === t.fromRule));
+  for (const t of c.trackers) if (t.fromRule && t.adopted && !want.some((w) => w.key === t.fromRule)) { delete t.fromRule; delete t.adopted; }
+  for (const w of want) {
+    if (off.has(w.key) || c.trackers.some((t) => t.fromRule === w.key)) continue;
+    const pn = plainName(w.n);
+    const other = c.trackers.find((t) => !t.fromRule && plainName(t.name) === pn);
+    if (other) { if (!other.fromClass && !other.fromRace && !other.fromTrait) { other.fromRule = w.key; other.adopted = true; } continue; }
+    const u = w.u, unit = u.rounds ? ' (rounds)' : /\bmin/i.test(u.t || '') ? ' (minutes)' : '';
+    c.trackers.push({ ...newTracker(c), name: w.n + unit, base: num(u.base), ability: u.ability || '', perLevel: num(u.perLevel), classId: w.classId,
+      notes: `${w.kind}: ${u.t || 'uses a day'}`, fromRule: w.key });
   }
 }
 export function addTrait(c, e) { const t = charTrait({ ...e, id: '' }); c.traits = [...(c.traits || []), t]; syncTraits(c); return t; }
@@ -2649,6 +2695,7 @@ export function normalize(c) {
   out.crest = typeof c.crest === 'string' ? c.crest.replace(/\s+/g, '').slice(0, 3) : '';
   out.label = typeof c.label === 'string' ? c.label.slice(0, 120) : '';
   if (typeof c.portrait !== 'string' || !c.portrait.startsWith('data:image/')) delete out.portrait;
+  out.usesOff = Array.isArray(c.usesOff) ? c.usesOff.filter((x) => typeof x === 'string') : [];
   out.booksOff = Array.isArray(c.booksOff) ? [...new Set(c.booksOff.filter((b) => BOOKS.includes(b) && b !== 'Core'))] : [];
   out.abilities = {};
   for (const a of ABILITIES) out.abilities[a] = { ...fresh.abilities[a], ...((c.abilities || {})[a] || {}) };

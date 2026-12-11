@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.57.0', date: '2026-12-11', title: 'Daily counters set themselves up', notes: [
+    'Anything you have that says how often a day it works now gets its own counter on the Daily tab: feats like Stunning Fist, class features like Smite Evil, Challenge, Judgment and Wild Shape, racial traits, and the powers of your domains, bloodline and school once your level reaches them.',
+    'Each counter says where it came from and how it counts (“Druid class feature: once at 4th, +1 every 2 levels after”), and grows as you level.',
+    'Already made a counter with the same name? It is used instead of a second one. Delete one you don’t want and it stays gone; a link under the counters brings deleted ones back.',
+  ] },
   { v: '0.56.0', date: '2026-12-11', title: 'The full rules text in every list', notes: [
     'Open any feat, spell, trait, item, weapon, archetype, class choice, race, companion or evolution and tap “Rules text” to read the whole entry, right in the app. Archetypes show each feature in full; domains and bloodlines show each power.',
     'Tags above the text sum it up: the action it takes, how often a day, the save and its DC (blue), and the conditions it causes (orange).',

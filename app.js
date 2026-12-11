@@ -6,8 +6,9 @@ import * as Report from './report.js';
 import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
+import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.56.0';
+const APP_VERSION = '0.57.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -65,6 +66,7 @@ function recalc() {
   const m = master(), c = char();
   if (featsReady) R.placeFeats(c, featEntry);
   R.placePicks(c);
+  R.syncRuleUses(c, USES);
   R.syncPets(m);
   if (c !== m) R.syncPet(m, c, R.compute(m));   // a companion's numbers follow its master
   D = R.compute(c); DL = R.effectDeltas(c, D);
@@ -717,6 +719,7 @@ function trackerEditor(t) {
     <div class="grid gap-top">${textIn(p('notes'), 'Notes')}</div>
     <p class="hint">Uses = base + ability modifier + level × per level (rounded down)${fb.length ? ', plus feats' : ''}. Use 0.5 for "half your level". Ability boosts from spells don't count.</p>
     ${fb.length ? `<p class="auto-note">✓ ${fb.map((f) => `${signed(f.value)} from ${esc(f.name)}`).join(', ')}</p>` : ''}
+    ${t.fromRule ? `<p class="auto-note">✓ ${t.adopted ? 'Your counter, matched to' : 'Made for you from'} the rules text${t.notes ? ` (${esc(t.notes)})` : ''}. Change the numbers if your table rules differ; Delete removes it from this character.</p>` : ''}
     <div class="btn-row gap-top"><button class="btn small primary" data-act="trk-edit" data-id="${t.id}">Done</button>
       <button class="btn small alt" data-act="trk-del" data-id="${t.id}">Delete</button></div>
   </div>`;
@@ -809,6 +812,8 @@ function viewDaily() {
   <section class="card">
     ${head('Daily uses', 'rest')}
     ${trackers || emptyState('rest', 'Nothing to count yet', 'Track rage, channel energy, ki, wand charges and the like.')}
+    ${c.trackers.some((t) => t.fromRule && !t.adopted) ? '<p class="hint">Counters for your feats, traits, class features and powers that say how often a day are added for you from their rules text.</p>' : ''}
+    ${c.usesOff?.length ? `<p class="hint">${c.usesOff.length} counter${c.usesOff.length > 1 ? 's' : ''} you deleted won’t come back on ${c.usesOff.length > 1 ? 'their' : 'its'} own. <button class="link" data-act="uses-back">Bring ${c.usesOff.length > 1 ? 'them' : 'it'} back</button></p>` : ''}
     <div class="btn-row gap-top">
       <button class="btn ${ui.trkLib ? 'primary' : ''}" data-act="trk-lib" aria-expanded="${ui.trkLib}">+ Add from list</button>
       <button class="btn" data-act="trk-custom">+ Make your own</button>
@@ -3092,7 +3097,13 @@ view.addEventListener('click', (e) => {
     case 'trk-edit': ui.trkEdit = ui.trkEdit === b.dataset.id ? null : b.dataset.id; render(); return;
     case 'trk-add': { c.trackers.push(R.newTracker(c, b.dataset.key)); ui.trkLib = false; break; }
     case 'trk-custom': { const t = R.newTracker(c); c.trackers.push(t); ui.trkEdit = t.id; ui.trkLib = false; break; }
-    case 'trk-del': { const t = c.trackers.find((x) => x.id === b.dataset.id); ui.trkEdit = null; removeWithUndo(c.trackers, t, t.name || 'the counter'); return; }
+    case 'trk-del': {
+      const t = c.trackers.find((x) => x.id === b.dataset.id); ui.trkEdit = null;
+      // A counter made from the rules text stays gone once deleted (Undo brings it back).
+      if (t?.fromRule) c.usesOff = [...new Set([...(c.usesOff || []), t.fromRule])];
+      removeWithUndo(c.trackers, t, t.name || 'the counter', t?.fromRule ? () => { c.usesOff = (c.usesOff || []).filter((k) => k !== t.fromRule); } : undefined); return;
+    }
+    case 'uses-back': { c.usesOff = []; break; }
     case 'trk': {
       const t = c.trackers.find((x) => x.id === b.dataset.id);
       const was = R.num(t.used);

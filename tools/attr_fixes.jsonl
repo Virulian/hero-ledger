@@ -32,7 +32,6 @@
 {"t":"class_features","key":"Cavalier|Supreme Charge (Ex)","a":{"sv":{"s":"will","e":"partial"}}}
 {"t":"class_features","key":"Cleric|Channel Energy (Su)","a":{"sv":{"s":"will","e":"half"}}}
 {"t":"class_features","key":"Cleric|Domains","a":{"act":null}}
-{"t":"class_features","key":"Druid|Wild Shape (Su)","a":{"use":{"base":1,"perLevel":0.5,"t":"1 + ½ level a day"}}}
 {"t":"class_features","key":"Duelist|Grace (Ex)","a":{"sv":null}}
 {"t":"class_features","key":"Fighter|Bravery (Ex)","a":{"sv":null}}
 {"t":"class_features","key":"Inquisitor|Bane (Su)","a":{"use":{"base":0,"perLevel":1,"rounds":true,"t":"level rounds a day"}}}
@@ -942,3 +941,18 @@
 {"t":"evolutions","key":"Scent","a":{"act":null}}
 {"t":"evolutions","key":"Shadow Blend","a":{"act":null}}
 {"t":"feats","key":"Stunning Fist","a":{"use":{"base":0,"perLevel":0.25,"t":"1 per 4 levels a day"},"sv":{"s":"fort","e":"negates"}}}
+{"t":"class_features","key":"Paladin|Smite Evil (Su)","a":{"use":{"base":0.667,"perLevel":0.33334,"t":"once at 1st, +1 at 4th and every 3 levels after"}}}
+{"t":"class_features","key":"Antipaladin|Smite Good (Su)","a":{"use":{"base":0.667,"perLevel":0.33334,"t":"once at 1st, +1 at 4th and every 3 levels after"}}}
+{"t":"class_features","key":"Cavalier|Challenge (Ex)","a":{"use":{"base":0.667,"perLevel":0.33334,"t":"once at 1st, +1 at 4th and every 3 levels after"}}}
+{"t":"class_features","key":"Samurai|Challenge (Ex)","a":{"use":{"base":0.667,"perLevel":0.33334,"t":"once at 1st, +1 at 4th and every 3 levels after"}}}
+{"t":"class_features","key":"Inquisitor|Judgment (Su)","a":{"use":{"base":0.667,"perLevel":0.33334,"t":"once at 1st, +1 at 4th and every 3 levels after"}}}
+{"t":"class_features","key":"Druid|Wild Shape (Su)","a":{"use":{"base":-1,"perLevel":0.5,"t":"once at 4th, +1 every 2 levels after"}}}
+{"t":"class_features","key":"Shadowdancer|Shadow Call (Sp)","a":{"use":{"base":-1,"perLevel":0.5,"t":"once at 4th, +1 every 2 levels after"}}}
+{"t":"class_features","key":"Arcane Archer|Seeker Arrow (Su)","a":{"use":{"base":-1,"perLevel":0.5,"t":"once at 4th, +1 every 2 levels after"}}}
+{"t":"class_features","key":"Arcane Archer|Phase Arrow (Su)","a":{"use":{"base":-2,"perLevel":0.5,"t":"once at 6th, +1 every 2 levels after"}}}
+{"t":"class_features","key":"Arcane Trickster|Tricky Spells (Su)","a":{"use":{"base":1,"perLevel":0.5,"t":"3 at 5th, +1 every 2 levels after"}}}
+{"t":"class_features","key":"Antipaladin|Fiendish Boon (Sp)","a":{"use":{"base":0,"perLevel":0.25,"t":"once at 5th, +1 every 4 levels after"}}}
+{"t":"class_features","key":"Paladin|Divine Bond (Sp)","a":{"use":{"base":0,"perLevel":0.25,"t":"once at 5th, +1 every 4 levels after"}}}
+{"t":"class_features","key":"Summoner|Maker’s Call (Su)","a":{"use":{"base":-0.5,"perLevel":0.25,"t":"once at 6th, +1 every 4 levels after"}}}
+{"t":"class_features","key":"Samurai|Resolve (Ex)","a":{"use":{"base":0.5,"perLevel":0.5,"t":"once at 1st, +1 every 2 levels after"}}}
+{"t":"class_features","key":"Bard|Lore Master (Ex)","a":{"use":{"base":0.1667,"perLevel":0.16667,"t":"once at 5th, +1 at 11th and 17th"}}}
