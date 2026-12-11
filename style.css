@@ -879,3 +879,4 @@ body.welcoming #top, body.welcoming #tabs, body.welcoming #combat { display: non
 /* Spell rolls (0.50) */
 .sr-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: .9rem; }
 .sr-line .die.mini { width: 26px; height: 26px; }
+.ar-res.fail { color: var(--orange); }

@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.50.0';
+const APP_VERSION = '0.51.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1882,6 +1882,7 @@ function renderDrawer() {
   if (drawerState.type === 'rolls') { dr.innerHTML = rollsDrawer(); return; }
   if (drawerState.type === 'atk') { dr.innerHTML = attackRollDrawer(); return; }
   if (drawerState.type === 'spell') { dr.innerHTML = spellRollDrawer(); return; }
+  if (drawerState.type === 'conc') { dr.innerHTML = concDrawer(); return; }
   if (drawerState.type === 'hp') {
     const hp = D.hp;
     dr.innerHTML = `<div class="grab"></div><h3>Hit points</h3>
@@ -2179,9 +2180,11 @@ async function openSpellRoll(kId, spId) {
   const r = spellR(sp);
   if (!r) { toast(`${sp.name || 'That spell'} has no damage or healing dice to roll.`); return; }
   const K = R.casterStats(k, c, D), L = R.num(sp.level);
-  const st = { type: 'spell', kId, spId, L, r, cl: K.cl, dc: K.levels[L]?.dc, chips: { surp: ui.nextRoll.has('sneak') && !!D.sneakInfo?.spells }, rolls: null, mine: null, how: 'app', logId: null, applied: false, srRoll: null };
+  const st = { type: 'spell', kId, spId, L, r, cl: K.cl, dc: K.levels[L]?.dc, conc: K.concentration, chips: { surp: ui.nextRoll.has('sneak') && !!D.sneakInfo?.spells }, rolls: null, mine: null, how: 'app', logId: null, applied: false, srRoll: null, hits: null };
   if (st.chips.surp) ui.nextRoll.delete('sneak');
-  if (diceMode() === 'auto') rollSpell(st);
+  // Rays and touch spells (0.51): an attack roll for each, like a weapon's; only hits deal damage, a confirmed 20 doubles it.
+  if (spellAtk(st)) st.hits = Array.from({ length: R.spellDice(r, st.cl).count }, () => ({ die: null, conf: null, res: null }));
+  if (diceMode() === 'auto') { rollSpell(st); st.hits?.forEach((h, i) => { spellDie(st, h, rollDie()); logSpellAtk(st, i); }); }
   else st.how = 'yours';
   openDrawer(st); render();
 }
@@ -2189,6 +2192,18 @@ function spellParts(st) {
   const sd = R.spellDice(st.r, st.cl, { intensified: !!st.chips.int });
   const surp = st.chips.surp && D.sneak && sd.k === 'dmg' ? [{ key: 'surp', dice: [[D.sneak, 6]], flat: 0, t: 'sneak attack' }] : [];
   return { ...sd, each: (i) => [...sd.parts, ...(i === 0 ? surp : [])] };
+}
+// The attack a spell needs, if it's one the sheet rolls: rays and ranged touch (Dex), melee touch (Str), normal attacks.
+// Healing spells only attack the unwilling, so they don't get rows.
+const spellAtk = (st) => (st.r.atk && st.r.k === 'dmg' ? st.r.atk : '');
+function spellAtkBonus(st) {
+  const a = spellAtk(st), c = char();
+  const wf = a === 'rt' && (c.feats || []).some((f) => /^weapon focus/i.test(f.name) && /ray/i.test(f.choice || f.name)) ? 1 : 0;
+  return (a === 'rt' || a === 'r' ? D.ranged.total : D.melee.total) + wf;
+}
+function spellDie(st, h, die) {
+  if (h.die == null) { h.die = die; if (die === 1) h.res = 'miss'; if (die === 20 && st.how === 'app' && diceMode() === 'auto') h.conf = rollDie(); }
+  else if (h.die === 20 && h.conf == null) h.conf = die;
 }
 function rollSpell(st, keep = false) {
   const sd = spellParts(st), old = keep && st.rolls;
@@ -2199,9 +2214,14 @@ function rollSpell(st, keep = false) {
   st.mine = null; st.how = 'app'; st.applied = false;
 }
 // One ray or missile: dice, then Maximize/Empower on the spell's own dice (sneak attack dice are never changed), then flat.
-function spellTotal(st, parts, mine = null) {
+function spellTotal(st, parts, mine = null, crit = false) {
   let total = 0; const bits = [];
-  for (const p of parts) {
+  for (let p of parts) {
+    // A critical hit rolls the spell's dice twice and doubles its bonuses; sneak attack dice stay as they are.
+    if (crit && p.key !== 'surp') {
+      if (mine == null && !p.extra) p.extra = p.dice.flatMap(([n, f]) => Array.from({ length: n }, () => rollDie(f)));
+      p = { ...p, dice: p.dice.map(([n, f]) => [n * 2, f]), faces: [...(p.faces || []), ...(p.extra || [])], flat: p.flat * 2 };
+    }
     const most = p.dice.reduce((t, [n, f]) => t + n * f, 0);
     const rolled = mine != null ? (p.key === 'main' ? mine : 0) : (p.faces || []).reduce((a, b) => a + b, 0);
     let v = rolled;
@@ -2217,10 +2237,16 @@ function spellTotal(st, parts, mine = null) {
   return { total: Math.max(st.r.k === 'heal' || st.r.k === 'temp' ? 0 : 1, total), detail: bits.join(' + ') };
 }
 function spellResults(st) {
-  if (!st.rolls && st.mine == null) return null;
+  if (!st.rolls && st.mine == null && !st.hits) return null;
   const sd = spellParts(st);
   // Your own dice for several missiles: one total for all of them, each missile's flat bonus counted.
   const all = (parts) => parts.map((p) => ({ ...p, dice: p.dice.map(([n, f]) => [n * sd.count, f]), flat: p.flat * sd.count }));
+  if (st.hits) {
+    // One result per attack: nothing for a miss or an attack not decided yet.
+    const each = st.hits.map((h, i) => (h.res === 'hit' || h.res === 'crit'
+      ? (h.mine != null ? spellTotal(st, sd.each(i), h.mine, h.res === 'crit') : st.rolls ? spellTotal(st, st.rolls[i], null, h.res === 'crit') : null) : null));
+    return { each, sum: each.reduce((t, x) => t + (x?.total || 0), 0), hits: true };
+  }
   const each = st.mine != null ? [spellTotal(st, sd.count > 1 ? all(sd.each(0)) : sd.each(0), st.mine)] : st.rolls.map((parts) => spellTotal(st, parts));
   return { each, sum: each.reduce((t, x) => t + x.total, 0), allMine: st.mine != null && sd.count > 1 };
 }
@@ -2229,11 +2255,53 @@ function logSpell(st) {
   if (!sp || !res) return;
   const word = st.r.k === 'heal' ? 'healing' : st.r.k === 'temp' ? 'temporary HP' : 'damage';
   const mm = MM.filter(([key]) => st.chips[key]).map(([, , n]) => n).concat(st.chips.surp ? ['Surprise Spells'] : []);
-  const e = { id: st.logId || R.uid(), t: Date.now(), kind: 'dmg', name: `${sp.name} ${word}${res.each.length > 1 ? ` (${res.each.length})` : ''}`, total: res.sum,
-    detail: res.each.map((x) => x.detail).join(' · '), how: st.how, adds: mm };
+  const done = res.each.filter(Boolean);
+  if (!done.length) return;
+  const e = { id: st.logId || R.uid(), t: Date.now(), kind: 'dmg', name: `${sp.name} ${word}${done.length > 1 ? ` (${done.length})` : ''}`, total: res.sum,
+    detail: done.map((x) => x.detail).join(' · '), how: st.how, adds: mm };
   const log = rollLog(), i = log.findIndex((x) => x.id === e.id);
   if (i >= 0) log[i] = e; else log.unshift(e);
   log.length = Math.min(log.length, 50); st.logId = e.id; save();
+}
+function logSpellAtk(st, i) {
+  const c = char(), sp = c.casters.find((x) => x.id === st.kId)?.spells.find((x) => x.id === st.spId), h = st.hits[i], bonus = spellAtkBonus(st);
+  if (!sp || h.die == null) return;
+  const e = { id: h.logId || R.uid(), t: Date.now(), name: `${sp.name}${st.hits.length > 1 ? ` ${i + 1}` : ''} attack`, die: h.die, bonus, total: h.die + bonus, how: st.how, adds: [],
+    note: [h.conf != null ? `confirm ${h.conf} ${plusMinus(bonus)} = ${h.conf + bonus}` : h.die === 20 ? 'threat' : '', h.res === 'miss' ? 'missed' : h.res || ''].filter(Boolean).join(', ') };
+  const log = rollLog(), k = log.findIndex((x) => x.id === e.id);
+  if (k >= 0) log[k] = e; else log.unshift(e);
+  log.length = Math.min(log.length, 50); h.logId = e.id; save();
+}
+// The next d20 your own dice fill in: an attack, then its confirmation on a 20.
+const spellBlank = (st) => { for (const [i, h] of (st.hits || []).entries()) { if (h.die == null) return { i, f: 'die' }; if (h.die === 20 && h.conf == null) return { i, f: 'conf' }; } return null; };
+function spellHitRows(st, sd, res, many, label, word) {
+  const bonus = spellAtkBonus(st), kind = { rt: 'ranged touch', mt: 'melee touch', r: 'ranged', m: 'melee' }[spellAtk(st)];
+  const rows = st.hits.map((h, i) => {
+    const n = many ? `${label} ${i + 1}: ` : '';
+    if (h.die == null) return `<div class="atk-roll wait"><span class="ar-n">${n}${signed(bonus)}</span><span class="muted">waiting for your d20</span></div>`;
+    const threat = h.die === 20, tot = h.die + bonus;
+    const resLine = h.res ? `<div class="ar-res ${h.res}">${h.res === 'miss' ? (h.die === 1 ? 'Natural 1: a miss' : 'Missed') : h.res === 'crit' ? 'Critical hit' : 'Hit'}
+        ${h.die === 1 ? '' : `<button class="link" data-shit="${i}" data-v="">change</button>`}</div>`
+      : `<div class="btn-row ar-btns">${threat && h.conf != null ? `<button class="btn small primary" data-shit="${i}" data-v="crit">It hit · crit</button>` : ''}
+        <button class="btn small ${threat && h.conf != null ? '' : 'primary'}" data-shit="${i}" data-v="hit">${threat ? 'Just a hit' : 'Hit'}</button>
+        ${h.die === 20 ? '' : `<button class="btn small" data-shit="${i}" data-v="miss">Missed</button>`}</div>`;
+    const x = res?.each[i];
+    const dmg = h.res === 'hit' || h.res === 'crit' ? (x ? `<div class="ar-dmg"><span>${word}${h.res === 'crit' ? ' (crit ×2)' : ''}</span><b>${x.total}</b><small>${esc(x.detail)}</small></div>`
+      : `<div class="ar-dmg ask"><span>${word}: roll ${esc(sd.each(i).map((p) => `${diceText(p.dice.map(([a, f]) => [h.res === 'crit' && p.key !== 'surp' ? a * 2 : a, f]))}${p.t ? ` ${p.t}` : ''}`).join(' + '))}; your dice came to</span>
+          <input type="number" inputmode="numeric" min="0" class="tiny-num" data-shit-in="${i}"><button class="btn small" data-sact="hit-mine" data-i="${i}">Add it up</button><button class="btn small ghost" data-sact="hit-roll" data-i="${i}">Roll for me</button></div>`) : '';
+    return `<div class="atk-roll"><div class="ar-top"><span class="ar-n">${n}${signed(bonus)}</span>
+        <span class="die mini ${h.die === 20 ? 'n20' : h.die === 1 ? 'n1' : ''}">${D20_SVG}<span>${h.die}</span></span><b class="ar-tot">${tot}</b>${natBadge('', h.die)}</div>
+      ${threat ? `<div class="threat">Critical threat${h.conf != null ? ` · confirm: ${h.conf} ${plusMinus(bonus)} = <b>${h.conf + bonus}</b>` : ' · roll again to confirm'}</div>` : ''}
+      ${resLine}${dmg}</div>`;
+  }).join('');
+  const blank = spellBlank(st), pad = blank && st.how === 'yours';
+  const hitN = res ? res.each.filter(Boolean).length : 0;
+  return `<p class="small-note" style="margin:0 0 6px">${esc(kind[0].toUpperCase() + kind.slice(1))} attack ${signed(bonus)} · crit on a 20 (×2)</p>
+    <div class="atk-rolls">${rows}</div>
+    ${hitN > 1 ? `<p class="small-note" style="margin:6px 0 0">${hitN === 2 ? 'Both hits' : `All ${hitN} hits`} at one target: <b>${res.sum}</b></p>` : ''}
+    ${pad ? `<p class="hint" style="margin:8px 0 0">${blank.f === 'conf' ? 'Confirm the crit' : `${many ? `${label} ${blank.i + 1}: w` : 'W'}hich number did your d20 show?`}${blank.f === 'conf' ? ': which number did your d20 show?' : ''}</p>
+      <div class="roll-pad">${Array.from({ length: 20 }, (_, k) => `<button data-spad="${k + 1}">${k + 1}</button>`).join('')}</div>` : ''}
+    <p class="hint" style="margin:6px 0 0">Only your GM knows the target’s AC: say whether each one hit.</p>`;
 }
 function spellRollDrawer() {
   const c = char(), st = drawerState, k = c.casters.find((x) => x.id === st.kId), sp = k?.spells.find((x) => x.id === st.spId);
@@ -2248,7 +2316,8 @@ function spellRollDrawer() {
   const word = heal ? 'Heals' : temp ? 'Temporary HP' : 'Damage';
   const many = sd.count > 1, label = st.r.n ? (/ray/i.test(sp.name + (d.area || '')) ? 'Ray' : 'Missile') : 'Hit';
   let body;
-  if (!res) {
+  if (st.hits) body = spellHitRows(st, sd, res, many, label, word);
+  else if (!res) {
     const dice = sd.each(0).map((p) => `${diceText(p.dice)}${p.t ? ` ${p.t}` : ''}`).join(' + ');
     const allDice = many ? sd.each(0).map((p) => `${diceText(p.dice.map(([n, f]) => [n * sd.count, f]))}${p.t ? ` ${p.t}` : ''}`).join(' + ') : dice;
     body = `<div class="ar-dmg ask"><span>${word}${many ? ` (${sd.count} ${label.toLowerCase()}s)` : ''}: roll ${esc(allDice)}; your dice came to</span><input type="number" inputmode="numeric" min="0" class="tiny-num" id="spell-mine">
@@ -2263,7 +2332,7 @@ function spellRollDrawer() {
     </div>`;
   }
   const notes = [
-    st.r.atk ? `Needs a ${{ rt: 'ranged touch', mt: 'melee touch', r: 'ranged', m: 'melee' }[st.r.atk]} attack${heal ? ' against an unwilling target' : ''}${many ? ' for each' : ''}.` : '',
+    st.r.atk && !st.hits ? `Needs a ${{ rt: 'ranged touch', mt: 'melee touch', r: 'ranged', m: 'melee' }[st.r.atk]} attack${heal ? ' against an unwilling target' : ''}${many ? ' for each' : ''}.` : '',
     st.r.undead ? (heal ? 'Undead take it as damage instead (Will half).' : 'Undead are healed by it instead.') : '',
     sd.parts.some((p) => p.capped) ? `At its most dice${R.hasFeat(c, 'Intensified Spell') && sd.canIntensify && !st.chips.int ? ' (Intensified raises the cap)' : ''}.` : '',
     st.r.note ? st.r.note[0].toUpperCase() + st.r.note.slice(1) + '.' : '',
@@ -2275,10 +2344,56 @@ function spellRollDrawer() {
     ${chipRow}${body}
     ${notes.length ? `<p class="hint" style="margin:6px 0 0">${esc(notes.join(' '))}</p>` : ''}
     ${sr}
+    <div class="sr-line"><button class="btn small ghost" data-sact="conc">Concentration check</button></div>
     <div class="btn-row gap-top">
-      ${res ? `<button class="btn primary" data-sact="roll">Roll again</button><button class="btn" data-sact="mine">Enter my dice</button>` : ''}
+      ${res && !(st.hits && spellBlank(st) && st.how === 'yours') ? `<button class="btn primary" data-sact="roll">Roll again</button><button class="btn" data-sact="mine">Enter my ${st.hits ? 'rolls' : 'dice'}</button>` : ''}
       <button class="btn ghost" data-act="close">Close</button>
     </div>`;
+}
+// ---------- Concentration (0.51): d20 + caster level + casting ability, against a DC set by what's distracting you ----------
+const CONC = [
+  ['def', 'Casting defensively', (L) => 15 + 2 * L, '', true], ['hurt', 'Hurt while casting', (L, a) => 10 + a + L, 'damage taken'],
+  ['cont', 'Ongoing damage', (L, a) => 10 + Math.floor(a / 2) + L, 'damage this round'], ['grap', 'Grappled or pinned', (L, a) => 10 + a + L, 'their CMB', true],
+  ['ent', 'Entangled', (L) => 15 + L], ['spell', 'Distracted by a spell', (L, a) => a, 'its save DC'],
+  ['vig', 'Vigorous motion', (L) => 10 + L], ['vio', 'Violent motion', (L) => 15 + L], ['xvio', 'Extremely violent motion', (L) => 20 + L],
+  ['rain', 'Wind or driving rain', (L) => 5 + L], ['storm', 'Hail, sleet or a storm', (L) => 10 + L],
+];
+function openConc(kId, L = 1) { openDrawer({ type: 'conc', kId, L, why: '', amt: '', die: null, how: diceMode() === 'manual' ? 'yours' : 'app' }); }
+function concBonus(st) {
+  const c = char(), k = c.casters.find((x) => x.id === st.kId), K = k && R.casterStats(k, c, D);
+  const why = CONC.find((x) => x[0] === st.why), cc = R.hasFeat(c, 'Combat Casting') && why?.[4] ? 4 : 0;
+  return { base: K ? K.concentration : 0, cc, total: (K ? K.concentration : 0) + cc, name: k?.name || 'Spells' };
+}
+function concDrawer() {
+  const st = drawerState, b = concBonus(st), why = CONC.find((x) => x[0] === st.why);
+  const dc = why ? why[2](st.L, Math.max(0, Math.floor(R.num(st.amt)))) : null, needAmt = why?.[3];
+  const chips = CONC.map(([k, label, f, amt]) => `<button class="chip" data-conc="${k}" aria-pressed="${st.why === k}">${st.why === k ? '✓ ' : ''}${label}<small> ${amt ? (k === 'spell' ? 'its save DC' : `DC 10 + ${k === 'cont' ? '½ ' : ''}${amt.split(' ').slice(-1)[0] === 'CMB' ? 'CMB' : 'damage'} + ${st.L}`) : `DC ${f(st.L)}`}</small></button>`).join('');
+  const levels = Array.from({ length: 10 }, (_, L) => `<button class="chip" data-conc-l="${L}" aria-pressed="${st.L === L}">${L}</button>`).join('');
+  const ready = !!why;
+  const tot = st.die != null ? st.die + b.total : null, ok = tot != null && dc != null && tot >= dc;
+  const res = st.die != null ? `<div class="atk-roll"><div class="ar-top"><span class="die mini ${st.die === 20 ? 'n20' : st.die === 1 ? 'n1' : ''}">${D20_SVG}<span>${st.die}</span></span>
+      <b class="ar-tot">${tot}</b><span class="muted">vs DC ${dc}</span></div>
+      <div class="ar-res ${ok ? 'crit' : 'fail'}">${ok ? '✓ Made it · the spell goes off' : '✕ Failed · the spell is lost (and its slot)'}</div></div>` : '';
+  return `<div class="grab"></div><h3>Concentration <small class="muted">d20 ${plusMinus(b.base)}${b.cc ? ` + 4 Combat Casting` : ''} · ${esc(b.name)}</small></h3>
+    <p class="small-note" style="margin:0 0 4px">Spell level</p><div class="roll-chips">${levels}</div>
+    <p class="small-note" style="margin:8px 0 4px">What’s distracting you?</p><div class="roll-chips">${chips}</div>
+    ${needAmt ? `<label class="field gap-top"><span>${esc(needAmt[0].toUpperCase() + needAmt.slice(1))}</span><input type="number" inputmode="numeric" min="0" class="tiny-num" id="conc-amt" value="${esc(st.amt)}"></label>` : ''}
+    ${why && dc != null && (!needAmt || st.amt !== '') ? `<p class="small-note" style="margin:8px 0 0">DC <b>${dc}</b>${b.cc ? ' · Combat Casting +4 counts' : ''}</p>` : ''}
+    ${res}
+    ${ready && st.how === 'yours' && st.die == null ? `<p class="hint" style="margin:8px 0 0">Which number did your d20 show?</p><div class="roll-pad">${Array.from({ length: 20 }, (_, k) => `<button data-conc-pad="${k + 1}">${k + 1}</button>`).join('')}</div>` : ''}
+    <div class="btn-row gap-top">
+      ${ready && (st.how === 'app' || st.die != null) ? `<button class="btn primary" data-conc-act="roll">${st.die == null ? `Roll d20 ${plusMinus(b.total)}` : 'Roll again'}</button>` : ''}
+      ${ready && st.how === 'app' ? '<button class="btn" data-conc-act="mine">Enter my roll</button>' : ''}
+      ${st.back ? '<button class="btn ghost" data-conc-act="back">Back to the spell</button>' : ''}
+      <button class="btn ghost" data-act="close">Close</button>
+    </div>`;
+}
+function logConc(st) {
+  const b = concBonus(st), why = CONC.find((x) => x[0] === st.why), dc = why[2](st.L, Math.max(0, Math.floor(R.num(st.amt)))), tot = st.die + b.total;
+  const e = { id: st.logId || R.uid(), t: Date.now(), name: `Concentration: ${why[1].toLowerCase()}`, die: st.die, bonus: b.total, total: tot, how: st.how, adds: b.cc ? ['Combat Casting'] : [], note: `DC ${dc}, ${tot >= dc ? 'made it' : 'failed'}` };
+  const log = rollLog(), i = log.findIndex((x) => x.id === e.id);
+  if (i >= 0) log[i] = e; else log.unshift(e);
+  log.length = Math.min(log.length, 50); st.logId = e.id; save();
 }
 function copyText(text, msg) {
   (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => toast(msg), () => toast(text));
@@ -2359,14 +2474,37 @@ $('#drawer').addEventListener('click', (e) => {
       toast('Roll log cleared.', 'Undo', () => { store.rolls[char().id] = keep; save(); render(); }); }
     return;
   }
-  const sc = e.target.closest('[data-schip], [data-sact]');
+  const cn = e.target.closest('[data-conc], [data-conc-l], [data-conc-pad], [data-conc-act]');
+  if (cn && drawerState?.type === 'conc') {
+    const st = drawerState, amt = $('#conc-amt'); if (amt) st.amt = amt.value;
+    if (cn.dataset.conc) { st.why = cn.dataset.conc; st.die = null; st.logId = null; }
+    else if (cn.dataset.concL) { st.L = +cn.dataset.concL; st.die = null; st.logId = null; }
+    else if (cn.dataset.concAct === 'back') { openDrawer(st.back); return; }
+    else if (CONC.find((x) => x[0] === st.why)?.[3] && st.amt === '' && cn.dataset.concAct !== 'mine') { $('#conc-amt')?.focus(); return; }
+    else if (cn.dataset.concPad) { st.die = +cn.dataset.concPad; logConc(st); }
+    else {
+      const a = cn.dataset.concAct;
+      if (a === 'roll') { st.how = 'app'; st.logId = null; st.die = rollDie(); logConc(st); }
+      if (a === 'mine') { st.how = 'yours'; st.die = null; }
+    }
+    renderDrawer(); render(); return;
+  }
+  const sc = e.target.closest('[data-schip], [data-sact], [data-shit], [data-spad]');
   if (sc && drawerState?.type === 'spell') {
     const st = drawerState, c = char();
     if (sc.dataset.schip) { const k = sc.dataset.schip; st.chips[k] = !st.chips[k]; if (st.rolls) { rollSpell(st, true); logSpell(st); } }
+    else if (sc.dataset.shit != null) { const i = +sc.dataset.shit, h = st.hits[i]; h.res = sc.dataset.v || null; logSpellAtk(st, i); logSpell(st); }
+    else if (sc.dataset.spad) { const b = spellBlank(st); if (b) { spellDie(st, st.hits[b.i], +sc.dataset.spad); logSpellAtk(st, b.i); } }
     else {
       const a = sc.dataset.sact;
-      if (a === 'roll') { rollSpell(st); logSpell(st); }
-      else if (a === 'mine') { st.rolls = null; st.mine = null; st.how = 'yours'; st.applied = false; }
+      if (a === 'conc') { openDrawer({ type: 'conc', kId: st.kId, L: st.L, why: '', amt: '', die: null, how: diceMode() === 'manual' ? 'yours' : 'app', back: st }); return; }
+      if (a === 'roll') {
+        rollSpell(st); st.logId = null;
+        st.hits?.forEach((h, i) => { Object.assign(h, { die: null, conf: null, res: null, mine: null, logId: null }); spellDie(st, h, rollDie()); logSpellAtk(st, i); });
+        logSpell(st);
+      } else if (a === 'mine') { st.rolls = null; st.mine = null; st.how = 'yours'; st.applied = false; if (st.hits) st.logId = null; st.hits?.forEach((h) => Object.assign(h, { die: null, conf: null, res: null, mine: null, logId: null })); }
+      else if (a === 'hit-mine') { const i = +sc.dataset.i, el = document.querySelector(`[data-shit-in="${i}"]`); if (!el || el.value === '') { el?.focus(); return; } st.hits[i].mine = Math.max(0, Math.floor(R.num(el.value))); logSpell(st); }
+      else if (a === 'hit-roll') { const i = +sc.dataset.i; if (!st.rolls) { rollSpell(st); st.how = 'yours'; } st.hits[i].mine = null; logSpell(st); }
       else if (a === 'mine-add') { const v = Math.floor(R.num($('#spell-mine')?.value)); if (!(v >= 0) || $('#spell-mine').value === '') { $('#spell-mine')?.focus(); return; } st.mine = v; st.how = 'yours'; logSpell(st); }
       else if (a === 'sr') {
         st.srRoll = { die: rollDie() };
@@ -2443,6 +2581,8 @@ $('#drawer').addEventListener('click', (e) => {
   }
   const cs = e.target.closest('[data-cast]');
   if (cs && drawerState?.type === 'cast') { castFromDrawer(cs.dataset); return; }
+  const co = e.target.closest('[data-conc-open]');
+  if (co && drawerState?.type === 'cast') { openConc(co.dataset.concOpen, 1); return; }
   const du = e.target.closest('[data-dur]');
   if (du && drawerState?.type === 'dur') {
     const c = char(), b = c.buffs.find((x) => x.id === drawerState.buffId), dur = R.buffDuration(b);
@@ -2772,6 +2912,7 @@ view.addEventListener('click', (e) => {
       return;
     }
     case 'spell-roll': openSpellRoll(b.dataset.k, b.dataset.id); return;
+    case 'conc': openConc(b.dataset.k, Number(b.dataset.l) || 0); return;
     case 'slot': {
       const k = c.casters.find((x) => x.id === b.dataset.k), L = Number(b.dataset.l);
       const max = R.casterStats(k, c, D).levels[L].perDay;
@@ -3331,7 +3472,8 @@ function castDrawer() {
       }).join('');
       return `<div class="cast-lvl"><div class="small-note">${lvlName(L)} · DC ${l.dc}${L ? ` · ${l.left} left` : ''}</div><div class="toolbar">${btns}</div></div>`;
     }).join('');
-    return `<h4>${esc(k.name || 'Spells')}</h4>${rows || '<p class="hint">No spells listed. Add them on the Daily tab.</p>'}`;
+    return `<h4>${esc(k.name || 'Spells')}</h4>${rows || '<p class="hint">No spells listed. Add them on the Daily tab.</p>'}
+      ${diceMode() !== 'off' ? `<button class="btn small ghost" data-conc-open="${k.id}">Concentration check (d20 ${plusMinus(K.concentration)})</button>` : ''}`;
   }).join('');
   return `<div class="grab"></div><h3>Cast a spell</h3>${body}
     <p class="hint">Uses your standard action and a slot. Spells that take longer than a standard action: use the Full-round list instead.</p>
@@ -3881,6 +4023,7 @@ function spellDetail(k, sp, K) {
     ${line(esc(cap(area[0] || '')), esc(area.slice(1).join(': ')))}
     ${line('Duration', d.dur ? `<b>${esc(R.spellDuration(d.dur, K.cl))}</b>${R.spellDuration(d.dur, K.cl) !== d.dur ? ` <span class="muted">(${esc(d.dur)})</span>` : ''}` : '')}
     ${line('Save', [save, d.sr ? `spell resistance ${esc(d.sr)}` : ''].filter(Boolean).join(' · '))}
+    ${diceMode() !== 'off' ? `<div class="btn-row"><button class="btn small ghost" data-act="conc" data-k="${k.id}" data-l="${R.num(sp.level)}">Concentration</button></div>` : ''}
     ${diceMode() !== 'off' && spellR(sp) ? `<div><button class="btn small" data-act="spell-roll" data-k="${k.id}" data-id="${sp.id}">${spellR(sp).k === 'heal' ? 'Roll healing' : spellR(sp).k === 'temp' ? 'Roll temp HP' : 'Roll damage'}</button></div>` : ''}
     ${line('School', esc(d.sch || ''))}
     ${!sp.d ? `<p class="hint" style="margin:0">Not from the spell list, so no details. Add it from the list in Edit to get them.</p>` : ''}

@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.51.0', date: '2026-12-10', title: 'Ray attacks and concentration', notes: [
+    'Rays and touch spells now roll an attack for each ray, from your ranged or melee attack bonus (Weapon Focus (ray) adds 1). Tap Hit or Missed for each; only hits roll damage.',
+    'A 20 is a critical threat: confirm it and the crit doubles the spell’s dice and bonuses (Surprise Spells’ sneak dice stay single).',
+    'Concentration checks: pick the spell level and what’s distracting you (casting defensively, hurt, grappled, entangled, rough motion, weather) and the sheet shows the DC and rolls d20 + caster level + your casting ability. Combat Casting adds 4 when casting defensively or grappled.',
+    'Find it under the spell list in Combat → Cast, in each spell’s details, and on the spell’s roll.',
+  ] },
   { v: '0.50.0', date: '2026-12-10', title: 'Spells roll their dice', notes: [
     'Cast a damage or healing spell and its dice roll, sized for your caster level: Fireball at caster level 7 rolls 7d6 and stops at 10d6, Scorching Ray fires 2 rays at 7th and 3 at 11th, each rolled on its own.',
     'The roll shows the save DC and what a made save leaves (half), and a button for the caster level check against spell resistance.',

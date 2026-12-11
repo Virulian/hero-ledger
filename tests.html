@@ -601,6 +601,17 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Arcane Trickster 10 gets Surprise Spells', R.sneakInfo(R.normalize({ ...R.newCharacter('A'), classes: [{ ...R.newClass('rogue'), level: 3 }, { ...R.newClass('arcane trickster'), level: 10 }] })).spells, true);
     eq('Casting opens the roll; spell details have a Roll button; heal me changes HP with undo; Combat maneuver rolls CMB',
       [/if \(diceMode\(\) !== 'off' && spellR\(sp\)\) openSpellRoll\(k\.id, sp\.id\);/.test(app), /data-act="spell-roll"/.test(app), /hp\.damage = Math\.max\(0, R\.num\(hp\.damage\) - res\.sum\)/.test(app), /if \(key === 'maneuver' && diceMode\(\) !== 'off'\) openRoll\('cmb'\);/.test(app)], [true, true, true, true]); }
+  // Spell attacks and concentration (0.51)
+  { const SP = (await import('./data/spells.js')).default, r = (n) => SP.find((e) => e.n === n)?.r;
+    eq('Rays and touch spells know their attack: scorching ray ranged touch, shocking grasp melee touch, cure light wounds heals (no attack row)',
+      [r('Scorching Ray').atk, r('Shocking Grasp').atk, r('Cure Light Wounds').k], ['rt', 'mt', 'heal']);
+    eq('Spell attacks: a row per ray, hit/miss buttons, a crit doubles dice and bonuses but not sneak dice, Weapon Focus (ray) adds 1',
+      [/st\.hits = Array\.from\(\{ length: R\.spellDice\(r, st\.cl\)\.count \}/.test(app), /data-shit="\$\{i\}" data-v="miss"/.test(app),
+        /if \(crit && p\.key !== 'surp'\)/.test(app), /flat: p\.flat \* 2/.test(app), /weapon focus/i.test(app) && /ray/.test(app)], [true, true, true, true, true]);
+    eq('Concentration: DCs for defensively (15 + 2×level), hurt (10 + damage + level), grappled (10 + CMB + level); Combat Casting +4 only on defensively/grappled; opens from the cast list, spell details and the spell roll',
+      [/\['def', 'Casting defensively', \(L\) => 15 \+ 2 \* L, '', true\]/.test(app), /\['hurt', 'Hurt while casting', \(L, a\) => 10 \+ a \+ L/.test(app),
+        /\['grap', 'Grappled or pinned', \(L, a\) => 10 \+ a \+ L, 'their CMB', true\]/.test(app), /R\.hasFeat\(c, 'Combat Casting'\) && why\?\.\[4\] \? 4 : 0/.test(app),
+        /data-conc-open=/.test(app), /data-act="conc"/.test(app), /data-sact="conc"/.test(app)], [true, true, true, true, true, true, true]); }
   eq('Swiping goes Sheet, Combat, Gear, Daily, Skills', /TAB_ORDER = \['sheet', 'combat', 'gear', 'daily', 'skills'\]/.test(app), true);
 }
 
