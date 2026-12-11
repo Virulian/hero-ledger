@@ -1,5 +1,6 @@
 # Usage: python -I tools/build_companions.py <download folder> data/companions.js
-# Reads the pages tools/fetch_companions.py saved and writes the animal companion and familiar lists.
+# Reads the pages tools/fetch_companions.py saved and writes the animal companion and familiar lists, and next to them
+# data/pet_tables.js: the two progression tables, small enough for rules.js to load up front.
 import sys, os, re, html, json, glob
 src_dir, out_path = sys.argv[1], sys.argv[2]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
@@ -221,4 +222,28 @@ head = ("// Animal companions and familiars from the Pathfinder RPG books we use
         "// familiars: n, src, mon (creature), bonus (what the master gains), fx [[target, value, type]] when counted, size, ctype,\n"
         "//   hd, nat, spd, speed, atk [{n, count, dice, extra, sec}], ab, feats, skills (totals), racial, senses, sq;\n"
         "//   improved familiars (Improved Familiar feat) also have improved: true, cl (arcane caster level needed), align.\n")
+# ---------- Progression tables (companion_rules.html, familiar_rules.html) ----------
+def table_rows(name):
+    t = read(os.path.join(src_dir, name))
+    rows = []
+    for r in re.findall(r'<tr[^>]*>(.*?)</tr>', t, re.S):
+        cells = [re.sub(r'\s+', ' ', text(c)) for c in re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)]
+        if cells and re.match(r'\d+(st|nd|rd|th)', cells[0]): rows.append(cells)
+    return rows
+specials = lambda s: [] if s in ('—', '-', '') else [x.strip()[0].upper() + x.strip()[1:] for x in s.split(',')]
+val = lambda s: int(s.replace('+', ''))
+# Animal Companion Base Statistics: [level, HD, BAB, Fort, Ref, Will, skill ranks, feats, natural armor, Str/Dex bonus, bonus tricks, special]
+comp_tab = [[val(re.match(r'\d+', c[0]).group()), *[val(x) for x in c[1:11]], specials(c[11])] for c in table_rows('companion_rules.html')]
+# Familiar abilities: [first master level, last master level, natural armor adjustment, Int, special]
+fam_tab = [[*[int(x) for x in re.findall(r'\d+', c[0])], val(c[1]), val(c[2]), specials(c[3])] for c in table_rows('familiar_rules.html')]
+assert [r[0] for r in comp_tab] == list(range(1, 21)), comp_tab
+assert [r[0] for r in fam_tab] == list(range(1, 20, 2)) and fam_tab[-1][1] == 20, fam_tab
+tab_path = os.path.join(os.path.dirname(out_path), 'pet_tables.js')
+open(tab_path, 'w', encoding='utf-8').write(
+    "// Built by tools/build_companions.py from the Archives of Nethys Companion and Familiar pages (Open Game Content; see OGL.txt).\n"
+    "// companion: Animal Companion Base Statistics by effective druid level [level, HD, BAB, Fort, Ref, Will, skill ranks, feats,\n"
+    "//   natural armor bonus, Str/Dex bonus, bonus tricks, special abilities gained].\n"
+    "// familiar: by master class level [first level, last level, natural armor adjustment, Int, special abilities gained].\n"
+    'export default ' + json.dumps({'companion': comp_tab, 'familiar': fam_tab}, ensure_ascii=False) + ';\n')
+print('tables: companion', len(comp_tab), 'familiar', len(fam_tab))
 open(out_path, 'w', encoding='utf-8').write(head + 'export default ' + json.dumps({'animals': animals, 'familiars': familiars}, ensure_ascii=False, indent=0).replace('\n', '') + ';\n')

@@ -2,6 +2,7 @@
 // Mechanics follow the open (OGL) first-edition rules. All text here is our own wording.
 import CLASS_LIST from './data/classes.js';
 import EIDOLON from './data/eidolon.js';
+import PET_TABLES from './data/pet_tables.js';
 import WEAPON_LIST from './data/weapons.js';
 import DEITY_LIST from './data/deities.js';
 
@@ -1955,24 +1956,32 @@ export function removeTrait(c, id) { c.traits = (c.traits || []).filter((t) => t
 // A companion is a small character kept on its master (c.pets). syncPet works out its numbers from the master; the
 // usual compute() then does the rest, so its sheet, effects and attacks work like a hero's.
 // Animal companion table, by effective druid level 1–20: [Hit Dice, feats, natural armor, Str/Dex bonus, bonus tricks].
-export const COMPANION_TABLE = [[2, 1, 0, 0, 1], [3, 2, 0, 0, 1], [3, 2, 2, 1, 2], [4, 2, 2, 1, 2], [5, 3, 2, 1, 2],
-  [6, 3, 4, 2, 3], [6, 3, 4, 2, 3], [7, 4, 4, 2, 3], [8, 4, 6, 3, 4], [9, 5, 6, 3, 4], [9, 5, 6, 3, 4], [10, 5, 8, 4, 5],
-  [11, 6, 8, 4, 5], [12, 6, 8, 4, 5], [12, 6, 10, 5, 6], [13, 7, 10, 5, 6], [14, 7, 10, 5, 6], [15, 8, 12, 6, 7],
-  [15, 8, 12, 6, 7], [16, 8, 12, 6, 7]];
-const COMPANION_SPECIAL = [[1, 'Link', 'You get +4 on wild empathy and Handle Animal checks with it, and can push it as a free action.'],
-  [1, 'Share spells', 'Spells you cast on yourself can also affect it while it is within 5 feet.'],
-  [3, 'Evasion', 'A successful Reflex save against an effect that halves damage means no damage.'],
-  [4, 'Ability score increase', '+1 to one ability score (again at 9th, 14th and 20th).'],
-  [6, 'Devotion', '+4 morale bonus on Will saves against enchantments (switch on the Combat tab).'],
-  [9, 'Multiattack', 'Multiattack as a bonus feat with three or more natural attacks; otherwise a second attack at −5 with its one natural weapon.'],
-  [15, 'Improved evasion', 'Even a failed Reflex save against an effect that halves damage means only half damage.']];
-const FAMILIAR_SPECIAL = [[1, 'Alertness', 'While it is within arm’s reach you have the Alertness feat (switch on your Combat tab).'],
-  [1, 'Improved evasion', 'No damage on a successful Reflex save for half, and half on a failed one.'],
-  [1, 'Share spells', 'Spells with a target of “you” can target it instead, as touch spells.'],
-  [1, 'Empathic link', 'You share emotions with it up to 1 mile away.'],
-  [3, 'Deliver touch spells', 'It can deliver your touch spells for you.'], [5, 'Speak with master', 'You and it can talk privately.'],
-  [7, 'Speak with animals of its kind', ''], [11, 'Spell resistance', 'Spell resistance equal to your level + 5.'],
-  [13, 'Scry on familiar', 'Once a day you can scry on it.']];
+// From data/pet_tables.js (the Animal Companion Base Statistics table on the rules site), like the familiar table below.
+export const COMPANION_TABLE = PET_TABLES.companion.map(([, hd, , , , , , feats, nat, sd, tricks]) => [hd, feats, nat, sd, tricks]);
+// The levels at which each special ability arrives come from the tables; what each does is in our own words.
+const ordinal = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
+const levelsOf = (rows, name) => rows.filter((r) => r[r.length - 1].includes(name)).map((r) => r[0]);
+export const COMPANION_LEVELS = Object.fromEntries(['Ability score increase', 'Devotion', 'Multiattack'].map((n) => [n, levelsOf(PET_TABLES.companion, n)]));
+const specials = (rows, words) => rows.flatMap((r) => r[r.length - 1].map((n) => [r[0], n]))
+  .filter(([lv, n], i, a) => a.findIndex((x) => x[1] === n) === i).map(([lv, n]) => [lv, n, typeof words[n] === 'function' ? words[n]() : words[n] ?? '']);
+const COMPANION_SPECIAL = specials(PET_TABLES.companion, {
+  Link: 'You get +4 on wild empathy and Handle Animal checks with it, and can push it as a free action.',
+  'Share spells': 'Spells you cast on yourself can also affect it while it is within 5 feet.',
+  Evasion: 'A successful Reflex save against an effect that halves damage means no damage.',
+  'Ability score increase': () => `+1 to one ability score (again at ${COMPANION_LEVELS['Ability score increase'].slice(1).map(ordinal)
+    .join(', ').replace(/, ([^,]*)$/, ' and $1')}).`,
+  Devotion: '+4 morale bonus on Will saves against enchantments (switch on the Combat tab).',
+  Multiattack: 'Multiattack as a bonus feat with three or more natural attacks; otherwise a second attack at −5 with its one natural weapon.',
+  'Improved evasion': 'Even a failed Reflex save against an effect that halves damage means only half damage.' });
+// Familiar table, by master class level: [first level, last level, natural armor adjustment, Int, special abilities].
+const FAMILIAR_SPECIAL = specials(PET_TABLES.familiar, {
+  Alertness: 'While it is within arm’s reach you have the Alertness feat (switch on your Combat tab).',
+  'Improved evasion': 'No damage on a successful Reflex save for half, and half on a failed one.',
+  'Share spells': 'Spells with a target of “you” can target it instead, as touch spells.',
+  'Empathic link': 'You share emotions with it up to 1 mile away.',
+  'Deliver touch spells': 'It can deliver your touch spells for you.', 'Speak with master': 'You and it can talk privately.',
+  'Spell resistance': 'Spell resistance equal to your level + 5.', 'Scry on familiar': 'Once a day you can scry on it.' });
+export const familiarRow = (L) => PET_TABLES.familiar.find(([lo, hi]) => L >= lo && L <= hi) || PET_TABLES.familiar[0];
 // Classes whose levels count toward a companion: [levels added, first level it counts]. Rangers count 3 fewer.
 export const COMPANION_CLASSES = { druid: [0, 1], hunter: [0, 1], ranger: [-3, 4], cavalier: [0, 1], samurai: [0, 1], paladin: [0, 5] };
 export const FAMILIAR_CLASSES = ['wizard', 'witch', 'sorcerer'];
@@ -2201,13 +2210,13 @@ export function syncPet(m, p, MD = compute(m)) {
   P.calc = { kind: P.kind, L, mods: [] };
   const C = P.calc;
   if (P.kind === 'familiar') {
-    const hd = Math.max(MD.level, num(e.hd) || 1), step = Math.ceil(Math.max(1, L) / 2);
+    const hd = Math.max(MD.level, num(e.hd) || 1), [, , natAdj, famInt] = familiarRow(Math.min(20, Math.max(1, L)));
     p.classes = [{ ...cl, preset: 'familiar', name: 'Familiar', level: hd, hd: 8, bab: '3/4', fort: 'good', ref: 'good', will: 'poor', ranks: 2, cs: FAMILIAR_SKILLS }];
-    ab.int = 5 + step;
+    ab.int = famInt;
     p.size = e.size || 'T';
     C.over = { bab: classBab(m), saves: { fort: Math.max(2, classSave(m, 'fort')), ref: Math.max(2, classSave(m, 'ref')), will: Math.max(0, classSave(m, 'will')) },
       hp: Math.floor(MD.hp.max / 2) };
-    C.hd = hd; C.nat = num(e.nat) + step; C.feats = 0;
+    C.hd = hd; C.nat = num(e.nat) + natAdj; C.feats = 0;
     C.special = FAMILIAR_SPECIAL.filter(([lv]) => Math.max(1, L) >= lv);
     // Skills: the better of its own ranks or the master's, in each skill.
     for (const s of p.skills) {
@@ -2253,7 +2262,7 @@ export function syncPet(m, p, MD = compute(m)) {
     p.size = adv?.size || e.size || 'M';
     C.over = null;
     C.hd = hd; C.nat = num(e.nat) + num(adv?.nat) + nat; C.tricks = tricks; C.adv = adv ? adv.lv : 0; C.advNext = e.adv && !adv ? e.adv.lv : 0;
-    C.incAllowed = [4, 9, 14, 20].filter((x) => Math.max(1, L) >= x).length;
+    C.incAllowed = COMPANION_LEVELS['Ability score increase'].filter((x) => Math.max(1, L) >= x).length;
     C.special = COMPANION_SPECIAL.filter(([lv]) => Math.max(1, L) >= lv);
     if (sd) for (const a of ['str', 'dex']) C.mods.push({ target: a, type: 'untyped', value: sd, label: 'Companion level' });
     if (adv) for (const [a, v] of Object.entries(adv.ab || {})) if (v) C.mods.push({ target: a, type: 'untyped', value: v, label: `${adv.lv}th-level advancement` });
@@ -2262,8 +2271,8 @@ export function syncPet(m, p, MD = compute(m)) {
     const list = adv?.atk || e.atk || [];
     naturalAttacks(p, list, 'str', poisonText(adv?.sa && /\bpoison\s*\(/i.test(adv.sa) ? adv.sa : e.sa));
     const natCount = list.reduce((t, a) => t + a.count, 0);
-    const bonus = Math.max(1, L) >= 9 && natCount >= 3 ? [{ key: 'multiattack', name: 'Multiattack' }] : [];
-    petExtras(p, Math.max(1, L) >= 6 ? [{ key: 'devotion', n: 'Against an enchantment (Devotion)', effects: [{ target: 'save.will', value: 4, type: 'morale' }],
+    const bonus = Math.max(1, L) >= COMPANION_LEVELS.Multiattack[0] && natCount >= 3 ? [{ key: 'multiattack', name: 'Multiattack' }] : [];
+    petExtras(p, Math.max(1, L) >= COMPANION_LEVELS.Devotion[0] ? [{ key: 'devotion', n: 'Against an enchantment (Devotion)', effects: [{ target: 'save.will', value: 4, type: 'morale' }],
       notes: 'Animal companion: Devotion' }] : [], bonus);
     C.feats = feats + bonus.length;
     p.hp.rolled = P.hpRoll !== '' && P.hpRoll != null ? num(P.hpRoll) : Math.floor(hd * 4.5);

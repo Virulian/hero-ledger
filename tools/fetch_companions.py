@@ -1,5 +1,5 @@
 # Usage: python -I tools/fetch_companions.py <download folder>
-# Saves the Archives of Nethys animal companion and familiar lists, then the page of each one from our books: the companion
+# Saves the Archives of Nethys animal companion and familiar rules and lists, then the page of each one from our books: the companion
 # page (starting statistics and advancement) and, for familiars, the creature's stat block.
 # tools/build_companions.py reads them.
 import sys, os, re, time, html, urllib.parse, urllib.request
@@ -18,6 +18,9 @@ def get(url, path):
     return data.decode('utf-8', 'replace')
 
 ours = lambda b: any(f'<i>{x} pg.' in b for x in BOOKS)
+# The rules pages: the companion and familiar progression tables (level, HD, bonuses, special abilities).
+get('ClassDisplay.aspx?ItemName=Companion', os.path.join(out, 'companion_rules.html'))
+get('ClassDisplay.aspx?ItemName=Familiar', os.path.join(out, 'familiar_rules.html'))
 t = get('DruidCompanions.aspx?ItemName=All&Category=Animal', os.path.join(out, 'animals.html'))
 n = 0
 for name, b in re.findall(r'<h2 class="title"><a href="DruidCompanions.aspx\?ItemName=([^"]+)">.*?</h2>(.*?)(?=<h2 class="title">|<div class="footer")', t, re.S):

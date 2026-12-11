@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.72)
+## What it does (v0.73)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -247,7 +247,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - `report.js`: the problem report text and the small error log kept on the phone.
 - `share.js`: packs a character into a link. `qr.js`: a small QR code maker written from the QR spec.
 - `data/`: rules lists (Open Game Content), loaded only when a list is opened. `weapons.js`, `feats.js`, `items.js`,
-  `arms.js`, `spells.js`, `races.js`, `classes.js`, `archetypes.js`, `traits.js`, `companions.js` and `eidolon.js` (the
+  `arms.js`, `spells.js`, `races.js`, `classes.js`, `archetypes.js`, `traits.js`, `companions.js`, `pet_tables.js` (the animal
+  companion and familiar progression tables, built with `companions.js`; loaded at start like `eidolon.js`) and `eidolon.js` (the
   eidolon's base forms and evolutions, from `tools/fetch_eidolon.py` and `tools/build_eidolon.py`, summaries in
   `tools/evolution_summaries.tsv`) are built from the Archives of Nethys tables and pages with `tools/` scripts;
   rule numbers and game terms only, and feat, item, magic arms, spell, racial trait, class feature and favored class

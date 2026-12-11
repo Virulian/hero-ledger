@@ -1,6 +1,9 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.73.0', date: '2026-12-11', title: 'Companion tables', notes: [
+    'Animal companion and familiar numbers (Hit Dice, feats, natural armor, Str/Dex bonus, tricks, familiar Int and special abilities by level) now come straight from the rules tables instead of being typed into the app. Nothing changes on your sheet: they already matched.',
+  ] },
   { v: '0.72.0', date: '2026-12-11', title: 'Artifacts', notes: [
     'The 36 artifacts from the Core Rulebook, the Advanced Player’s Guide and Ultimate Equipment are in, under a new Artifacts filter. Each says whether it’s minor or major, what it does, and how it can be destroyed.',
     'The weapon, armor and shield artifacts are real arms: the Axe of the Dwarvish Lords is a +6 keen throwing dwarven waraxe, Demon Prince Armor is +5 full plate with heavy fortification. The three weapons are in the weapon list.',
