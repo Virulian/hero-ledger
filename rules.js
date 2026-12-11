@@ -840,11 +840,30 @@ export const mixedNatural = (c) => (heldWeapons(c).some((w) => !w.natural) ? nat
 // at −5 with Improved and another at −10 with Greater, and adds half Strength to damage (all of it with Double Slice).
 const LIGHT_WEAPONS = new Set(WEAPON_LIST.filter((e) => e.c === 'light').map((e) => weaponKey(e.n)));
 export const isLightWeapon = (w) => !!w && (w.light === true || LIGHT_WEAPONS.has(weaponKey(w.base || w.name || '')) || /\b(unarmed strike|light shield)\b/i.test(w.name || ''));
+// A double weapon's other end (0.67), from the weapon list: its dice ("1d8/1d6") and crit ("×3/×4").
+export function doubleEnd(w) {
+  const e = WEAPON_LIST.find((x) => weaponKey(x.n) === weaponKey(w?.base || w?.name || ''));
+  if (!e || !/\bdouble\b/i.test(e.sp || '') || !String(e.dM || '').includes('/')) return null;
+  const [s1, s2] = String(e.dS || '').split('/'), [m1, m2] = String(e.dM).split('/');
+  const small = w.dice && w.dice === s1 && w.dice !== m1;
+  const cr = String(e.crit || '×2'), two = /^(.*?)×(\d)\/×(\d)$/.exec(cr);
+  const crit = two ? `${two[1] ? two[1].replace(/\/$/, '') + '/' : '20/'}×${two[3]}` : cr.includes('/') ? cr : '20/' + cr;
+  return { dice: (small ? s2 : m2) || m2, crit };
+}
 export function twoWeapons(c) {
-  const melee = (slot) => (c.attacks || []).find((w) => w.slot === slot && !w.natural && w.kind !== 'ranged' && !/\bbuckler\b/i.test(w.name || ''));
-  const main = melee('right'), off = melee('left');
-  if (!main || !off) return null;
-  const feat = hasFeat(c, 'Two-Weapon Fighting'), light = isLightWeapon(off);
+  // A weapon in each hand: both melee, or both thrown (daggers, spears; not a bow or crossbow).
+  const usable = (w) => w && !w.natural && !/\bbuckler\b/i.test(w.name || '') && (w.kind !== 'ranged' || !PROJECTILE.test(w.base || w.name || ''));
+  let main = (c.attacks || []).find((w) => w.slot === 'right' && usable(w)), off = (c.attacks || []).find((w) => w.slot === 'left' && usable(w));
+  if (main && off && (main.kind === 'ranged') !== (off.kind === 'ranged')) main = off = null;
+  let light = off ? isLightWeapon(off) : false;
+  // Or a double weapon in both hands, fighting with both ends: the other end counts as a light weapon.
+  if (!main || !off) {
+    const d = (c.attacks || []).find((w) => w.slot === 'both' && !w.natural && w.kind !== 'ranged' && doubleEnd(w));
+    if (!d) return null;
+    const end = doubleEnd(d);
+    main = d; off = { ...d, id: d.id + '|off', name: `${d.name || 'Weapon'} (other end)`, dice: end.dice, crit: end.crit, slot: 'left', double: true }; light = true;
+  }
+  const feat = hasFeat(c, 'Two-Weapon Fighting');
   return { main, off, light, feat, pen: [-6 + (feat ? 2 : 0) + (light ? 2 : 0), -10 + (feat ? 6 : 0) + (light ? 2 : 0)],
     offCount: 1 + (hasFeat(c, 'Improved Two-Weapon Fighting') ? 1 : 0) + (hasFeat(c, 'Greater Two-Weapon Fighting') ? 1 : 0),
     doubleSlice: hasFeat(c, 'Double Slice') };
@@ -852,8 +871,9 @@ export function twoWeapons(c) {
 export function asTwoWeapon(c) {
   const T = twoWeapons(c);
   if (!T) return c;
-  return { ...c, attacks: (c.attacks || []).map((w) => (w.id === T.main.id ? { ...w, twf: T.pen[0] }
-    : w.id === T.off.id ? { ...w, twf: T.pen[1], offHand: T.offCount, dmgMult: T.doubleSlice ? num(w.dmgMult ?? 1) || 1 : 0.5 } : w)) };
+  const offW = (w) => ({ ...w, twf: T.pen[1], offHand: T.offCount, dmgMult: T.doubleSlice ? 1 : 0.5 });
+  const list = (c.attacks || []).map((w) => (w.id === T.main.id ? { ...w, twf: T.pen[0], ...(T.off.double ? { dmgMult: 1 } : {}) } : w.id === T.off.id ? offW(w) : w));
+  return { ...c, attacks: T.off.double ? [...list, offW(T.off)] : list };
 }
 export const asSecondary = (c) => ({ ...c, attacks: (c.attacks || []).map((w) => (w.natural ? { ...w, sec: true, dmgMult: 0.5 } : w)) });
 export function builtinActions(c, D) {

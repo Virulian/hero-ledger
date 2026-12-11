@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.66.0';
+const APP_VERSION = '0.67.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -2150,7 +2150,7 @@ function openAttackRoll(atk, full, yes = [], opts = {}) {
       list.forEach((b, k) => st.rows.push({ atk: w.id, tw: true, ...(sec2 ? { sec2: true } : {}), label: n > 1 ? `${label} ${k + 1}` : label, bonus: b + st.hitAdd, ...blank }));
     };
     put(T.main, T.main.name || 'Weapon');
-    put(T.off, `${T.off.name || 'Weapon'} (off hand)`);
+    put(T.off, T.off.double ? T.off.name : `${T.off.name || 'Weapon'} (off hand)`);
     for (const { w, n } of R.mixedNatural(char())) put(w, w.name.replace(/\s*×\s*\d+\s*$/, ''), n);
   }
   if (diceMode() === 'auto') st.rows.forEach((r, i) => { r.die = rollDie(); afterDie(st, r, i); });
@@ -2218,7 +2218,7 @@ function attackRollDrawer() {
   const chipRow = chips ? `<div class="roll-chips">${chips}</div>` : '';
   const leftOut = (st.mixed || st.natural || st.two) && R.naturalStrikes(c).reduce((t, x) => t + x.n, 0) < R.naturalFull(c).reduce((t, w) => t + R.naturalCount(w), 0);
   const T2 = st.two && R.twoWeapons(c);
-  const natNote = [T2 ? `Two-weapon fighting: ${String(T2.pen[0]).replace('-', '−')} main hand, ${String(T2.pen[1]).replace('-', '−')} off hand${[T2.feat ? 'Two-Weapon Fighting' : '', T2.light ? 'a light off-hand weapon' : ''].filter(Boolean).length ? ` (with ${[T2.feat ? 'Two-Weapon Fighting' : '', T2.light ? 'a light off-hand weapon' : ''].filter(Boolean).join(' and ')})` : ''}. The off hand adds ${T2.doubleSlice ? 'all your Strength (Double Slice)' : 'half your Strength'} to damage.` : '',
+  const natNote = [T2 ? `Two-weapon fighting: ${String(T2.pen[0]).replace('-', '−')} main hand, ${String(T2.pen[1]).replace('-', '−')} off hand${[T2.feat ? 'Two-Weapon Fighting' : '', T2.light ? 'a light off-hand weapon' : ''].filter(Boolean).length ? ` (with ${[T2.feat ? 'Two-Weapon Fighting' : '', T2.light ? (T2.off.double ? 'the other end, which counts as light' : 'a light off-hand weapon') : ''].filter(Boolean).join(' and ')})` : ''}. The off hand adds ${T2.doubleSlice ? 'all your Strength (Double Slice)' : 'half your Strength'} to damage.` : '',
     (st.mixed || st.two) && st.rows.some((r) => r.sec2) ? `With a weapon, natural attacks are secondary: ${R.hasFeat(c, 'Multiattack') ? '−2 (Multiattack)' : '−5'} to hit and half your Strength on damage.` : '',
     leftOut ? 'A claw or slam can’t strike with a hand that holds a weapon or shield, so those are left out.' : ''].filter(Boolean).join(' ');
   const ownDice = (r) => { const ra = atkOf(st, r); return dmgParts(ra, r.res === 'crit', critOf(ra.crit).mult, st.chips, st.full).map((p) => p.what).filter((w) => /d\d/.test(w)).join(' + '); };

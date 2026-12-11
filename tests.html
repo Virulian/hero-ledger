@@ -683,7 +683,17 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     const fa = R.builtinActions(h, R.compute(h)).find((x) => x.key === 'fullTwo');
     eq('A “Full attack: two weapons” action, with a bite as secondary (+4: BAB 6 + Str 3 − 5)', [fa?.sub, fa?.do.two], ['+7/+2 with Longsword, +7/+2 with Short sword, Bite +4', true]);
     eq('A shield in the other hand isn’t a second weapon', R.twoWeapons({ ...h, attacks: [h.attacks[0]] }), null);
-    eq('The roll makes rows for each hand, then the natural attacks', [/put\(T\.off, `\$\{T\.off\.name \|\| 'Weapon'\} \(off hand\)`\)/.test(app)], [true]); }
+    // Double weapons and thrown weapons (0.67)
+    const qs = mk('Longsword'); qs.attacks = [R.newAttack({ name: 'Quarterstaff', base: 'Quarterstaff', dice: '1d6', dmgMult: 1.5, slot: 'both' })];
+    const QT = R.twoWeapons(qs), QS = R.compute(R.asTwoWeapon(qs)).attacks;
+    eq('A quarterstaff in both hands fights with both ends: the other end is light (−4/−8), 1d6, half Str; the main end full Str, not ×1½',
+      [QT?.pen, QT?.off.name, QS.find((x) => x.id === QT.off.id)?.dice, QS.find((x) => x.id === QT.off.id)?.dmg.total, QS[0].dmg.total], [[-4, -8], 'Quarterstaff (other end)', '1d6', 1, 3]);
+    eq('The other end’s dice and crit come from the weapon list (urgrosh 1d6 ×3, hooked hammer ×4)',
+      [R.doubleEnd({ base: 'Dwarven Urgrosh', dice: '1d8' }), R.doubleEnd({ base: 'Gnome Hooked Hammer', dice: '1d8' })?.crit, R.doubleEnd({ base: 'Greataxe' })], [{ dice: '1d6', crit: '20/×3' }, '20/×4', null]);
+    const th = mk('Longsword'); th.attacks = ['right', 'left'].map((slot) => R.newAttack({ name: 'Dagger', base: 'Dagger', kind: 'ranged', ability: 'dex', dice: '1d4', slot }));
+    eq('A thrown dagger in each hand pairs up (light, −4/−8); a bow and a dagger don’t', [R.twoWeapons(th)?.pen, R.twoWeapons({ ...th, attacks: [{ ...th.attacks[0], name: 'Longbow', base: 'Longbow' }, th.attacks[1]] })],
+      [[-4, -8], null]);
+    eq('The roll makes rows for each hand, then the natural attacks', [/put\(T\.off, T\.off\.double \? T\.off\.name : `\$\{T\.off\.name \|\| 'Weapon'\} \(off hand\)`\)/.test(app)], [true]); }
   // On-hit riders (0.64): trip, grab, poison, bleed, energy dice
   { eq('A creature’s “plus …” text: trip, grab, acid dice that roll with the damage, bleed, poison',
       [R.parseRiders('trip'), R.parseRiders('1d2 acid plus grab'), R.parseRiders('1d4 bleed'), R.parseRiders('bleed and grab'), R.parseRiders('poison')].map((r) => Object.keys(r).filter((k) => r[k] === true || (k === 'bleed' && r[k])).concat(r.dice)),
