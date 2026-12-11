@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.71.0';
+const APP_VERSION = '0.72.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -502,6 +502,11 @@ function curseBlock(g) {
     <button class="btn small" data-act="gear-curse-off" data-id="${g.id}">Curse lifted</button>
   </div>`;
 }
+// Artifacts (0.72): a tag on the row, and in the editor minor or major and how it can be destroyed.
+const artTag = (g) => (g.art ? ` <span class="tag art">★ ${esc(g.art.g || '')} artifact</span>` : '');
+const artBlock = (g) => `<div class="art-box">
+    <p><b>★ ${g.art.g === 'major' ? 'Major' : 'Minor'} artifact.</b> It can’t be bought or made, and ordinary attacks and spells can’t destroy it.</p>
+    ${g.art.kill ? `<p>How to destroy it: ${esc(g.art.kill)}.</p>` : ''}</div>`;
 function gearEditor(g) {
   const p = (f) => `gear.#${g.id}.${f}`;
   const armorFields = isArmor(g) ? `
@@ -513,7 +518,7 @@ function gearEditor(g) {
     ${magicBlock(g, g.kind)}` : '';
   return `<div class="sub-card gear-editor">
     <div class="grid">${textIn(p('name'), 'Name')}</div>
-    <div class="gap-top">${curseBlock(g)}</div>
+    ${g.art ? `<div class="gap-top">${artBlock(g)}</div>` : ''}<div class="gap-top">${curseBlock(g)}</div>
     <div class="grid g3 gap-top">${selectIn(p('kind'), 'Kind', { list: R.GEAR_KINDS.map(([k, t]) => [k, t.replace(/ \(.*/, '')]) })}
       ${numIn(p('qty'), counted(g) ? 'How many' : 'Quantity', { min: 0 })}${numIn(p('weight'), R.sizeWeightMult(g, char().size) !== 1 ? 'Weight each (lb, Medium)' : 'Weight each (lb)', { min: 0 })}</div>
       ${sizeWeightNote(g)}
@@ -608,7 +613,7 @@ function slotDrawer() {
   const c = char(), k = drawerState.slot, hand = k === 'right' || k === 'left';
   const here = R.slotContents(c)[k];
   const cur = here.map(({ thing, kind }) => `<div class="slot-item">
-      <span class="grow"><b>${esc(thingName(thing))}</b>${kind === 'weapon' ? '' : cursedTag(thing)}<small>${esc(kind === 'weapon' ? weaponMeta(thing) : gearMeta(thing))}</small></span>
+      <span class="grow"><b>${esc(thingName(thing))}</b>${kind === 'weapon' ? '' : cursedTag(thing)}${artTag(thing)}<small>${esc(kind === 'weapon' ? weaponMeta(thing) : gearMeta(thing))}</small></span>
       <span class="slot-btns">${hand ? `<button class="chip" data-slot-hands="${kind}:${thing.id}" aria-pressed="${thing.slot === 'both'}">${thing.slot === 'both' ? '✓ Both hands' : 'Both hands'}</button>` : ''}
       ${kind === 'gear' ? `<button class="chip" data-slot-edit="${thing.id}">Edit</button>` : ''}
       <button class="chip" data-slot-off="${kind}:${thing.id}">Take off</button></span></div>`).join('');
@@ -616,7 +621,7 @@ function slotDrawer() {
     ...c.gear.filter((g) => !g.slot && g.carried !== false).map((g) => ['gear', g])];
   const good = opts.filter(([, t]) => R.fitsSlot(t, k)), other = opts.filter(([, t]) => !R.fitsSlot(t, k));
   const opt = ([kind, t]) => `<button class="lib-item" data-slot-put="${kind}:${t.id}">
-      <span class="grow"><b>${esc(thingName(t))}</b>${kind === 'weapon' ? '' : cursedTag(t)}<small>${esc(kind === 'weapon' ? weaponMeta(t) : gearMeta(t))}</small></span><span class="plus" aria-hidden="true">+</span></button>`;
+      <span class="grow"><b>${esc(thingName(t))}</b>${kind === 'weapon' ? '' : cursedTag(t)}${artTag(t)}<small>${esc(kind === 'weapon' ? weaponMeta(t) : gearMeta(t))}</small></span><span class="plus" aria-hidden="true">+</span></button>`;
   return `<div class="grab"></div><h3>${R.SLOT_NAMES[k]}</h3>
     ${cur || '<p class="hint">Nothing here.</p>'}
     <h3 class="lib-h">Fits here${here.length ? ': put on instead, or as well' : ''}</h3>
@@ -657,7 +662,7 @@ function viewGear() {
   const row = (g, also) => `
     <div class="gear-row ${g.carried === false ? 'away' : ''}">
       <button class="gear-main" data-act="gear-edit" data-id="${g.id}" aria-expanded="${ui.gearEdit === g.id}">
-        <span class="grow"><div>${icon(gearIcon(g))} ${esc(g.name || 'Item')}${offTag(listEntry('items', g.base || g.name))}${cursedTag(g)}</div><small>${esc([also, gearMeta(g)].filter(Boolean).join(' · '))}</small></span></button>
+        <span class="grow"><div>${icon(gearIcon(g))} ${esc(g.name || 'Item')}${offTag(listEntry('items', g.base || g.name))}${cursedTag(g)}${artTag(g)}</div><small>${esc([also, gearMeta(g)].filter(Boolean).join(' · '))}</small></span></button>
       ${isArmor(g) ? `<button class="chip" data-act="gear-wear" data-id="${g.id}">Wear</button>` : ''}
       ${R.num(g.qty) > 0 && !/^\s*wand/i.test(g.name) && itemSp(g.name) && diceMode() !== 'off' ? `<button class="chip" data-act="item-use" data-id="${g.id}">${/^potion|^oil/i.test(g.name) ? 'Drink' : 'Use'}</button>` : ''}
       ${counted(g) ? `<span class="stepper"><button data-act="gear-qty" data-id="${g.id}" data-d="-1" aria-label="One fewer">−</button>
@@ -1363,7 +1368,7 @@ function viewBuild() {
     return `<div class="sub-card">
       <div class="head"><span class="head-ico">${icon(w.kind === 'ranged' ? 'ranged' : 'melee')}</span>${textIn(p('name'), 'Weapon', 'e.g. Longsword')}
         <button class="x" data-act="attack-remove" data-id="${w.id}" aria-label="Remove weapon">×</button></div>
-      ${w.natural ? '' : offNote(listEntry('weapons', w.base || w.name))}
+      ${w.natural ? '' : offNote(listEntry('weapons', w.base || w.name))}${w.art ? `<div class="gap-top">${artBlock(w)}</div>` : ''}
       <div class="grid g3 gap-top">
         ${selectIn(p('kind'), 'Type', { list: [['melee', 'Melee'], ['ranged', 'Ranged']] })}
         ${selectIn(p('ability'), 'Hit with', { list: AB_LIST.map(([k]) => [k, k.toUpperCase()]) })}
@@ -4039,7 +4044,7 @@ const PICK_FILTERS = {
     ['fits', 'Fits the usual rules', (e) => !traitWouldFlag(e).length], ['counted', 'Counted for you', traitCounted]],
   racealt: [['counted', 'Counted for you', (e) => !!(e.fx || e.sw || e.uses || e.prof || e.ranks || e.feat)]],
   items: [['armor', 'Armor', itemKind('armor')], ['shield', 'Shields', itemKind('shield')], ['gear', 'Gear', itemKind('gear', 'consumable')],
-    ['ammo', 'Ammunition', itemKind('ammo')], ['poison', 'Poisons', itemKind('poison')], ['cursed', 'Cursed', itemKind('cursed')], ['wondrous', 'Wondrous', itemKind('wondrous')], ['ring', 'Rings', itemKind('ring')],
+    ['ammo', 'Ammunition', itemKind('ammo')], ['poison', 'Poisons', itemKind('poison')], ['cursed', 'Cursed', itemKind('cursed')], ['artifact', 'Artifacts', (e) => !!e.art], ['wondrous', 'Wondrous', itemKind('wondrous')], ['ring', 'Rings', itemKind('ring')],
     ['rod', 'Rods & staves', itemKind('rod', 'staff')], ['magicarms', 'Magic armor', (e) => !!e.magic],
     ['bonus', 'Counted for you', (e) => !!(e.fx && e.fx.length)]],
   feats: [['Combat', 'Combat', featType('Combat')], ['General', 'General', featType('General')], ['Metamagic', 'Metamagic', featType('Metamagic')],
@@ -4048,7 +4053,7 @@ const PICK_FILTERS = {
     ['mine', 'I qualify', (e) => waived(drawerState?.fslot, e) || !R.featUnmet(char(), D, e).length]],
   weapons: [['simple', 'Simple', (e) => e.p === 'simple'], ['martial', 'Martial', (e) => e.p === 'martial'], ['exotic', 'Exotic', (e) => e.p === 'exotic'],
     ['firearm', 'Firearms', (e) => e.p === 'firearm'], ['melee', 'Melee', (e) => e.c !== 'ranged' && e.p !== 'firearm'],
-    ['ranged', 'Ranged', (e) => e.c === 'ranged' || e.p === 'firearm' || !!e.range], ['magic', 'Magic', (e) => e.k === 'magic'],
+    ['ranged', 'Ranged', (e) => e.c === 'ranged' || e.p === 'firearm' || !!e.range], ['magic', 'Magic', (e) => e.k === 'magic'], ['artifact', 'Artifacts', (e) => !!e.art],
     ['mine', 'I’m proficient', (e) => R.isProficient(char(), e)]],
   spells: [...R.SPELL_LEVELS.map((L) => [`L${L}`, `Level ${L}`, (e) => spellLevelFor(e) === L]),
     ['save', 'No save', (e) => !R.spellHasSave(e.sv)], ['quick', 'Swift or immediate', (e) => /swift|immediate/i.test(e.ct || '')]],
@@ -4647,7 +4652,7 @@ function listMatch(g) {
   const e = DB.items.find((x) => x.fx && key(x.n) === key(g.name));
   return e || null;
 }
-const ITEM_KIND_NAMES = { poison: 'Poison', cursed: 'Cursed', armor: 'Armor', shield: 'Shield', gear: 'Gear', consumable: 'Used up', ammo: 'Ammunition', wondrous: 'Wondrous item',
+const ITEM_KIND_NAMES = { poison: 'Poison', cursed: 'Cursed', artifact: 'Artifact', armor: 'Armor', shield: 'Shield', gear: 'Gear', consumable: 'Used up', ammo: 'Ammunition', wondrous: 'Wondrous item',
   ring: 'Ring', rod: 'Rod', staff: 'Staff' };
 const itemTag = (e) => (e.k === 'armor' ? 'armor' : e.k === 'ring' ? 'ring' : e.slot || '');
 const itemSlot = (e) => (e.k === 'ring' ? 'Ring' : e.slot ? R.TAG_NAMES[e.slot] || e.slot : e.k === 'rod' || e.k === 'staff' ? 'Held' : '');
@@ -4658,6 +4663,8 @@ function itemLine(e) {
   }
   if (e.k === 'poison') return [R.poisonLine(e.pz || {}), e.cost].filter(Boolean).join(' · ');
   if (e.k === 'cursed') return `Looks like ${e.looks} · ${e.s}`;
+  // An artifact's row shows its first sentence; the rest is in the open row.
+  if (e.k === 'artifact') return `${e.art === 'major' ? 'Major' : 'Minor'} artifact · ${e.s.split(/(?<=[a-z.)])\. (?=[A-Z])/)[0]}`;
   if (e.k === 'gear' || e.k === 'consumable' || e.k === 'ammo') return [e.cat, e.cost, e.qty > 1 ? `${e.qty} × ${e.wt} lb` : e.wt ? `${e.wt} lb` : ''].filter(Boolean).join(' · ');
   return e.s || R.describeEffects(e.fx || []) || [ITEM_KIND_NAMES[e.k], e.cost].filter(Boolean).join(' · ');
 }
@@ -4676,13 +4683,14 @@ function itemPickRow(e, i, open) {
   const A = (e.k === 'armor' || e.k === 'shield') && open ? R.armorNumbers(R.gearFromEntry(e)) : null;
   return `<div class="pick-row ${open ? 'open' : ''}">
     <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
-      <small>${esc(itemLine(e))}</small></span>${slot ? `<span class="tag">${esc(slot)}</span>` : ''}</button>
+      <small>${esc(itemLine(e))}</small></span>${e.art ? '<span class="tag art">★ artifact</span>' : ''}${slot ? `<span class="tag">${esc(slot)}</span>` : ''}</button>
     ${open ? `<div class="pick-body">
       <p>${esc([ITEM_KIND_NAMES[e.k], A && e.k === 'armor' ? A.cat : e.cat, slot && slot + ' slot', e.cost, A ? (A.weight ? `${A.weight} lb` : '') : e.wt ? `${e.qty > 1 ? 'each ' : ''}${e.wt} lb` : '', e.cl ? `caster level ${e.cl}` : ''].filter(Boolean).join(' · '))}</p>
       ${e.magic && e.base ? `<p><b>${esc(magicLine(e))} ${esc(e.base.toLowerCase())}</b></p>` : ''}
       ${A ? `<p>${e.k === 'shield' ? 'Shield' : 'Armor'} bonus <b>+${A.ac}</b>${A.maxDex !== '' ? ` · max Dex <b>+${A.maxDex}</b>` : ''} · check penalty <b>${A.acp ? '−' + A.acp : '0'}</b> · spell failure <b>${A.asf}%</b></p>` : ''}
       ${e.s && e.k !== 'gear' ? `<p>${esc(e.s)}</p>` : ''}
       ${fx ? `<p class="auto-note">✓ ${esc(fx)} while ${slot ? 'worn' : 'on'}</p>` : ''}
+      ${e.art ? `<p>★ ${e.art === 'major' ? 'Major' : 'Minor'} artifact. How to destroy it: ${esc(e.kill || 'ask your GM')}.</p>` : ''}
       <p class="muted">${esc(books)}</p>
       <div class="btn-row"><button class="btn small primary" data-pick-add="${i}" data-then="${wearable ? 'wear' : 'pack'}">${wearable ? (slot === 'Held' ? 'Add and hold it' : 'Add and wear it') : 'Add to my pack'}</button>
         ${wearable ? `<button class="btn small" data-pick-add="${i}" data-then="pack">To my pack</button>` : ''}
@@ -5048,11 +5056,12 @@ function pickRow(e, st, c) {
     const prof = R.isProficient(c, e);
     return `<div class="pick-row ${open ? 'open' : ''}">
       <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
-        <small>${esc(weaponLine(e))}</small></span>${prof ? '' : '<span class="tag warn">▲ not proficient</span>'}</button>
+        <small>${esc(weaponLine(e))}</small></span>${e.art ? '<span class="tag art">★ artifact</span>' : ''}${prof ? '' : '<span class="tag warn">▲ not proficient</span>'}</button>
       ${open ? `<div class="pick-body">
-        <p>${esc(CAT_NAMES[e.c] || 'Firearm')} · ${esc(e.p === 'firearm' ? 'firearm' : e.p)} · ${esc(e.cost || 'free')}</p>
+        <p>${esc(CAT_NAMES[e.c] || 'Firearm')} · ${esc(e.p === 'firearm' ? 'firearm' : e.p)} · ${esc(e.cost || (e.art ? 'no price' : 'free'))}</p>
         <p>Damage <b>${esc(e.dM || '—')}</b> (Small ${esc(e.dS || '—')}) · crit <b>${esc(e.crit || '×2')}</b> · ${esc(e.type || '')}${e.range ? ` · range ${esc(e.range)} ft` : ''}</p>
         ${e.k === 'magic' ? `<p><b>${esc(magicLine(e))}</b>${e.s ? ` · ${esc(e.s)}` : ''}</p>` : ''}
+        ${e.art ? `<p>★ ${e.art === 'major' ? 'Major' : 'Minor'} artifact. How to destroy it: ${esc(e.kill || 'ask your GM')}.</p>` : ''}
         ${e.sp ? `<p>Special: ${esc(e.sp)}</p>` : ''}${e.g ? `<p>Groups: ${esc(e.g)}</p>` : ''}
         <p class="muted">${e.src.map((x) => { const [b, pg] = x.split(' '); return `${esc(BOOK_NAMES[b] || b)}${pg ? ` p. ${esc(pg)}` : ''}`; }).join(' · ')}</p>
         <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${st.then === 'draw' ? 'Add and draw it' : 'Add to my weapons'}</button>
@@ -5077,6 +5086,7 @@ function pickDrawer() {
   return `<div class="grab"></div><h3>${comp ? 'Compendium: ' : ''}${L[0]}</h3>
     ${comp && st.list !== 'evolutions' ? `<p class="hint" style="margin-top:0">Anything you add goes to <b>${esc(char().name || 'this character')}</b>.${st.list === 'arms' ? ' These go on a weapon or armor: open it on the Build or Gear tab and add them there.' : ''}</p>` : ''}
     <input id="pick-q" type="search" placeholder="${L[1]}" value="${esc(st.q)}" autocomplete="off" aria-label="Search ${L[0].toLowerCase()}">
+    ${st.list === 'items' && st.filters.includes('artifact') ? '<p class="hint" style="margin:8px 0 0">The artifact weapons (Axe of the Dwarvish Lords, Fork of the Forgotten One and Hammer of Thunderbolts) are in the weapon list.</p>' : ''}
     ${st.slot ? `<div class="toolbar gap-top"><button class="chip" data-pick-slot aria-pressed="true">✓ ${esc(R.SLOT_NAMES[st.slot])} slot only ×</button></div>` : ''}
     ${st.list === 'feats' && st.target?.featSlot ? `<p class="hint" style="margin:8px 0 0">${st.target.featSlot === 'extra' ? 'An extra feat, not in a slot: from an item, a story award or your GM.'
       : st.fslot ? `For ${esc(st.fslot.label)}: ${esc(R.kindText(st.fslot))}.${st.fslot.note ? ' ' + esc(st.fslot.note) + '.' : ''}` : ''}</p>` : ''}

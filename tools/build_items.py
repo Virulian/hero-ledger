@@ -16,7 +16,7 @@ LONG = {b[2]: b[1] for b in BOOKS}
 in_book = {}  # (page type, name) -> [books]
 for f, short, _ in BOOKS:
     t = open(os.path.join(books, f'src_{f}.html'), encoding='utf-8').read()
-    for kind, name in re.findall(r'href="(Equipment(?:Armor|Misc)Display|PoisonDisplay|MagicCursedDisplay)\.aspx\?ItemName=([^"]+)"', t):
+    for kind, name in re.findall(r'href="(Equipment(?:Armor|Misc)Display|PoisonDisplay|MagicCursedDisplay|MagicArtifactsDisplay)\.aspx\?ItemName=([^"]+)"', t):
         in_book.setdefault((kind, html.unescape(name)), [])
         if short not in in_book[(kind, html.unescape(name))]: in_book[(kind, html.unescape(name))].append(short)
 def table(path):
@@ -293,6 +293,23 @@ for (kind, name), srcs in sorted(in_book.items()):
     out.append(e)
     rest = re.sub(r'^\s*<b>Source</b>.*?<br\s*/?>', '', body.split('</h1>', 1)[1], flags=re.S)
     textstore.add('items', 'cursed:' + title, title, textstore.clean(rest), kind='cursed')
+# Artifacts (0.72): no price; minor or major, what it does and how it can be destroyed are ours (tools/artifact_summaries.tsv).
+# Weapon, armor and shield artifacts are built by build_arms.py with the other specific magic arms.
+import artifacts
+ART = artifacts.summaries()
+HELD = {'shadowstaff', 'staff of the magi'}
+for (kind, name), srcs in sorted(in_book.items()):
+    if kind != 'MagicArtifactsDisplay': continue
+    p = artifacts.page(name, LONG)
+    if not p: print('no artifact page', name); continue
+    own = ART.get(p['title'].lower())
+    if not own: sys.exit('no summary for artifact ' + p['title'])
+    if own['arms']: continue
+    e = {'n': p['title'], 'k': 'artifact', 'art': p['art'], 'slot': 'held' if p['title'].lower() in HELD else p['slot'], 'cl': p['cl'], 'wt': p['wt'],
+         'src': p['src'] or srcs, 'u': 'MagicArtifactsDisplay.aspx?ItemName=' + name, 's': own['s'], 'kill': own['kill']}
+    if own['fx']: e['fx'] = own['fx']
+    out.append(e)
+    textstore.add('items', 'artifact:' + p['title'], p['title'], textstore.clean(p['rest']), kind='artifact')
 # Link names: the page address for the Full rules link, kept only when it differs from the item name.
 import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from titlecase import title_case
 for x in out: x['n'] = title_case(x['n'])

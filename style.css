@@ -428,6 +428,9 @@ textarea { min-height: 90px; resize: vertical; }
 .curse-box { border: 1px solid var(--orange); background: var(--orange-soft); border-radius: 10px; padding: 8px 12px; }
 .curse-box p { margin: 4px 0; }
 .curse-box textarea { min-height: 56px; }
+.art-box { border: 1px solid var(--blue); background: var(--blue-soft); border-radius: 10px; padding: 8px 12px; }
+.art-box p { margin: 4px 0; }
+.tag.art { background: var(--blue-soft); color: var(--blue); }
 .deity-card .link { padding: 4px 0 0; }
 .slot-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .slot-item small { display: block; color: var(--muted); font-size: 12px; }

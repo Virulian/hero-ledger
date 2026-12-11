@@ -156,6 +156,29 @@ for (kind, title), p in sorted(pages.items(), key=lambda x: x[0][1].lower()):
         e['wt'] = p['wt'].replace('lbs.', '').replace('lb.', '').strip()
     if sums.get(key): e['s'] = sums[key][0]
     out.append(e)
+# Weapon, armor and shield artifacts (0.72): base, enhancement and abilities from our summaries file, the rest from the page.
+import artifacts
+for low, own in sorted(artifacts.summaries().items()):
+    if not own['arms']: continue
+    base_n, enh, ps, dmg = (own['arms'] + [''] * 4)[:4]
+    p = artifacts.page(own['n'], LONG)
+    if not p: print('no artifact page', own['n']); continue
+    if base_n.lower() in weapons:
+        kind, base = 'Weapons', weapons[base_n.lower()]
+        e = {k: base[k] for k in ('c', 'p', 'dM', 'dS', 'crit', 'range', 'type', 'sp', 'g') if base.get(k)}
+        e.update({'n': p['title'], 'base': base['n'], 'k': 'magic'})
+        if dmg: e['dM'] = e['dS'] = dmg   # a Large weapon (the hammer of thunderbolts)
+        if p['wt']: e['wt'] = ('%g' % p['wt'])
+    else:
+        kind, base = 'Armor', armors[base_n.lower()]
+        e = {k: base[k] for k in ('k', 'cat', 'ac', 'maxDex', 'acp', 'asf', 'wt') if k in base}
+        e.update({'n': p['title'], 'base': base['n'], 'magic': True})
+        if p['wt']: e['wt'] = p['wt']
+    pn = prop_names(kind)
+    e.update({'enh': int(enh), 'mw': True, 'props': [snap(pn[x.strip().lower()]) for x in ps.split(',') if x.strip()],
+              'src': p['src'], 'u': 'MagicArtifactsDisplay.aspx?ItemName=' + own['n'], 'art': p['art'], 's': own['s'], 'kill': own['kill']})
+    out.append(e)
+    textstore.add('arms', ('mw:' if kind == 'Weapons' else 'ma:') + p['title'], p['title'], text(p['rest']))
 plist = sorted(props.values(), key=lambda e: (e['k'], e['n'].lower()))
 import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from titlecase import title_case
 for x in out + (plist if 'plist' in dir() else []): x['n'] = title_case(x['n'])

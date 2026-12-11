@@ -695,6 +695,25 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('A thrown dagger in each hand pairs up (light, −4/−8); a bow and a dagger don’t', [R.twoWeapons(th)?.pen, R.twoWeapons({ ...th, attacks: [{ ...th.attacks[0], name: 'Longbow', base: 'Longbow' }, th.attacks[1]] })],
       [[-4, -8], null]);
     eq('The roll makes rows for each hand, then the natural attacks', [/put\(T\.off, T\.off\.double \? T\.off\.name : `\$\{T\.off\.name \|\| 'Weapon'\} \(off hand\)`\)/.test(app)], [true]); }
+  // Artifacts (0.72): the list, minor or major, how to destroy each, weapon and armor artifacts, bonuses that count
+  { const IT = (await import('./data/items.js')).default, AR = (await import('./data/arms.js')).default;
+    const A = IT.filter((e) => e.k === 'artifact'), W = AR.filter((e) => e.art), all = [...A, ...W], get = (n) => all.find((e) => e.n === n);
+    eq('36 artifacts: 31 in the item list, 5 weapons, armor and shields with the magic arms; each says what it does and how to destroy it, none has a price',
+      [A.length, W.length, all.filter((e) => !['minor', 'major'].includes(e.art) || !e.s || !e.kill || e.cost).map((e) => e.n)], [31, 5, []]);
+    eq('19 minor and 17 major', [all.filter((e) => e.art === 'minor').length, all.filter((e) => e.art === 'major').length], [19, 17]);
+    const h = R.normalize(R.newCharacter('Seeker')); h.abilities.dex.base = 10;
+    const axe = R.attackFromEntry(get('Axe of the Dwarvish Lords'), 'M', h), ham = R.attackFromEntry(get('Hammer of Thunderbolts'), 'M', h);
+    eq('A weapon artifact is a real weapon: +6 keen throwing bane dwarven waraxe; the hammer is Large (2d6)', [axe.enh, axe.props.map((p) => p.n), axe.base, axe.art.g, ham.dice, ham.enh],
+      [6, ['Keen', 'Throwing', 'Bane'], 'Dwarven Waraxe', 'major', '2d6', 3]);
+    const dpa = R.gearFromEntry(get('Demon Prince Armor')), sun = R.gearFromEntry(get('The Shield of the Sun'));
+    eq('Artifact armor and shields count their enhancement: +5 full plate is +14, the Shield of the Sun +7', [dpa.kind, R.armorNumbers(dpa).ac, dpa.props[0].n, dpa.art.kill.length > 10, sun.kind, R.armorNumbers(sun).ac],
+      ['armor', 14, 'Fortification (Heavy)', true, 'shield', 7]);
+    const st = R.gearFromEntry(get('Shadowstaff')), sp = R.gearFromEntry(get('Spindle of Perfect Knowledge'));
+    const ac = (x) => R.compute(x).ac.total, ref = (x) => R.compute(x).saves.ref.total;
+    eq('The Shadowstaff gives +4 AC and Reflex while held, not in the pack', [st.fits, ac({ ...h, gear: [{ ...st, slot: 'right' }] }) - ac(h), ref({ ...h, gear: [{ ...st, slot: 'right' }] }) - ref(h), ac({ ...h, gear: [st] }) - ac(h)],
+      [['held'], 4, 4, 0]);
+    eq('An artifact with no slot (the spindle, an ioun stone) counts while you carry it: +4 Int', [sp.on, R.compute({ ...h, gear: [sp] }).abilities.int.score - R.compute(h).abilities.int.score], [true, 4]);
+    eq('Artifacts are tagged on rows, explained in the editors and have their own filter', [/const artTag = /.test(app), /\$\{w\.art \? `<div class="gap-top">\$\{artBlock\(w\)\}/.test(app), /\['artifact', 'Artifacts', \(e\) => !!e\.art\]/.test(app)], [true, true, true]); }
   // Cursed items (0.71): the list, cursed gear, penalties that count, lifting the curse
   { const IT = (await import('./data/items.js')).default, C = IT.filter((e) => e.k === 'cursed'), get = (n) => C.find((e) => e.n === n);
     eq('65 cursed items, each saying what it looks like and what it does, none with a price', [C.length, C.filter((e) => !e.looks || !e.s || e.cost).map((e) => e.n)], [65, []]);

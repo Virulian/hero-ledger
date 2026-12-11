@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.71)
+## What it does (v0.72)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -205,7 +205,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   build_spells.py reads every spell block on a page (variants share a page), build_companions.py reads the improved
   familiar table, build_traits.py every trait in a block, build_weapons.py short ammunition rows and the unarmed strike,
   build_arms.py one fortification / spell resistance entry per grade, build_items.py the missing gear and book pages.
-  Left out on purpose: weapon modifications, siege engines, poisons, trade goods, mounts and lodging, NPC classes.
+  Left out on purpose: weapon modifications, siege engines, poisons (added in 0.69), trade goods, mounts and lodging, NPC classes.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   menu → What's new lists every version. New installs start with it seen.
 - Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an

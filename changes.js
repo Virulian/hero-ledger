@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.72.0', date: '2026-12-11', title: 'Artifacts', notes: [
+    'The 36 artifacts from the Core Rulebook, the Advanced Player’s Guide and Ultimate Equipment are in, under a new Artifacts filter. Each says whether it’s minor or major, what it does, and how it can be destroyed.',
+    'The weapon, armor and shield artifacts are real arms: the Axe of the Dwarvish Lords is a +6 keen throwing dwarven waraxe, Demon Prince Armor is +5 full plate with heavy fortification. The three weapons are in the weapon list.',
+    'Plain bonuses count: holding the Shadowstaff gives +4 to AC and Reflex, and the Spindle of Perfect Knowledge gives +4 to Int, Wis and Cha while you carry it. The rest are notes for you and your GM.',
+    'An artifact you own is tagged ★ artifact, and its editor says how it can be destroyed.',
+  ] },
   { v: '0.71.0', date: '2026-12-11', title: 'Cursed items', notes: [
     'The item list has 65 cursed items under a new Cursed filter. Each says what it looks like until it’s identified (a bag of devouring looks like a bag of holding) and what the curse does.',
     'A cursed item in your gear is tagged ▲ cursed. Tap it to see what it looked like and what the curse does, and to change that text to whatever your GM tells you.',

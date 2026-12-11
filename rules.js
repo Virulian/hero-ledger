@@ -231,7 +231,7 @@ export function newGear(preset = {}) {
   return g;
 }
 // A gear item from a list entry (data/items.js): armor numbers, slot, weight, bonuses and summary come along.
-const ENTRY_KIND = { armor: 'armor', shield: 'shield', ammo: 'ammo', consumable: 'consumable', poison: 'consumable', cursed: 'item' };
+const ENTRY_KIND = { armor: 'armor', shield: 'shield', ammo: 'ammo', consumable: 'consumable', poison: 'consumable', cursed: 'item', artifact: 'item' };
 // Poisons (0.69): a list entry's pz {t type, sv save, dc, on onset, fr frequency, fx effect, fx2 secondary effect, cure}.
 const fxWord = (s) => String(s || '').replace(/^(\d+(?:d\d+)?)\s+(Str|Dex|Con|Int|Wis|Cha)$/i, '$1 $2 damage');
 export function poisonSay(pz) {
@@ -253,6 +253,8 @@ export function gearFromEntry(e) {
     ...(e.pz ? { poison: { n: e.n, ...e.pz } } : {}),
     // A cursed item (0.71): what it looked like and what it does; with no slot, its penalties count while you carry it.
     ...(e.k === 'cursed' ? { curse: { looks: e.looks || '', s: e.s || '' }, on: !e.slot } : {}),
+    // An artifact (0.72): minor or major, and how it can be destroyed; with no slot, its bonuses count while you carry it.
+    ...(e.art ? { art: { g: e.art, kill: e.kill || '' } } : {}), ...(e.k === 'artifact' ? { on: !e.slot } : {}),
     ...(kind === 'armor' || kind === 'shield' ? { cat: e.cat || '', ac: num(e.ac), maxDex: e.maxDex === '' || e.maxDex == null ? '' : num(e.maxDex), acp: num(e.acp), asf: num(e.asf) } : {}),
     ...(fits ? { fits } : {}), effects: (e.fx || []).map((x) => ({ ...x })),
     enh: num(e.enh), mw: !!e.mw, props: (e.props || []).map(newProp), material: MATERIALS[e.mat] ? e.mat : '' });
@@ -848,7 +850,7 @@ export function attackFromEntry(e, size = 'M', c = null) {
   return newAttack({ name: e.n, base: e.n, kind: ranged ? 'ranged' : 'melee', ability: ranged ? 'dex' : 'str',
     dice: /^\d+d\d+/.test(d1) ? d1 : '', dmgAbility, dmgMult: e.c === 'two' ? 1.5 : 1,
     crit, weight: wt, notes: [e.s, notes].filter(Boolean).join(' · '), proficient: c ? isProficient(c, e) : true,
-    enh: num(e.enh), mw: !!e.mw, props: (e.props || []).map(newProp), material: MATERIALS[e.mat] ? e.mat : '', ...(e.base ? { base: e.base } : {}) });
+    enh: num(e.enh), mw: !!e.mw, props: (e.props || []).map(newProp), material: MATERIALS[e.mat] ? e.mat : '', ...(e.base ? { base: e.base } : {}), ...(e.art ? { art: { g: e.art, kill: e.kill || '' } } : {}) });
 }
 
 export const heldWeapons = (c) => (c.attacks || []).filter((w) => HAND_SLOTS.includes(w.slot));
