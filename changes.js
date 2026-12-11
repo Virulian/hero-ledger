@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.39.0', date: '2026-12-10', title: 'Actions you took', notes: [
+    'The Actions tab lists Full-round first, then Standard, Move, Swift or immediate, and Free.',
+    'During a fight, an action you take is marked with a blue fill and a ✓. Once a section has nothing left for the round, it folds up to show just what you took, or why it’s closed (“traded for a second move”).',
+    'Tap a taken action to undo it: the action comes back, and so does what it used, like a smite, a spell slot or a drawn weapon. Anything else that changed since stays as it is.',
+  ] },
   { v: '0.38.0', date: '2026-12-10', title: 'Your own list label', notes: [
     'Build › Identity has a new List label field. What you type there shows under the name in your Characters list, in place of race, classes and HP, so you can tell your Monday night character from your Saturday one.',
     'Sample characters now show race and classes the same way your own characters do, with any archetype after a dot, and what each one shows off on a second line.',

@@ -674,15 +674,74 @@ export function canAct(c, type) {
   if (type === 'swift') return !u.swift;
   return true;
 }
+// Actions show in this order on the Actions tab: the one that takes the whole turn first.
+export const ACTION_ORDER = ['full', 'standard', 'move', 'swift', 'free'];
 // Mark an action as taken. Returns a note when a standard action was traded for a move.
-export function spendAction(c, type) {
+// took { key, name, undo } records which action it was (free actions aren't kept), so the Actions tab can show it and undo it.
+export function spendAction(c, type, took) {
   if (!c.combat?.on) return '';
   const u = c.combat.used || (c.combat.used = {});
+  let note = '';
   if (type === 'standard') u.standard = true;
-  else if (type === 'move') { if (u.move) { u.standard = true; return 'traded your standard action for a second move'; } u.move = true; }
+  else if (type === 'move') { if (u.move) { u.standard = true; note = 'traded your standard action for a second move'; } else u.move = true; }
   else if (type === 'full') { u.standard = true; u.move = true; }
   else if (type === 'swift') u.swift = true;
-  return '';
+  if (took && type !== 'free') (c.combat.took ||= []).push({ id: uid(), key: took.key || '', name: took.name || 'Action', type, undo: took.undo || null });
+  return note;
+}
+// What an action can change, copied, so its own changes can be undone later.
+export const actionState = (c) => JSON.parse(JSON.stringify({ trackers: c.trackers || [], buffs: c.buffs || [], casters: c.casters || [],
+  attacks: c.attacks || [], conditions: c.conditions || {}, condRounds: c.condRounds || {} }));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const byId = (l) => Array.isArray(l) && l.every((x) => x && typeof x === 'object' && 'id' in x);
+// The parts that changed since actionState(): { was, now }, keeping only the list entries that changed.
+export function actionChanges(before, c) {
+  const after = actionState(c), out = { was: {}, now: {} };
+  for (const k of Object.keys(after)) {
+    const w = before[k], n = after[k];
+    if (same(w, n)) continue;
+    if (byId(w) && byId(n)) {
+      out.was[k] = w.filter((x) => !same(x, n.find((y) => y.id === x.id)));
+      out.now[k] = n.filter((y) => !same(y, w.find((x) => x.id === y.id)));
+    } else { out.was[k] = w; out.now[k] = n; }
+  }
+  return out;
+}
+// Undo the change was → now on cur, leaving alone whatever has changed since: a counter goes back by the action's own step,
+// a timer or switch goes back only if nothing else touched it, and a list entry the action added goes away.
+function revert(cur, was, now) {
+  if (same(cur, now)) return was;
+  if (typeof cur === 'number' && typeof now === 'number') {
+    if ((typeof was === 'number' || was === undefined) && cur >= now) return Math.max(0, cur - (now - num(was)));
+    return was;
+  }
+  if (byId(cur) && byId(now) && (was === undefined || byId(was))) {
+    const w = was || [];
+    const out = cur.filter((x) => !(now.some((y) => y.id === x.id) && !w.some((z) => z.id === x.id)))
+      .map((x) => { const a = w.find((z) => z.id === x.id), b = now.find((z) => z.id === x.id); return a && b ? revert(x, a, b) : x; });
+    for (const a of w) if (!now.some((z) => z.id === a.id) && !out.some((x) => x.id === a.id)) out.push(a);
+    return out;
+  }
+  if (cur && now && typeof cur === 'object' && typeof now === 'object' && !Array.isArray(cur)) {
+    const w = was && typeof was === 'object' ? was : {}, out = { ...cur };
+    for (const k of new Set([...Object.keys(w), ...Object.keys(now)])) {
+      if (same(w[k], now[k])) continue;
+      const v = revert(cur[k], w[k], now[k]);
+      if (v === undefined) delete out[k]; else out[k] = v;
+    }
+    return out;
+  }
+  return cur;
+}
+// Take back one action from this round: what it changed goes back, and the round's used actions are worked out again.
+export function undoTaken(c, id) {
+  const list = c.combat?.took || [], e = list.find((x) => x.id === id);
+  if (!e) return null;
+  for (const k of Object.keys(e.undo?.now || {})) c[k] = revert(c[k], e.undo.was[k], e.undo.now[k]);
+  c.combat.used = {};
+  delete c.combat.took;
+  for (const x of list) if (x !== e) { spendAction(c, x.type); (c.combat.took ||= []).push(x); }
+  return e;
 }
 export function newAttack(fields = {}) {
   return { id: uid(), name: '', kind: 'melee', ability: 'str', enh: 0, mw: false, proficient: true, misc: 0,
@@ -2442,6 +2501,8 @@ export function normalize(c) {
   out.condRounds = c.condRounds && typeof c.condRounds === 'object' ? { ...c.condRounds } : {};
   out.combat = { on: !!c.combat?.on, round: num(c.combat?.round),
     used: c.combat?.used && typeof c.combat.used === 'object' ? { ...c.combat.used } : {} };
+  const took = Array.isArray(c.combat?.took) ? c.combat.took.filter((x) => x && x.id && ACTION_TYPES[x.type]) : [];
+  if (took.length && out.combat.on) out.combat.took = took;
   out.actions = Array.isArray(c.actions) ? c.actions.map((a) => ({ ...newAction(), ...a, id: a.id || uid() })).filter((a) => ACTION_TYPES[a.type]) : [];
   out.weaponProf = { auto: c.weaponProf?.auto !== false, groups: Array.isArray(c.weaponProf?.groups) ? c.weaponProf.groups : [], names: c.weaponProf?.names || '' };
   out.raceInfo = c.raceInfo && typeof c.raceInfo === 'object' && c.raceInfo.n ? { ...raceFromEntry({}), ...c.raceInfo,

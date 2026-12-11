@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.38.0';
+const APP_VERSION = '0.39.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1797,7 +1797,13 @@ $('#drawer').addEventListener('click', (e) => {
     const c = char(), b = c.buffs.find((x) => x.id === drawerState.buffId), dur = R.buffDuration(b);
     const cl = drawerState.cl ?? (b.cl || defaultCl(c));
     if (dur.perLevel) b.cl = R.num(cl);
-    closeDrawer(); activateBuff(c, b, du.dataset.dur === 'start' ? R.durationRounds(dur, cl) : ''); return;
+    const tk = drawerState.took;
+    closeDrawer();
+    Promise.resolve(activateBuff(c, b, du.dataset.dur === 'start' ? R.durationRounds(dur, cl) : '')).then(() => {   // the buff is part of the action taken
+      const e = tk && c.combat.took?.find((x) => x.id === tk.id);
+      if (e) { e.undo = R.actionChanges(tk.st, c); save(); }
+    });
+    return;
   }
   const cd = e.target.closest('[data-cdur]');
   if (cd && drawerState?.type === 'cdur') {
@@ -2151,6 +2157,7 @@ view.addEventListener('click', (e) => {
     case 'fx-toggle': toggleBuff(c, c.buffs.find((y) => y.id === b.dataset.id)); return;
     case 'combat-start': combatAct('combat-start'); return;
     case 'act-do': doAction(b.dataset.key); return;
+    case 'act-undo': { const e = R.undoTaken(c, b.dataset.id); if (e) { touched(); render(); toast(`${e.name}: undone. The action is yours again.`); } return; }
     case 'pick-open': openPicker(b.dataset.list, b.dataset.then, b.dataset.slot); return;
     case 'feat-note': ui.featNote = b.dataset.id; render(); $(`[data-path="feats.#${b.dataset.id}.notes"]`)?.focus(); return;
     case 'feat-add': { const f = R.addFeat(c, { name: '' }); touched(); ui.featOpen = f.id; render(); $(`[data-path="feats.#${f.id}.name"]`)?.focus(); return; }
@@ -2463,8 +2470,14 @@ function allActions(c) {
 function secStatus(c, type) {
   if (type === 'free') return 'any number';
   if (!c.combat.on) return type === 'full' ? 'uses standard and move' : '1 a round';
-  const u = c.combat.used;
-  if (!R.canAct(c, type)) return 'used';
+  const u = c.combat.used, took = (c.combat.took || []).map((x) => x.type);
+  if (!R.canAct(c, type)) {
+    if (took.includes(type)) return 'used';
+    if ((type === 'standard' || type === 'move') && took.includes('full')) return 'used by your full-round action';
+    if (type === 'standard') return 'traded for a second move';
+    if (type === 'full') return `not this round: ${[u.standard ? 'standard' : '', u.move ? 'move' : ''].filter(Boolean).join(' and ') || 'standard'} used`;
+    return 'used';
+  }
   if (type === 'move' && u.move) return 'used · another costs your standard';
   if (type === 'standard' && u.move) return '1 left, or a 2nd move';
   return type === 'full' ? 'uses standard and move' : '1 left';
@@ -2473,13 +2486,21 @@ function viewActions() {
   const c = char(), all = allActions(c), edit = ui.actList;
   const hidden = c.hiddenActions.filter((k) => all.some((a) => a.key === k));
   const switches = c.buffs.filter((b) => ATTACK_SWITCHES.includes(b.preset) || (b.preset === 'custom' && !b.trackerId && !R.buffDuration(b)));
-  const secs = Object.entries(R.ACTION_TYPES).map(([type, title]) => {
+  const secs = R.ACTION_ORDER.map((type) => {
+    const title = R.ACTION_TYPES[type];
     const list = R.bySimplicity(all.filter((a) => a.type === type && !c.hiddenActions.includes(a.key)));
-    const used = c.combat.on && !R.canAct(c, type);
+    const used = c.combat.on && !R.canAct(c, type), took = c.combat.on ? (c.combat.took || []).filter((x) => x.type === type) : [];
+    // Used up for the round: the section folds to what you took, and tapping one takes it back.
+    if (used && !edit) return `<section class="card act-sec used">
+      <div class="card-head">${head(title, ACTION_ICON[type] || 'combat')}<span class="act-st">${secStatus(c, type)}</span></div>
+      ${took.length ? `<div class="act-list">${took.map((x) => `<button class="act-btn took" data-act="act-undo" data-id="${x.id}" aria-pressed="true">
+        <b>${esc(x.name)}</b><small>Taken this round · tap to undo</small></button>`).join('')}</div>` : ''}
+    </section>`;
+    const tookKeys = new Set(took.map((x) => x.key));
     return `<section class="card act-sec ${used ? 'used' : ''}">
       <div class="card-head">${head(title, ACTION_ICON[type] || 'combat')}<span class="act-st">${secStatus(c, type)}</span></div>
       <div class="act-list">${list.map((a) => `<span class="act-item">
-          <button class="act-btn ${a.own ? 'own' : ''}" data-act="act-do" data-key="${esc(a.key)}"><b>${esc(a.name)}</b>${a.sub ? `<small>${esc(a.sub)}</small>` : ''}</button>
+          <button class="act-btn ${a.own ? 'own' : ''} ${tookKeys.has(a.key) ? 'took' : ''}" data-act="act-do" data-key="${esc(a.key)}"><b>${esc(a.name)}</b>${a.sub ? `<small>${esc(a.sub)}</small>` : ''}</button>
           ${edit ? (a.own ? `<button class="x" data-act="act-edit" data-id="${a.own.id}" aria-label="Edit ${esc(a.name)}">✎</button>`
             : `<button class="x" data-act="act-hide" data-key="${esc(a.key)}" aria-label="Hide ${esc(a.name)}">×</button>`) : ''}</span>
           ${a.own && ui.actEdit === a.own.id ? actionEditor(a.own) : ''}`).join('')
@@ -2494,7 +2515,7 @@ function viewActions() {
     <section class="card">
       <div class="btn-row"><button class="btn" data-act="act-add">+ Add your own action</button>
         <button class="btn ${edit ? 'primary' : ''}" data-act="act-edit-list" aria-pressed="${!!edit}">${edit ? 'Done editing' : 'Edit the list'}</button></div>
-      <p class="hint">Tap an action to take it${c.combat.on ? ': its section greys out until Next round' : '. During a fight, its section greys out until Next round'}. Edit the list to hide built-in actions or change your own; long-press does the same.</p>
+      <p class="hint">Tap an action to take it. During a fight, a section folds up once it’s used for the round, showing what you took: tap that to undo it. Edit the list to hide built-in actions or change your own; long-press does the same.</p>
       ${hidden.length ? `<div class="toolbar gap-top"><span class="small-note">Hidden:</span>${hidden.map((k) => `<button class="chip" data-act="act-unhide" data-key="${esc(k)}">${esc(all.find((a) => a.key === k).name)} ↺</button>`).join('')}</div>` : ''}
     </section>`;
 }
@@ -2537,7 +2558,7 @@ async function doAction(key) {
   const d = a.do;
   if (d.kind === 'draw') { openDrawer({ type: 'draw' }); return; }
   if (d.kind === 'cast') { openDrawer({ type: 'cast' }); return; }
-  const before = JSON.parse(JSON.stringify(c));
+  const before = JSON.parse(JSON.stringify(c)), st = R.actionState(c);
   let msg = a.name, timed = null;
   if (d.kind === 'attack') {
     const at = D.attacks.find((x) => x.id === d.id);
@@ -2564,9 +2585,9 @@ async function doAction(key) {
     const sub = ownSub(char(), { ...o, note: '', trackerId: '' });
     msg = [o.name || 'Action', sub].filter(Boolean).join(': ') + (bits.length ? '. ' + bits.join('. ') : '');
   }
-  const traded = R.spendAction(c, a.type);
+  const traded = R.spendAction(c, a.type, { key: a.key, name: a.name, undo: R.actionChanges(st, c) });
   touched(); render();
-  if (timed) { openDrawer({ type: 'dur', buffId: timed.id }); return; }
+  if (timed) { openDrawer({ type: 'dur', buffId: timed.id, took: { id: c.combat.took?.at(-1)?.id, st } }); return; }
   toast(`${msg}${traded ? ` (${traded})` : ''}.`, 'Undo', () => restoreChar(before));
 }
 function drawDrawer() {
@@ -2585,11 +2606,11 @@ function drawDrawer() {
 }
 function drawWeapon(id) {
   if (id === 'list') { openPicker('weapons', 'draw'); return; }
-  const c = char(), before = JSON.parse(JSON.stringify(c));
+  const c = char(), before = JSON.parse(JSON.stringify(c)), st = R.actionState(c);
   let w = id === 'improv' ? c.attacks.find((x) => x.name === 'Improvised weapon' && !R.HAND_SLOTS.includes(x.slot)) : c.attacks.find((x) => x.id === id);
   if (!w) { w = R.improvisedWeapon(); c.attacks.push(w); }
   R.equip(c, w, R.defaultSlot(w), 'swap');
-  const traded = R.spendAction(c, 'move');
+  const traded = R.spendAction(c, 'move', { key: 'draw', name: `Draw ${w.name}`, undo: R.actionChanges(st, c) });
   closeDrawer(); touched(); render();
   toast(`${w.name} in hand (${R.SLOT_NAMES[w.slot].toLowerCase()})${traded ? ` (${traded})` : ''}.`, 'Undo', () => restoreChar(before));
 }
@@ -2612,10 +2633,10 @@ function castDrawer() {
     <div class="btn-row gap-top"><button class="btn ghost" data-act="close">Cancel</button></div>`;
 }
 function castFromDrawer(ds) {
-  const c = char(), before = JSON.parse(JSON.stringify(c));
+  const c = char(), before = JSON.parse(JSON.stringify(c)), st = R.actionState(c);
   const k = c.casters.find((x) => x.id === ds.k), sp = k.spells.find((x) => x.id === ds.id), L = Number(ds.l);
   if (L > 0) { if (k.style === 'prepared') sp.cast = R.num(sp.cast) + 1; else k.used[L] = R.num(k.used[L]) + 1; }
-  const traded = R.spendAction(c, 'standard');
+  const traded = R.spendAction(c, 'standard', { key: 'cast', name: `Cast ${sp.name || 'a spell'}`, undo: R.actionChanges(st, c) });
   const buff = c.buffs.find((b) => !b.active && b.name && sp.name && b.name.toLowerCase() === sp.name.toLowerCase());
   closeDrawer(); touched(); render();
   toast(`Cast ${sp.name || 'a spell'}${L ? '' : ' (at will)'}${traded ? ` (${traded})` : ''}.${buff ? ' Switch its buff on from the Effects tab.' : ''}`, 'Undo', () => restoreChar(before));
@@ -3737,7 +3758,7 @@ function evoPickRow(e, i, open) {
 }
 function addFromList(entry, then) {
   if (drawerState?.list === 'choices') { addChoice(entry); return; }
-  const c = char(), before = JSON.parse(JSON.stringify(c));
+  const c = char(), before = JSON.parse(JSON.stringify(c)), st = R.actionState(c);
   if (drawerState?.list === 'evolutions') {
     const m = master(), b4 = JSON.parse(JSON.stringify(m));
     if (c.pet?.kind !== 'eidolon') { closeDrawer(); return; }
@@ -3831,7 +3852,7 @@ function addFromList(entry, then) {
   const w = R.attackFromEntry(entry, D.size.key, c);
   c.attacks.push(w);
   let traded = '';
-  if (then === 'draw') { R.equip(c, w, R.defaultSlot(w), 'swap'); traded = R.spendAction(c, 'move'); }
+  if (then === 'draw') { R.equip(c, w, R.defaultSlot(w), 'swap'); traded = R.spendAction(c, 'move', { key: 'draw', name: `Draw ${w.name}`, undo: R.actionChanges(st, c) }); }
   closeDrawer(); touched(); render();
   toast(`${w.name} ${then === 'draw' ? `in hand${traded ? ` (${traded})` : ''}` : 'added to your weapons'}${w.proficient ? '' : '. Not proficient: −4 to hit'}.`, 'Undo', () => restoreChar(before));
 }

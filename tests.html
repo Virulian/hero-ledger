@@ -496,6 +496,34 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Used actions survive a reload', n.combat.used, { standard: true, move: true, swift: true });
 }
 
+// Taken actions (0.39): the Actions tab shows what you took and can take back one action on its own
+{
+  eq('Full-round comes first on the Actions tab', R.ACTION_ORDER, ['full', 'standard', 'move', 'swift', 'free']);
+  const h = R.normalize({ ...R.newCharacter('Took'), classes: [{ ...R.newClass('paladin'), level: 4 }] });
+  const t = { id: 'sm', name: 'Smite', max: 2, used: 0, reset: 'day', notes: '' };
+  h.trackers.push(t); R.startCombat(h);
+  const take = (type, key, fn) => { const st = R.actionState(h); fn?.(); return R.spendAction(h, type, { key, name: key, undo: R.actionChanges(st, h) }); };
+  take('swift', 'smite', () => { t.used = R.num(t.used) + 1; });
+  take('standard', 'attack', () => { h.conditions.prone = true; });
+  eq('Taken actions are listed with their type', h.combat.took.map((x) => [x.key, x.type]), [['smite', 'swift'], ['attack', 'standard']]);
+  t.used = R.num(t.used) + 1;                       // a second use from somewhere else
+  R.undoTaken(h, h.combat.took[0].id);
+  eq('Undoing gives back that action and its own use only', [R.canAct(h, 'swift'), R.canAct(h, 'standard'), h.trackers.find((x) => x.id === 'sm').used, h.combat.took.length], [true, false, 1, 1]);
+  R.undoTaken(h, h.combat.took[0].id);
+  eq('…and switches back what it changed', [R.canAct(h, 'standard'), h.conditions.prone, h.combat.took], [true, undefined, undefined]);
+  take('move', 'move'); take('move', 'move');
+  eq('A double move lists both moves and closes the standard', [h.combat.took.length, R.canAct(h, 'standard')], [2, false]);
+  R.undoTaken(h, h.combat.took[1].id);
+  eq('Undoing the second move gives the standard back', [R.canAct(h, 'standard'), R.canAct(h, 'move'), h.combat.used], [true, true, { move: true }]);
+  take('free', 'speak');
+  eq('Free actions aren’t kept', h.combat.took.length, 1);
+  eq('Taken actions survive a reload and end with the round', [R.normalize(h).combat.took.length, (R.nextRound(h), h.combat.took)], [1, undefined]);
+  const w = R.newAttack({ name: 'Club' }); h.attacks.push(w);
+  const st = R.actionState(h); R.equip(h, w, 'right', 'swap'); R.spendAction(h, 'move', { key: 'draw', name: 'Draw Club', undo: R.actionChanges(st, h) });
+  R.undoTaken(h, h.combat.took[0].id);
+  eq('Undoing a draw puts the weapon away again', h.attacks.find((x) => x.id === w.id).slot, '');
+}
+
 // Weapon list
 {
   const bard = R.normalize({ ...R.newCharacter('Prof'), classes: [{ ...R.newClass('bard'), level: 2 }] });
