@@ -661,6 +661,28 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Smite Evil: once at 1st, twice at 4th, 7 times at 19th', [smite(1), smite(3), smite(4), smite(19)], [1, 1, 2, 7]);
     const ws = (L) => { const x = mk('druid', L); R.syncClasses(x); R.syncRuleUses(x, U); const t = x.trackers.find((q) => /wild shape/i.test(q.name)); return t ? R.trackerMax(t, x) : 0; };
     eq('Wild Shape: none before 4th, once at 4th, twice at 6th, 3 times at 8th', [ws(3), ws(4), ws(6), ws(8)], [0, 1, 2, 3]); }
+  // Daily uses that step up at set levels (0.74)
+  { const U = (await import('./data/text/uses.js')).default;
+    const mk = (preset, level, picks = []) => { const h = R.normalize(R.newCharacter('T')); h.classes = [{ ...R.newClass(preset), level, picks }]; return h; };
+    const cnt = (preset, L, picks, re) => { const h = mk(preset, L, picks); R.syncClasses(h); R.syncRuleUses(h, U); const t = h.trackers.find((x) => re.test(x.name)); return t ? R.trackerMax(t, h) : null; };
+    const all = [...Object.values(U.feat), ...Object.values(U.cf), ...Object.values(U.af), ...Object.values(U.ch), ...Object.values(U.pw).flatMap((o) => Object.values(o).map((x) => x[0]))]
+      .map((x) => x?.u).filter(Boolean);
+    eq('Every step-up list is whole levels 1–20 in order', all.filter((u) => u.at).filter((u) => u.at.some((l, i) => !Number.isInteger(l) || l < 1 || l > 20 || (i && l < u.at[i - 1]))).length, 0);
+    eq('Step-ups read from the text: Surprising Charge once, +1 at 7th and 15th; Staff of Order +1 at 12th, 16th, 20th; draconic breath +1 at 17th and 20th',
+      [U.ch['revelation|surprising charge'].u, U.pw['domain|law']['staff of order'][0].u.at, U.pw['bloodline|draconic']['breath weapon'][0].u.at],
+      [{ base: 1, at: [7, 15], t: 'once a day, +1 at 7th and 15th' }, [12, 16, 20], [17, 20]]);
+    eq('A mystery is a bundle of revelations, so it makes no counter of its own', Object.entries(U.ch).filter(([k, v]) => k.startsWith('mystery|') && v.u).map(([k]) => k), []);
+    eq('Staff of Order (Law domain): once at 8th, twice at 12th, 4 times at 20th', [8, 11, 12, 20].map((L) => cnt('cleric', L, [{ k: 'domain', n: 'Law' }], /staff of order/i)), [1, 1, 2, 4]);
+    eq('Paladin Divine Bond: once at 5th, still once at 8th, twice at 9th, 4 times at 17th', [5, 8, 9, 17].map((L) => cnt('paladin', L, [], /divine bond/i)), [1, 1, 2, 4]);
+    eq('Brawler Knockout: once at 4th, twice at 10th, 3 times at 16th', [4, 9, 10, 16].map((L) => cnt('brawler', L, [], /knockout/i)), [1, 1, 2, 3]);
+    const h = mk('cleric', 12, [{ k: 'domain', n: 'Law' }]); R.syncClasses(h); R.syncRuleUses(h, U);
+    const t = h.trackers.find((x) => /staff of order/i.test(x.name));
+    t.at = undefined; t.ruleU = undefined; t.base = 1; t.perLevel = 0.25; R.syncRuleUses(h, U);
+    eq('A counter made before 0.74 with the old numbers is brought up to date', [t.base, t.perLevel, t.at, R.trackerMax(t, h)], [1, 0, [12, 16, 20], 2]);
+    t.base = 3; R.syncRuleUses(h, U);
+    eq('…but one whose numbers you changed is left alone', [t.base, R.trackerMax(t, h)], [3, 4]);
+    eq('A step-up list typed as text counts too ("7, 15")', R.trackerMax({ base: 1, at: '7, 15', perLevel: 0 }, mk('fighter', 15)), 3);
+    eq('The counter editor has the step-up field', /One more at levels/.test(app), true); }
   // A creature's full attack rolls every natural attack (0.61)
   { const h = R.normalize({ ...R.newCharacter('Cat'), classes: [{ ...R.newClass('fighter'), level: 4 }] });
     h.attacks = [R.newAttack({ name: 'Claw ×2', natural: true, dice: '1d4', count: 2 }), R.newAttack({ name: 'Bite', natural: true, dice: '1d6', sec: true }),

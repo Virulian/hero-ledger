@@ -9,7 +9,7 @@ Dice stay where they are (`r`, format in tools/spell_rolls.md / tools/power_roll
 | field | meaning | example |
 | --- | --- | --- |
 | `act` | action to use it: `standard`, `move`, `swift`, `immediate`, `free`, `full` (full-round), `none` (always on) | `"swift"` |
-| `use` | how often, the class-feature counter format: `{base, perLevel, ability, rounds, t}`: base + perLevel × level + ability modifier, per day (`rounds`: rounds per day); `t` the phrase in short | `{"base":3,"ability":"wis","t":"3 + Wis a day"}` |
+| `use` | how often, the class-feature counter format: `{base, perLevel, at, ability, rounds, t}`: base + perLevel × level + ability modifier, plus 1 for each level in `at` reached (uses that step up at set levels; a level listed twice adds 2), per day (`rounds`: rounds per day); `t` the phrase in short | `{"base":3,"ability":"wis","t":"3 + Wis a day"}` |
 | `sv` | saving throw: `{s: fort/ref/will, e: half/negates/partial/""}` | `{"s":"will","e":"negates"}` |
 | `dc` | save DC: an ability key for 10 + ½ level + that ability, or a number | `"cha"`, `15` |
 | `atk` | attack it needs: `mt` melee touch, `rt` ranged touch, `m` melee, `r` ranged | `"rt"` |

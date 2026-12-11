@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.74.0', date: '2026-12-11', title: 'Daily uses that step up', notes: [
+    'About 160 abilities whose uses a day go up at set levels now count exactly. Some had too many: a Law cleric’s Staff of Order gave 4 uses at 12th instead of 2. Others never went up: Surprising Charge now gets more at 7th and 15th, and draconic breath at 17th and 20th.',
+    'Counters the app made for you update themselves. If you changed one’s numbers by hand, it’s left alone.',
+    'A counter’s editor has a new “One more at levels” box. Type 7, 15 for “one more use at 7th and 15th”.',
+    'An oracle’s mystery no longer adds a counter of its own. Its revelations still get theirs.',
+  ] },
   { v: '0.73.0', date: '2026-12-11', title: 'Companion tables', notes: [
     'Animal companion and familiar numbers (Hit Dice, feats, natural armor, Str/Dex bonus, tricks, familiar Int and special abilities by level) now come straight from the rules tables instead of being typed into the app. Nothing changes on your sheet: they already matched.',
   ] },

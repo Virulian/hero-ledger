@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.73.0';
+const APP_VERSION = '0.74.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -733,10 +733,12 @@ function trackerEditor(t) {
     <div class="grid">${textIn(p('name'), 'Name')}</div>
     <div class="grid g3 gap-top">${numIn(p('base'), 'Base', { placeholder: '0' })}
       ${selectIn(p('ability'), 'Plus ability', { list: [['', 'None'], ...AB_LIST] })}${numIn(p('perLevel'), 'Per level', { placeholder: '0' })}</div>
+    <div class="grid gap-top"><label class="field"><span>One more at levels</span><input type="text" data-path="${p('at')}" data-kind="text"
+      value="${esc(R.atLevels(t).join(', '))}" placeholder="e.g. 7, 15" inputmode="numeric" autocomplete="off"></label></div>
     <div class="grid g2 gap-top">${selectIn(p('classId'), 'Levels from', { list: classOpts(c, 'Total level') })}
       ${selectIn(p('reset'), 'Refills', { list: [['day', 'When you rest'], ['never', 'Never (charges)']] })}</div>
     <div class="grid gap-top">${textIn(p('notes'), 'Notes')}</div>
-    <p class="hint">Uses = base + ability modifier + level × per level (rounded down)${fb.length ? ', plus feats' : ''}. Use 0.5 for "half your level". Ability boosts from spells don't count.</p>
+    <p class="hint">Uses = base + ability modifier + level × per level (rounded down), plus one for each level listed that you’ve reached${fb.length ? ', plus feats' : ''}. Use 0.5 for "half your level"; list 7, 15 for "one more at 7th and 15th". Ability boosts from spells don't count.</p>
     ${fb.length ? `<p class="auto-note">✓ ${fb.map((f) => `${signed(f.value)} from ${esc(f.name)}`).join(', ')}</p>` : ''}
     ${t.fromRule ? `<p class="auto-note">✓ ${t.adopted ? 'Your counter, matched to' : 'Made for you from'} the rules text${t.notes ? ` (${esc(t.notes)})` : ''}. Change the numbers if your table rules differ; Delete removes it from this character.</p>` : ''}
     <div class="btn-row gap-top"><button class="btn small primary" data-act="trk-edit" data-id="${t.id}">Done</button>

@@ -2,7 +2,6 @@
 {"t":"class_features","key":"Alchemist|Alchemy (Su)","a":{"act":null}}
 {"t":"class_features","key":"Alchemist|Mutagen (Su)","a":{"act":"standard"}}
 {"t":"class_features","key":"Alchemist|Swift Alchemy (Ex)","a":{"act":null}}
-{"t":"class_features","key":"Antipaladin|Smite Good (Su)","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
 {"t":"class_features","key":"Arcane Archer|Phase Arrow (Su)","a":{"use":{"base":1,"perLevel":0.5,"t":"1 + ½ level a day"}}}
 {"t":"class_features","key":"Assassin|Death Attack (Ex)","a":{"dc":null}}
 {"t":"class_features","key":"Barbarian|Greater Rage (Ex)","a":{"sv":null}}
@@ -51,8 +50,6 @@
 {"t":"class_features","key":"Monk|Quivering Palm (Su)","a":{"dc":"wis"}}
 {"t":"class_features","key":"Nature Warden|Companion Soul (Su)","a":{"sv":null}}
 {"t":"class_features","key":"Ninja|Ki Pool (Su)","a":{"use":{"base":0,"perLevel":0.5,"ability":"cha","t":"½ level + Cha a day"}}}
-{"t":"class_features","key":"Paladin|Small Paladins","a":{"use":{"base":1,"perLevel":0.25,"t":"1 + 1 per 4 levels a day"}}}
-{"t":"class_features","key":"Paladin|Smite Evil (Su)","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
 {"t":"class_features","key":"Pathfinder Chronicler|Lay of the Exalted Dead (Su)","a":{"dc":null}}
 {"t":"class_features","key":"Pathfinder Chronicler|Live to Tell the Tale (Ex)","a":{"use":{"base":0,"perLevel":0.5,"t":"½ level a day"}}}
 {"t":"class_features","key":"Pathfinder Chronicler|Master Scribe (Ex)","a":{"act":null}}
@@ -79,7 +76,6 @@
 {"t":"class_features","key":"Swashbuckler|Charmed Life (Ex)","a":{"use":{"base":2.5,"perLevel":0.25,"t":"3 + 1 per 4 levels a day"}}}
 {"t":"class_features","key":"Warpriest|Channel Energy (Su)","a":{"sv":{"s":"will","e":"half"}}}
 {"t":"class_features","key":"Witch|Hex","a":{"dc":"int"}}
-{"t":"archetype_features","key":"alchemist|Alchemical Sapper|Demolition Bomb (Su)","a":{"use":{"base":1,"perLevel":0.25,"t":"1 + 1 per 4 levels a day"}}}
 {"t":"archetype_features","key":"alchemist|Herbalist|Seedpods (Su)","a":{"sv":{"s":"fort","e":"negates"}}}
 {"t":"archetype_features","key":"alchemist|Interrogator|Injections (Su)","a":{"sv":null}}
 {"t":"archetype_features","key":"alchemist|Ragechemist|Lumbering Rage","a":{"sv":null}}
@@ -97,7 +93,6 @@
 {"t":"archetype_features","key":"bard|Archaeologist|Archaeologist’s Luck (Ex)","a":{"use":{"base":2,"perLevel":2,"ability":"cha","rounds":true,"t":"4 + Cha + 2 per level after 1st rounds a day"}}}
 {"t":"archetype_features","key":"bard|Archaeologist|Clever Explorer (Ex)","a":{"act":null}}
 {"t":"archetype_features","key":"bard|Archivist|Bardic Performance","a":{"dc":"cha"}}
-{"t":"archetype_features","key":"bard|Archivist|Lore Master (Ex)","a":{"use":{"base":1,"perLevel":0.167,"t":"1 + 1 per 6 levels a day"}}}
 {"t":"archetype_features","key":"bard|Court Bard|Bardic Performance","a":{"dc":"cha","sv":{"s":"will","e":"negates"}}}
 {"t":"archetype_features","key":"bard|Court Bard|Heraldic Expertise (Ex)","a":{"use":{"base":1,"perLevel":0.2,"t":"1 + 1 per 5 levels a day"}}}
 {"t":"archetype_features","key":"bard|Daredevil|Bardic Performance","a":{"sv":null}}
@@ -110,16 +105,13 @@
 {"t":"archetype_features","key":"bard|Sandman|Bardic Performance","a":{"dc":"cha","sv":{"s":"will","e":"negates"}}}
 {"t":"archetype_features","key":"bard|Sandman|Trap Sense (Ex)","a":{"sv":null}}
 {"t":"archetype_features","key":"bard|Savage Skald|Bardic Performance","a":{"dc":"cha","sv":{"s":"will","e":"negates"}}}
-{"t":"archetype_features","key":"bard|Sea Singer|World Traveler (Ex)","a":{"use":{"base":1,"perLevel":0.2,"t":"1 + 1 per 5 levels a day"}}}
 {"t":"archetype_features","key":"bard|Songhealer|Enhance Healing (Su)","a":{"use":{"base":0,"ability":"cha","t":"Cha a day"}}}
 {"t":"archetype_features","key":"bard|Sorrowsoul|Lyric Sorrow (Su)","a":{"sv":null}}
 {"t":"archetype_features","key":"bard|Street Performer|Bardic Performance","a":{"dc":"cha","sv":{"s":"will","e":"negates"}}}
-{"t":"archetype_features","key":"bard|Street Performer|Quick Change (Ex)","a":{"use":{"base":1,"perLevel":0.167,"t":"1 + 1 per 6 levels a day"}}}
 {"t":"archetype_features","key":"bard|Thundercaller|Bardic Performance","a":{"sv":{"s":"fort","e":"partial"}}}
 {"t":"archetype_features","key":"bard|Watersinger|Bardic Performance","a":{"use":null}}
 {"t":"archetype_features","key":"bloodrager|Crossblooded Rager|Drawbacks","a":{"sv":null}}
 {"t":"archetype_features","key":"bloodrager|Steelblood|Indomitable Stance (Ex)","a":{"sv":null}}
-{"t":"archetype_features","key":"brawler|Exemplar|Field Instruction (Ex)","a":{"use":{"base":-0.5,"perLevel":0.3,"t":"once a day, +1 per 5 levels"}}}
 {"t":"archetype_features","key":"brawler|Exemplar|Inspiring Prowess (Ex)","a":{"use":{"base":0,"perLevel":1,"ability":"cha","rounds":true,"t":"level + Cha rounds a day"}}}
 {"t":"archetype_features","key":"brawler|Feral Striker|Feral Aspect (Su)","a":{"use":null}}
 {"t":"archetype_features","key":"brawler|Shield Champion|Champion Defense (Ex)","a":{"sv":null}}
@@ -131,7 +123,6 @@
 {"t":"archetype_features","key":"cavalier|Daring General|Supreme Tactician (Ex)","a":{"act":null}}
 {"t":"archetype_features","key":"cavalier|Green Knight|Stalwart (Ex)","a":{"sv":null}}
 {"t":"archetype_features","key":"cavalier|Luring Cavalier|Far Challenge (Ex)","a":{"use":{"base":0.6667,"perLevel":0.3334,"t":"1 + 1 per 3 levels a day"}}}
-{"t":"archetype_features","key":"cavalier|Musketeer|Gifted Firearm (Ex)","a":{"use":{"base":0,"perLevel":0.25,"t":"2 + 1 per 4 levels after 8th a day"}}}
 {"t":"archetype_features","key":"cleric|Cloistered Cleric|Verbal Instruction (Ex)","a":{"act":"standard"}}
 {"t":"archetype_features","key":"cleric|Divine Strategist|Tactical Expertise (Ex)","a":{"use":{"base":-3,"perLevel":0.5,"t":"1 + 1 per 2 levels after 8th a day"}}}
 {"t":"archetype_features","key":"cleric|Forgemaster|Runeforger (Su)","a":{"act":"full"}}
@@ -147,11 +138,9 @@
 {"t":"archetype_features","key":"druid|Season Sage|Season’s Veil (Su)","a":{"use":{"base":-2,"perLevel":0.5,"t":"1 + 1 per 2 levels after 6th a day"}}}
 {"t":"archetype_features","key":"druid|Skinshaper|Skinshaping (Su)","a":{"use":{"base":-1,"perLevel":0.5,"t":"1 + 1 per 2 levels after 4th a day"}}}
 {"t":"archetype_features","key":"druid|Urushiol|Toxic Secretions (Su)","a":{"sv":{"s":"fort","e":"negates"},"dc":"wis"}}
-{"t":"archetype_features","key":"druid|World Walker|Path of Trees (Su)","a":{"use":{"base":-2,"perLevel":0.3334,"t":"1 + 1 per 3 levels after 9th a day"}}}
 {"t":"archetype_features","key":"fighter|Foehammer|Ground Breaker (Ex)","a":{"sv":{"s":"ref","e":"negates"},"dc":15}}
 {"t":"archetype_features","key":"fighter|Martial Master|Martial Flexibility (Ex)","a":{"act":"move"}}
 {"t":"archetype_features","key":"fighter|Mobile Fighter|Fleet Footed (Ex)","a":{"use":{"base":0,"perLevel":0.2,"t":"1 per 5 levels a day"}}}
-{"t":"archetype_features","key":"fighter|Phalanx Soldier|Ready Pike (Ex)","a":{"use":{"base":-0.25,"perLevel":0.25,"t":"1 + 1 per 4 levels after 5th a day"}}}
 {"t":"archetype_features","key":"fighter|Phalanx Soldier|Shield Ally (Ex)","a":{"sv":null}}
 {"t":"archetype_features","key":"fighter|Roughrider|Relentless Steed (Ex)","a":{"use":{"base":-1.75,"perLevel":0.25,"t":"1 + 1 per 4 levels after 11th a day"}}}
 {"t":"archetype_features","key":"fighter|Shielded Fighter|Shield Ward (Ex)","a":{"sv":null}}
@@ -159,8 +148,6 @@
 {"t":"archetype_features","key":"fighter|Skirmisher|Reconnaissance Training (Ex)","a":{"sv":null}}
 {"t":"archetype_features","key":"fighter|Tactician|Tactician (Ex)","a":{"use":{"base":0,"perLevel":0.2,"t":"1 per 5 levels a day"}}}
 {"t":"archetype_features","key":"fighter|Tower Shield Specialist|Burst Barrier (Ex)","a":{"sv":null}}
-{"t":"archetype_features","key":"fighter|Unbreakable|Heroic Defiance (Ex)","a":{"use":{"base":-1,"perLevel":0.25,"t":"1 + 1 per 4 levels after 9th a day"}}}
-{"t":"archetype_features","key":"fighter|Unbreakable|Heroic Recovery (Ex)","a":{"use":{"base":-0.25,"perLevel":0.25,"t":"1 + 1 per 4 levels after 5th a day"}}}
 {"t":"archetype_features","key":"fighter|Unbreakable|Stalwart (Ex)","a":{"sv":null}}
 {"t":"archetype_features","key":"fighter|Unbreakable|Unflinching (Ex)","a":{"sv":null}}
 {"t":"archetype_features","key":"fighter|Weapon Master|Deadly Critical (Ex)","a":{"use":{"base":-3.3334,"perLevel":0.3334,"t":"1 + 1 per 3 levels after 13th a day"}}}
@@ -175,7 +162,6 @@
 {"t":"archetype_features","key":"hunter|Feral Hunter|Feral Focus (Su)","a":{"act":null}}
 {"t":"archetype_features","key":"hunter|Forester|Evasion (Ex)","a":{"sv":null}}
 {"t":"archetype_features","key":"hunter|Forester|Improved Evasion (Ex)","a":{"sv":null}}
-{"t":"archetype_features","key":"hunter|Forester|Tactician (Ex)","a":{"use":{"base":0.25,"perLevel":0.25,"t":"1 + 1 per 5 levels after 7th a day"}}}
 {"t":"archetype_features","key":"hunter|Primal Companion Hunter|Primal Transformation (Su)","a":{"use":{"base":0,"perLevel":1,"t":"level min a day"}}}
 {"t":"archetype_features","key":"hunter|Scarab Stalker|Sacred Animal Focus (Su)","a":{"sv":null}}
 {"t":"archetype_features","key":"hunter|Treestrider|Animal Companion","a":{"act":null}}
@@ -194,7 +180,6 @@
 {"t":"archetype_features","key":"investigator|Cipher|Tenuous Threat (Su)","a":{"use":{"base":1,"t":"once a day"},"sv":{"s":"will","e":"negates"}}}
 {"t":"archetype_features","key":"investigator|Empiricist|Unfailing Logic (Ex)","a":{"sv":null}}
 {"t":"archetype_features","key":"investigator|Majordomo|Delegate (Ex)","a":{"use":{"base":0.6667,"perLevel":0.3334,"t":"1 + 1 per 3 levels a day"}}}
-{"t":"archetype_features","key":"investigator|Mastermind|A Quiet Word (Ex)","a":{"use":{"base":1,"perLevel":0.3334,"t":"1 + 1 per 3 levels a day"}}}
 {"t":"archetype_features","key":"investigator|Sleuth|Deeds","a":{"sv":null}}
 {"t":"archetype_features","key":"magus|Bladebound|Black Blade Ability Descriptions","a":{"sv":null}}
 {"t":"archetype_features","key":"magus|Eldritch Scion|Eldritch Pool (Su)","a":{"use":{"base":0,"perLevel":0.5,"ability":"cha","t":"½ level + Cha a day"}}}
@@ -254,7 +239,6 @@
 {"t":"archetype_features","key":"rogue|Driver|Driver’s Fortitude (Ex)","a":{"sv":null,"dc":null}}
 {"t":"archetype_features","key":"rogue|Fey Prankster|Steal Appearance (Sp)","a":{"dc":"int"}}
 {"t":"archetype_features","key":"rogue|Filcher|Quicker than the Eye (Ex)","a":{"act":null}}
-{"t":"archetype_features","key":"rogue|Kitsune Trickster|Kitsune’s Charm (Sp)","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
 {"t":"archetype_features","key":"rogue|Master of Disguise|Consummate Actor (Ex)","a":{"act":null}}
 {"t":"archetype_features","key":"rogue|Pirate|Swinging Reposition (Ex)","a":{"act":null}}
 {"t":"archetype_features","key":"rogue|Roof Runner|Roof Running (Ex)","a":{"sv":null}}
@@ -265,9 +249,7 @@
 {"t":"archetype_features","key":"shifter|Rageshaper|Terrible Leap (Ex)","a":{"use":{"base":0,"perLevel":1,"t":"level a day"}}}
 {"t":"archetype_features","key":"shifter|Verdant Shifter|Speak with Plants (Sp)","a":{"use":{"base":3,"ability":"cha","t":"3 + Cha a day"}}}
 {"t":"archetype_features","key":"skald|Bacchanal|Raging Song (Su)","a":{"act":null,"sv":{"s":"will","e":"negates"}}}
-{"t":"archetype_features","key":"skald|Herald of the Horn|Crumbling Blast (Su)","a":{"use":{"base":1,"t":"once a day"}}}
 {"t":"archetype_features","key":"skald|Spell Warrior|Spell Tamper (Su)","a":{"sv":{"s":"will","e":"half"}}}
-{"t":"archetype_features","key":"skald|Totemic Skald|Totem Empathy (Ex and Sp)","a":{"use":{"base":1,"perLevel":0.25,"t":"1 + 1 per 4 levels a day"}}}
 {"t":"archetype_features","key":"skald|Warlord|Intimidated Push (Ex)","a":{"sv":null}}
 {"t":"archetype_features","key":"slayer|Avalancher|Death from Above (Ex)","a":{"sv":{"s":"fort","e":"negates"},"dc":null}}
 {"t":"archetype_features","key":"slayer|Cleaner|Mislead (Sp)","a":{"act":null}}
@@ -275,7 +257,6 @@
 {"t":"archetype_features","key":"slayer|Dune Rider|Dunes of Death (Su)","a":{"sv":{"s":"fort","e":"negates"}}}
 {"t":"archetype_features","key":"slayer|Dune Rider|Dust Vision (Ex)","a":{"sv":null}}
 {"t":"archetype_features","key":"slayer|Grave Warden|Dustbringer (Ex)","a":{"sv":{"s":"will","e":"negates"}}}
-{"t":"archetype_features","key":"slayer|Stygian Slayer|Invisibility (Sp)","a":{"use":{"base":1,"perLevel":0.25,"t":"1 + 1 per 4 levels a day"}}}
 {"t":"archetype_features","key":"sorcerer|Crossblooded|Drawbacks","a":{"sv":null}}
 {"t":"archetype_features","key":"sorcerer|Eldritch Scrapper|Martial Flexibility (Ex)","a":{"use":{"base":3,"perLevel":0.5,"t":"3 + ½ level a day"}}}
 {"t":"archetype_features","key":"sorcerer|Wishcrafter|Wishbound Arcana (Su)","a":{"act":null}}
@@ -435,7 +416,7 @@
 {"t":"choices","key":"revelation|Many Forms","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
 {"t":"choices","key":"revelation|Mighty Pebble","a":{"sv":{"s":"ref","e":"negates"}}}
 {"t":"choices","key":"revelation|Mirrored Retreat","a":{"sv":null}}
-{"t":"choices","key":"revelation|Poetic Vengeance","a":{"use":{"base":1,"t":"once a day"},"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"revelation|Poetic Vengeance","a":{"sv":{"s":"will","e":"negates"}}}
 {"t":"choices","key":"revelation|Punitive Transformation","a":{"sv":{"s":"will","e":"negates"}}}
 {"t":"choices","key":"revelation|Resiliency","a":{"act":null}}
 {"t":"choices","key":"revelation|Sidestep Secret","a":{"sv":null}}
@@ -510,7 +491,6 @@
 {"t":"powers","key":"druid domain|Desert|Heat Shimmer","a":{"sv":{"s":"fort","e":"negates"}}}
 {"t":"powers","key":"druid domain|Erosion|Erosion Aura","a":{"sv":{"s":"fort","e":"negates"}}}
 {"t":"powers","key":"druid domain|Mountain|Thin Air","a":{"sv":{"s":"fort","e":"negates"}}}
-{"t":"powers","key":"druid domain|Plains|Pounce","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
 {"t":"powers","key":"druid domain|Vermin|Sudden Sting","a":{"sv":{"s":"fort","e":"negates"}}}
 {"t":"powers","key":"inquisition|Anger|Divine Anger","a":{"use":{"base":-4,"perLevel":1.0,"ability":"wis","rounds":true,"t":"Wis + level - 4 rounds a day"}}}
 {"t":"powers","key":"inquisition|Conversion|Swaying Word","a":{"sv":{"s":"will","e":"negates"}}}
@@ -524,9 +504,7 @@
 {"t":"powers","key":"inquisition|Tactics|Inquisitor's Direction","a":{"use":{"base":3,"ability":"wis","t":"3 + Wis a day"}}}
 {"t":"powers","key":"inquisition|Truth|Grasp of Honesty","a":{"sv":{"s":"will","e":"negates"}}}
 {"t":"powers","key":"inquisition|Valor|Touch of Resolve","a":{"use":{"base":3,"ability":"wis","t":"3 + Wis a day"}}}
-{"t":"powers","key":"order|Order of the Blue Rose|Inner Peace","a":{"use":{"base":1,"perLevel":0.25,"t":"1 + 1 per 4 levels a day"}}}
 {"t":"powers","key":"order|Ronin|Self Reliant","a":{"sv":null}}
-{"t":"powers","key":"school|Counterspell|Counterspell Mastery","a":{"use":{"base":1,"perLevel":0.25,"t":"1 + 1 per 4 levels a day"}}}
 {"t":"powers","key":"school|Necromancy|Power Over Undead","a":{"sv":{"s":"will","e":"negates"},"dc":"cha"}}
 {"t":"powers","key":"school|Undead|Power Over Undead","a":{"sv":{"s":"will","e":"negates"},"dc":"cha"}}
 {"t":"powers","key":"spirit|Bones|Shedding Form","a":{"use":{"base":0,"perLevel":1.0,"rounds":true,"t":"level rounds a day"}}}
@@ -684,7 +662,6 @@
 {"t":"feats","key":"Spell Mastery","a":{"act":null}}
 {"t":"feats","key":"Spirit's Gift","a":{"use":{"base":1,"t":"once a day"}}}
 {"t":"feats","key":"Spirited Charge","a":{"act":null,"sv":null,"dc":null}}
-{"t":"feats","key":"Spit Venom","a":{"use":{"base":1,"perLevel":0.333,"t":"once a day, +1 per 3 levels"}}}
 {"t":"feats","key":"Steadfast Personality","a":{"sv":null}}
 {"t":"feats","key":"Street Sweep","a":{"dc":null}}
 {"t":"feats","key":"Stunning Fist","a":{"act":null,"dc":"wis"}}
@@ -941,18 +918,12 @@
 {"t":"evolutions","key":"Scent","a":{"act":null}}
 {"t":"evolutions","key":"Shadow Blend","a":{"act":null}}
 {"t":"feats","key":"Stunning Fist","a":{"use":{"base":0,"perLevel":0.25,"t":"1 per 4 levels a day"},"sv":{"s":"fort","e":"negates"}}}
-{"t":"class_features","key":"Paladin|Smite Evil (Su)","a":{"use":{"base":0.667,"perLevel":0.33334,"t":"once at 1st, +1 at 4th and every 3 levels after"}}}
-{"t":"class_features","key":"Antipaladin|Smite Good (Su)","a":{"use":{"base":0.667,"perLevel":0.33334,"t":"once at 1st, +1 at 4th and every 3 levels after"}}}
 {"t":"class_features","key":"Cavalier|Challenge (Ex)","a":{"use":{"base":0.667,"perLevel":0.33334,"t":"once at 1st, +1 at 4th and every 3 levels after"}}}
 {"t":"class_features","key":"Samurai|Challenge (Ex)","a":{"use":{"base":0.667,"perLevel":0.33334,"t":"once at 1st, +1 at 4th and every 3 levels after"}}}
 {"t":"class_features","key":"Inquisitor|Judgment (Su)","a":{"use":{"base":0.667,"perLevel":0.33334,"t":"once at 1st, +1 at 4th and every 3 levels after"}}}
-{"t":"class_features","key":"Druid|Wild Shape (Su)","a":{"use":{"base":-1,"perLevel":0.5,"t":"once at 4th, +1 every 2 levels after"}}}
 {"t":"class_features","key":"Shadowdancer|Shadow Call (Sp)","a":{"use":{"base":-1,"perLevel":0.5,"t":"once at 4th, +1 every 2 levels after"}}}
 {"t":"class_features","key":"Arcane Archer|Seeker Arrow (Su)","a":{"use":{"base":-1,"perLevel":0.5,"t":"once at 4th, +1 every 2 levels after"}}}
 {"t":"class_features","key":"Arcane Archer|Phase Arrow (Su)","a":{"use":{"base":-2,"perLevel":0.5,"t":"once at 6th, +1 every 2 levels after"}}}
-{"t":"class_features","key":"Arcane Trickster|Tricky Spells (Su)","a":{"use":{"base":1,"perLevel":0.5,"t":"3 at 5th, +1 every 2 levels after"}}}
-{"t":"class_features","key":"Antipaladin|Fiendish Boon (Sp)","a":{"use":{"base":0,"perLevel":0.25,"t":"once at 5th, +1 every 4 levels after"}}}
-{"t":"class_features","key":"Paladin|Divine Bond (Sp)","a":{"use":{"base":0,"perLevel":0.25,"t":"once at 5th, +1 every 4 levels after"}}}
 {"t":"class_features","key":"Summoner|Maker’s Call (Su)","a":{"use":{"base":-0.5,"perLevel":0.25,"t":"once at 6th, +1 every 4 levels after"}}}
 {"t":"class_features","key":"Samurai|Resolve (Ex)","a":{"use":{"base":0.5,"perLevel":0.5,"t":"once at 1st, +1 every 2 levels after"}}}
 {"t":"class_features","key":"Bard|Lore Master (Ex)","a":{"use":{"base":0.1667,"perLevel":0.16667,"t":"once at 5th, +1 at 11th and 17th"}}}
@@ -977,3 +948,187 @@
 {"t":"feats","key":"Wild Growth Channel","a":{"act":"immediate"}}
 {"t":"feats","key":"Winter's Strike","a":{"act":"free"}}
 {"t":"archetype_features","key":"inquisitor|Heretic|Judgment (Su)","a":{"act":"swift"}}
+# Daily uses that step up at set levels (0.74, checked against each rules text): base, then +1 at each level in "at" (a level listed twice adds 2).
+{"t":"feats","key":"Paralyzing Strike","a":{"use":{"base":0,"at":[4,8,12,16,20],"t":"1 per 4 levels a day"}}}
+{"t":"feats","key":"Perfect Strike","a":{"use":{"base":0,"at":[4,8,12,16,20],"t":"1 per 4 levels a day"}}}
+{"t":"feats","key":"Punishing Kick","a":{"use":{"base":0,"at":[4,8,12,16,20],"t":"1 per 4 levels a day"}}}
+{"t":"feats","key":"Spit Venom","a":{"use":{"base":1,"at":[3,6,9,12,15,18],"t":"once a day, +1 at 3rd and every 3 levels after"}}}
+{"t":"feats","key":"Staggering Fist","a":{"use":{"base":0,"at":[4,8,12,16,20],"t":"1 per 4 levels a day"}}}
+{"t":"feats","key":"Touch of Serenity","a":{"use":{"base":0,"at":[4,8,12,16,20],"t":"1 per 4 levels a day"}}}
+{"t":"class_features","key":"Antipaladin|Fiendish Boon (Sp)","a":{"use":{"base":1,"at":[9,13,17],"t":"once a day, +1 at 9th and every 4 levels after"}}}
+{"t":"class_features","key":"Arcane Trickster|Impromptu Sneak Attack (Ex)","a":{"use":{"base":1,"at":[7],"t":"once a day, +1 at 7th"}}}
+{"t":"class_features","key":"Brawler|Knockout (Ex)","a":{"use":{"base":1,"at":[10,16],"t":"once a day, +1 at 10th and 16th"}}}
+{"t":"class_features","key":"Master Chymist|Mutate (Su)","a":{"use":{"base":2,"at":[5,8,10],"t":"twice a day, +1 at 5th, 8th and 10th"}}}
+{"t":"class_features","key":"Paladin|Divine Bond (Sp)","a":{"use":{"base":1,"at":[9,13,17],"t":"once a day, +1 at 9th and every 4 levels after"}}}
+{"t":"class_features","key":"Samurai|Honorable Stand (Ex)","a":{"use":{"base":1,"at":[16],"t":"once a day, +1 at 16th"}}}
+{"t":"class_features","key":"Shadowdancer|Shadow Power (Sp)","a":{"use":{"base":1,"at":[10],"t":"once a day, +1 at 10th"}}}
+{"t":"class_features","key":"Skald|Lore Master (Ex)","a":{"use":{"base":1,"at":[13,19],"t":"once a day, +1 at 13th and 19th"}}}
+{"t":"class_features","key":"Skald|Spell Kenning (Su)","a":{"use":{"base":1,"at":[11,17],"t":"once a day, +1 at 11th and 17th"}}}
+{"t":"class_features","key":"Slayer|Slayer's Advance (Ex)","a":{"use":{"base":1,"at":[17],"t":"once a day, +1 at 17th"}}}
+{"t":"archetype_features","key":"alchemist|Metamorph|Shapechanger (Su)","a":{"use":{"base":1,"at":[4,6,8,10,12,14,16,18,20],"t":"once a day, +1 at 4th and every 2 levels after"}}}
+{"t":"archetype_features","key":"bard|Archivist|Lore Master (Ex)","a":{"use":{"base":1,"at":[8,14,20],"t":"once a day, +1 at 8th and every 6 levels after"}}}
+{"t":"archetype_features","key":"bard|Archivist|Probable Path (Ex)","a":{"use":{"base":1,"at":[13,16,19],"t":"once a day, +1 at 13th and every 3 levels after"}}}
+{"t":"archetype_features","key":"bard|Ringleader (UI)|Prepared (Ex)","a":{"use":{"base":1,"at":[10,15,20],"t":"once a day, +1 at 10th and every 5 levels after"}}}
+{"t":"archetype_features","key":"bard|Street Performer|Quick Change (Ex)","a":{"use":{"base":1,"at":[11,17],"t":"once a day, +1 at 11th and 17th"}}}
+{"t":"archetype_features","key":"brawler|Exemplar|Field Instruction (Ex)","a":{"use":{"base":1,"at":[9,12,17],"t":"once a day, +1 at 9th, 12th and 17th"}}}
+{"t":"archetype_features","key":"brawler|Shield Champion|Champion Defense (Ex)","a":{"use":{"base":1,"at":[19],"t":"once a day, +1 at 19th"}}}
+{"t":"archetype_features","key":"cavalier|Musketeer|Gifted Firearm (Ex)","a":{"use":{"base":2,"at":[12,16,20],"t":"twice a day, +1 at 12th and every 4 levels after"}}}
+{"t":"archetype_features","key":"cavalier|Strategist|Tactician (Ex)","a":{"use":{"base":1,"at":[5,9,13,17],"t":"once a day, +1 at 5th and every 4 levels after"}}}
+{"t":"archetype_features","key":"druid|World Walker|Path of Trees (Su)","a":{"use":{"base":1,"at":[12,15],"t":"once a day, +1 at 12th and 15th"}}}
+{"t":"archetype_features","key":"hunter|Forester|Tactician (Ex)","a":{"use":{"base":1,"at":[7,12,17],"t":"once a day, +1 at 7th and every 5 levels after"}}}
+{"t":"archetype_features","key":"inquisitor|Tactical Leader|Tactician (Ex)","a":{"use":{"base":1,"at":[6,9,15,18],"t":"once a day, +1 at 6th, 9th, 15th and 18th"}}}
+{"t":"archetype_features","key":"investigator|Mastermind|A Quiet Word (Ex)","a":{"use":{"base":1,"at":[3,6,9,12,15,18],"t":"once a day, +1 at 3rd and every 3 levels after"}}}
+{"t":"archetype_features","key":"oracle|Dual-Cursed Oracle|Revelations","a":{"use":null}}
+{"t":"archetype_features","key":"paladin|Divine Defender|Divine Bond (Su)","a":{"use":{"base":1,"at":[9,13,17],"t":"once a day, +1 at 9th and every 4 levels after"}}}
+{"t":"archetype_features","key":"paladin|Sacred Servant|Divine Bond (Su)","a":{"use":{"base":1,"at":[9,13,17],"t":"once a day, +1 at 9th and every 4 levels after"}}}
+{"t":"archetype_features","key":"paladin|Sacred Shield|Divine Bond (Su)","a":{"use":{"base":1,"at":[9,13,17],"t":"once a day, +1 at 9th and every 4 levels after"}}}
+{"t":"archetype_features","key":"paladin|Warrior of the Holy Light|Shining Light (Su)","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"archetype_features","key":"ranger|Guide|Ranger’s Luck (Ex)","a":{"use":{"base":1,"at":[14,19],"t":"once a day, +1 at 14th and 19th"}}}
+{"t":"archetype_features","key":"rogue|Acrobat|Second Chance (Ex)","a":{"use":{"base":1,"at":[6,9,12,15,18],"t":"once a day, +1 at 6th and every 3 levels after"}}}
+{"t":"archetype_features","key":"rogue|Consigliere|Field Boss (Ex)","a":{"use":{"base":1,"at":[14,18],"t":"once a day, +1 at 14th and 18th"}}}
+{"t":"archetype_features","key":"rogue|Kitsune Trickster|Kitsune’s Charm (Sp)","a":{"use":{"base":1,"at":[6,9,12,15,18],"t":"once a day, +1 at 6th and every 3 levels after"}}}
+{"t":"archetype_features","key":"rogue|Sharper|Audacious Overconfidence (Ex)","a":{"use":{"base":1,"at":[10,16],"t":"once a day, +1 at 10th and 16th"}}}
+{"t":"archetype_features","key":"shaman|Animist|Dominate Spirit (Sp)","a":{"use":{"base":1,"at":[14,18],"t":"once a day, +1 at 14th and 18th"}}}
+{"t":"archetype_features","key":"skald|Herald of the Horn|Crumbling Blast (Su)","a":{"use":{"base":1,"at":[17],"t":"once a day, +1 at 17th"}}}
+{"t":"archetype_features","key":"skald|Totemic Skald|Totem Empathy (Ex and Sp)","a":{"use":{"base":1,"at":[8,12,16,20],"t":"once a day, +1 at 8th and every 4 levels after"}}}
+{"t":"archetype_features","key":"skald|Totemic Skald|Wild Shape (Su)","a":{"use":{"base":2,"at":[17],"t":"twice a day, +1 at 17th"}}}
+{"t":"archetype_features","key":"slayer|Stygian Slayer|Invisibility (Sp)","a":{"use":{"base":1,"at":[8,12,16,20],"t":"once a day, +1 at 8th and every 4 levels after"}}}
+{"t":"archetype_features","key":"summoner|Synthesist|Maker’s Jump (Sp)","a":{"use":{"base":1,"at":[12,18],"t":"once a day, +1 at 12th and 18th"}}}
+{"t":"archetype_features","key":"vigilante|Avenging Beast|Wild Shape (Su)","a":{"use":{"base":1,"at":[7,9,11,13,15,17,19],"t":"once a day, +1 at 7th and every 2 levels after"}}}
+{"t":"archetype_features","key":"vigilante|Gunmaster|Gunmaster Talents","a":{"use":null}}
+{"t":"archetype_features","key":"warpriest|Champion of the Faith|Sacred Weapon (Su)","a":{"use":{"base":1,"at":[16,20],"t":"once a day, +1 at 16th and 20th"}}}
+{"t":"archetype_features","key":"warpriest|Champion of the Faith|Smite (Su)","a":{"use":{"base":1,"at":[8,12,16,20],"t":"once a day, +1 at 8th and every 4 levels after"}}}
+{"t":"archetype_features","key":"warpriest|Divine Commander|Battle Tactician (Ex)","a":{"use":{"base":1,"at":[9,15],"t":"once a day, +1 at 9th and 15th"}}}
+{"t":"archetype_features","key":"wizard|Spell Sage|Focused Spells (Su)","a":{"use":{"base":1,"at":[8,16],"t":"once a day, +1 at 8th and 16th"}}}
+{"t":"choices","key":"mystery|Ancestor","a":{"use":null}}
+{"t":"choices","key":"mystery|Battle","a":{"use":null}}
+{"t":"choices","key":"mystery|Bones","a":{"use":null}}
+{"t":"choices","key":"mystery|Heavens","a":{"use":null}}
+{"t":"choices","key":"mystery|Life","a":{"use":null}}
+{"t":"choices","key":"mystery|Lore","a":{"use":null}}
+{"t":"choices","key":"mystery|Metal","a":{"use":null}}
+{"t":"choices","key":"mystery|Nature","a":{"use":null}}
+{"t":"choices","key":"mystery|Wood","a":{"use":null}}
+{"t":"choices","key":"revelation|Battlefield Clarity","a":{"use":{"base":1,"at":[7,15],"t":"once a day, +1 at 7th and 15th"}}}
+{"t":"choices","key":"revelation|Bend the Grain","a":{"use":{"base":1,"at":[7,14],"t":"once a day, +1 at 7th and 14th"}}}
+{"t":"choices","key":"revelation|Combat Healer","a":{"use":{"base":1,"at":[11,15,19],"t":"once a day, +1 at 11th and every 4 levels after"}}}
+{"t":"choices","key":"revelation|Delay Affliction","a":{"use":{"base":1,"at":[7,15],"t":"once a day, +1 at 7th and 15th"}}}
+{"t":"choices","key":"revelation|Erase from Time","a":{"use":{"base":1,"at":[11],"t":"once a day, +1 at 11th"}}}
+{"t":"choices","key":"revelation|Gossip Guru","a":{"use":{"base":1,"at":[11,11],"t":"once a day, +2 at 11th"}}}
+{"t":"choices","key":"revelation|Interstellar Void","a":{"use":{"base":1,"at":[10],"t":"once a day, +1 at 10th"}}}
+{"t":"choices","key":"revelation|Iron Skin","a":{"use":{"base":1,"at":[15],"t":"once a day, +1 at 15th"}}}
+{"t":"choices","key":"revelation|Life Leach","a":{"use":{"base":1,"at":[11,15,19],"t":"once a day, +1 at 11th and every 4 levels after"}}}
+{"t":"choices","key":"revelation|Lignification","a":{"use":{"base":1,"at":[15],"t":"once a day, +1 at 15th"}}}
+{"t":"choices","key":"revelation|Mantle of Moonlight","a":{"use":{"base":1,"at":[10,15,20],"t":"once a day, +1 at 10th and every 5 levels after"}}}
+{"t":"choices","key":"revelation|Mirrored Retreat","a":{"use":{"base":1,"at":[11,15,19],"t":"once a day, +1 at 11th and every 4 levels after"}}}
+{"t":"choices","key":"revelation|Momentary Glimpse","a":{"use":{"base":1,"at":[5,9,13,17],"t":"once a day, +1 at 5th and every 4 levels after"}}}
+{"t":"choices","key":"revelation|Poetic Vengeance","a":{"use":{"base":1,"at":[10,20],"t":"once a day, +1 at 10th and 20th"}}}
+{"t":"choices","key":"revelation|Raise the Dead","a":{"use":{"base":1,"at":[10],"t":"once a day, +1 at 10th"}}}
+{"t":"choices","key":"revelation|Rewind Time","a":{"use":{"base":1,"at":[11,15,19],"t":"once a day, +1 at 11th and every 4 levels after"}}}
+{"t":"choices","key":"revelation|Rusting Grasp","a":{"use":{"base":1,"at":[11,15,19],"t":"once a day, +1 at 11th and every 4 levels after"}}}
+{"t":"choices","key":"revelation|Soul Siphon","a":{"use":{"base":1,"at":[11,15,19],"t":"once a day, +1 at 11th and every 4 levels after"}}}
+{"t":"choices","key":"revelation|Speed or Slow Time","a":{"use":{"base":1,"at":[12,17],"t":"once a day, +1 at 12th and 17th"}}}
+{"t":"choices","key":"revelation|Spirit Walk","a":{"use":{"base":1,"at":[15],"t":"once a day, +1 at 15th"}}}
+{"t":"choices","key":"revelation|Storm of Souls","a":{"use":{"base":1,"at":[11,15,19],"t":"once a day, +1 at 11th and every 4 levels after"}}}
+{"t":"choices","key":"revelation|Surprising Charge","a":{"use":{"base":1,"at":[7,15],"t":"once a day, +1 at 7th and 15th"}}}
+{"t":"choices","key":"revelation|Thunderburst","a":{"use":{"base":1,"at":[11,15,19],"t":"once a day, +1 at 11th and every 4 levels after"}}}
+{"t":"choices","key":"revelation|Tracer Touch","a":{"use":{"base":1,"at":[15],"t":"once a day, +1 at 15th"}}}
+{"t":"powers","key":"bloodline|Accursed|Dread Gaze","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"powers","key":"bloodline|Anarchic|Spatial Tear","a":{"use":{"base":1,"at":[20],"t":"once a day, +1 at 20th"}}}
+{"t":"powers","key":"bloodline|Arcane|Metamagic Adept","a":{"use":{"base":1,"at":[7,11,15,19],"t":"once a day, +1 at 7th and every 4 levels after"}}}
+{"t":"powers","key":"bloodline|Deep Earth|Crystal Shard","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"powers","key":"bloodline|Destined|It Was Meant To Be","a":{"use":{"base":1,"at":[17],"t":"once a day, +1 at 17th"}}}
+{"t":"powers","key":"bloodline|Draconic|Breath Weapon","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"powers","key":"bloodline|Dreamspun|Dreamshaper","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"powers","key":"bloodline|Elemental|Elemental Blast","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"powers","key":"bloodline|Envenomed|Envenom","a":{"use":{"base":1,"at":[6,9,12,15,18],"t":"once a day, +1 at 6th and every 3 levels after"}}}
+{"t":"powers","key":"bloodline|Infernal|Hellfire","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"powers","key":"bloodline|Karmic|It Was Meant To Be","a":{"use":{"base":1,"at":[17],"t":"once a day, +1 at 17th"}}}
+{"t":"powers","key":"bloodline|Linnorm|Breath Weapon","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"powers","key":"bloodline|Maestro|Fascinate","a":{"use":{"base":1,"at":[8,13,18],"t":"once a day, +1 at 8th and every 5 levels after"}}}
+{"t":"powers","key":"bloodline|Maestro|Inspire","a":{"use":{"base":1,"at":[17,19],"t":"once a day, +1 at 17th and 19th"}}}
+{"t":"powers","key":"bloodline|Protean|Spatial Tear","a":{"use":{"base":1,"at":[20],"t":"once a day, +1 at 20th"}}}
+{"t":"powers","key":"bloodline|Rakshasa|Mind Reader","a":{"use":{"base":1,"at":[7,11,15,19],"t":"once a day, +1 at 7th and every 4 levels after"}}}
+{"t":"powers","key":"bloodline|Rime-Blooded|Freezing Bolt","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"powers","key":"bloodline|Sage|Metamagic Adept","a":{"use":{"base":1,"at":[7,11,15,19],"t":"once a day, +1 at 7th and every 4 levels after"}}}
+{"t":"powers","key":"bloodline|Sanguine|Grasp of the Dead","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"powers","key":"bloodline|Shadow|Shadow Well","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"powers","key":"bloodline|Stormborn|Thunderbolt","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"powers","key":"bloodline|Umbral|Shadow Well","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"powers","key":"bloodline|Undead|Grasp of the Dead","a":{"use":{"base":1,"at":[17,20],"t":"once a day, +1 at 17th and 20th"}}}
+{"t":"powers","key":"bloodline|Void-Touched|Voidfield","a":{"use":{"base":1,"at":[6,9,12,15,18],"t":"once a day, +1 at 6th and every 3 levels after"}}}
+{"t":"powers","key":"bloodrager bloodline|Destined|Destined Strike","a":{"use":{"base":3,"at":[12,12],"t":"3× a day, +2 at 12th"}}}
+{"t":"powers","key":"bloodrager bloodline|Draconic|Breath Weapon","a":{"use":{"base":1,"at":[16,20],"t":"once a day, +1 at 16th and 20th"}}}
+{"t":"powers","key":"bloodrager bloodline|Elemental|Elemental Strikes","a":{"use":{"base":3,"at":[8,8],"t":"3× a day, +2 at 8th"}}}
+{"t":"powers","key":"bloodrager bloodline|Infernal|Hellfire Strike","a":{"use":{"base":3,"at":[12,12],"t":"3× a day, +2 at 12th"}}}
+{"t":"powers","key":"domain|Artifice|Dancing Weapons","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"domain|Chaos|Chaos Blade","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"domain|Community|Unity","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"domain|Evil|Scythe of Evil","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"domain|Good|Holy Lance","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"domain|Law|Staff of Order","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"domain|Luck|Good Fortune","a":{"use":{"base":1,"at":[12,18],"t":"once a day, +1 at 12th and 18th"}}}
+{"t":"powers","key":"domain|Magic|Dispelling Touch","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"druid domain|Plains|Pounce","a":{"use":{"base":1,"at":[9,12,15,18],"t":"once a day, +1 at 9th and every 3 levels after"}}}
+{"t":"powers","key":"inquisition|Oblivion|Stare of Oblivion","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"order|Order of the Blue Rose|Inner Peace","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"order|Order of the Star|For the Faith","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"order|Order of the Warrior|Honor in All Things","a":{"use":{"base":1,"at":[6,10,14,18],"t":"once a day, +1 at 6th and every 4 levels after"}}}
+{"t":"powers","key":"school|Counterspell|Counterspell Mastery","a":{"use":{"base":1,"at":[10,14,18],"t":"once a day, +1 at 10th and every 4 levels after"}}}
+{"t":"powers","key":"school|Metal|Shrapnel Burst","a":{"use":{"base":1,"at":[13,18],"t":"once a day, +1 at 13th and 18th"}}}
+{"t":"powers","key":"school|Universalist|Metamagic Mastery","a":{"use":{"base":1,"at":[10,12,14,16,18,20],"t":"once a day, +1 at 10th and every 2 levels after"}}}
+{"t":"powers","key":"school|Wood|Cooperative Defense","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"spirit|Lore|Automatic Writing","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Arcane|Dispelling Touch","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Azata (Chaos)|Chaos Blade","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Azata (Good)|Holy Lance","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Blood|Wounding Blade","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Construct|Animate Servant","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Construct|Dancing Weapons","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Curse|Good Fortune","a":{"use":{"base":1,"at":[12,18],"t":"once a day, +1 at 12th and 18th"}}}
+{"t":"powers","key":"subdomain|Day|Day's Resurgence","a":{"use":{"base":1,"at":[10,12,14,16,18,20],"t":"once a day, +1 at 10th and every 2 levels after"}}}
+{"t":"powers","key":"subdomain|Demon (Chaos)|Chaos Blade","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Demon (Evil)|Scythe of Evil","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Devil (Evil)|Scythe of Evil","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Devil (Law)|Staff of Order","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Divine|Dispelling Touch","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Family|Unity","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Fate|Tugging Strands","a":{"use":{"base":1,"at":[14,20],"t":"once a day, +1 at 14th and 20th"}}}
+{"t":"powers","key":"subdomain|Inevitable|Staff of Order","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Lust|Anything to Please","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Martyr|Sacrificial Bond","a":{"use":{"base":1,"at":[14,20],"t":"once a day, +1 at 14th and 20th"}}}
+{"t":"powers","key":"subdomain|Murder|Killing Blow","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Purity|Purifying Touch","a":{"use":{"base":1,"at":[14,20],"t":"once a day, +1 at 14th and 20th"}}}
+{"t":"powers","key":"subdomain|Resolve|Bestow Resolve","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Resurrection|Gift of Life","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Revolution|Powerful Persuader","a":{"use":{"base":1,"at":[10,12,14,16,18,20],"t":"once a day, +1 at 10th and every 2 levels after"}}}
+{"t":"powers","key":"subdomain|Thievery|Thief of the Gods","a":{"use":{"base":1,"at":[10,12,14,16,18,20],"t":"once a day, +1 at 10th and every 2 levels after"}}}
+{"t":"powers","key":"subdomain|Toil|Dancing Weapons","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"powers","key":"subdomain|Wards|Warding Rune","a":{"use":{"base":1,"at":[14,20],"t":"once a day, +1 at 14th and 20th"}}}
+{"t":"class_features","key":"Antipaladin|Smite Good (Su)","a":{"use":{"base":1,"at":[4,7,10,13,16,19],"t":"once a day, +1 at 4th and every 3 levels after"}}}
+{"t":"class_features","key":"Dragon Disciple|Dragon Form (Sp)","a":{"use":{"base":1,"at":[10],"t":"once a day, +1 at 10th"}}}
+{"t":"class_features","key":"Druid|Wild Shape (Su)","a":{"use":{"base":1,"at":[6,8,10,12,14,16,18],"t":"once a day, +1 at 6th and every 2 levels after"}}}
+{"t":"class_features","key":"Paladin|Smite Evil (Su)","a":{"use":{"base":1,"at":[4,7,10,13,16,19],"t":"once a day, +1 at 4th and every 3 levels after"}}}
+{"t":"archetype_features","key":"alchemist|Alchemical Sapper|Demolition Bomb (Su)","a":{"use":{"base":1,"at":[5,9,13,17],"t":"once a day, +1 at 5th and every 4 levels after"}}}
+{"t":"archetype_features","key":"bard|Sea Singer|World Traveler (Ex)","a":{"use":{"base":1,"at":[5,10,15,20],"t":"once a day, +1 at 5th and every 5 levels after"}}}
+{"t":"archetype_features","key":"druid|Road Keeper|Road Less Traveled (Su)","a":{"use":{"base":1,"at":[6,8,10,12,14,16,18,20],"t":"once a day, +1 at 6th and every 2 levels after"}}}
+{"t":"archetype_features","key":"fighter|Phalanx Soldier|Ready Pike (Ex)","a":{"use":{"base":1,"at":[9,13,17],"t":"once a day, +1 at 9th and every 4 levels after"}}}
+{"t":"archetype_features","key":"fighter|Unbreakable|Heroic Defiance (Ex)","a":{"use":{"base":1,"at":[13,17],"t":"once a day, +1 at 13th and 17th"}}}
+{"t":"archetype_features","key":"fighter|Unbreakable|Heroic Recovery (Ex)","a":{"use":{"base":1,"at":[9,13,17],"t":"once a day, +1 at 9th and every 4 levels after"}}}
+{"t":"archetype_features","key":"paladin|Hospitaler|Smite Evil (Su)","a":{"use":{"base":1,"at":[7,13,19],"t":"once a day, +1 at 7th and every 6 levels after"}}}
+{"t":"archetype_features","key":"paladin|Sacred Servant|Smite Evil (Su)","a":{"use":{"base":1,"at":[7,13,19],"t":"once a day, +1 at 7th and every 6 levels after"}}}
+{"t":"archetype_features","key":"paladin|Warrior of the Holy Light|Power of Faith (Su)","a":{"use":null}}
+{"t":"archetype_features","key":"skald|Instigator|Revolutionary Heart (Su)","a":{"use":{"base":1,"at":[13,19],"t":"once a day, +1 at 13th and 19th"}}}
+{"t":"choices","key":"mystery|Waves","a":{"use":null}}
+{"t":"choices","key":"revelation|Erosion Touch","a":{"use":{"base":1,"at":[3,6,9,12,15,18],"t":"once a day, +1 at 3rd and every 3 levels after"}}}
+{"t":"choices","key":"revelation|Spray of Shooting Stars","a":{"use":{"base":1,"at":[5,10,15,20],"t":"once a day, +1 at 5th and every 5 levels after"}}}
+{"t":"class_features","key":"Arcane Trickster|Tricky Spells (Su)","a":{"use":{"base":3,"at":[7,9],"t":"3× a day, +1 at 7th and 9th"}}}
+{"t":"class_features","key":"Paladin|Small Paladins","a":{"use":{"base":1,"at":[9,13,17],"t":"once a day, +1 at 9th and every 4 levels after"}}}
+{"t":"archetype_features","key":"bard|Daredevil|Scoundrel’s Fortune (Ex)","a":{"use":{"base":1,"at":[8,11,14,17,20],"t":"once a day, +1 at 8th and every 3 levels after"}}}
+{"t":"archetype_features","key":"warpriest|Feral Champion|Wild Shape (Su)","a":{"use":{"base":1,"at":[11,15,19],"t":"once a day, +1 at 11th and every 4 levels after"}}}
+{"t":"choices","key":"mystery|Dark Tapestry","a":{"use":null}}
+{"t":"choices","key":"mystery|Flame","a":{"use":null}}
+{"t":"choices","key":"mystery|Intrigue","a":{"use":null}}
+{"t":"choices","key":"mystery|Stone","a":{"use":null}}
+{"t":"choices","key":"mystery|Time","a":{"use":null}}
+{"t":"choices","key":"mystery|Wind","a":{"use":null}}

@@ -1027,8 +1027,12 @@ export function trackerMax(t, c) {
   const ab = t.ability && c.abilities[t.ability] ? mod(steadyScore(c, t.ability)) : 0;
   const feats = trackerFeatBonus(c, t).reduce((x, f) => x + f.value, 0);
   // Rounded down after the base, so a base like 0.667 with 1/3 per level gives "once at 1st, +1 at 4th and every 3 after".
-  return Math.max(0, Math.floor(num(t.base) + lvl * num(t.perLevel) + 1e-6) + ab + feats + favoredUses(c, t));
+  // Uses that step up at set levels list them in t.at: one more for each listed level reached.
+  const steps = atLevels(t).filter((x) => lvl >= x).length;
+  return Math.max(0, Math.floor(num(t.base) + lvl * num(t.perLevel) + 1e-6) + steps + ab + feats + favoredUses(c, t));
 }
+// A counter's step-up levels: a list from the rules data, or the text the player typed ("7, 15").
+export const atLevels = (t) => (Array.isArray(t.at) ? t.at : String(t.at || '').match(/\d+/g) || []).map(Number).filter((x) => x > 0);
 
 // ---------- Rest ----------
 // A night's rest (8 hours): heal 1 HP per level and 1 nonlethal per level per hour, refill daily uses
@@ -1570,7 +1574,7 @@ export function syncClasses(c) {
     if (mine) { mine.fromClass = key; mine.adopted = true; if (!mine.classId) mine.classId = cl.id; continue; }
     const u = f.uses;
     c.trackers.push({ ...newTracker(c), name: f.n.replace(/\s*\((ex|su|sp)\)/i, '') + (u.rounds ? ' (rounds)' : ''), base: u.base, ability: u.ability || '',
-      perLevel: u.perLevel, classId: cl.id, notes: f.s || '', fromClass: key });
+      perLevel: u.perLevel, ...(u.at ? { at: u.at } : {}), classId: cl.id, notes: f.s || '', fromClass: key });
   }
   // The rounds counter a switch spends: its own feature's, or for a bard's inspire performances, bardic performance.
   const roundsFor = (cl, f) => {
@@ -1944,9 +1948,23 @@ export function syncRuleUses(c, U) {
     const other = c.trackers.find((t) => !t.fromRule && plainName(t.name) === pn);
     if (other) { if (!other.fromClass && !other.fromRace && !other.fromTrait) { other.fromRule = w.key; other.adopted = true; } continue; }
     const u = w.u, unit = u.rounds ? ' (rounds)' : /\bmin/i.test(u.t || '') ? ' (minutes)' : '';
-    c.trackers.push({ ...newTracker(c), name: w.n + unit, base: num(u.base), ability: u.ability || '', perLevel: num(u.perLevel), classId: w.classId,
-      notes: `${w.kind}: ${u.t || 'uses a day'}`, fromRule: w.key });
+    c.trackers.push({ ...newTracker(c), name: w.n + unit, ...ruleCount(u), classId: w.classId, notes: `${w.kind}: ${u.t || 'uses a day'}`, fromRule: w.key });
   }
+  // A counter made from the rules text follows later corrections to that text, unless the player changed its numbers
+  // (ruleU keeps the numbers it was made with; counters from before 0.74 have none and are brought up to date once).
+  for (const t of c.trackers) {
+    const w = t.fromRule && !t.adopted && want.find((x) => x.key === t.fromRule);
+    if (!w) continue;
+    const now = ruleCount(w.u), mine = ruleSig(t);
+    if (t.ruleU && t.ruleU !== mine) continue;
+    if (mine !== now.ruleU || t.ruleU !== now.ruleU) { Object.assign(t, now); if (!now.at) delete t.at;
+      if (!t.notes || t.notes.startsWith(`${w.kind}: `)) t.notes = `${w.kind}: ${w.u.t || 'uses a day'}`; }
+  }
+}
+const ruleSig = (t) => JSON.stringify([num(t.base), t.ability || '', num(t.perLevel), atLevels(t)]);
+function ruleCount(u) {
+  const x = { base: num(u.base), ability: u.ability || '', perLevel: num(u.perLevel), ...(u.at?.length ? { at: [...u.at] } : {}) };
+  return { ...x, ruleU: ruleSig(x) };
 }
 export function addTrait(c, e) { const t = charTrait({ ...e, id: '' }); c.traits = [...(c.traits || []), t]; syncTraits(c); return t; }
 export function removeTrait(c, id) { c.traits = (c.traits || []).filter((t) => t.id !== id); syncTraits(c); }
