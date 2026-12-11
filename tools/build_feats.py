@@ -57,6 +57,10 @@ def parse_pre(p):
     fs = [x for x in feats if x in names]
     if fs: q['feats'] = fs
     return q
+# A few feats from outside the ten books, added on request because the sheet does their math (book key, types, prerequisites).
+EXTRA = {'Accomplished Sneak Attacker': ('DTT', ['General'], 'Sneak attack class feature')}
+for n, (b, t, pre) in EXTRA.items():
+    src.setdefault(n, [b]); types.setdefault(n, set(t)); rows.setdefault(n, (pre, ''))
 out, missing = [], []
 for n in sorted(src, key=str.lower):
     pre, desc = rows.get(n, ('', ''))

@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.49.0', date: '2026-12-10', title: 'More extra damage on your attacks', notes: [
+    'Knife Master: sneak attack rolls d8s with a dagger, kerambit, kukri, punching dagger, starknife or swordbreaker dagger, and d4s with anything else. Knife Masters had lost sneak attack on the sheet by mistake; it’s back.',
+    'New feat: Accomplished Sneak Attacker (+1d6 sneak attack, up to half your level in dice). It’s from Dirty Tactics Toolbox, the first feat from outside the ten books, added because the sheet can do its math.',
+    'Sneak attack from archetypes now grows on schedule: Vivisectionist, Sandman, Snakebite Striker, Sanctified Slayer, Cult Leader and Nature Fang. Woodland Sniper’s counts only on ranged attacks, Bushwhacker’s sneak shot only with firearms.',
+    'More chips on the attack roll, each one only when it applies to you: Studied Strike (investigator), Precise Strike, Vital Strike (single attacks only), and d8 sneak dice for Bold Strike (charging with a two-handed weapon) and Extreme Prejudice (your hated foe).',
+    'Holy, unholy, axiomatic, anarchic, bane, valiant and blood-hunting weapons: their extra dice only hit some foes, so they’re chips now instead of always counting. Bane’s chip adds its +2 to hit as well.',
+  ] },
   { v: '0.48.0', date: '2026-12-10', title: 'Sneak attack and burst damage', notes: [
     'Sneak attack is now a chip on your attack rolls, like the bonuses on skill rolls: tap Sneak Attack +2d6 when the target is flat-footed or flanked and its dice join the damage. Untick it and only those dice go.',
     'Know before you swing? Tap the sneak attack line under Your turn on the Combat tab and it waits for your next attack.',

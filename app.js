@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.48.0';
+const APP_VERSION = '0.49.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1063,7 +1063,7 @@ function sitLine(c, b, row) {
     <b>${b.active ? '✓ ' : ''}${esc(v)}</b> ${esc(lowerFirst(b.name).replace(/^saves? (?=vs|against)/, ''))}<small>${esc(label)}${b.active ? ' · on' : ''}${esc(why)}</small></button>`;
 }
 function viewCombat() {
-  const c = char(), hp = D.hp, sw = switchList(c);
+  const c = char(), hp = D.hp, sw = switchList(c), sneakN = D.sneak || D.sneakInfo?.ranged || D.sneakInfo?.firearm || 0;
   const rows = { init: [], ac: [], cmd: [], saves: [], skill: [], chip: [] };
   const asked = new Set(askSwitches(c).map((b) => b.id));
   for (const b of sw) if (!asked.has(b.id)) rows[switchRow(b)].push(b);
@@ -1108,7 +1108,7 @@ function viewCombat() {
     <div class="card-head">${head('Your turn', 'combat')}${c.combat.on ? `<span class="act-st">${pip('Standard', R.canAct(c, 'standard'))}${pip('Move', R.canAct(c, 'move'))}${pip('Swift', R.canAct(c, 'swift'))}${pip('5-ft step', !stepTaken && !R.actionBlock(c, 'step'))}</span>` : ''}</div>
     <div class="act-list">${atks.map((a) => actButton(c, a, false)).join('')}</div>
     ${rows.chip.length ? `<div class="gap-top">${switchChips(c, rows.chip)}</div><p class="hint" style="margin-bottom:0">Tap a switch to count it; ${tipHow().toLowerCase()} for what it does.</p>` : ''}
-    ${D.sneak && diceMode() !== 'off' ? `<button class="sit gap-top" data-act="next-roll" data-id="sneak" aria-pressed="${ui.nextRoll.has('sneak')}"><b>${ui.nextRoll.has('sneak') ? '✓ ' : ''}+${D.sneak}d6</b> sneak attack, target flat-footed or flanked<small>Sneak Attack${ui.nextRoll.has('sneak') ? ' · on your next attack' : ' · tap to add to your next attack'}</small></button>` : ''}
+    ${sneakN && diceMode() !== 'off' ? `<button class="sit gap-top" data-act="next-roll" data-id="sneak" aria-pressed="${ui.nextRoll.has('sneak')}"><b>${ui.nextRoll.has('sneak') ? '✓ ' : ''}+${sneakN}${D.sneakInfo?.knife ? 'd8/d4' : 'd6'}</b> sneak attack, target flat-footed or flanked<small>Sneak Attack${ui.nextRoll.has('sneak') ? ' · on your next attack' : ' · tap to add to your next attack'}</small></button>` : ''}
     ${asked.size ? `<p class="hint" style="margin-bottom:0">Asked about on each attack: ${esc([...asked].map((id) => switchInfo(c, c.buffs.find((x) => x.id === id)).label).join(', '))}.</p>` : ''}
   </section>`;
   const more = `<details class="sec more-acts" data-sec="moreActions" ${store.settings.open.moreActions ? 'open' : ''}><summary>All actions</summary><div class="body">${actionSections(c)}</div></details>`;
@@ -2013,12 +2013,42 @@ const diceText = (dice) => dice.map(([n, f]) => `${n}d${f}`).join(' + ');
 // Roll a weapon's damage, as parts: the weapon's dice and flat bonus (once per crit multiplier), extra dice like flaming
 // (once), burst dice (crits only) and sneak attack (precision, never multiplied). Chips on the roll add or drop the last two.
 // Your own dice: `mine` is what all your dice came to, and the sheet adds the flat bonuses.
-function dmgParts(at, crit, mult, chips) {
+// The chips an attack can show, like the bonuses on skill rolls: extra damage that only counts sometimes.
+// pre: ticked from the start. crit: only on a crit. hit: also adds to the attack roll (bane). Precision dice and
+// extra-damage dice are never multiplied on a crit.
+function atkChips(at, full, mult) {
+  const I = D.sneakInfo || {}, out = [], wpn = `${at.base} ${at.name}`, ranged = at.kind === 'ranged', gun = R.FIREARM.test(wpn);
+  const n = (I.dice || 0) + (ranged ? I.ranged || 0 : 0) + (gun ? I.firearm || 0 : 0);
+  if (n) {
+    const f = I.knife ? (R.KNIFE_BLADES.test(wpn) ? 8 : 4) : 6;
+    out.push({ key: 'sneak', label: `Sneak Attack +${n}d${f}`, small: I.knife ? `flat-footed or flanked · ${f === 8 ? 'd8s' : 'd4s'} (Knife Master)` : 'flat-footed or flanked', dice: [[n, f]], what: `${n}d${f} sneak attack` });
+    if (f === 6 && ((I.bold && at.twoHand && !ranged) || I.prejudice))
+      out.push({ key: 'sneak8', label: `Sneak dice d8s`, small: I.bold && at.twoHand ? 'charging · Bold Strike' : 'your hated foe · Extreme Prejudice', needs: 'sneak' });
+  }
+  if (I.studied) out.push({ key: 'studied', label: `Studied Strike +${I.studied}d6`, small: 'your studied target · ends the study', dice: [[I.studied, 6]], what: `${I.studied}d6 studied strike` });
+  if (!ranged && R.hasFeat(char(), 'Precise Strike')) out.push({ key: 'precise', label: 'Precise Strike +1d6', small: 'flanking with an ally who has it too', dice: [[1, 6]], what: '1d6 precise strike' });
+  if (D.vital && !full) {
+    const w = parseDice(at.dice).dice.map(([k, f]) => [k * D.vital, f]);
+    if (w.length) out.push({ key: 'vital', label: `${['', 'Vital Strike', 'Improved Vital Strike', 'Greater Vital Strike'][D.vital]} +${diceText(w)}`, small: 'one attack as your standard action', dice: w, what: `${diceText(w)} vital strike` });
+  }
+  R.condProps(at.props).forEach((p, k) => out.push({ key: 'cp' + k, label: `${p.n} +${p.dice}${p.flat ? ` +${p.flat}` : ''}`, small: p.hit ? `${p.vs} · +${p.hit} to hit too` : p.vs, dice: parseDice(p.dice).dice, flat: p.flat, hit: p.hit, what: `${p.dice}${p.flat ? ` +${p.flat}` : ''} ${p.n.toLowerCase()}` }));
+  for (const b of R.critDice(at.props, mult)) out.push({ key: 'burst', label: `${b.n} +${b.dice}`, small: 'on a crit', pre: true, crit: true, dice: parseDice(b.dice).dice, what: `${b.dice} (${b.n.toLowerCase()})` });
+  return out;
+}
+// Roll a weapon's damage, as parts: the weapon's dice and flat bonus (once per crit multiplier), extra dice like flaming
+// (once), then whichever chips are ticked. Your own dice: `mine` is what all your dice came to, and the sheet adds the flat bonuses.
+function dmgParts(at, crit, mult, chips, full = false) {
   const times = crit ? mult : 1, base = parseDice(at.dice);
   const parts = [{ key: 'base', dice: base.dice.map(([n, f]) => [n * times, f]), flat: (at.dmg.total + base.flat) * times, what: diceText(base.dice.map(([n, f]) => [n * times, f])) }];
   (at.extra || []).forEach((x, k) => { const p = parseDice(x); parts.push({ key: 'x' + k, dice: p.dice, flat: p.flat, what: x.trim() }); });
-  if (crit && chips.burst) for (const b of R.critDice(at.props, mult)) { const p = parseDice(b.dice); parts.push({ key: 'burst', dice: p.dice, flat: 0, what: `${b.dice} (${b.n.toLowerCase()})` }); }
-  if (chips.sneak && D.sneak) parts.push({ key: 'sneak', dice: [[D.sneak, 6]], flat: 0, what: `${D.sneak}d6 sneak attack` });
+  for (const ch of atkChips(at, full, mult)) {
+    if (!chips[ch.key] || !ch.dice || (ch.crit && !crit)) continue;
+    let dice = ch.dice;
+    if (ch.key === 'sneak' && chips.sneak8) dice = dice.map(([n]) => [n, 8]);
+    // Chips that change their dice get a new key, so a re-tick rolls them afresh.
+    // Bane's +2 is enhancement damage, multiplied on a crit like the weapon's own.
+    parts.push({ key: ch.key + ':' + diceText(dice), dice, flat: (ch.flat || 0) * (ch.hit ? times : 1), what: dice === ch.dice ? ch.what : `${diceText(dice)} sneak attack` });
+  }
   return parts;
 }
 const rollPart = (p) => ({ ...p, faces: p.dice.flatMap(([n, f]) => Array.from({ length: n }, () => rollDie(f))) });
@@ -2027,17 +2057,20 @@ function dmgResult(parts, crit, mine = null) {
   const what = parts.map((p) => (mine == null && p.faces?.length ? `${p.what} [${p.faces.join(', ')}]` : p.what)).filter(Boolean).join(' + ');
   return { parts, crit, mine, total: Math.max(1, rolled + flat), detail: `${what}${mine != null ? ` [your dice ${mine}]` : ''}${flat ? ` ${plusMinus(flat)}` : ''}` };
 }
-function rollDamage(at, crit, mult, mine = null, chips = {}) {
-  const parts = dmgParts(at, crit, mult, chips);
+function rollDamage(at, crit, mult, mine = null, chips = {}, full = false) {
+  const parts = dmgParts(at, crit, mult, chips, full);
   return dmgResult(mine == null ? parts.map(rollPart) : parts, crit, mine);
 }
 // A chip changed: keep the dice already rolled, roll only what's new, drop what's gone. Your own dice: ask again.
 function rechip(st) {
   const at = atkNow(st), { mult } = critOf(at.crit);
+  const add = atkChips(at, st.full, mult).filter((x) => st.chips[x.key] && x.hit).reduce((t, x) => t + x.hit, 0), delta = add - (st.hitAdd || 0);
+  st.hitAdd = add;
   for (const [i, r] of st.rows.entries()) {
-    if (!r.dmg) continue;
+    r.bonus += delta;
+    if (!r.dmg) { if (delta && r.die != null) logAttack(st, r, i); continue; }
     if (r.dmg.mine != null) { r.dmg = null; logAttack(st, r, i); continue; }
-    const want = dmgParts(at, r.dmg.crit, mult, st.chips), had = new Map(r.dmg.parts.map((p) => [p.key, p]));
+    const want = dmgParts(at, r.dmg.crit, mult, st.chips, st.full), had = new Map(r.dmg.parts.map((p) => [p.key, p]));
     r.dmg = dmgResult(want.map((p) => (had.has(p.key) ? had.get(p.key) : rollPart(p))), r.dmg.crit);
     logAttack(st, r, i);
   }
@@ -2051,9 +2084,10 @@ function rollAttackFromSheet(id) {
   else openAttackRoll(id, false, []);
 }
 function openAttackRoll(atk, full, yes = []) {
-  const st = { type: 'atk', atk, full, yes, spin: 1, rows: [], chips: { burst: true, sneak: ui.nextRoll.has('sneak') } }, at = atkNow(st);
+  const st = { type: 'atk', atk, full, yes, spin: 1, rows: [], chips: { burst: true, sneak: ui.nextRoll.has('sneak') }, hitAdd: 0 }, at = atkNow(st);
   if (!at) return;
   ui.nextRoll.delete('sneak');
+  if (!atkChips(at, full, critOf(at.crit).mult).some((x) => x.key === 'sneak')) st.chips.sneak = false;
   st.rows = (full ? at.attacks : [at.attacks[0]]).map((bonus) => ({ bonus, die: null, conf: null, res: null, dmg: null, how: 'app', logId: null, dlogId: null }));
   if (diceMode() === 'auto') st.rows.forEach((r, i) => { r.die = rollDie(); afterDie(st, r, i); });
   openDrawer(st); render();
@@ -2092,13 +2126,10 @@ function attackRollDrawer() {
   const c = char(), st = drawerState, at = atkNow(st);
   if (!at) return '<p class="hint">That weapon is gone.</p>';
   const { mult } = critOf(at.crit), blank = nextBlank(st), spin = st.spin && motionOn(); st.spin = 0;
-  const yes = yesBuffs(c, st.yes).map((b) => switchInfo(c, b).label), burst = R.critDice(at.props, mult);
-  const chips = [
-    D.sneak ? `<button class="chip" data-achip="sneak" aria-pressed="${!!st.chips.sneak}">${st.chips.sneak ? '✓ ' : ''}Sneak Attack +${D.sneak}d6<small> flat-footed or flanked</small></button>` : '',
-    ...burst.map((b) => `<button class="chip" data-achip="burst" aria-pressed="${!!st.chips.burst}">${st.chips.burst ? '✓ ' : ''}${esc(b.n)} +${esc(b.dice)}<small> on a crit</small></button>`),
-  ].join('');
+  const yes = yesBuffs(c, st.yes).map((b) => switchInfo(c, b).label);
+  const chips = atkChips(at, st.full, mult).filter((x) => !x.needs || st.chips[x.needs]).map((x) => `<button class="chip" data-achip="${x.key}" aria-pressed="${!!st.chips[x.key]}">${st.chips[x.key] ? '✓ ' : ''}${esc(x.label)}<small> ${esc(x.small)}</small></button>`).join('');
   const chipRow = chips ? `<div class="roll-chips">${chips}</div>` : '';
-  const ownDice = (r) => dmgParts(at, r.res === 'crit', mult, st.chips).map((p) => p.what).filter((w) => /d\d/.test(w)).join(' + ');
+  const ownDice = (r) => dmgParts(at, r.res === 'crit', mult, st.chips, st.full).map((p) => p.what).filter((w) => /d\d/.test(w)).join(' + ');
   const row = (r, i) => {
     if (r.die == null) return `<div class="atk-roll wait"><span class="ar-n">${st.full ? `${i + 1}. ` : ''}${signed(r.bonus)}</span><span class="muted">waiting for your d20</span></div>`;
     const threat = isThreat(st, r), tot = r.die + r.bonus;
@@ -2218,7 +2249,7 @@ $('#drawer').addEventListener('click', (e) => {
     const rowOf = (el) => st.rows[+(el.closest('[data-i]')?.dataset.i ?? el.dataset.rdmg ?? el.dataset.rdmgRoll)];
     if (ao.dataset.ares !== undefined) {
       const r = rowOf(ao); r.res = ao.dataset.ares || null; r.dmg = null;
-      if (r.res === 'hit' || r.res === 'crit') { if (r.how === 'app' && diceMode() === 'auto') r.dmg = rollDamage(at, r.res === 'crit', mult, null, st.chips); }
+      if (r.res === 'hit' || r.res === 'crit') { if (r.how === 'app' && diceMode() === 'auto') r.dmg = rollDamage(at, r.res === 'crit', mult, null, st.chips, st.full); }
       else if (r.dlogId) { store.rolls[char().id] = rollLog().filter((x) => x.id !== r.dlogId); r.dlogId = null; }
       logAttack(st, r, st.rows.indexOf(r));
     } else if (ao.dataset.apad) {
@@ -2227,9 +2258,9 @@ $('#drawer').addEventListener('click', (e) => {
       logAttack(st, r, b.i);
     } else if (ao.dataset.rdmg !== undefined) {
       const r = rowOf(ao), v = R.num($(`[data-rdmg-in="${ao.dataset.rdmg}"]`)?.value);
-      r.dmg = rollDamage(at, r.res === 'crit', mult, v, st.chips); logAttack(st, r, st.rows.indexOf(r));
+      r.dmg = rollDamage(at, r.res === 'crit', mult, v, st.chips, st.full); logAttack(st, r, st.rows.indexOf(r));
     } else if (ao.dataset.rdmgRoll !== undefined) {
-      const r = rowOf(ao); r.dmg = rollDamage(at, r.res === 'crit', mult, null, st.chips); logAttack(st, r, st.rows.indexOf(r));
+      const r = rowOf(ao); r.dmg = rollDamage(at, r.res === 'crit', mult, null, st.chips, st.full); logAttack(st, r, st.rows.indexOf(r));
     } else if (ao.dataset.aact === 'again') {
       st.rows.forEach((r, i) => { if (r.dlogId) store.rolls[char().id] = rollLog().filter((x) => x.id !== r.dlogId);
         Object.assign(r, { die: rollDie(), conf: null, res: null, dmg: null, how: 'app', logId: null, dlogId: null }); afterDie(st, r, i); });
@@ -3172,7 +3203,7 @@ function castFromDrawer(ds) {
 // ---------- Rules lists (weapons and feats now; gear and magic items later) ----------
 const DB = {};
 const BOOK_NAMES = { Core: 'Core Rulebook', APG: 'Advanced Player’s Guide', ACG: 'Advanced Class Guide', UC: 'Ultimate Combat', UM: 'Ultimate Magic',
-  UE: 'Ultimate Equipment', UCa: 'Ultimate Campaign', UI: 'Ultimate Intrigue', UW: 'Ultimate Wilderness', ARG: 'Advanced Race Guide' };
+  UE: 'Ultimate Equipment', UCa: 'Ultimate Campaign', UI: 'Ultimate Intrigue', UW: 'Ultimate Wilderness', ARG: 'Advanced Race Guide', DTT: 'Dirty Tactics Toolbox' };
 const featType = (t) => (e) => e.t.includes(t);
 const traitCat = (k) => (e) => e.c === k;
 const traitCounted = (e) => !!(e.fx?.length || e.sw?.length || e.uses || e.cs?.length || e.prof?.length || (e.ch && e.ch.k !== 'text'));

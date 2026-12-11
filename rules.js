@@ -1228,13 +1228,48 @@ export function classFeatures(cl) {
 }
 // Sneak attack dice: one d6 each time a Sneak Attack feature arrives (rogue, ninja, slayer, assassin, arcane trickster,
 // master spy…), from every class, stacking. An archetype that trades sneak attack away has already removed it here.
-export function sneakDice(c) {
-  let n = 0;
-  for (const cl of c.classes || []) for (const f of classFeatures(cl)) {
-    if (featureKey(f.n) !== 'sneak attack') continue;
-    n += f.lv?.length ? f.lv.filter((l) => l <= num(cl.level)).length : 1;
+// Archetype sneak attacks list only their first level; the rest of each progression comes from its page.
+const odd = (a, b) => Array.from({ length: (b - a) / 2 + 1 }, (_, i) => a + 2 * i), every = (a, n) => Array.from({ length: Math.floor((20 - a) / n) + 1 }, (_, i) => a + n * i);
+const SNEAK_PROG = { Vivisectionist: odd(1, 19), Sandman: every(5, 5), 'Snakebite Striker': [1, 6, 10, 12, 20], 'Nature Fang': [4],
+  'Sanctified Slayer': every(4, 3), 'Cult Leader': every(3, 3), 'Woodland Sniper': every(3, 3), Bushwhacker: every(4, 4) };
+// Everything that adds precision dice or changes their size: sneak attack from any class (stacking), ranged-only sneak attack
+// (Woodland Sniper), firearm-only Sneak Shot (Bushwhacker), Studied Strike (investigator), Accomplished Sneak Attacker (+1d6),
+// Knife Master's d8s with daggers (d4s otherwise), Skulking Slayer's d8s when charging, Extreme Prejudice's d8s vs a hated foe.
+export function sneakInfo(c) {
+  const out = { dice: 0, ranged: 0, firearm: 0, studied: 0, knife: false, bold: false, prejudice: false };
+  for (const cl of c.classes || []) {
+    const L = num(cl.level), fs = classFeatures(cl);
+    // Woodland Sniper: the class's sneak attack works only with ranged attacks (its own feature lists the same dice).
+    const rangedOnly = fs.some((f) => featureKey(f.n) === 'ranged sneak attack');
+    for (const f of fs) {
+      const k = featureKey(f.n), lv = (f.arch && SNEAK_PROG[f.arch]) || f.lv || [1], n = lv.filter((l) => l <= L).length;
+      if (k === 'sneak attack') out[rangedOnly ? 'ranged' : 'dice'] += n;
+      else if (k === 'sneak shot') out.firearm += n;
+      else if (k === 'studied strike') out.studied += n;
+      else if (k === 'sneak stab') out.knife = true;
+      else if (k === 'bold strike') out.bold = true;
+    }
   }
-  return n;
+  // Accomplished Sneak Attacker: +1d6, but not past half your character level (rounded up).
+  if (hasFeat(c, 'Accomplished Sneak Attacker') && out.dice) out.dice = Math.max(out.dice, Math.min(out.dice + 1, Math.ceil((c.classes || []).reduce((t, cl) => t + num(cl.level), 0) / 2)));
+  out.prejudice = hasFeat(c, 'Extreme Prejudice');
+  return out;
+}
+export const sneakDice = (c) => sneakInfo(c).dice;
+// Knife Master: d8s with these, d4s with anything else.
+export const KNIFE_BLADES = /dagger|kerambit|kukri|starknife/i;
+export const FIREARM = /pistol|musket|rifle|blunderbuss|pepperbox|shotgun|firearm/i;
+// Vital Strike feats: how many extra sets of weapon dice a single attack gets.
+export const vitalStrike = (c) => (hasFeat(c, 'Greater Vital Strike') ? 3 : hasFeat(c, 'Improved Vital Strike') ? 2 : hasFeat(c, 'Vital Strike') ? 1 : 0);
+// Weapon properties whose extra damage only counts against some foes: a chip on the roll, not part of every hit.
+export const COND_PROPS = { holy: 'vs evil', unholy: 'vs good', axiomatic: 'vs chaotic', anarchic: 'vs lawful', bane: 'vs its chosen foe',
+  valiant: 'vs your challenged foe', 'blood-hunting': 'vs bloodline users' };
+export function condProps(props) {
+  return (props || []).filter((p) => COND_PROPS[String(p.n || '').toLowerCase()]).map((p) => {
+    const k = String(p.n).toLowerCase(), d = String(p.dmg || '').match(/\d+d\d+/)?.[0] || (k === 'valiant' ? '1d6' : '2d6');
+    const plus = k === 'bane' || k === 'blood-hunting' ? 2 : 0;
+    return { n: p.n, dice: d, flat: plus, hit: plus, vs: COND_PROPS[k] };
+  });
 }
 // Burst weapons add energy dice on a critical hit: 1d10 (×2), 2d10 (×3), 3d10 (×4); thundering adds sonic d8s the same way.
 export function critDice(props, mult) {
@@ -2329,7 +2364,7 @@ export function compute(c) {
     if (!classes.length) D.saves[s].parts.unshift({ label: 'No class levels', value: 0, type: 'base', applied: true });
   }
   D.init = combine([fixed('Dex', M('dex')), ...pick('init')]);
-  D.sneak = sneakDice(c);
+  D.sneakInfo = sneakInfo(c); D.sneak = D.sneakInfo.dice; D.vital = vitalStrike(c);
   if (!D.init.parts.length) D.init.parts.push({ label: 'Dex', value: 0, type: 'base', applied: true });
 
   // Speed
@@ -2387,9 +2422,10 @@ export function compute(c) {
         ? { ...m, value: Math.floor(m.value * mult), label: `${m.label} ×${mult}` } : m)),
     ]);
     const dice = (w.dice || '').trim();
-    const extra = props.filter((p) => p.dmg).map((p) => ' + ' + p.dmg).join('');
+    const extra = props.filter((p) => p.dmg && !COND_PROPS[String(p.n || '').toLowerCase()]).map((p) => ' + ' + p.dmg).join('')
+      + condProps(props).map((p) => ` (+${p.dice}${p.flat ? ' +' + p.flat : ''} ${p.vs})`).join('');
     return {
-      id: w.id, name: w.name || 'Weapon', kind, hit, dmg, attacks: w.natural ? [hit.total] : iter(hit.total), dice, extra: props.filter((p) => p.dmg).map((p) => String(p.dmg)), props: props.map((p) => ({ n: p.n || '', dmg: p.dmg || '' })),
+      id: w.id, name: w.name || 'Weapon', kind, base: w.base || '', twoHand: w.slot === 'both', hit, dmg, attacks: w.natural ? [hit.total] : iter(hit.total), dice, extra: props.filter((p) => p.dmg && !COND_PROPS[String(p.n || '').toLowerCase()]).map((p) => String(p.dmg)), props: props.map((p) => ({ n: p.n || '', dmg: p.dmg || '' })),
       damageText: (dice ? dice + (dmg.total ? ' ' + signed(dmg.total) : '') : signed(dmg.total)) + extra,
       crit: props.some((p) => p.keen) ? keenCrit(w.crit || '20/×2') : w.crit || '20/×2', notes: w.notes || '',
     };

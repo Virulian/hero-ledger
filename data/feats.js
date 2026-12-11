@@ -4,6 +4,7 @@
 export default [
 {"n": "Aberrant Tumor", "t": ["General"], "pre": "Aberrant bloodline", "src": ["ACG"], "s": "A tumor familiar grows on you"},
 {"n": "Abundant Revelations", "t": ["General"], "pre": "Mystery class feature", "src": ["UM"], "s": "One revelation can be used more often per day"},
+{"n": "Accomplished Sneak Attacker", "t": ["General"], "pre": "Sneak attack class feature", "src": ["DTT"], "s": "+1d6 sneak attack, up to half your level in dice"},
 {"n": "Accursed", "t": ["Story"], "pre": "You must carry a curse that can be lifted only by a quest or similar great undertaking, or have the Cursed Birth background.", "src": ["UCa"], "s": "Spell resistance of 5 + level that you can't switch off"},
 {"n": "Accursed Critical", "t": ["Critical"], "pre": "Critical Focus, ability to cast bestow curse or major curse, caster level 9th", "src": ["UM"], "q": {"cl": 9, "feats": ["Critical Focus"]}, "s": "On a confirmed crit, deliver a curse spell along with the hit"},
 {"n": "Accursed Hex", "t": ["General"], "pre": "Hex class feature", "src": ["UM"], "s": "Retry a hex the same day on a creature that saved against it"},

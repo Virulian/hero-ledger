@@ -570,7 +570,25 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Burst weapons add 1d10 per crit multiplier past ×1 of their energy; thundering adds sonic d8s',
     [R.critDice([{ n: 'Flaming Burst', dmg: '1d6 fire' }], 2), R.critDice([{ n: 'Icy Burst', dmg: '1d6 cold' }], 3), R.critDice([{ n: 'Thundering' }], 4), R.critDice([{ n: 'Flaming', dmg: '1d6 fire' }], 3)].map((x) => x.map((d) => d.dice).join()),
     ['1d10 fire', '2d10 cold', '3d8 sonic', '']);
-  eq('Sneak attack is a chip on the attack and a line that waits for your next attack; it is never multiplied on a crit; burst only on a crit', [/data-achip="sneak"/.test(app), /data-id="sneak"/.test(app), /if \(chips\.sneak && D\.sneak\) parts\.push\(\{ key: 'sneak', dice: \[\[D\.sneak, 6\]\]/.test(app), /if \(crit && chips\.burst\)/.test(app)], [true, true, true, true]);
+  eq('Damage chips: sneak attack, studied strike, precise strike, vital strike, holy/bane and burst; extra dice are never multiplied; burst only on a crit; a line waits for your next attack',
+    [/data-achip="\$\{x\.key\}"/.test(app), /data-id="sneak"/.test(app), /if \(!chips\[ch\.key\] \|\| !ch\.dice \|\| \(ch\.crit && !crit\)\) continue;/.test(app), /key: 'burst'[^\n]*pre: true, crit: true/.test(app), /key: 'vital'/.test(app) && /key: 'studied'/.test(app) && /key: 'precise'/.test(app)], [true, true, true, true, true]);
+  { const AR2 = (await import('./data/archetypes.js')).default;
+    const mk = (cls, feats = []) => R.normalize({ ...R.newCharacter('S'), classes: cls.map(([k, l]) => ({ ...R.newClass(k), level: l })), feats: feats.map((n) => ({ name: n })) });
+    const arch = (cls, l, an) => { const c = mk([[cls, l]]); c.classes[0].arch = [R.archFromEntry(AR2.find((x) => x.k === `${cls}|${an}`))]; return R.normalize(c); };
+    const si = (c) => R.sneakInfo(c);
+    eq('Accomplished Sneak Attacker: +1d6 up to half your level (rogue 3/fighter 2 → 3d6; rogue 5 stays 3d6; no sneak attack → none)',
+      [si(mk([['rogue', 3], ['fighter', 2]], ['Accomplished Sneak Attacker'])).dice, si(mk([['rogue', 5]], ['Accomplished Sneak Attacker'])).dice, si(mk([['fighter', 5]], ['Accomplished Sneak Attacker'])).dice], [3, 3, 0]);
+    eq('Knife Master keeps sneak attack and marks the d8/d4 dice', [si(arch('rogue', 5, 'Knife Master')).dice, si(arch('rogue', 5, 'Knife Master')).knife], [3, true]);
+    eq('Woodland Sniper sneak dice count only on ranged attacks; Bushwhacker sneak shot only with firearms; Phantom Thief has none',
+      [si(arch('slayer', 9, 'Woodland Sniper')).dice, si(arch('slayer', 9, 'Woodland Sniper')).ranged, si(arch('gunslinger', 8, 'Bushwhacker')).firearm, si(arch('rogue', 5, 'Phantom Thief')).dice], [0, 3, 2, 0]);
+    eq('Archetype sneak attacks follow their own progressions (Sandman 10 → 2, Snakebite Striker 12 → 4, Vivisectionist 5 → 3, Cult Leader 9 → 3)',
+      [si(arch('bard', 10, 'Sandman')).dice, si(arch('brawler', 12, 'Snakebite Striker')).dice, si(arch('alchemist', 5, 'Vivisectionist')).dice, si(arch('warpriest', 9, 'Cult Leader')).dice], [2, 4, 3, 3]);
+    eq('Studied Strike dice, Skulking Slayer Bold Strike, Vital Strike steps', [si(mk([['investigator', 8]])).studied, si(arch('rogue', 5, 'Skulking Slayer')).bold,
+      R.vitalStrike(mk([['fighter', 6]], ['Vital Strike'])), R.vitalStrike(mk([['fighter', 11]], ['Vital Strike', 'Improved Vital Strike']))], [3, true, 1, 2]);
+    eq('Holy, bane and valiant become chips and leave the always-on extras', [R.condProps([{ n: 'Holy', dmg: '2d6 vs evil' }, { n: 'Bane', dmg: '2d6 +2 vs its foe' }, { n: 'Valiant' }, { n: 'Flaming', dmg: '1d6 fire' }]).map((x) => `${x.n} ${x.dice}+${x.flat} hit ${x.hit}`),
+      R.compute(R.normalize({ ...R.newCharacter('H'), attacks: [{ ...R.newAttack(), name: 'Sword', dice: '1d8', props: [{ n: 'Holy', dmg: '2d6 vs evil' }, { n: 'Flaming', dmg: '1d6 fire' }] }] })).attacks[0].extra],
+      [['Holy 2d6+0 hit 0', 'Bane 2d6+2 hit 2', 'Valiant 1d6+0 hit 0'], ['1d6 fire']]);
+    eq('Accomplished Sneak Attacker is in the feat list (Dirty Tactics Toolbox)', (await import('./data/feats.js')).default.some((f) => f.n === 'Accomplished Sneak Attacker' && f.src[0] === 'DTT'), true); }
   eq('Swiping goes Sheet, Combat, Gear, Daily, Skills', /TAB_ORDER = \['sheet', 'combat', 'gear', 'daily', 'skills'\]/.test(app), true);
 }
 

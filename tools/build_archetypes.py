@@ -16,6 +16,7 @@ BOOKS = {'PRPG Core Rulebook': 'Core', "Advanced Player's Guide": 'APG', 'Advanc
          'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI',
          'Ultimate Wilderness': 'UW', 'Advanced Race Guide': 'ARG'}
 KNOW = ['arcana', 'dungeoneering', 'engineering', 'geography', 'history', 'local', 'nature', 'nobility', 'planes', 'religion']
+ALT_FIX = {'rogue|Knife Master': ['Sneak Attack']}   # Sneak Stab supplements sneak attack
 SKILLS = 'acrobatics appraise bluff climb craft diplomacy disable disguise escape fly handle heal intimidate linguistics perception perform profession ride sense sleight spellcraft stealth survival swim umd'.split() + ['k_' + k for k in KNOW]
 TARGETS = set('str dex con int wis cha ac attack attack.melee attack.ranged damage damage.melee damage.ranged save save.fort save.ref save.will init cmb cmd hp speed skill'.split()) | {'skill.' + k for k in SKILLS}
 TYPES = set('racial dodge natural untyped luck morale competence insight sacred profane deflection enhancement armor shield'.split())
@@ -197,7 +198,9 @@ for fixed, where in sorted(lists.items()):
         featgrants.apply(fl, f'{cls}|{shown}|', FG, FG_used)
         featgrants.apply_choices(fl, f'{cls}|{shown}|', CG, CG_used)
         e['features'] = fl
-        # Features the archetype only changes stay on the sheet (alt); the rest are gone.
+        # Features the archetype only changes stay on the sheet (alt); the rest are gone. Some pages say it another way
+        # ("supplements that ability"), so those are named here.
+        altered |= set(ALT_FIX.get(f'{cls}|{shown}', []))
         for r in e['rep']:
             if r['n'] in altered and r['n'] not in replaced: r['alt'] = True
         out.append(e)
