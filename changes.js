@@ -1,6 +1,9 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.68.0', date: '2026-12-11', title: 'Every full attack under Your turn', notes: [
+    '“Full attack: two weapons” and “Full attack: natural only” now show under Your turn on the Combat tab, next to the plain Full attack. Before, you had to open All actions to find them.',
+  ] },
   { v: '0.67.0', date: '2026-12-11', title: 'Double weapons and thrown pairs', notes: [
     'A double weapon held in both hands (quarterstaff, two-bladed sword, dwarven urgrosh and the rest) now has “Full attack: two weapons”: the main end, then the other end with its own dice and crit. The other end counts as a light weapon.',
     'A thrown weapon in each hand, like two daggers set to ranged, works the same way. A bow or crossbow doesn’t.',

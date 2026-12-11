@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.67.0';
+const APP_VERSION = '0.68.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1106,7 +1106,8 @@ function viewCombat() {
       <button class="btn ${ui.fxMore ? 'primary' : ''}" data-act="fx-more" aria-expanded="${!!ui.fxMore}">${ui.fxMore ? 'Close effects' : 'Add effect'}</button></div>
   </section>${ui.fxMore ? buffsCard() : ''}`;
   const all = allActions(c).filter((a) => !c.hiddenActions.includes(a.key));
-  const atkRank = (a) => (a.key.startsWith('attack:') ? 0 : a.key === 'fullAttack' ? 1 : a.key === 'maneuver' ? 2 : -1);
+  // Quick picks under Your turn: each attack, the full attacks (two weapons and natural only too, 0.68), then a combat maneuver.
+  const atkRank = (a) => (a.key.startsWith('attack:') ? 0 : a.key === 'fullAttack' ? 1 : a.key === 'fullTwo' ? 2 : a.key === 'fullNatural' ? 3 : a.key === 'maneuver' ? 4 : -1);
   const atks = all.filter((a) => atkRank(a) >= 0).sort((x, y) => atkRank(x) - atkRank(y));
   const pip = (label, open, done) => `<span class="pip ${open ? '' : 'used'}">${open ? '' : '✓ '}${label}${done ? '' : ''}</span>`;
   const stepTaken = (c.combat.took || []).some((x) => x.key === 'step');

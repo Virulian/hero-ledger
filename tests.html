@@ -683,6 +683,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     const fa = R.builtinActions(h, R.compute(h)).find((x) => x.key === 'fullTwo');
     eq('A “Full attack: two weapons” action, with a bite as secondary (+4: BAB 6 + Str 3 − 5)', [fa?.sub, fa?.do.two], ['+7/+2 with Longsword, +7/+2 with Short sword, Bite +4', true]);
     eq('A shield in the other hand isn’t a second weapon', R.twoWeapons({ ...h, attacks: [h.attacks[0]] }), null);
+    eq('Your turn’s quick picks include the two-weapon and natural-only full attacks (0.68)', [/a\.key === 'fullTwo' \? 2 : a\.key === 'fullNatural' \? 3/.test(app)], [true]);
     // Double weapons and thrown weapons (0.67)
     const qs = mk('Longsword'); qs.attacks = [R.newAttack({ name: 'Quarterstaff', base: 'Quarterstaff', dice: '1d6', dmgMult: 1.5, slot: 'both' })];
     const QT = R.twoWeapons(qs), QS = R.compute(R.asTwoWeapon(qs)).attacks;
