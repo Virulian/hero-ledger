@@ -524,6 +524,14 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Undoing a draw puts the weapon away again', h.attacks.find((x) => x.id === w.id).slot, '');
 }
 
+// The Combat tab (0.42) took the place of Actions and Effects
+{
+  const html = await (await fetch('./index.html', { cache: 'reload' })).text(), app = await (await fetch('./app.js', { cache: 'reload' })).text();
+  eq('The tab bar has Combat, not Actions or Effects', [/data-tab="combat"/.test(html), /data-tab="actions"|data-tab="effects"/.test(html)], [true, false]);
+  eq('An old save open on Actions or Effects lands on Combat', /\['actions', 'effects'\]\.includes\(store\.settings\.tab\)\) store\.settings\.tab = 'combat'/.test(app), true);
+  eq('Swiping goes Sheet, Combat, Gear, Daily, Skills', /TAB_ORDER = \['sheet', 'combat', 'gear', 'daily', 'skills'\]/.test(app), true);
+}
+
 // The 5-foot step (0.40): once a round, and it and real movement rule each other out
 {
   const h = R.normalize({ ...R.newCharacter('Step'), classes: [{ ...R.newClass('fighter'), level: 2 }] });

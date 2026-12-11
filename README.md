@@ -4,13 +4,13 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.41)
+## What it does (v0.42)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
 - Tap any number to see how it adds up.
 - HP tracker with temp HP and nonlethal damage.
-- Effects tab: switch buffs, combat options and conditions on and off. A starter list of common spells,
+- Combat tab (0.42, replacing the Actions and Effects tabs): hit points, defenses with the bonuses that only count sometimes beside each row (AC vs giants, CMD vs trip, saves vs poison), what's on you (Apply condition, Add effect) and your turn. Its effects part: switch buffs, combat options and conditions on and off. A starter list of common spells,
   rage, inspire courage, Power Attack and friends (their numbers follow your BAB), 18 conditions with
   their rule effects (lose Dex to AC, half speed, size change), and your own custom effects.
   Changed numbers on the sheet get a ▲ or ▼ mark.
@@ -35,7 +35,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Combat rounds: Start combat, Next round and End. Spell buffs ask for the caster level and count down; songs and rage
   spend their daily rounds each round; one-round options (charge, fighting defensively, total defense) switch off on the
   next round; conditions can last a set number of rounds. Ending a fight switches timed effects off or keeps them paused.
-- Actions tab: what you can do this turn, sorted into standard, move, full-round, swift and free, one action to a row,
+- Combat tab, All actions: what you can do this turn, sorted into standard, move, full-round, swift and free, one action to a row,
   your own actions first, then the built-in ones simplest first. Attacks come from the
   weapons in your hands; Draw or swap picks another from your gear or improvises one (−4). Taps do the thing (spend a
   wand charge, cast from your spell list, start a song, charge) and, during a fight, grey out that action type until
@@ -45,7 +45,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Weapon list: every weapon from the Core Rulebook, the Advanced Player's, Advanced Class and Advanced Race Guides and
   the six Ultimate books (the ten books), searchable and filterable (simple / martial / exotic / firearms, melee / ranged, ones you're proficient with).
   Picking one fills in the attack line (damage for your size, crit, two-handed Str, range and specials in the notes),
-  and a "Full rules" link opens its Archives of Nethys page. Also on the Actions tab: Draw or swap → Pick up a weapon.
+  and a "Full rules" link opens its Archives of Nethys page. Also on the Combat tab: Draw or swap → Pick up a weapon.
 - Weapon proficiency worked out from your class (bard, rogue, monk, wizard and druid named weapons included), or set by
   hand for custom classes; weapons you aren't proficient with are marked and take −4.
 - Feat list: all 1,301 feats from the ten books, each with a one-line summary in our own words, searchable and
@@ -54,7 +54,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   count as human too), with ▲ for what's missing; class features are shown but not checked. "My race" lists your race's feats. Common feats count themselves (Toughness, Improved Initiative,
   the save and skill-pair feats, Dodge, Skill Focus, Weapon Focus and Specialization, Agile Maneuvers, Defensive Combat
   Training, Fleet, the Extra-use feats on daily counters), and Power Attack, Deadly Aim, Combat Expertise, Piranha Strike,
-  Arcane Strike, Point-Blank Shot and Rapid Shot add their switch to the Actions tab. Make your own for anything else.
+  Arcane Strike, Point-Blank Shot and Rapid Shot add their switch to the Combat tab. Make your own for anything else.
 - Gear list on the Gear tab: armor, shields, ordinary gear, ammunition, and the wondrous items, rings, rods and staves
   from the ten books, searchable and filterable. Armor brings its numbers; magic items bring their slot and a
   one-line summary in our own words. "Add and wear it" puts an item straight into its slot.
@@ -74,13 +74,13 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Race list: 40 races from the Core Rulebook, Advanced Race Guide and Ultimate Wilderness (Build → Identity). Picking
   one sets size and speed and adds its ability adjustments (asking first whether the scores you typed already have
   them). Racial traits show a summary in our own words; always-on bonuses are counted, situational ones (+4 AC against
-  giants) become switches on the Effects tab, once-a-day powers become counters on the Daily tab, and weapon
+  giants) become switches on the Combat tab, once-a-day powers become counters on the Daily tab, and weapon
   familiarity, a bonus feat and extra skill ranks are counted too. Tap Swap next to a trait to see only the
   alternate racial traits that replace it, from those books,
   the Advanced Player's Guide and the Ultimate books.
 - Class list: all 34 classes from the books (the unchained and occult classes come later). Each class card on Build
   lists the features you have at your level with a summary in our own words and what the app does with each:
-  always-on bonuses are counted (fast movement, nature sense), situational ones become switches on the Effects tab
+  always-on bonuses are counted (fast movement, nature sense), situational ones become switches on the Combat tab
   that scale with level (rage, inspire courage, judgments), daily pools become counters on the Daily tab (ki,
   grit, lay on hands, channel energy), and bonus feats raise the feat count. A counter or switch you already made
   is taken over instead of doubled. A custom class named after one in the list can switch to it in one tap.
@@ -88,7 +88,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   share sheet (or copy it). The app adds its version, the phone and browser, the tab you were on and the last few errors
   it hit, which it keeps on the phone only. Nothing is uploaded.
 - Animal companions, mounts and familiars (Build → Companions & familiars), from 79 companions and 80 familiars in our
-  books. Each gets its own sheet (the paw at the top switches) with Sheet, Actions, Effects and Skills tabs. A companion's
+  books. Each gets its own sheet (the paw at the top switches) with Sheet, Combat and Skills tabs. A companion's
   Hit Dice, saves, Str/Dex bonus, natural armor, feats, tricks and its 4th- or 7th-level advancement follow its master's
   effective druid level (druid, hunter, ranger −3, cavalier, samurai, paladin from 5th; or set it by hand). A familiar
   takes half its master's hit points, their base attack and better saves, and the better of its own or their skill ranks;
@@ -109,7 +109,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   character from there. Every "Add from the list" picker gets the same sorting, and long lists show 60 more at a tap.
 - Homebrew (menu → Homebrew, or "+ Make your own" under any list): your own feats, gear and magic items, weapons,
   spells, traits, animal companions and familiars, made in a form with that list's fields (an item's kind and slot, a
-  spell's classes and levels, a companion's attacks, scores and growth…) and bonus lines like the Effects tab's. They join
+  spell's classes and levels, a companion's attacks, scores and growth…) and bonus lines like the Combat tab's. They join
   the lists with a Homebrew tag and filter, are counted like book entries, can be edited or deleted (with Undo), go in
   Export all, and can be sent as a file that adds them to another phone's lists. Characters keep their own copy.
 - Book choices (menu → Books), per character, since one player may be in several campaigns: switch off any of the ten
@@ -199,7 +199,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   eldritch knight 4, a half-orc druid 6 with a wolf and a gnome summoner 6 with a four-armed eidolon. Each is built fresh from the rules lists, as a new copy.
 - Character traits and drawbacks (238, nearly all from Ultimate Campaign) on the Build tab. Steady bonuses are counted
   (trait bonuses don't stack with each other), "always a class skill" is ticked for you, situational ones become switches
-  on the Effects tab and once-a-day ones get a daily counter. ▲ flags more traits than you get (two, plus one per
+  on the Combat tab and once-a-day ones get a daily counter. ▲ flags more traits than you get (two, plus one per
   drawback), two from the same category, a race trait for another race and a religion trait for another deity than the
   one on your sheet; taking them anyway is allowed. Traits that ask you to choose get a drop-down (which skill, which
   option, which class for Magical Knack's caster levels, Adopted's race) and the pick is counted; spell and school picks

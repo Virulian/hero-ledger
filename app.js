@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.41.0';
+const APP_VERSION = '0.42.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -245,7 +245,7 @@ function viewSheet() {
     : emptyState('melee', 'No weapons yet', 'Add them on the <button class="link" data-tab-go="build" data-open="attacks">Build tab</button>.');
 
   const strip = D.effects.length
-    ? `<button class="fx-strip" data-tab-go="effects"><span class="grow"><b>Active:</b> ${esc(D.effects.map((e) => e.name).join(', '))}</span><span class="go">Manage ›</span></button>`
+    ? `<button class="fx-strip" data-tab-go="combat"><span class="grow"><b>Active:</b> ${esc(D.effects.map((e) => e.name).join(', '))}</span><span class="go">Manage ›</span></button>`
     : '';
   return `${whatsNewCard()}${strip}
   ${heroBanner(c, hp, low, pct, tempPct)}
@@ -917,19 +917,9 @@ function buffEditor(b) {
   </div>`;
 }
 
-function viewEffects() {
+// The saved buffs and combat options, with the list to add from (Combat tab → Add effect).
+function buffsCard() {
   const c = char();
-  const conds = c.conditions || {};
-  const active = D.effects.length
-    ? `<section class="card">
-        <div class="card-head">${head('Active now', 'sparkle')}<button class="link" data-act="fx-clear">Turn all off</button></div>
-        ${D.effects.map((a) => `<div class="fx-active">
-          <div class="nm">${esc(a.name)}${a.kind === 'condition' ? ' <span class="tag warn">condition</span>' : ''}</div>
-          <div class="sum">${esc(a.summary || 'No numbers change; see the note.')}</div>
-          ${a.note ? `<div class="note">${esc(a.note)}</div>` : ''}</div>`).join('')}
-      </section>`
-    : `<section class="card">${emptyState('sparkle', 'Nothing is active', 'Tap a buff or a condition to switch it on; every number on the sheet updates right away and gets a ▲ or ▼ mark.')}</section>`;
-
   const rows = c.buffs.map((b) => {
     const name = b.name || 'Effect';
     const sum = [R.describeEffects(buffEffects(b)) || 'no number changes yet', b.active ? buffTimer(b) : ''].filter(Boolean).join(' · ');
@@ -953,8 +943,7 @@ function viewEffects() {
       <button class="btn small ghost gap-top" data-act="fx-library">Close the list</button>
     </div>` : '';
 
-  return `${active}
-  <section class="card">
+  return `  <section class="card">
     ${head('Buffs &amp; combat options', 'sparkle')}
     ${rows || emptyState('sparkle', 'No buffs saved yet', 'Add the spells and abilities you use often; they stay here, ready to switch on.')}
     <div class="btn-row gap-top">
@@ -962,17 +951,93 @@ function viewEffects() {
       <button class="btn" data-act="fx-custom">+ Make your own</button>
     </div>
     ${library}
-  </section>
-
-  <section class="card">
-    ${head('Conditions', 'spiral')}
-    <div class="cond-grid">
-      ${Object.entries(R.CONDITIONS).map(([k, d]) => `<button class="cond" data-act="cond" data-k="${k}" aria-pressed="${!!conds[k]}"
-        title="${esc(R.describeEffects(d.effects) || d.note)}">${conds[k] ? '<span aria-hidden="true">✓ </span>' : ''}${esc(d.name)}${conds[k] && c.condRounds[k] ? ` <small>· ${c.condRounds[k]} rd</small>` : ''}</button>`).join('')}
-    </div>
-    <p class="hint">During a fight, switching on a condition asks how many rounds it lasts. Switched-on conditions show what they change under Active now. Worse fear levels replace milder ones (frightened covers shaken), and exhausted covers fatigued.</p>
   </section>`;
 }
+
+// ---------- Combat tab ----------
+// Everything for a fight on one page: hit points, defenses (with the bonuses that only count sometimes beside them),
+// what's on you, and your turn's actions. It replaced the Actions and Effects tabs.
+// Which defense row a sometimes-switch belongs beside; combat options (Power Attack) and the rest stay as chips.
+function switchRow(b) {
+  if (b.preset !== 'custom') return 'chip';
+  const t = (b.effects || []).map((e) => e.target);
+  if (t.some((x) => x === 'ac' || x.startsWith('ac.') || x === 'touch' || x === 'flat')) return 'ac';
+  if (t.some((x) => x.startsWith('cmd'))) return 'cmd';
+  if (t.some((x) => x.startsWith('save'))) return 'saves';
+  return 'chip';
+}
+// "AC 28 · fighting giants": the number with the switch on, worked out like the sheet does.
+function sitLine(c, b, row) {
+  const withIt = (on) => R.compute({ ...c, buffs: c.buffs.map((x) => (x.id === b.id ? { ...x, active: on } : x)) });
+  const A = withIt(true), B = withIt(false);
+  let v = '';
+  if (row === 'ac') v = `AC ${A.ac.total}`;
+  else if (row === 'cmd') v = `CMD ${A.cmd.total}`;
+  else {
+    const d = ['fort', 'ref', 'will'].map((k) => [k, A.saves[k].total - B.saves[k].total]).filter(([, x]) => x);
+    v = d.length === 3 && d.every(([, x]) => x === d[0][1]) ? `${signed(d[0][1])} saves` : d.map(([k, x]) => `${signed(x)} ${{ fort: 'Fort', ref: 'Ref', will: 'Will' }[k]}`).join(', ');
+  }
+  const { label, tip } = switchInfo(c, b);
+  return `<button class="sit" data-act="fx-toggle" data-id="${b.id}" aria-pressed="${!!b.active}" title="${esc(tip)}" data-tip="${esc(tip)}">
+    <b>${b.active ? '✓ ' : ''}${esc(v)}</b> ${esc(lowerFirst(b.name).replace(/^saves? (?=vs|against)/, ''))}<small>${esc(label)}${b.active ? ' · on' : ''}</small></button>`;
+}
+function viewCombat() {
+  const c = char(), hp = D.hp, sw = switchList(c);
+  const rows = { ac: [], cmd: [], saves: [], chip: [] };
+  for (const b of sw) rows[switchRow(b)].push(b);
+  const defRow = (cls, tiles, row) => `<div class="def-row ${rows[row].length ? 'has-sit' : ''}"><div class="grid ${cls}">${tiles}</div>
+    ${rows[row].length ? `<div class="sits">${rows[row].map((b) => sitLine(c, b, row)).join('')}</div>` : ''}</div>`;
+  const low = hp.status !== 'ok' || hp.current <= hp.max / 4;
+  const hpCard = `<section class="card cb-hp">
+    <button class="cb-hp-n ${low ? 'warn' : ''}" data-act="hp"><b>${hp.current}</b><small> / ${hp.max} HP${hp.temp ? ` · +${hp.temp} temp` : ''}${hp.nonlethal ? ` · ${hp.nonlethal} nonlethal` : ''}</small>
+      ${low ? `<span class="hp-status warn">${STATUS_TEXT[hp.status]}</span>` : ''}</button>
+    <div class="cb-hp-side">${tile('init', 'Init', signed(D.init.total), 'mini')}<button class="btn primary" data-act="hp">Damage / heal</button></div>
+  </section>`;
+  const defense = `<section class="card">
+    ${head('Defenses', 'shield')}
+    ${defRow('g3', tile('ac', 'AC', D.ac.total, 'mini') + tile('touch', 'Touch', D.touch.total, 'mini') + tile('flat', 'Flat', D.flat.total, 'mini'), 'ac')}
+    ${defRow('g2', tile('cmd', 'CMD', D.cmd.total, 'mini') + tile('cmdFlat', 'CMD flat', D.cmdFlat.total, 'mini'), 'cmd')}
+    ${defRow('g3', tile('saves.fort', 'Fort', signed(D.saves.fort.total), 'mini') + tile('saves.ref', 'Reflex', signed(D.saves.ref.total), 'mini') + tile('saves.will', 'Will', signed(D.saves.will.total), 'mini'), 'saves')}
+    ${rows.ac.length + rows.cmd.length + rows.saves.length ? `<p class="hint" style="margin-bottom:0">Beside each row: what it is when a bonus that only counts sometimes applies. Tap one to count it everywhere; ${tipHow().toLowerCase()} for where it comes from.</p>` : ''}
+  </section>`;
+  const timeLeft = (a) => {
+    if (a.kind === 'condition') { const n = c.condRounds[a.id]; return n ? `${n} rd left` : ''; }
+    const b = c.buffs.find((x) => x.id === a.id);
+    return b ? buffTimer(b) : '';
+  };
+  const onYou = `<section class="card">
+    <div class="card-head">${head('On you', 'sparkle')}${D.effects.length ? '<button class="link" data-act="fx-clear">Turn all off</button>' : ''}</div>
+    ${D.effects.length ? D.effects.map((a) => { const sb = a.kind !== 'condition' && c.buffs.find((x) => x.id === a.id), lab = sb ? switchInfo(c, sb).label : a.name;
+        return `<div class="on-row">
+        <span class="grow"><b>${esc(lab)}</b>${a.kind === 'condition' ? ' <span class="tag warn">condition</span>' : ''}<small>${esc([lab !== a.name ? lowerFirst(a.name) : '', a.summary || 'see the note', timeLeft(a)].filter(Boolean).join(' · '))}</small></span>
+        <button class="x" ${a.kind === 'condition' ? `data-act="cond" data-k="${a.id}"` : `data-act="fx-toggle" data-id="${a.id}"`} aria-label="Remove ${esc(lab)}">×</button></div>`; }).join('')
+      : emptyState('sparkle', 'Nothing on you', 'Conditions and spells you add show here, with the rounds they have left. Every number they change gets a ▲ or ▼.')}
+    <div class="btn-row gap-top"><button class="btn" data-act="conds-open">Apply condition</button>
+      <button class="btn ${ui.fxMore ? 'primary' : ''}" data-act="fx-more" aria-expanded="${!!ui.fxMore}">${ui.fxMore ? 'Close effects' : 'Add effect'}</button></div>
+  </section>${ui.fxMore ? buffsCard() : ''}`;
+  const all = allActions(c).filter((a) => !c.hiddenActions.includes(a.key));
+  const atkRank = (a) => (a.key.startsWith('attack:') ? 0 : a.key === 'fullAttack' ? 1 : a.key === 'maneuver' ? 2 : -1);
+  const atks = all.filter((a) => atkRank(a) >= 0).sort((x, y) => atkRank(x) - atkRank(y));
+  const pip = (label, open, done) => `<span class="pip ${open ? '' : 'used'}">${open ? '' : '✓ '}${label}${done ? '' : ''}</span>`;
+  const stepTaken = (c.combat.took || []).some((x) => x.key === 'step');
+  const turn = `<section class="card">
+    <div class="card-head">${head('Your turn', 'combat')}${c.combat.on ? `<span class="act-st">${pip('Standard', R.canAct(c, 'standard'))}${pip('Move', R.canAct(c, 'move'))}${pip('Swift', R.canAct(c, 'swift'))}${pip('5-ft step', !stepTaken && !R.actionBlock(c, 'step'))}</span>` : ''}</div>
+    <div class="act-list">${atks.map((a) => actButton(c, a, false)).join('')}</div>
+    ${rows.chip.length ? `<div class="gap-top">${switchChips(c, rows.chip)}</div><p class="hint" style="margin-bottom:0">Tap a switch to count it; ${tipHow().toLowerCase()} for what it does.</p>` : ''}
+  </section>`;
+  const more = `<details class="sec more-acts" data-sec="moreActions" ${store.settings.open.moreActions ? 'open' : ''}><summary>All actions</summary><div class="body">${actionSections(c)}</div></details>`;
+  return `${hpCard}${defense}${onYou}${turn}${more}`;
+}
+// Apply condition: every condition, then how long it lasts.
+function condsDrawer() {
+  const c = char(), conds = c.conditions || {};
+  return `<div class="grab"></div><h3>Apply condition</h3>
+    <div class="cond-grid">${Object.entries(R.CONDITIONS).map(([k, d]) => `<button class="cond" data-cpick="${k}" aria-pressed="${!!conds[k]}"
+      title="${esc(R.describeEffects(d.effects) || d.note)}">${conds[k] ? '<span aria-hidden="true">✓ </span>' : ''}${esc(d.name)}</button>`).join('')}</div>
+    <p class="hint">${c.combat.on ? 'Then pick how many rounds it lasts. ' : ''}Tap one that’s on to take it off. Worse fear levels replace milder ones, and exhausted covers fatigued.</p>
+    <div class="btn-row gap-top"><button class="btn ghost" data-act="close">Close</button></div>`;
+}
+
 
 // ---------- Build tab ----------
 const sec = (id, title, body) =>
@@ -989,7 +1054,7 @@ const casterClassName = (c, k) => c.classes.find((x) => x.id === k.classId)?.nam
 function featureTags(f, cl) {
   const t = [];
   if (f.fx?.length) t.push('counted');
-  if (f.sw?.length) t.push(`switch on Effects`);
+  if (f.sw?.length) t.push(`switch on Combat`);
   if (f.uses) t.push('counter on Daily');
   if (f.feat) t.push(`bonus feat${(f.lv || []).filter((x) => x <= R.num(cl.level)).length > 1 ? 's' : ''}`);
   return t.map((x) => `<span class="tag cls">${x}</span>`).join(' ');
@@ -1131,7 +1196,7 @@ function viewBuild() {
       <div class="res"><b>${out(`abilities.${a}.mod`, 'signed')}</b><small>score ${out(`abilities.${a}.score`)}</small></div>
     </div>`).join('') +
     (c.raceInfo ? `<p class="hint">Score = your permanent score <b>before your race</b> (level-up increases included); ${esc(c.raceInfo.n)} adjustments
-      ${esc(raceAbText(c) || '(none chosen yet)')} are added for you.` : `<p class="hint">Score = your permanent score (racial and level-up increases included).`) + ` Item bonus = an enhancement item such as a belt or headband. Spells, rage and conditions go on the Effects tab instead.</p>`;
+      ${esc(raceAbText(c) || '(none chosen yet)')} are added for you.` : `<p class="hint">Score = your permanent score (racial and level-up increases included).`) + ` Item bonus = an enhancement item such as a belt or headband. Spells, rage and conditions go on the Combat tab instead.</p>`;
 
   const hp = `
     <div class="grid g2">${numIn('hp.rolled', 'Hit dice total', { min: 0 })}${numIn('hp.misc', 'Other HP')}</div>
@@ -1476,7 +1541,7 @@ document.addEventListener('touchstart', () => {}, { passive: true }); // lets :a
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { setDim(false); applyWake(); } });
 
 // ---------- Swipe between tabs ----------
-const TAB_ORDER = ['sheet', 'actions', 'effects', 'gear', 'daily', 'skills'];
+const TAB_ORDER = ['sheet', 'combat', 'gear', 'daily', 'skills'];
 let swipe = null;
 $('#view').addEventListener('touchstart', (e) => {
   const t = e.touches[0];
@@ -1498,7 +1563,7 @@ $('#view').addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ---------- Rendering ----------
-const VIEWS = { sheet: viewSheet, actions: viewActions, effects: viewEffects, gear: viewGear, daily: viewDaily, skills: viewSkills, build: viewBuild, menu: viewMenu };
+const VIEWS = { sheet: viewSheet, combat: viewCombat, gear: viewGear, daily: viewDaily, skills: viewSkills, build: viewBuild, menu: viewMenu };
 // ---------- Motion ----------
 // After each redraw, numbers on the sheet that changed count from the old value to the new one, with a short glow
 // (blue going up, orange going down), and the HP bar slides. Only for the same character; Menu → Look → Motion turns it
@@ -1581,10 +1646,11 @@ function render() {
   applyTint();
   document.body.classList.toggle('welcoming', !store.settings.welcomed);
   if (!store.settings.welcomed) { $('#view').innerHTML = welcomeView(); return; }
+  if (['actions', 'effects'].includes(store.settings.tab)) store.settings.tab = 'combat';   // the two tabs Combat replaced (0.42)
   const tab = VIEWS[store.settings.tab] && !(pet && ['gear', 'daily'].includes(store.settings.tab)) ? store.settings.tab : 'sheet';
   document.querySelectorAll('#tabs [data-tab="gear"], #tabs [data-tab="daily"]').forEach((b) => { b.hidden = pet; });
   renderTop();
-  $('#view').innerHTML = (['sheet', 'actions', 'effects'].includes(tab) && !char().combat.on
+  $('#view').innerHTML = (['sheet', 'combat'].includes(tab) && !char().combat.on
     ? `<button class="btn combat-start" data-act="combat-start">${icon('combat')}Start combat</button>` : '') + VIEWS[tab]();
   renderCombat();
   document.querySelectorAll('#tabs button').forEach((b) => {
@@ -1691,6 +1757,7 @@ function renderDrawer() {
   if (drawerState.type === 'pick') { dr.innerHTML = pickDrawer(); return; }
   if (drawerState.type === 'cast') { dr.innerHTML = castDrawer(); return; }
   if (drawerState.type === 'cdur') { dr.innerHTML = condDrawer(); return; }
+  if (drawerState.type === 'conds') { dr.innerHTML = condsDrawer(); return; }
   if (drawerState.type === 'hp') {
     const hp = D.hp;
     dr.innerHTML = `<div class="grab"></div><h3>Hit points</h3>
@@ -1717,7 +1784,7 @@ function renderDrawer() {
       <span>${esc(p.label)}${p.type && !['base', 'untyped'].includes(p.type) && (!p.applied || !p.label.toLowerCase().startsWith(p.type)) ? ` <small>${p.type} bonus${p.applied ? '' : ': a bigger one of this type wins, so it doesn’t add'}</small>` : ''}</span>
       <span class="v">${p.type === 'base' && p.label.startsWith('Base') ? p.value : signed(p.value)}</span></li>`).join('');
   const where = (key.startsWith('skills.') ? 'Change ranks on the Skills tab (Edit ranks); other numbers on the Build tab.' : 'Change the inputs on the Build tab.')
-    + ' Buffs and conditions are on the Effects tab.';
+    + ' Buffs and conditions are on the Combat tab.';
   dr.innerHTML = `<div class="grab"></div><h3>${esc(titleFor(key))}</h3>
     <div class="total">${isAbility ? `${s.score} <small class="muted">(${signed(s.mod)})</small>` : key.endsWith('.dmg') ? esc(getPath(D, key.replace(/\.dmg$/, '')).damageText) : key.endsWith('.hit') ? iters(getPath(D, key.replace(/\.hit$/, '')).attacks) : fmt(s.total)}</div>
     <ul class="parts">${parts || '<li><span>Nothing adds to this yet.</span></li>'}</ul>
@@ -1790,6 +1857,13 @@ $('#drawer').addEventListener('click', (e) => {
   if (drawerState?.type === 'hb' && homebrewClick(e)) return;
   const dw = e.target.closest('[data-draw]');
   if (dw && drawerState?.type === 'draw') { drawWeapon(dw.dataset.draw); return; }
+  const cp = e.target.closest('[data-cpick]');
+  if (cp && drawerState?.type === 'conds') {
+    const c = char(), k = cp.dataset.cpick;
+    if (c.conditions[k]) { delete c.conditions[k]; delete c.condRounds[k]; closeDrawer(); touched(); render(); toast(`${R.CONDITIONS[k].name} removed.`); return; }
+    if (c.combat.on) { drawerState = { type: 'cdur', k }; renderDrawer(); return; }
+    c.conditions[k] = true; closeDrawer(); touched(); render(); toast(`You’re ${R.CONDITIONS[k].name.toLowerCase()}.`); return;
+  }
   const cs = e.target.closest('[data-cast]');
   if (cs && drawerState?.type === 'cast') { castFromDrawer(cs.dataset); return; }
   const du = e.target.closest('[data-dur]');
@@ -2234,6 +2308,8 @@ view.addEventListener('click', (e) => {
     case 'fx-line-add': c.buffs.find((y) => y.id === b.dataset.id).effects.push({ target: 'attack', type: 'untyped', value: 1 }); break;
     case 'fx-line-del': c.buffs.find((y) => y.id === b.dataset.id).effects.splice(Number(b.dataset.i), 1); break;
     case 'fx-library': ui.library = !ui.library; render(); return;
+    case 'fx-more': ui.fxMore = !ui.fxMore; render(); return;
+    case 'conds-open': openDrawer({ type: 'conds' }); return;
     case 'fx-add': {
       const x = R.buffFromPreset(b.dataset.key);
       x.active = false; x.trackerId = R.presetTracker(c, b.dataset.key)?.id || '';
@@ -2495,10 +2571,28 @@ function switchInfo(c, b) {
   const tip = [label + (kind ? ` · ${kind}` : ''), src && b.name ? `When: ${lowerFirst(b.name)}` : '', gives].filter(Boolean).join('\n');
   return { label, tip };
 }
-function viewActions() {
-  const c = char(), all = allActions(c), edit = ui.actList;
+// Switches you flip by hand: combat options (Power Attack) and bonuses that only count sometimes (vs giants, vs poison).
+const switchList = (c) => c.buffs.filter((b) => ATTACK_SWITCHES.includes(b.preset) || (b.preset === 'custom' && !b.trackerId && !R.buffDuration(b)));
+function switchChips(c, list) {
+  const named = list.map((b) => ({ b, ...switchInfo(c, b) }));
+  return `<div class="toolbar">${named.map(({ b, label, tip }) => {
+      const twice = named.filter((x) => x.label === label).length > 1;
+      return `<button class="chip" data-act="fx-toggle" data-id="${b.id}" aria-pressed="${!!b.active}" title="${esc(tip)}" data-tip="${esc(tip)}">${esc(twice ? `${label}: ${lowerFirst(b.name)}` : label)}</button>`; }).join('')}</div>`;
+}
+const tipHow = () => (matchMedia('(hover: hover)').matches ? 'Hover' : 'Press and hold');
+// One action as a button: taken (tap to undo), closed by the 5-foot step rule, or ready.
+function actButton(c, a, inSection = true) {
+  const took = c.combat.on ? (c.combat.took || []).filter((x) => x.key === a.key) : [];
+  const last = took.at(-1);
+  if (last && (a.key === 'step' || (c.combat.on && !R.canAct(c, a.type)))) return `<button class="act-btn took" data-act="act-undo" data-id="${last.id}" aria-pressed="true"><b>${esc(a.name)}</b><small>Taken this round · tap to undo</small></button>`;
+  const st = !inSection && c.combat.on && !R.canAct(c, a.type) ? secStatus(c, a.type) : '';
+  const closed = st === 'used' ? `your ${R.ACTION_TYPES[a.type].toLowerCase()} action is used` : st;
+  const why = closed || R.actionBlock(c, a.key);
+  return `<button class="act-btn ${a.own ? 'own' : ''} ${took.length ? 'took' : ''} ${why ? 'blocked' : ''}" data-act="act-do" data-key="${esc(a.key)}"><b>${esc(a.name)}</b>${why ? `<small>${esc(why[0].toUpperCase() + why.slice(1))}</small>` : a.sub ? `<small>${esc(a.sub)}</small>` : ''}</button>`;
+}
+function actionSections(c) {
+  const all = allActions(c), edit = ui.actList;
   const hidden = c.hiddenActions.filter((k) => all.some((a) => a.key === k));
-  const switches = c.buffs.filter((b) => ATTACK_SWITCHES.includes(b.preset) || (b.preset === 'custom' && !b.trackerId && !R.buffDuration(b)));
   const secs = R.ACTION_ORDER.map((type) => {
     const title = R.ACTION_TYPES[type];
     const list = R.bySimplicity(all.filter((a) => a.type === type && !c.hiddenActions.includes(a.key)));
@@ -2509,26 +2603,18 @@ function viewActions() {
       ${took.length ? `<div class="act-list">${took.map((x) => `<button class="act-btn took" data-act="act-undo" data-id="${x.id}" aria-pressed="true">
         <b>${esc(x.name)}</b><small>Taken this round · tap to undo</small></button>`).join('')}</div>` : ''}
     </section>`;
-    const tookKeys = new Set(took.map((x) => x.key));
     return `<section class="card act-sec ${used ? 'used' : ''}">
       <div class="card-head">${head(title, ACTION_ICON[type] || 'combat')}<span class="act-st">${secStatus(c, type)}</span></div>
-      <div class="act-list">${list.map((a) => { const step = a.key === 'step' && took.find((x) => x.key === 'step'), why = !step && R.actionBlock(c, a.key);
-        return `<span class="act-item">
-          ${step ? `<button class="act-btn took" data-act="act-undo" data-id="${step.id}" aria-pressed="true"><b>${esc(a.name)}</b><small>Taken this round · tap to undo</small></button>`
-          : `<button class="act-btn ${a.own ? 'own' : ''} ${tookKeys.has(a.key) ? 'took' : ''} ${why ? 'blocked' : ''}" data-act="act-do" data-key="${esc(a.key)}"><b>${esc(a.name)}</b>${why ? `<small>${esc(why[0].toUpperCase() + why.slice(1))}</small>` : a.sub ? `<small>${esc(a.sub)}</small>` : ''}</button>`}
+      <div class="act-list">${list.map((a) => `<span class="act-item">
+          ${actButton(c, a)}
           ${edit ? (a.own ? `<button class="x" data-act="act-edit" data-id="${a.own.id}" aria-label="Edit ${esc(a.name)}">✎</button>`
             : `<button class="x" data-act="act-hide" data-key="${esc(a.key)}" aria-label="Hide ${esc(a.name)}">×</button>`) : ''}</span>
-          ${a.own && ui.actEdit === a.own.id ? actionEditor(a.own) : ''}`; }).join('')
+          ${a.own && ui.actEdit === a.own.id ? actionEditor(a.own) : ''}`).join('')
         || `<p class="hint" style="margin:0">No ${title.toLowerCase()} actions available.</p>`}</div>
     </section>`;
   }).join('');
   const orphan = c.actions.find((a) => a.id === ui.actEdit && !all.some((x) => x.own === a)) ;
-  const named = switches.map((b) => ({ b, ...switchInfo(c, b) }));
-  return `${switches.length ? `<section class="card">${head('On your attacks', 'melee')}<div class="toolbar">${named.map(({ b, label, tip }) => {
-      const twice = named.filter((x) => x.label === label).length > 1;
-      return `<button class="chip" data-act="fx-toggle" data-id="${b.id}" aria-pressed="${!!b.active}" title="${esc(tip)}" data-tip="${esc(tip)}">${esc(twice ? `${label}: ${lowerFirst(b.name)}` : label)}</button>`; }).join('')}</div>
-      <p class="hint" style="margin-bottom:0">Tap to switch on or off. ${matchMedia('(hover: hover)').matches ? 'Hover' : 'Press and hold'} for what it does.</p></section>` : ''}
-    ${secs}
+  return `${secs}
     ${orphan ? actionEditor(orphan) : ''}
     <section class="card">
       <div class="btn-row"><button class="btn" data-act="act-add">+ Add your own action</button>
@@ -2659,7 +2745,7 @@ function castFromDrawer(ds) {
   const traded = R.spendAction(c, 'standard', { key: 'cast', name: `Cast ${sp.name || 'a spell'}`, undo: R.actionChanges(st, c) });
   const buff = c.buffs.find((b) => !b.active && b.name && sp.name && b.name.toLowerCase() === sp.name.toLowerCase());
   closeDrawer(); touched(); render();
-  toast(`Cast ${sp.name || 'a spell'}${L ? '' : ' (at will)'}${traded ? ` (${traded})` : ''}.${buff ? ' Switch its buff on from the Effects tab.' : ''}`, 'Undo', () => restoreChar(before));
+  toast(`Cast ${sp.name || 'a spell'}${L ? '' : ' (at will)'}${traded ? ` (${traded})` : ''}.${buff ? ' Switch its buff on from the Combat tab (Add effect).' : ''}`, 'Undo', () => restoreChar(before));
 }
 
 // ---------- Rules lists (weapons and feats now; gear and magic items later) ----------
@@ -2708,7 +2794,7 @@ function traitCountsText(t, c = null) {
   if (fx) bits.push(fx);
   if (t.cs?.length) bits.push(`${t.cs.map((k) => R.skillDef(k)?.name || k).join(', ')} ${t.cs.length === 1 ? 'is a class skill' : 'are class skills'}`);
   const sw = [...(t.sw || []), ...(opt?.sw || [])];
-  if (sw.length) bits.push(`${sw.length === 1 ? 'a switch' : 'switches'} on the Effects tab (${sw.map((w) => w.n).join(', ')})`);
+  if (sw.length) bits.push(`${sw.length === 1 ? 'a switch' : 'switches'} on the Combat tab (${sw.map((w) => w.n).join(', ')})`);
   if (t.ch) bits.push(traitChoiceText(t, c));
   if (t.uses) bits.push(`a daily counter (${t.uses}/day)`);
   if (t.prof?.length) bits.push(`proficient with ${t.prof.join(', ')}`);
@@ -3865,7 +3951,7 @@ function addFromList(entry, then) {
     closeDrawer(); touched(); render();
     if (tg.featSlot) toast(`${entry.n} ${tg.featSlot === 'extra' ? 'added as an extra feat' : `put in ${slotName(nf.slot)}`}.${unmet.length ? ` ▲ Missing: ${unmet.join(', ')}.` : ''}`, 'Undo', () => restoreChar(before));
     if (tg.featSlot) return;
-    const extra = rule?.choice ? ` Pick the ${rule.choice} on Build.` : rule?.preset ? ' Its switch is on the Actions tab.' : rule || entry.fx?.length ? ' The app counts it for you.' : '';
+    const extra = rule?.choice ? ` Pick the ${rule.choice} on Build.` : rule?.preset ? ' Its switch is on the Combat tab.' : rule || entry.fx?.length ? ' The app counts it for you.' : '';
     toast(`${entry.n} added.${extra}${unmet.length ? ` ▲ Missing: ${unmet.join(', ')}.` : ''}`, 'Undo', () => restoreChar(before));
     return;
   }

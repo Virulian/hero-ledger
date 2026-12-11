@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.42.0', date: '2026-12-10', title: 'The Combat tab', notes: [
+    'Actions and Effects are now one Combat tab, with what a fight needs from top to bottom: hit points and initiative, your defenses, what’s on you, and your turn.',
+    'Defenses show AC, touch and flat-footed, CMD and flat-footed CMD, and your saves. Beside each row are the bonuses that only count sometimes, worked out for you: “AC 25 fighting giants · Defensive Training”. Tap one to count it everywhere.',
+    'On you lists the spells, effects and conditions on you, with the rounds left and an × to end each. Apply condition opens the list of conditions, then asks how long; Add effect opens your saved buffs and the list to add from.',
+    'Your turn shows which actions you have left, your attacks, full attack and combat maneuver, and your switches (Power Attack, Hatred). Every action is still there under All actions.',
+    'Five tabs now: Sheet, Combat, Gear, Daily and Skills. Swipe between them as before.',
+  ] },
   { v: '0.41.0', date: '2026-12-10', title: 'Switches named for their source', notes: [
     'The switches under On your attacks are named for the racial trait, trait, class feature or feat they come from: Hatred, Defensive Training, Pride, Power Attack.',
     'Hover over one, or press and hold it on a phone, to see where it comes from, when it applies and what it gives. A tap still switches it on or off.',
