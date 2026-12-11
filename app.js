@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.39.0';
+const APP_VERSION = '0.40.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -2499,11 +2499,13 @@ function viewActions() {
     const tookKeys = new Set(took.map((x) => x.key));
     return `<section class="card act-sec ${used ? 'used' : ''}">
       <div class="card-head">${head(title, ACTION_ICON[type] || 'combat')}<span class="act-st">${secStatus(c, type)}</span></div>
-      <div class="act-list">${list.map((a) => `<span class="act-item">
-          <button class="act-btn ${a.own ? 'own' : ''} ${tookKeys.has(a.key) ? 'took' : ''}" data-act="act-do" data-key="${esc(a.key)}"><b>${esc(a.name)}</b>${a.sub ? `<small>${esc(a.sub)}</small>` : ''}</button>
+      <div class="act-list">${list.map((a) => { const step = a.key === 'step' && took.find((x) => x.key === 'step'), why = !step && R.actionBlock(c, a.key);
+        return `<span class="act-item">
+          ${step ? `<button class="act-btn took" data-act="act-undo" data-id="${step.id}" aria-pressed="true"><b>${esc(a.name)}</b><small>Taken this round · tap to undo</small></button>`
+          : `<button class="act-btn ${a.own ? 'own' : ''} ${tookKeys.has(a.key) ? 'took' : ''} ${why ? 'blocked' : ''}" data-act="act-do" data-key="${esc(a.key)}"><b>${esc(a.name)}</b>${why ? `<small>${esc(why[0].toUpperCase() + why.slice(1))}</small>` : a.sub ? `<small>${esc(a.sub)}</small>` : ''}</button>`}
           ${edit ? (a.own ? `<button class="x" data-act="act-edit" data-id="${a.own.id}" aria-label="Edit ${esc(a.name)}">✎</button>`
             : `<button class="x" data-act="act-hide" data-key="${esc(a.key)}" aria-label="Hide ${esc(a.name)}">×</button>`) : ''}</span>
-          ${a.own && ui.actEdit === a.own.id ? actionEditor(a.own) : ''}`).join('')
+          ${a.own && ui.actEdit === a.own.id ? actionEditor(a.own) : ''}`; }).join('')
         || `<p class="hint" style="margin:0">No ${title.toLowerCase()} actions available.</p>`}</div>
     </section>`;
   }).join('');
@@ -2555,6 +2557,8 @@ async function doAction(key) {
       : `Your ${R.ACTION_TYPES[a.type].toLowerCase()} action is used this round. Next round brings it back.`);
     return;
   }
+  const why = R.actionBlock(c, a.key);
+  if (why) { toast(`${a.name}: ${why}. A 5-foot step only works in a round when you don’t otherwise move.`); return; }
   const d = a.do;
   if (d.kind === 'draw') { openDrawer({ type: 'draw' }); return; }
   if (d.kind === 'cast') { openDrawer({ type: 'cast' }); return; }

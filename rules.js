@@ -686,8 +686,18 @@ export function spendAction(c, type, took) {
   else if (type === 'move') { if (u.move) { u.standard = true; note = 'traded your standard action for a second move'; } else u.move = true; }
   else if (type === 'full') { u.standard = true; u.move = true; }
   else if (type === 'swift') u.swift = true;
-  if (took && type !== 'free') (c.combat.took ||= []).push({ id: uid(), key: took.key || '', name: took.name || 'Action', type, undo: took.undo || null });
+  if (took && (type !== 'free' || took.key === 'step')) (c.combat.took ||= []).push({ id: uid(), key: took.key || '', name: took.name || 'Action', type, undo: took.undo || null });
   return note;
+}
+// The 5-foot step and real movement rule each other out for the round (you can still use a move action that doesn't move you).
+export const MOVEMENT_KEYS = ['move', 'run', 'charge', 'withdraw'];
+// Why an action can't be taken this round apart from its action type, or '' if it can.
+export function actionBlock(c, key) {
+  if (!c.combat?.on) return '';
+  const took = (c.combat.took || []).map((x) => x.key);
+  if (key === 'step') return took.includes('step') ? 'already taken this round' : took.some((k) => MOVEMENT_KEYS.includes(k)) ? 'not after moving this round' : '';
+  if (MOVEMENT_KEYS.includes(key) && took.includes('step')) return 'not after a 5-foot step';
+  return '';
 }
 // What an action can change, copied, so its own changes can be undone later.
 export const actionState = (c) => JSON.parse(JSON.stringify({ trackers: c.trackers || [], buffs: c.buffs || [], casters: c.casters || [],
@@ -838,7 +848,7 @@ export function builtinActions(c, D) {
   add('prone', 'free', 'Drop prone', '', { kind: 'cond', k: 'prone', on: true });
   add('drop', 'free', 'Drop an item');
   add('speak', 'free', 'Speak', 'A few words');
-  add('step', 'free', '5-foot step', 'Only if you don’t otherwise move');
+  add('step', 'free', '5-foot step', 'Once a round, if you don’t otherwise move');
   return A;
 }
 // How simple each action is to take, fewest rules first. Keyed by the part of the key before ':'.

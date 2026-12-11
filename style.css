@@ -460,6 +460,9 @@ textarea { min-height: 90px; resize: vertical; }
 /* An action taken this round: filled blue with a heavier edge and a tick, so it reads without colour too */
 .act-btn.took, .act-sec.used .act-btn.took { background: var(--blue-soft); border: 2px solid var(--blue); border-left-width: 4px; color: var(--text); }
 .act-btn.took b::before { content: '✓ '; color: var(--blue); }
+/* Closed by the 5-foot step rule: dashed and greyed, with the reason in words */
+.act-btn.blocked { border-style: dashed; border-left-color: var(--line); color: var(--muted); }
+.act-btn.blocked b::before { content: '⊘ '; }
 .act-sec.used .act-btn.took small { color: var(--text); opacity: .8; }
 .act-sec.used .act-list:empty { display: none; }
 .act-sec.used .card-head { margin-bottom: 0; }

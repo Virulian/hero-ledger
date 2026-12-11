@@ -524,6 +524,23 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Undoing a draw puts the weapon away again', h.attacks.find((x) => x.id === w.id).slot, '');
 }
 
+// The 5-foot step (0.40): once a round, and it and real movement rule each other out
+{
+  const h = R.normalize({ ...R.newCharacter('Step'), classes: [{ ...R.newClass('fighter'), level: 2 }] });
+  eq('Outside a fight nothing is blocked', R.actionBlock(h, 'step'), '');
+  R.startCombat(h);
+  R.spendAction(h, 'free', { key: 'step', name: '5-foot step' });
+  eq('A 5-foot step is kept and blocks walking, running, charging and withdrawing',
+    [h.combat.took.length, ...['move', 'run', 'charge', 'withdraw', 'step'].map((k) => R.actionBlock(h, k))],
+    [1, 'not after a 5-foot step', 'not after a 5-foot step', 'not after a 5-foot step', 'not after a 5-foot step', 'already taken this round']);
+  eq('…but not other move actions, or the move action itself', [R.actionBlock(h, 'draw'), R.actionBlock(h, 'stand'), R.canAct(h, 'move')], ['', '', true]);
+  R.undoTaken(h, h.combat.took[0].id);
+  R.spendAction(h, 'move', { key: 'move', name: 'Move' });
+  eq('Walking blocks the 5-foot step', R.actionBlock(h, 'step'), 'not after moving this round');
+  R.nextRound(h);
+  eq('Next round opens it again', R.actionBlock(h, 'step'), '');
+}
+
 // Weapon list
 {
   const bard = R.normalize({ ...R.newCharacter('Prof'), classes: [{ ...R.newClass('bard'), level: 2 }] });

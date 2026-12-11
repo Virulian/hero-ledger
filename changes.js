@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.40.0', date: '2026-12-10', title: 'The 5-foot step', notes: [
+    'The 5-foot step now follows the rule: once a round, and only in a round when you don’t otherwise move. After you step, Move, Run, Charge and Withdraw show ⊘ with the reason; after you walk, run, charge or withdraw, the 5-foot step does.',
+    'Your move action stays open after a step, for anything that doesn’t move you: drawing a weapon, standing up, getting an item out. Full attack plus a 5-foot step works as it should.',
+    'A step you took shows with a ✓; tap it to undo.',
+  ] },
   { v: '0.39.0', date: '2026-12-10', title: 'Actions you took', notes: [
     'The Actions tab lists Full-round first, then Standard, Move, Swift or immediate, and Free.',
     'During a fight, an action you take is marked with a blue fill and a ✓. Once a section has nothing left for the round, it folds up to show just what you took, or why it’s closed (“traded for a second move”).',
