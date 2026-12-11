@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.42.0';
+const APP_VERSION = '0.43.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -984,7 +984,8 @@ function sitLine(c, b, row) {
 function viewCombat() {
   const c = char(), hp = D.hp, sw = switchList(c);
   const rows = { ac: [], cmd: [], saves: [], chip: [] };
-  for (const b of sw) rows[switchRow(b)].push(b);
+  const asked = new Set(askSwitches(c).map((b) => b.id));
+  for (const b of sw) if (!asked.has(b.id)) rows[switchRow(b)].push(b);
   const defRow = (cls, tiles, row) => `<div class="def-row ${rows[row].length ? 'has-sit' : ''}"><div class="grid ${cls}">${tiles}</div>
     ${rows[row].length ? `<div class="sits">${rows[row].map((b) => sitLine(c, b, row)).join('')}</div>` : ''}</div>`;
   const low = hp.status !== 'ok' || hp.current <= hp.max / 4;
@@ -1024,9 +1025,29 @@ function viewCombat() {
     <div class="card-head">${head('Your turn', 'combat')}${c.combat.on ? `<span class="act-st">${pip('Standard', R.canAct(c, 'standard'))}${pip('Move', R.canAct(c, 'move'))}${pip('Swift', R.canAct(c, 'swift'))}${pip('5-ft step', !stepTaken && !R.actionBlock(c, 'step'))}</span>` : ''}</div>
     <div class="act-list">${atks.map((a) => actButton(c, a, false)).join('')}</div>
     ${rows.chip.length ? `<div class="gap-top">${switchChips(c, rows.chip)}</div><p class="hint" style="margin-bottom:0">Tap a switch to count it; ${tipHow().toLowerCase()} for what it does.</p>` : ''}
+    ${asked.size ? `<p class="hint" style="margin-bottom:0">Asked about on each attack: ${esc([...asked].map((id) => switchInfo(c, c.buffs.find((x) => x.id === id)).label).join(', '))}.</p>` : ''}
   </section>`;
   const more = `<details class="sec more-acts" data-sec="moreActions" ${store.settings.open.moreActions ? 'open' : ''}><summary>All actions</summary><div class="body">${actionSections(c)}</div></details>`;
   return `${hpCard}${defense}${onYou}${turn}${more}`;
+}
+// Switches that depend on who you're attacking (Hatred vs orcs, favored enemy): asked about on every attack, not chips.
+const ATTACK_TARGETS = /^(attack|damage|melee|ranged)/;
+const askSwitches = (c) => switchList(c).filter((b) => b.preset === 'custom' && !b.active && (b.effects || []).some((e) => ATTACK_TARGETS.test(e.target)));
+// The sheet's numbers as if these switches were on, for this one attack.
+const attackWith = (c, on) => (on.length ? R.compute({ ...c, buffs: c.buffs.map((b) => (on.some((x) => x.id === b.id) ? { ...b, active: true } : b)) }) : D);
+function targetDrawer() {
+  const c = char(), s = drawerState, a = allActions(c).find((x) => x.key === s.key), id = a?.do.id;
+  const qs = s.qs.map((q) => c.buffs.find((b) => b.id === q)).filter(Boolean);
+  const hit = (on) => { const at = attackWith(c, on).attacks.find((x) => x.id === id); return at ? (a.do.full ? iters(at.attacks) : signed(at.attacks[0])) : ''; };
+  const ask = (b) => { const { label, tip } = switchInfo(c, b); return `<b>${esc(label)}</b> (${esc(lowerFirst(b.name))}): does it apply to this target?<small>${esc(tip.split('\n').at(-1))}</small>`; };
+  if (qs.length === 1) return `<div class="grab"></div><h3>${esc(a.name)}</h3>
+    <p class="target-q">${ask(qs[0])}</p>
+    <div class="btn-row gap-top"><button class="btn primary" data-tans="yes">Yes · ${hit(qs)}</button><button class="btn" data-tans="no">No · ${hit([])}</button></div>
+    <div class="btn-row gap-top"><button class="btn ghost" data-act="close">Cancel</button></div>`;
+  const yes = qs.filter((b) => s.yes.includes(b.id));
+  return `<div class="grab"></div><h3>${esc(a.name)}</h3><p class="hint">Tick what’s true of this target.</p>
+    ${qs.map((b) => `<button class="target-q tq" data-tq="${b.id}" aria-pressed="${s.yes.includes(b.id)}">${s.yes.includes(b.id) ? '✓ ' : ''}${ask(b)}</button>`).join('')}
+    <div class="btn-row gap-top"><button class="btn primary" data-tgo>Attack · ${hit(yes)}</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
 }
 // Apply condition: every condition, then how long it lasts.
 function condsDrawer() {
@@ -1758,6 +1779,7 @@ function renderDrawer() {
   if (drawerState.type === 'cast') { dr.innerHTML = castDrawer(); return; }
   if (drawerState.type === 'cdur') { dr.innerHTML = condDrawer(); return; }
   if (drawerState.type === 'conds') { dr.innerHTML = condsDrawer(); return; }
+  if (drawerState.type === 'target') { dr.innerHTML = targetDrawer(); return; }
   if (drawerState.type === 'hp') {
     const hp = D.hp;
     dr.innerHTML = `<div class="grab"></div><h3>Hit points</h3>
@@ -1857,6 +1879,13 @@ $('#drawer').addEventListener('click', (e) => {
   if (drawerState?.type === 'hb' && homebrewClick(e)) return;
   const dw = e.target.closest('[data-draw]');
   if (dw && drawerState?.type === 'draw') { drawWeapon(dw.dataset.draw); return; }
+  const tg = e.target.closest('[data-tans], [data-tq], [data-tgo]');
+  if (tg && drawerState?.type === 'target') {
+    const s = drawerState;
+    if (tg.dataset.tq) { s.yes = s.yes.includes(tg.dataset.tq) ? s.yes.filter((x) => x !== tg.dataset.tq) : [...s.yes, tg.dataset.tq]; renderDrawer(); return; }
+    const yes = tg.dataset.tans ? (tg.dataset.tans === 'yes' ? s.qs : []) : s.yes;
+    closeDrawer(); doAction(s.key, yes); return;
+  }
   const cp = e.target.closest('[data-cpick]');
   if (cp && drawerState?.type === 'conds') {
     const c = char(), k = cp.dataset.cpick;
@@ -2651,7 +2680,7 @@ function switchBuffOn(c, b) {
   if (t) return `no ${t.name} left`;
   return '';
 }
-async function doAction(key) {
+async function doAction(key, asked = null) {
   const c = char(), a = allActions(c).find((x) => x.key === key);
   if (!a) return;
   if (!R.canAct(c, a.type)) {
@@ -2664,11 +2693,18 @@ async function doAction(key) {
   const d = a.do;
   if (d.kind === 'draw') { openDrawer({ type: 'draw' }); return; }
   if (d.kind === 'cast') { openDrawer({ type: 'cast' }); return; }
+  // A bonus that depends on the target (Hatred vs orcs): ask before every attack.
+  if (d.kind === 'attack' && !asked) {
+    const qs = askSwitches(c);
+    if (qs.length) { openDrawer({ type: 'target', key, qs: qs.map((b) => b.id), yes: [] }); return; }
+  }
   const before = JSON.parse(JSON.stringify(c)), st = R.actionState(c);
   let msg = a.name, timed = null;
   if (d.kind === 'attack') {
-    const at = D.attacks.find((x) => x.id === d.id);
-    msg = d.full ? `Full attack with ${at.name}: ${iters(at.attacks)}, ${at.damageText}` : `${at.name}: ${signed(at.attacks[0])} to hit, ${at.damageText} damage (crit ${at.crit})`;
+    const yes = (asked || []).map((id) => c.buffs.find((b) => b.id === id)).filter(Boolean);
+    const at = attackWith(c, yes).attacks.find((x) => x.id === d.id) || D.attacks.find((x) => x.id === d.id);
+    const plus = yes.length ? ` (with ${yes.map((b) => switchInfo(c, b).label).join(', ')})` : '';
+    msg = d.full ? `Full attack with ${at.name}${plus}: ${iters(at.attacks)}, ${at.damageText}` : `${at.name}${plus}: ${signed(at.attacks[0])} to hit, ${at.damageText} damage (crit ${at.crit})`;
   } else if (d.kind === 'buff') {
     let b = d.id ? c.buffs.find((x) => x.id === d.id) : c.buffs.find((x) => x.preset === d.preset);
     if (!b) { b = R.buffFromPreset(d.preset); b.active = false; c.buffs.push(b); }

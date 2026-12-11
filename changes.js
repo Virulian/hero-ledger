@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.43.0', date: '2026-12-10', title: 'Who are you attacking?', notes: [
+    'Bonuses that depend on your target, like a dwarf’s Hatred against orcs and goblinoids, are now asked about on every attack: “Hatred (vs orcs or goblinoids): does it apply to this target?” The buttons show your to-hit both ways.',
+    'Your answer counts for that one attack only, so nothing is left switched on for the next foe.',
+    'Fixed: on a phone, the ▲ and ▼ marks on the Combat tab’s narrow defense boxes no longer cover the numbers.',
+  ] },
   { v: '0.42.0', date: '2026-12-10', title: 'The Combat tab', notes: [
     'Actions and Effects are now one Combat tab, with what a fight needs from top to bottom: hit points and initiative, your defenses, what’s on you, and your turn.',
     'Defenses show AC, touch and flat-footed, CMD and flat-footed CMD, and your saves. Beside each row are the bonuses that only count sometimes, worked out for you: “AC 25 fighting giants · Defensive Training”. Tap one to count it everywhere.',

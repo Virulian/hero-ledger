@@ -771,3 +771,10 @@ body.welcoming #top, body.welcoming #tabs, body.welcoming #combat { display: non
 @media (max-width: 400px) { .card-head .act-st .pip { margin: 2px 0 0 3px; } .card-head:has(.pip) { flex-wrap: wrap; } }
 .def-row.has-sit .stat .lbl { letter-spacing: 0; }
 @media (max-width: 520px) { .def-row.has-sit .stat .lbl svg { display: none; } .def-row.has-sit .stat { padding-left: 2px; padding-right: 2px; } }
+/* The question before an attack (0.43) */
+.target-q { display: block; width: 100%; text-align: left; margin: 8px 0 0; font-size: 15px; line-height: 1.4; }
+.target-q small { display: block; font-size: 13px; color: var(--muted); }
+.target-q.tq { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); color: var(--text); padding: 8px 12px; }
+.target-q.tq[aria-pressed="true"] { background: var(--blue-soft); border: 2px solid var(--blue); }
+/* In the narrow defense tiles beside a bonus, the ▲/▼ mark sits under the number instead of over it */
+.def-row.has-sit .stat > .fx-mark { position: static; align-self: center; order: 3; margin-top: 2px; font-size: 10px; }
