@@ -640,6 +640,17 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       [/add\('abil:channel' \+ i, 'standard'/.test(rulesSrc), /add\('abil:bomb', 'standard', 'Throw a bomb'/.test(rulesSrc), /t\.used = R\.num\(t\.used\) \+ cost;/.test(app), /function trackerRoll\(t, d = \{\}\)/.test(app),
         /key: 'smite', label:[^\n]*mult: true/.test(app), /smite: !!ui\.smiteOn/.test(app)], [true, true, true, true, true, true]);
     eq('Heal me ends the mercies you ticked; companions can be healed by channel or a touch on someone else', [/if \(a === 'heal' && st\.abil\?\.key === 'touch'\)/.test(app), /data-sact="heal-pet"/.test(app)], [true, true]); }
+  // Class choice powers that roll (0.54)
+  { const ch = (await import('./data/choices.js')).default;
+    const pw = (k, n, p) => { const e = ch.find((x) => x.k === k && x.n === n); return p ? e?.powers.find((q) => q.n === p)?.r : e?.r; };
+    const fb = pw('domain', 'Fire', 'Fire Bolt'), bw = pw('bloodline', 'Draconic', 'Breath Weapon'), fm = pw('school', 'Evocation', 'Force Missile'), fbr = pw('revelation', 'Fire Breath');
+    eq('Roll data on powers and revelations: Fire Bolt 1d6 + ½ level ranged touch, Draconic Breath Weapon 1d6/level Reflex half (Cha DC), Force Missile 1d4 + ½ level, Fire Breath 1d4/level',
+      [fb?.d, fb?.lvl, fb?.atk, bw?.per, bw?.sv, bw?.dc, fm?.d, fm?.lvl, fbr?.d, fbr?.per], ['1d6', 0.5, 'rt', 1, 'Reflex half', 'cha', '1d4', 0.5, '1d4', 1]);
+    const dd = (r, cl) => { const sd = R.spellDice(r, cl); return [sd.count, sd.parts[0].dice.map(([n, f]) => `${n}d${f}`).join('+'), sd.parts[0].flat]; };
+    eq('Fire Bolt at cleric 5 is 1d6 + 2; Breath Weapon at sorcerer 9 is 9d6; a from of 0 counts (3d6 at 4th for 1d6 per 2 levels from 0)',
+      [dd(fb, 5), dd(bw, 9), dd({ k: 'dmg', d: '1d6', per: 2, from: 0 }, 4)], [[1, '1d6', 2], [1, '9d6', 0], [1, '3d6', 0]]);
+    eq('Powers you have reached are standard actions on Combat; a counter named after one counts down; Daily Use on it rolls it',
+      [/key: 'power:' \+ x\.n, type: 'standard'/.test(app), /if \(d\.kind === 'power'\) openPowerRoll\(d\.n, d\.id\)/.test(app), /const pw = choicePowers\(char\(\)\)\.find/.test(app)], [true, true, true]); }
   eq('Swiping goes Sheet, Combat, Gear, Daily, Skills', /TAB_ORDER = \['sheet', 'combat', 'gear', 'daily', 'skills'\]/.test(app), true);
 }
 

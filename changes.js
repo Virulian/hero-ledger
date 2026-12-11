@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.54.0', date: '2026-12-11', title: 'Domain, bloodline and school powers roll', notes: [
+    'Powers from your domains, bloodline, school, spirit and blessings that deal damage or heal now roll: Fire Bolt, Breath Weapon, Force Missile, Rebuke Death and about 140 more.',
+    'Revelations, hexes and exploits with dice roll too (Fire Breath, Brain Drain…).',
+    'Each is a standard action on the Combat tab once your class level reaches it, with its attack roll, save DC and how often you can use it.',
+    'If you have a counter named after the power, using it counts down, and Use on the Daily tab rolls it.',
+  ] },
   { v: '0.53.0', date: '2026-12-11', title: 'Channel, lay on hands, bombs and smite roll', notes: [
     'Channel Energy rolls its dice: heal the living (Heal me, and a button for each companion) or harm undead with its Will save DC. Neutral clerics pick positive or negative.',
     'Lay on Hands: on yourself (swift) or someone else (standard). Mercies for conditions you have are ticked, and Heal me ends them. Paladins can channel instead (2 uses). Touch of Corruption and Fervor roll too.',

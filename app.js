@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.53.0';
+const APP_VERSION = '0.54.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -2267,6 +2267,7 @@ function trackerRoll(t, d = {}) {
   if (ci >= 0) openAbilRoll('channel', ci);
   else if (X.touch?.tracker.test(n)) openAbilRoll('touch');
   else if (X.bomb?.tracker.test(n)) openAbilRoll('bomb');
+  else { const pw = choicePowers(char()).find((x) => n.toLowerCase().includes(x.n.toLowerCase())); if (pw) openPowerRoll(pw.n, pw.id); }
 }
 function startSmite(quiet = false) {
   const S = D.classRolls?.smite;
@@ -2498,7 +2499,7 @@ function openAbilRoll(key, i = 0) {
 }
 function abilStart(st) {
   st.rolls = null; st.mine = null; st.logId = null; st.applied = false; st.pets = {};
-  st.hits = spellAtk(st) ? [{ die: null, conf: null, res: null }] : null;
+  st.hits = spellAtk(st) ? Array.from({ length: R.spellDice(st.r, st.cl).count }, () => ({ die: null, conf: null, res: null })) : null;
   if (diceMode() === 'auto') { rollSpell(st); st.hits?.forEach((h, i) => { spellDie(st, h, rollDie()); logSpellAtk(st, i); }); logSpell(st); }
   else st.how = 'yours';
   openDrawer(st); render();
@@ -2533,6 +2534,42 @@ function healButtons(st, res) {
 function channelInstead(st) {
   const X = D.classRolls || {}, T = X.touch, i = (X.channel || []).findIndex((ch) => ch.cost > 1 && T && String(ch.tracker) === String(T.tracker));
   return st.abil?.key === 'touch' && i >= 0 ? i : -1;
+}
+// ---------- Class choice powers that roll (0.54): domain, bloodline, school … powers, revelations, hexes, exploits ----------
+// Each with the level of the class that has it; only powers the class has reached. Needs the choices list (loaded on first use).
+function choicePowers(c) {
+  if (!(c.classes || []).some((cl) => (cl.picks || []).length)) return [];
+  if (!DB.choices) { if (!choicesLoading) { choicesLoading = true; loadDb('choices').then(() => { choicesLoading = false; render(); }).catch(() => { choicesLoading = false; }); } return []; }
+  const out = [], seen = new Set();
+  for (const cl of c.classes || []) {
+    const L = R.num(cl.level), cname = R.classEntry(cl)?.n || cl.name || 'Class';
+    for (const p of cl.picks || []) {
+      const e = choiceEntry(p.k, p.n);
+      if (!e) continue;
+      const add = (n, r, from, lv) => {
+        if (!r || R.num(lv || 1) > L || seen.has(n + '|' + cl.id)) return;
+        seen.add(n + '|' + cl.id); out.push({ n, r, from, cls: cname, L, id: cl.id });
+      };
+      add(e.n, e.r, `${cname} ${e.k}`, e.lv);
+      for (const pw of e.powers || []) add(pw.n, pw.r, `${e.n} ${e.k.replace(/^druid /, '')}`, pw.lv);
+    }
+  }
+  return out;
+}
+// The roll data with the ability bonus folded into the flat part.
+const powerR = (x) => ({ ...x.r, plus: R.num(x.r.plus) + (x.r.ab ? D.abilities[x.r.ab]?.mod || 0 : 0) });
+function powerSub(x) {
+  const sd = R.spellDice(powerR(x), x.L), main = sd.parts[0];
+  const dice = main ? `${diceText(main.dice)}${main.flat ? ` ${plusMinus(main.flat)}` : ''}` : '';
+  return [`${sd.count > 1 ? `${sd.count} × ` : ''}${dice}${x.r.t ? ' ' + x.r.t : ''}`, x.r.k === 'heal' ? 'healing' : x.r.k === 'temp' ? 'temporary HP' : '', x.r.u || ''].filter(Boolean).join(' · ');
+}
+function openPowerRoll(n, clsId) {
+  const x = choicePowers(char()).find((p) => p.n === n && (!clsId || p.id === clsId));
+  if (!x || diceMode() === 'off') return;
+  const dc = x.r.dc ? 10 + Math.floor(x.L / 2) + (D.abilities[x.r.dc]?.mod || 0) : null;
+  const st = { type: 'spell', item: { label: x.n, sub: `${x.from} · ${x.cls} ${x.L}`, d: { sv: x.r.sv || '', sr: 'no' }, set: true }, power: true, L: 0, r: powerR(x), cl: x.L, dc,
+    chips: {}, notes: x.r.u ? [`${x.r.u[0].toUpperCase() + x.r.u.slice(1)}.`] : [], rolls: null, mine: null, how: 'app', logId: null, applied: false, srRoll: null, hits: null, pets: {} };
+  abilStart(st);
 }
 function copyText(text, msg) {
   (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => toast(msg), () => toast(text));
@@ -3450,7 +3487,8 @@ function ownSub(c, a) {
 }
 function allActions(c) {
   const own = c.actions.map((a) => ({ key: 'own:' + a.id, type: a.type, name: a.name || 'New action', sub: ownSub(c, a), do: { kind: 'own', id: a.id }, own: a }));
-  return [...own, ...R.builtinActions(c, D)];
+  const powers = choicePowers(c).map((x) => ({ key: 'power:' + x.n, type: 'standard', name: x.n, sub: powerSub(x), do: { kind: 'power', n: x.n, id: x.id }, builtin: true }));
+  return [...own, ...R.builtinActions(c, D), ...powers];
 }
 function secStatus(c, type) {
   if (type === 'free') return 'any number';
@@ -3595,6 +3633,10 @@ async function doAction(key, asked = null) {
     const cost = d.cost || 1;
     if (R.trackerLeft(t, c) < cost) { toast(`No ${t.name} left${cost > 1 ? ` (it takes ${cost})` : ''}.`); return; }
     t.used = R.num(t.used) + cost; msg = `${a.name}: ${R.trackerLeft(t, c)} left`;
+  } else if (d.kind === 'power') {
+    // A counter you made for the power (named after it) counts down too.
+    const t = (c.trackers || []).find((x) => String(x.name || '').toLowerCase().includes(d.n.toLowerCase()));
+    if (t) { if (R.trackerLeft(t, c) <= 0) { toast(`No ${t.name} left.`); return; } t.used = R.num(t.used) + 1; msg = `${a.name}: ${R.trackerLeft(t, c)} left`; }
   } else if (d.kind === 'cond') {
     if (d.on) c.conditions[d.k] = true; else { delete c.conditions[d.k]; delete c.condRounds[d.k]; }
     msg = d.on ? `You’re ${R.CONDITIONS[d.k].name.toLowerCase()}` : `No longer ${R.CONDITIONS[d.k].name.toLowerCase()}`;
@@ -3611,6 +3653,7 @@ async function doAction(key, asked = null) {
   touched(); render();
   if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || []);
   if (key === 'maneuver' && diceMode() !== 'off') openRoll('cmb');
+  if (d.kind === 'power') openPowerRoll(d.n, d.id);
   if (d.abil === 'smite' || d.kind === 'smite') msg = `${msg}. ${startSmite(true)}`;
   else if (d.kind === 'tracker') trackerRoll(c.trackers.find((x) => x.id === d.id), d);
   if (timed) { openDrawer({ type: 'dur', buffId: timed.id, took: { id: c.combat.took?.at(-1)?.id, st } }); return; }

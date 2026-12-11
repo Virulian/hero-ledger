@@ -1,4 +1,4 @@
-# Usage: python -I tools/build_choices.py <download folder> data/choices.js tools/choice_summaries.tsv [--dump file.jsonl]
+# Usage: python -I tools/build_choices.py <download folder> data/choices.js tools/choice_summaries.tsv [--dump file.jsonl] [--dumppowers file.jsonl]
 # Builds the class choices (rage powers, talents, hexes, bloodlines, domains, mysteries, orders ...) from the pages
 # tools/fetch_choices.py saved, keeping only what is printed in our ten books. Summaries come from our own tab-separated
 # file (name<TAB>kind<TAB>summary), written in our words. --dump writes one JSON line per entry with its rules text,
@@ -8,6 +8,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from titlecase import title_case
 d, outp, sump = sys.argv[1:4]
 dumpp = sys.argv[sys.argv.index('--dump') + 1] if '--dump' in sys.argv else ''
+# --dumppowers: every granted power's rules text (domain, bloodline, school ... powers), for writing tools/power_rolls.tsv.
+powp = sys.argv[sys.argv.index('--dumppowers') + 1] if '--dumppowers' in sys.argv else ''
+PW_LOG = {}
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
 BOOK = {'PRPG Core Rulebook': 'Core', "Advanced Player's Guide": 'APG', 'Advanced Class Guide': 'ACG', 'Ultimate Combat': 'UC',
@@ -65,6 +68,7 @@ def powers(h, default_lv=1, bold=False):
         n, ty = clean_name(m.group(2))
         if not n or len(n) > 60: continue
         out.append({'n': n, 'ty': ty, 'lv': level_in(m.group(3), default_lv), 'text': text(m.group(3))})
+        PW_LOG.setdefault(n, set()).add(text(m.group(3))[:2500])
     return out
 def between(sec, start, end):
     # The html from a bold label to the next given label (powers can have bold names of their own).
@@ -678,6 +682,31 @@ def spell_name(n):
     return next((SPELLS[t.lower()] for t in tries if t.lower() in SPELLS), n)
 for o in out:
     if o.get('spells'): o['spells'] = {k: spell_name(v) for k, v in o['spells'].items()}
+# Roll data (tools/power_rolls.tsv, format in tools/power_rolls.md): 'Name' or 'Name#class' → r on the power, revelation, hex or exploit.
+ROLLS = {}
+rp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'power_rolls.tsv')
+if os.path.exists(rp):
+    for ln in open(rp, encoding='utf-8'):
+        if not ln.strip() or ln.startswith('#'): continue
+        k, js = ln.rstrip('\n').split('\t', 1)
+        ROLLS[k.strip().lower()] = json.loads(js)
+OWNER = {'domain': 'cleric', 'subdomain': 'cleric', 'druid domain': 'druid', 'inquisition': 'inquisitor', 'bloodline': 'sorcerer',
+         'bloodrager bloodline': 'bloodrager', 'school': 'wizard', 'spirit': 'shaman', 'blessing': 'warpriest', 'order': 'cavalier',
+         'oath': 'paladin', 'mystery': 'oracle', 'patron': 'witch', 'revelation': 'oracle', 'shaman hex': 'shaman', 'hex': 'witch',
+         'major hex': 'witch', 'grand hex': 'witch', 'exploit': 'arcanist', 'greater exploit': 'arcanist'}
+def roll_for(n, kind):
+    return ROLLS.get(f'{n.lower()}#{OWNER.get(kind, "")}') or ROLLS.get(n.lower())
+used_rolls = set()
+for o in out:
+    for pw in o.get('powers', []):
+        r = roll_for(pw['n'], o['k'])
+        if r: pw['r'] = r; used_rolls.add(pw['n'].lower())
+    if o['k'] in ('revelation', 'shaman hex', 'hex', 'major hex', 'grand hex', 'exploit', 'greater exploit'):
+        r = roll_for(o['n'], o['k'])
+        if r: o['r'] = r; used_rolls.add(o['n'].lower())
+FIELDS.append('r')
+print('roll data:', len(ROLLS), 'lines;', sum(1 for o in out for pw in o.get('powers', []) if pw.get('r')), 'powers and',
+      sum(1 for o in out if o.get('r')), 'choices roll; lines that matched nothing:', sorted(k for k in ROLLS if k.split('#')[0] not in used_rolls))
 with open(outp, 'w', encoding='utf-8', newline='\n') as f:
     f.write('// Class choices from the Pathfinder RPG Core Rulebook, Advanced Player\'s Guide, Advanced Class Guide, Advanced Race Guide and the Ultimate books:\n')
     f.write('// rage powers, talents, hexes, discoveries, bloodlines, domains, mysteries, orders, spirits, schools and the rest.\n')
@@ -685,7 +714,8 @@ with open(outp, 'w', encoding='utf-8', newline='\n') as f:
     f.write('// k kind, n name, ty Ex/Su/Sp, arch Wildblooded, g group on the list page, parent mystery/domain/spirit/school/bloodline it belongs to,\n')
     f.write('// src books, lv lowest class level, pre prerequisites as printed, req entries of the same kind it needs, druid also open to druids,\n')
     f.write('// skill/skills class skills (or a Perform type\'s skills), feats bonus feats, spells {level: spell}, hexes spirit hexes,\n')
-    f.write('// powers [{n, lv}], final final revelation, opp opposition school, edict code or edicts, s summary, u page.\n')
+    f.write('// powers [{n, lv, r?}], final final revelation, opp opposition school, edict code or edicts, s summary, u page,\n')
+    f.write('// r roll data (tools/power_rolls.tsv, format in tools/power_rolls.md) on powers, revelations, hexes and exploits.\n')
     f.write('export default [\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in out) + '\n];\n')
 counts = {}
 for o in out: counts[o['k']] = counts.get(o['k'], 0) + 1
@@ -706,3 +736,7 @@ if dumpp:
             e = ENT[key]
             f.write(json.dumps({'k': e['k'], 'n': e['n'], 'src': e['src'], 'pre': e.get('pre', ''), 'parent': e.get('parent', []),
                                 'text': e.get('text', '')[:3000]}, ensure_ascii=False) + '\n')
+if powp:
+    with open(powp, 'w', encoding='utf-8', newline='\n') as f:
+        for n in sorted(PW_LOG, key=str.lower):
+            for t in sorted(PW_LOG[n]): f.write(json.dumps({'n': n, 'text': t}, ensure_ascii=False) + '\n')
