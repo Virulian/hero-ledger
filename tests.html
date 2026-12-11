@@ -683,6 +683,15 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     const p = R.addPet(m, 'eidolon', R.EIDOLON_FORMS.find((e) => e.n === 'Biped'));
     p.pet.evo.push(R.newEvolution('Grab', { choice: 'claw' }), R.newEvolution('Poison', { choice: 'claw' })); R.petCompute(m, p);
     eq('An eidolon’s Grab and Poison evolutions ride on the attack chosen for them', [p.attacks.find((w) => w.natural)?.riders?.grab, p.attacks.find((w) => w.natural)?.riders?.poison], [true, true]);
+    eq('What a poison does, in short: giant spider, viper (round brackets), rash creeper (cut-off “roun”), spitting cobra',
+      ['poison (frequency 1 round [4], effect 1 Str damage, cure 1 save, Con-based DC)', 'poison (Frequency 1 round (6), Effect 1 Con damage, Cure 1 save, Con-based DC)',
+       'poison (frequency 1 round [4]; effect 1d2 Dex damage and sickened for 1 roun; cure 2 saves; Con-based DC)',
+       'poison (frequency 1 round [6]; effect blurred vision [20% miss chance] 1 round; cure 1 save; Con-based DC), spit (ranged touch attack)'].map(R.poisonText),
+      ['1 Str damage, each round for 4 rounds; one save cures it', '1 Con damage, each round for 6 rounds; one save cures it',
+       '1d2 Dex damage and sickened for 1 round, each round for 4 rounds; 2 saves in a row cure it',
+       'blurred vision (20% miss chance) for 1 round, each round for 6 rounds; one save cures it']);
+    eq('Every poisonous companion’s poison reads, at the start and after advancing', (await import('./data/companions.js')).default.animals.flatMap((e) => [e, e.adv || {}]).filter((b) => /\bpoison\s*\(/i.test(b.sa || '')).filter((b) => !R.poisonText(b.sa)).length, 0);
+    eq('The eidolon’s Poison evolution: 1d4 Str a round for 4 rounds', /^1d4 Str damage, each round for 4 rounds/.test(p.attacks.find((w) => w.natural)?.poison || ''), true);
     eq('After a hit the roll shows the free maneuver with its CMB, and the poison as a reminder for the GM', [/data-rider="\$\{k\}"/.test(app), /Tell your GM: the target makes a Fort save/.test(app)], [true, true]); }
   // Weapon and natural attacks in one full attack (0.62)
   { const h = R.normalize({ ...R.newCharacter('Mix'), classes: [{ ...R.newClass('fighter'), level: 6 }] });

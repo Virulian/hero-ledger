@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.64.0';
+const APP_VERSION = '0.65.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -2157,7 +2157,7 @@ function riderHtml(c, st, r) {
       ${got ? `<span>${got.die} ${plusMinus(got.cmb)} = <b>${got.die + got.cmb}</b> vs its CMD</span>` : ''}</div></div>`;
   }).join('');
   const notes = [
-    X.poison ? `Tell your GM: the target makes a Fort save${ra.poisonDc ? ` (DC ${ra.poisonDc})` : ''} or is poisoned. What the poison does is in the notes.` : '',
+    X.poison ? `Tell your GM: the target makes a Fort save${ra.poisonDc ? ` (DC ${ra.poisonDc})` : ''} or is poisoned${ra.poisonText ? `: ${ra.poisonText}.` : '. What the poison does is in its notes.'}` : '',
     X.bleed ? `Tell your GM: the target takes ${X.bleed} bleed damage at the start of each of its turns until it’s healed.` : '',
     X.attach ? 'Tell your GM: it attaches, holding on to the target and moving with it, until it’s pulled off.' : '',
   ].filter(Boolean).map((t) => `<p class="rider-note">${esc(t)}</p>`).join('');

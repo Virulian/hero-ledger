@@ -1962,6 +1962,9 @@ export function eidolonCalc(P, L) {
     const rides = paid.filter((x) => (['Grab', 'Pull', 'Push', 'Poison'].includes(x.n) && String(x.choice || '').toLowerCase().replace(/s$/, '') === a.n.replace(/s$/, ''))
       || (x.n === 'Trip' && a.n === 'bite')).map((x) => x.n.toLowerCase());
     if (rides.length) a.extra = [a.extra, ...new Set(rides)].filter(Boolean).join(' plus ');
+    // The Poison evolution: 1d4 Str a round for 4 rounds, or Con damage for 2 more points; once a round.
+    const pz = rides.includes('poison') && paid.find((x) => x.n === 'Poison' && String(x.choice || '').toLowerCase().replace(/s$/, '') === a.n.replace(/s$/, ''));
+    if (pz) a.poison = `1d4 ${num(pz.extra) >= 2 ? 'Con' : 'Str'} damage, each round for 4 rounds; one save cures it; it can poison only once a round`;
     const r = baseReach + 5 * paid.filter((x) => x.n === 'Reach' && x.choice === a.n).length + 5 * (e.free || []).filter((f) => f.n === 'Reach' && f.choice === a.n).length;
     if (r !== 5) a.reach = r;
   }
@@ -2044,7 +2047,22 @@ export function parseRiders(extra) {
   }
   return r;
 }
-function naturalAttacks(p, list, ability) {
+// What a creature's poison does (0.65), in short, from its "poison (frequency …; effect …; cure …)" text.
+export function poisonText(sa) {
+  const s = String(sa || ''), at = s.search(/\bpoison\s*\(/i);
+  if (at < 0) return '';
+  let i = s.indexOf('(', at) + 1, depth = 1, body = '';
+  for (; i < s.length && depth; i++) { if (s[i] === '(') depth++; if (s[i] === ')') depth--; if (depth) body += s[i]; }
+  body = body.replace(/\(([^()]*)\)/g, '[$1]');
+  const n = /frequency\s+1\s*\/?\s*rounds?\s*(?:for\s+)?\[?(\d+)/i.exec(body)?.[1];
+  let fx = /effect\s*([^;,]+?(?:\[[^\]]*\][^;,]*)?)\s*(?:[;,]|$)/i.exec(body)?.[1]?.trim() || '';
+  const cure = num(/cure\s+(\d+)\s+saves?/i.exec(body)?.[1]);
+  if (!fx) return '';
+  fx = fx.replace(/\broun$/, 'round').replace(/\[([^\]]*)\]/g, '($1)').replace(/^(\d+(?:d\d+)?)\s*(Str|Dex|Con|Int|Wis|Cha)$/i, '$1 $2 damage')
+    .replace(/(?<!for )(\d+ rounds?)$/, 'for $1');
+  return [fx + (n ? `, each round for ${n} rounds` : ''), cure > 1 ? `${cure} saves in a row cure it` : cure ? 'one save cures it' : ''].filter(Boolean).join('; ');
+}
+function naturalAttacks(p, list, ability, poison = '') {
   const total = list.reduce((t, a) => t + a.count, 0);
   const keep = p.attacks.filter((w) => !w.fromPet);
   const rows = list.map((a, i) => {
@@ -2053,7 +2071,8 @@ function naturalAttacks(p, list, ability) {
       dice: a.dice || '1', dmgAbility: 'str', dmgMult: a.mult || (total === 1 ? 1.5 : a.sec ? 0.5 : 1), sec: !!a.sec, natural: true,
       notes: [a.extra ? 'plus ' + a.extra : '', a.sec ? 'secondary' : '', a.count > 1 ? `${a.count} attacks` : '', a.reach ? `reach ${a.reach} ft` : '',
         a.grapple ? 'only against a foe it grapples' : ''].filter(Boolean).join(' · '),
-      proficient: true, crit: '20/×2', fromPet: key, count: a.count || 1, grappleOnly: !!a.grapple, riders: parseRiders(a.extra) };
+      proficient: true, crit: '20/×2', fromPet: key, count: a.count || 1, grappleOnly: !!a.grapple, riders: parseRiders(a.extra),
+      poison: /\bpoison\b/i.test(a.extra || '') ? a.poison || poison : '' };
   });
   p.attacks = [...rows, ...keep];
 }
@@ -2101,7 +2120,7 @@ export function syncPet(m, p, MD = compute(m)) {
       s.ranks = Math.max(mine, own);
     }
     const better = mod(ab.dex) > mod(ab.str) ? 'dex' : 'str';
-    naturalAttacks(p, e.atk || [], better);
+    naturalAttacks(p, e.atk || [], better, poisonText(e.sa));
     const feats = (e.feats || []).map((f, i) => {
       const m2 = String(f).match(/^(.*?)\s*\((.*)\)\s*$/), name = m2 ? m2[1] : f;
       return { key: `feat|${i}`, name, choice: m2 && featKey(name) === 'skill focus' ? skillKeyByName(m2[2]) : m2 ? m2[2] : '' };
@@ -2139,7 +2158,7 @@ export function syncPet(m, p, MD = compute(m)) {
     for (const a of P.inc || []) if (ABILITIES.includes(a)) C.mods.push({ target: a, type: 'untyped', value: 1, label: 'Ability score increase' });
     for (const [k, v] of Object.entries(e.skillMods || {})) C.mods.push({ target: 'skill.' + k, type: 'racial', value: v, label: 'Racial' });
     const list = adv?.atk || e.atk || [];
-    naturalAttacks(p, list, 'str');
+    naturalAttacks(p, list, 'str', poisonText(adv?.sa && /\bpoison\s*\(/i.test(adv.sa) ? adv.sa : e.sa));
     const natCount = list.reduce((t, a) => t + a.count, 0);
     const bonus = Math.max(1, L) >= 9 && natCount >= 3 ? [{ key: 'multiattack', name: 'Multiattack' }] : [];
     petExtras(p, Math.max(1, L) >= 6 ? [{ key: 'devotion', n: 'Against an enchantment (Devotion)', effects: [{ target: 'save.will', value: 4, type: 'morale' }],
@@ -2648,7 +2667,7 @@ export function compute(c) {
       extra: [...props.filter((p) => p.dmg && !COND_PROPS[String(p.n || '').toLowerCase()]).map((p) => String(p.dmg)), ...(w.riders?.dice || [])], props: props.map((p) => ({ n: p.n || '', dmg: p.dmg || '' })),
       damageText: (dice ? dice + (dmg.total ? ' ' + signed(dmg.total) : '') : signed(dmg.total)) + extra + (w.riders?.dice || []).map((x) => ` + ${x}`).join(''),
       // On-hit riders (0.64); a poison's save DC is 10 + half its Hit Dice + its Con modifier.
-      riders: w.riders || null, poisonDc: w.riders?.poison ? 10 + Math.floor(num(D.level) / 2) + M('con') : null,
+      riders: w.riders || null, poisonText: w.poison || '', poisonDc: w.riders?.poison ? 10 + Math.floor(num(D.level) / 2) + M('con') : null,
       crit: props.some((p) => p.keen) ? keenCrit(w.crit || '20/×2') : w.crit || '20/×2', notes: w.notes || '',
     };
   });

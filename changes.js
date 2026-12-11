@@ -1,6 +1,10 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.65.0', date: '2026-12-11', title: 'What the poison does', notes: [
+    'The poison reminder after a hit now says what the poison does, such as “1 Str damage, each round for 4 rounds; one save cures it”, so you can read it straight to your GM.',
+    'It covers every poisonous animal companion (its stronger poison once it advances) and the eidolon’s Poison evolution, including the Con damage version.',
+  ] },
   { v: '0.64.0', date: '2026-12-11', title: 'What a bite does besides damage', notes: [
     'When a companion’s or eidolon’s attack hits, the roll now shows what else it does: a wolf’s trip, a bear’s grab, an eidolon’s Grab, Trip, Pull or Push evolution. Each has a button to roll its free combat maneuver (grab adds its +4); you tell your GM the total against the target’s CMD.',
     'Poison, bleed and attach are reminders to tell your GM, such as “the target makes a Fort save (DC 13) or is poisoned”. The DC is worked out for you.',
