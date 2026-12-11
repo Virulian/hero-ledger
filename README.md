@@ -4,12 +4,13 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.47)
+## What it does (v0.48)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
 - Tap any number to see how it adds up.
 - HP tracker with temp HP and nonlethal damage.
+- Sneak attack and burst dice (0.48): sneak attack dice counted from every class that has them (stacking); a chip on each attack roll, or a line on the Combat tab that waits for your next attack; never multiplied on a crit. Burst weapons (flaming, icy, shocking, corrosive) add their d10s on a crit, thundering its d8s.
 - Attack rolls (0.47): taking an attack or full attack on the Combat tab (or tapping a weapon's to-hit on the Sheet) rolls each attack after the target question; a crit threat comes with its confirmation roll; you say hit, crit or miss (only the GM knows the AC) and damage rolls, multiplied on a crit (extra dice like flaming once). Your own dice: tap each d20, then type what your damage dice came to.
 - Dice (0.46): tap a skill, save, initiative, CMB or ability to roll it (Menu → Look → Dice: Roll for me, I roll my own, Off). Your own d20 can be typed in instead; sometimes-bonuses are chips on the roll, or queued for the next roll from their line; Take 10 / Take 20 for skills; a roll log (last 50 per character) on the Combat tab to copy for the GM.
 - Skills tab (0.45): each skill spells out its total ("3 ranks · +3 class · +5 Str · −5 armor") with tags for its ability, class skill, armor penalty and trained only; bonuses that only count sometimes (Pride, Stonecunning, a druid's home terrain) as lines under the skill; a By ability toggle; a paper-sheet table in Menu → Look → Skills.

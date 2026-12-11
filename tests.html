@@ -562,7 +562,15 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('An attack carries its weapon dice and extra dice for rolling', [at.dice, at.extra], ['1d12', ['1d6 fire']]); }
   eq('Taking an attack (or tapping a weapon on the Sheet) rolls it, after the target question', [/if \(d\.kind === 'attack' && diceMode\(\) !== 'off'\) openAttackRoll\(d\.id, !!d\.full, asked \|\| \[\]\)/.test(app), /if \(s\.roll\) openAttackRoll/.test(app)], [true, true]);
   eq('A threat (natural roll in the crit range, never a 1) gets a confirmation roll; a natural 1 misses; a natural 20 has no Missed button', [/r\.die !== 1 && r\.die >= critOf\(atkNow\(st\)\.crit\)\.lo/.test(app), /if \(r\.die === 1\) r\.res = 'miss'/.test(app), /r\.die === 20 \? '' : '<button class="btn small" data-ares="miss">/.test(app)], [true, true, true]);
-  eq('A crit rolls the weapon dice and flat bonus once per multiplier, extra dice (flaming) once', [/const times = crit \? mult : 1/.test(app), /\(at\.dmg\.total \+ base\.flat\) \* times/.test(app), /extras\.flatMap\(\(e\) => e\.p\.dice\)/.test(app)], [true, true, true]);
+  eq('A crit rolls the weapon dice and flat bonus once per multiplier, extra dice (flaming) once', [/const times = crit \? mult : 1/.test(app), /\(at\.dmg\.total \+ base\.flat\) \* times/.test(app), /\(at\.extra \|\| \[\]\)\.forEach\(\(x, k\) => \{ const p = parseDice\(x\); parts\.push\(\{ key: 'x' \+ k, dice: p\.dice, flat: p\.flat/.test(app)], [true, true, true]);
+  // Sneak attack and burst dice (0.48)
+  { const mk = (cls) => R.normalize({ ...R.newCharacter('Sneak'), classes: cls.map(([k, l]) => ({ ...R.newClass(k), level: l })) });
+    eq('Sneak attack dice: rogue 1 → 1d6, rogue 5 → 3d6, slayer 6 → 2d6, rogue 3 + assassin 3 stack → 4d6, fighter → none',
+      [mk([['rogue', 1]]), mk([['rogue', 5]]), mk([['slayer', 6]]), mk([['rogue', 3], ['assassin', 3]]), mk([['fighter', 6]])].map((c) => R.compute(c).sneak), [1, 3, 2, 4, 0]); }
+  eq('Burst weapons add 1d10 per crit multiplier past ×1 of their energy; thundering adds sonic d8s',
+    [R.critDice([{ n: 'Flaming Burst', dmg: '1d6 fire' }], 2), R.critDice([{ n: 'Icy Burst', dmg: '1d6 cold' }], 3), R.critDice([{ n: 'Thundering' }], 4), R.critDice([{ n: 'Flaming', dmg: '1d6 fire' }], 3)].map((x) => x.map((d) => d.dice).join()),
+    ['1d10 fire', '2d10 cold', '3d8 sonic', '']);
+  eq('Sneak attack is a chip on the attack and a line that waits for your next attack; it is never multiplied on a crit; burst only on a crit', [/data-achip="sneak"/.test(app), /data-id="sneak"/.test(app), /if \(chips\.sneak && D\.sneak\) parts\.push\(\{ key: 'sneak', dice: \[\[D\.sneak, 6\]\]/.test(app), /if \(crit && chips\.burst\)/.test(app)], [true, true, true, true]);
   eq('Swiping goes Sheet, Combat, Gear, Daily, Skills', /TAB_ORDER = \['sheet', 'combat', 'gear', 'daily', 'skills'\]/.test(app), true);
 }
 

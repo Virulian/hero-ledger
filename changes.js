@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.48.0', date: '2026-12-10', title: 'Sneak attack and burst damage', notes: [
+    'Sneak attack is now a chip on your attack rolls, like the bonuses on skill rolls: tap Sneak Attack +2d6 when the target is flat-footed or flanked and its dice join the damage. Untick it and only those dice go.',
+    'Know before you swing? Tap the sneak attack line under Your turn on the Combat tab and it waits for your next attack.',
+    'Sneak attack dice are counted from every class that has them (rogue, ninja, slayer, assassin, arcane trickster, master spy), stacking. Like all precision damage, they aren’t multiplied on a crit.',
+    'Burst weapons add their energy dice on a confirmed crit: flaming, icy, shocking and corrosive burst add 1d10 on a ×2 weapon, 2d10 on ×3, 3d10 on ×4. Thundering adds sonic d8s the same way. It’s a chip too, ticked for you.',
+    'Rolling your own damage? The sheet lists exactly which dice to roll: “3d12 + 1d6 fire + 2d10 fire (flaming burst) + 2d6 sneak attack”.',
+  ] },
   { v: '0.47.0', date: '2026-12-10', title: 'Attack rolls and damage', notes: [
     'Taking an attack on the Combat tab now rolls it, after the target question (Hatred and the like). A full attack rolls every attack at once, one row each. Tapping a weapon’s to-hit on the Sheet rolls it too, without using an action.',
     'A roll in the weapon’s crit range is a critical threat: the confirmation roll is made for you and shown beside it. A natural 1 misses; a natural 20 always hits.',

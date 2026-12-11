@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.47.0';
+const APP_VERSION = '0.48.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1108,6 +1108,7 @@ function viewCombat() {
     <div class="card-head">${head('Your turn', 'combat')}${c.combat.on ? `<span class="act-st">${pip('Standard', R.canAct(c, 'standard'))}${pip('Move', R.canAct(c, 'move'))}${pip('Swift', R.canAct(c, 'swift'))}${pip('5-ft step', !stepTaken && !R.actionBlock(c, 'step'))}</span>` : ''}</div>
     <div class="act-list">${atks.map((a) => actButton(c, a, false)).join('')}</div>
     ${rows.chip.length ? `<div class="gap-top">${switchChips(c, rows.chip)}</div><p class="hint" style="margin-bottom:0">Tap a switch to count it; ${tipHow().toLowerCase()} for what it does.</p>` : ''}
+    ${D.sneak && diceMode() !== 'off' ? `<button class="sit gap-top" data-act="next-roll" data-id="sneak" aria-pressed="${ui.nextRoll.has('sneak')}"><b>${ui.nextRoll.has('sneak') ? '✓ ' : ''}+${D.sneak}d6</b> sneak attack, target flat-footed or flanked<small>Sneak Attack${ui.nextRoll.has('sneak') ? ' · on your next attack' : ' · tap to add to your next attack'}</small></button>` : ''}
     ${asked.size ? `<p class="hint" style="margin-bottom:0">Asked about on each attack: ${esc([...asked].map((id) => switchInfo(c, c.buffs.find((x) => x.id === id)).label).join(', '))}.</p>` : ''}
   </section>`;
   const more = `<details class="sec more-acts" data-sec="moreActions" ${store.settings.open.moreActions ? 'open' : ''}><summary>All actions</summary><div class="body">${actionSections(c)}</div></details>`;
@@ -2009,20 +2010,37 @@ function parseDice(expr) {
   return out;
 }
 const diceText = (dice) => dice.map(([n, f]) => `${n}d${f}`).join(' + ');
-// Roll a weapon's damage. A crit rolls the weapon's dice and its flat bonus once per multiplier; extra dice (flaming) once.
-// Your own dice: `mine` is what your dice came to, and the sheet adds the flat bonuses.
-function rollDamage(at, crit, mult, mine = null) {
-  const times = crit ? mult : 1, base = parseDice(at.dice), faces = [];
-  const dice = base.dice.map(([n, f]) => [n * times, f]);
-  const extras = (at.extra || []).map((x) => ({ x: x.trim(), p: parseDice(x) }));
-  let rolled = 0;
-  if (mine == null) {
-    for (const [n, f] of [...dice, ...extras.flatMap((e) => e.p.dice)]) for (let i = 0; i < n; i++) { const r = rollDie(f); faces.push(r); rolled += r; }
-  } else rolled = mine;
-  const flat = (at.dmg.total + base.flat) * times + extras.reduce((t, e) => t + e.p.flat, 0);
-  const total = Math.max(1, rolled + flat);
-  const what = [diceText(dice), ...extras.map((e) => e.x)].filter(Boolean).join(' + ');
-  return { total, detail: `${what}${mine == null ? (faces.length ? ` [${faces.join(', ')}]` : '') : ` [your dice ${mine}]`}${flat ? ` ${plusMinus(flat)}` : ''}`, crit };
+// Roll a weapon's damage, as parts: the weapon's dice and flat bonus (once per crit multiplier), extra dice like flaming
+// (once), burst dice (crits only) and sneak attack (precision, never multiplied). Chips on the roll add or drop the last two.
+// Your own dice: `mine` is what all your dice came to, and the sheet adds the flat bonuses.
+function dmgParts(at, crit, mult, chips) {
+  const times = crit ? mult : 1, base = parseDice(at.dice);
+  const parts = [{ key: 'base', dice: base.dice.map(([n, f]) => [n * times, f]), flat: (at.dmg.total + base.flat) * times, what: diceText(base.dice.map(([n, f]) => [n * times, f])) }];
+  (at.extra || []).forEach((x, k) => { const p = parseDice(x); parts.push({ key: 'x' + k, dice: p.dice, flat: p.flat, what: x.trim() }); });
+  if (crit && chips.burst) for (const b of R.critDice(at.props, mult)) { const p = parseDice(b.dice); parts.push({ key: 'burst', dice: p.dice, flat: 0, what: `${b.dice} (${b.n.toLowerCase()})` }); }
+  if (chips.sneak && D.sneak) parts.push({ key: 'sneak', dice: [[D.sneak, 6]], flat: 0, what: `${D.sneak}d6 sneak attack` });
+  return parts;
+}
+const rollPart = (p) => ({ ...p, faces: p.dice.flatMap(([n, f]) => Array.from({ length: n }, () => rollDie(f))) });
+function dmgResult(parts, crit, mine = null) {
+  const flat = parts.reduce((t, p) => t + p.flat, 0), rolled = mine ?? parts.reduce((t, p) => t + (p.faces || []).reduce((a, b) => a + b, 0), 0);
+  const what = parts.map((p) => (mine == null && p.faces?.length ? `${p.what} [${p.faces.join(', ')}]` : p.what)).filter(Boolean).join(' + ');
+  return { parts, crit, mine, total: Math.max(1, rolled + flat), detail: `${what}${mine != null ? ` [your dice ${mine}]` : ''}${flat ? ` ${plusMinus(flat)}` : ''}` };
+}
+function rollDamage(at, crit, mult, mine = null, chips = {}) {
+  const parts = dmgParts(at, crit, mult, chips);
+  return dmgResult(mine == null ? parts.map(rollPart) : parts, crit, mine);
+}
+// A chip changed: keep the dice already rolled, roll only what's new, drop what's gone. Your own dice: ask again.
+function rechip(st) {
+  const at = atkNow(st), { mult } = critOf(at.crit);
+  for (const [i, r] of st.rows.entries()) {
+    if (!r.dmg) continue;
+    if (r.dmg.mine != null) { r.dmg = null; logAttack(st, r, i); continue; }
+    const want = dmgParts(at, r.dmg.crit, mult, st.chips), had = new Map(r.dmg.parts.map((p) => [p.key, p]));
+    r.dmg = dmgResult(want.map((p) => (had.has(p.key) ? had.get(p.key) : rollPart(p))), r.dmg.crit);
+    logAttack(st, r, i);
+  }
 }
 const yesBuffs = (c, ids) => (ids || []).map((id) => c.buffs.find((b) => b.id === id)).filter(Boolean);
 const atkNow = (st) => { const c = char(); return attackWith(c, yesBuffs(c, st.yes)).attacks.find((x) => x.id === st.atk); };
@@ -2033,8 +2051,9 @@ function rollAttackFromSheet(id) {
   else openAttackRoll(id, false, []);
 }
 function openAttackRoll(atk, full, yes = []) {
-  const st = { type: 'atk', atk, full, yes, spin: 1, rows: [] }, at = atkNow(st);
+  const st = { type: 'atk', atk, full, yes, spin: 1, rows: [], chips: { burst: true, sneak: ui.nextRoll.has('sneak') } }, at = atkNow(st);
   if (!at) return;
+  ui.nextRoll.delete('sneak');
   st.rows = (full ? at.attacks : [at.attacks[0]]).map((bonus) => ({ bonus, die: null, conf: null, res: null, dmg: null, how: 'app', logId: null, dlogId: null }));
   if (diceMode() === 'auto') st.rows.forEach((r, i) => { r.die = rollDie(); afterDie(st, r, i); });
   openDrawer(st); render();
@@ -2073,7 +2092,13 @@ function attackRollDrawer() {
   const c = char(), st = drawerState, at = atkNow(st);
   if (!at) return '<p class="hint">That weapon is gone.</p>';
   const { mult } = critOf(at.crit), blank = nextBlank(st), spin = st.spin && motionOn(); st.spin = 0;
-  const yes = yesBuffs(c, st.yes).map((b) => switchInfo(c, b).label);
+  const yes = yesBuffs(c, st.yes).map((b) => switchInfo(c, b).label), burst = R.critDice(at.props, mult);
+  const chips = [
+    D.sneak ? `<button class="chip" data-achip="sneak" aria-pressed="${!!st.chips.sneak}">${st.chips.sneak ? '✓ ' : ''}Sneak Attack +${D.sneak}d6<small> flat-footed or flanked</small></button>` : '',
+    ...burst.map((b) => `<button class="chip" data-achip="burst" aria-pressed="${!!st.chips.burst}">${st.chips.burst ? '✓ ' : ''}${esc(b.n)} +${esc(b.dice)}<small> on a crit</small></button>`),
+  ].join('');
+  const chipRow = chips ? `<div class="roll-chips">${chips}</div>` : '';
+  const ownDice = (r) => dmgParts(at, r.res === 'crit', mult, st.chips).map((p) => p.what).filter((w) => /d\d/.test(w)).join(' + ');
   const row = (r, i) => {
     if (r.die == null) return `<div class="atk-roll wait"><span class="ar-n">${st.full ? `${i + 1}. ` : ''}${signed(r.bonus)}</span><span class="muted">waiting for your d20</span></div>`;
     const threat = isThreat(st, r), tot = r.die + r.bonus;
@@ -2084,7 +2109,7 @@ function attackRollDrawer() {
         ${r.die === 20 ? '' : '<button class="btn small" data-ares="miss">Missed</button>'}</div>`;
     const dmg = r.res === 'hit' || r.res === 'crit'
       ? (r.dmg ? `<div class="ar-dmg"><span>Damage${r.dmg.crit ? ` (crit ×${mult})` : ''}</span><b>${r.dmg.total}</b><small>${esc(r.dmg.detail)}</small></div>`
-        : `<div class="ar-dmg ask"><span>Damage ${esc(r.res === 'crit' ? `×${mult}: ` : '')}your dice came to</span><input type="number" inputmode="numeric" min="0" class="tiny-num" data-rdmg-in="${i}">
+        : `<div class="ar-dmg ask"><span>Damage: roll ${esc(ownDice(r))}; your dice came to</span><input type="number" inputmode="numeric" min="0" class="tiny-num" data-rdmg-in="${i}">
             <button class="btn small" data-rdmg="${i}">Add it up</button><button class="btn small ghost" data-rdmg-roll="${i}">Roll for me</button></div>`) : '';
     return `<div class="atk-roll" data-i="${i}">
       <div class="ar-top"><span class="ar-n">${st.full ? `${i + 1}. ` : ''}${signed(r.bonus)}</span>
@@ -2095,6 +2120,7 @@ function attackRollDrawer() {
   };
   const padFor = blank && (diceMode() === 'manual' || st.rows.some((r) => r.how === 'yours')) ? blank : null;
   return `<div class="grab"></div><h3>${esc(st.full ? `Full attack: ${at.name}` : `Attack: ${at.name}`)} <small class="muted">${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}<span class="nowrap">crit ${esc(at.crit)}</span></small></h3>
+    ${chipRow}
     <div class="atk-rolls">${st.rows.map(row).join('')}</div>
     ${padFor ? `<p class="hint" style="margin:8px 0 0">${padFor.f === 'conf' ? `Confirm the crit${st.full ? ` on attack ${padFor.i + 1}` : ''}: which number did your d20 show?` : `${st.full ? `Attack ${padFor.i + 1}: w` : 'W'}hich number did your d20 show?`}</p>
       <div class="roll-pad">${Array.from({ length: 20 }, (_, k) => `<button data-apad="${k + 1}">${k + 1}</button>`).join('')}</div>` : ''}
@@ -2184,13 +2210,15 @@ $('#drawer').addEventListener('click', (e) => {
       toast('Roll log cleared.', 'Undo', () => { store.rolls[char().id] = keep; save(); render(); }); }
     return;
   }
+  const ac = e.target.closest('[data-achip]');
+  if (ac && drawerState?.type === 'atk') { const st = drawerState, k = ac.dataset.achip; st.chips[k] = !st.chips[k]; rechip(st); save(); renderDrawer(); render(); return; }
   const ao = e.target.closest('[data-ares], [data-apad], [data-aact], [data-rdmg], [data-rdmg-roll]');
   if (ao && drawerState?.type === 'atk') {
     const st = drawerState, at = atkNow(st), { mult } = critOf(at?.crit);
     const rowOf = (el) => st.rows[+(el.closest('[data-i]')?.dataset.i ?? el.dataset.rdmg ?? el.dataset.rdmgRoll)];
     if (ao.dataset.ares !== undefined) {
       const r = rowOf(ao); r.res = ao.dataset.ares || null; r.dmg = null;
-      if (r.res === 'hit' || r.res === 'crit') { if (r.how === 'app' && diceMode() === 'auto') r.dmg = rollDamage(at, r.res === 'crit', mult); }
+      if (r.res === 'hit' || r.res === 'crit') { if (r.how === 'app' && diceMode() === 'auto') r.dmg = rollDamage(at, r.res === 'crit', mult, null, st.chips); }
       else if (r.dlogId) { store.rolls[char().id] = rollLog().filter((x) => x.id !== r.dlogId); r.dlogId = null; }
       logAttack(st, r, st.rows.indexOf(r));
     } else if (ao.dataset.apad) {
@@ -2199,9 +2227,9 @@ $('#drawer').addEventListener('click', (e) => {
       logAttack(st, r, b.i);
     } else if (ao.dataset.rdmg !== undefined) {
       const r = rowOf(ao), v = R.num($(`[data-rdmg-in="${ao.dataset.rdmg}"]`)?.value);
-      r.dmg = rollDamage(at, r.res === 'crit', mult, v); logAttack(st, r, st.rows.indexOf(r));
+      r.dmg = rollDamage(at, r.res === 'crit', mult, v, st.chips); logAttack(st, r, st.rows.indexOf(r));
     } else if (ao.dataset.rdmgRoll !== undefined) {
-      const r = rowOf(ao); r.dmg = rollDamage(at, r.res === 'crit', mult); logAttack(st, r, st.rows.indexOf(r));
+      const r = rowOf(ao); r.dmg = rollDamage(at, r.res === 'crit', mult, null, st.chips); logAttack(st, r, st.rows.indexOf(r));
     } else if (ao.dataset.aact === 'again') {
       st.rows.forEach((r, i) => { if (r.dlogId) store.rolls[char().id] = rollLog().filter((x) => x.id !== r.dlogId);
         Object.assign(r, { die: rollDie(), conf: null, res: null, dmg: null, how: 'app', logId: null, dlogId: null }); afterDie(st, r, i); });

@@ -1226,6 +1226,25 @@ export function classFeatures(cl) {
   const own = (cl.arch || []).flatMap((a) => (a.features || []).map((f) => ({ ...f, from: f.lv?.length ? f.lv[0] : 1, arch: a.n })));
   return [...base, ...own.filter((f) => f.from <= L)];
 }
+// Sneak attack dice: one d6 each time a Sneak Attack feature arrives (rogue, ninja, slayer, assassin, arcane trickster,
+// master spy…), from every class, stacking. An archetype that trades sneak attack away has already removed it here.
+export function sneakDice(c) {
+  let n = 0;
+  for (const cl of c.classes || []) for (const f of classFeatures(cl)) {
+    if (featureKey(f.n) !== 'sneak attack') continue;
+    n += f.lv?.length ? f.lv.filter((l) => l <= num(cl.level)).length : 1;
+  }
+  return n;
+}
+// Burst weapons add energy dice on a critical hit: 1d10 (×2), 2d10 (×3), 3d10 (×4); thundering adds sonic d8s the same way.
+export function critDice(props, mult) {
+  return (props || []).map((p) => {
+    const t = String(p.dmg || '').replace(/^\s*\d*d\d+\s*/, '');
+    if (/ burst$/i.test(p.n || '') && t) return { n: p.n, dice: `${Math.max(1, mult - 1)}d10 ${t}` };
+    if (/^thundering$/i.test(p.n || '')) return { n: p.n, dice: `${Math.max(1, mult - 1)}d8 sonic` };
+    return null;
+  }).filter(Boolean);
+}
 // A feature's key for switches and counters: archetype features carry the archetype's name, so they never meet the class's.
 const featureId = (f) => (f.arch ? f.arch.toLowerCase() + ':' : '') + featureKey(f.n);
 function classMods(c) {
@@ -2310,6 +2329,7 @@ export function compute(c) {
     if (!classes.length) D.saves[s].parts.unshift({ label: 'No class levels', value: 0, type: 'base', applied: true });
   }
   D.init = combine([fixed('Dex', M('dex')), ...pick('init')]);
+  D.sneak = sneakDice(c);
   if (!D.init.parts.length) D.init.parts.push({ label: 'Dex', value: 0, type: 'base', applied: true });
 
   // Speed
@@ -2369,7 +2389,7 @@ export function compute(c) {
     const dice = (w.dice || '').trim();
     const extra = props.filter((p) => p.dmg).map((p) => ' + ' + p.dmg).join('');
     return {
-      id: w.id, name: w.name || 'Weapon', kind, hit, dmg, attacks: w.natural ? [hit.total] : iter(hit.total), dice, extra: props.filter((p) => p.dmg).map((p) => String(p.dmg)),
+      id: w.id, name: w.name || 'Weapon', kind, hit, dmg, attacks: w.natural ? [hit.total] : iter(hit.total), dice, extra: props.filter((p) => p.dmg).map((p) => String(p.dmg)), props: props.map((p) => ({ n: p.n || '', dmg: p.dmg || '' })),
       damageText: (dice ? dice + (dmg.total ? ' ' + signed(dmg.total) : '') : signed(dmg.total)) + extra,
       crit: props.some((p) => p.keen) ? keenCrit(w.crit || '20/×2') : w.crit || '20/×2', notes: w.notes || '',
     };
