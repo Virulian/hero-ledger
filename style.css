@@ -221,6 +221,7 @@ textarea { min-height: 90px; resize: vertical; }
 .list-btn:first-child { border-top: 0; }
 .list-btn .grow { flex: 1; min-width: 0; }
 .list-btn .grow div { font-weight: 600; }
+.list-btn .grow small.sample-pitch { display: block; font-size: 13px; opacity: .8; }
 .list-btn .tag { flex: none; }
 .legal { font-size: 13px; color: var(--muted); }
 

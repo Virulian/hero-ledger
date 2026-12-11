@@ -1,6 +1,10 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.38.0', date: '2026-12-10', title: 'Your own list label', notes: [
+    'Build › Identity has a new List label field. What you type there shows under the name in your Characters list, in place of race, classes and HP, so you can tell your Monday night character from your Saturday one.',
+    'Sample characters now show race and classes the same way your own characters do, with any archetype after a dot, and what each one shows off on a second line.',
+  ] },
   { v: '0.37.0', date: '2026-12-10', title: 'Filling the gaps', notes: [
     'We checked every list against the ten books. 229 spells printed on another spell’s page were missing and are now in: Summon Monster 2–9, Summon Nature’s Ally 2–9, Beast Shape II–IV, Protection from Chaos, Good and Law, and the Mass, Greater, Lesser and Communal versions, each with a summary.',
     'The 22 improved familiars (imp, quasit, pseudodragon, homunculus and the rest) are in the familiar list, with the caster level they need.',

@@ -10,11 +10,11 @@ const list = async (n) => (LISTS[n] ||= (await import(`./data/${n}.js`)).default
 // gets a +2-to-any race bonus; alt alternate racial traits; classes in the order taken (fc 'hp' = favored class hit points
 // every level); skills ranks by key (or 'key:sub'); feats [name, choice, notes]; traits [name, pick] (pick 'class:<preset>'
 // means that class); weapons/gear [name, { enh, mat, qty, wear, notes }]; spells per class, by level: [name, prepared];
-// pet { kind, n (from the companion lists, or an eidolon base form), name, inc (ability increases), tricks, skills, feats,
+// blurb is the pitch line under the generated race-and-class line; pet { kind, n (from the companion lists, or an eidolon base form), name, inc (ability increases), tricks, skills, feats,
 // and for an eidolon evo [name, choice] (bought evolutions; the form's free ones come by themselves) and cs (its four class skills) }.
 export const SAMPLES = [
   {
-    key: 'brannoc', name: 'Brannoc Ironvein', blurb: 'Dwarf two-handed fighter 6: big axe, heavy armor, Power Attack',
+    key: 'brannoc', name: 'Brannoc Ironvein', blurb: 'Big axe, heavy armor, Power Attack',
     race: 'Dwarf', alignment: 'LN', deity: 'Torag', ab: { str: 18, dex: 13, con: 14, int: 11, wis: 10, cha: 8 },
     classes: [{ c: 'fighter', lv: 6, arch: ['Two-Handed Fighter'], fc: 'hp' }],
     skills: { climb: 3, intimidate: 6, survival: 3 },
@@ -27,7 +27,7 @@ export const SAMPLES = [
     notes: 'Sample character. Raised in a mountain hold, Brannoc left to repay a debt of honor and never quite stopped swinging.',
   },
   {
-    key: 'ilyandre', name: 'Ilyandre Vesh', blurb: 'Elf evoker wizard 7: prepared spells, metamagic, magic items',
+    key: 'ilyandre', name: 'Ilyandre Vesh', blurb: 'Evoker: prepared spells, metamagic, magic items',
     race: 'Elf', alt: ['Arcane Focus'], alignment: 'CG', deity: '', ab: { str: 8, dex: 14, con: 14, int: 17, wis: 12, cha: 10 },
     classes: [{ c: 'wizard', lv: 7, fc: 'hp' }],
     skills: { k_arcana: 7, k_planes: 7, k_history: 4, k_dungeoneering: 4, spellcraft: 7, perception: 7, linguistics: 2, k_local: 4 },
@@ -46,7 +46,7 @@ export const SAMPLES = [
       4: ['Black Tentacles', 'Dimension Door'] } }],
   },
   {
-    key: 'amara', name: 'Sister Amara Dunmoor', blurb: 'Human cleric 8 of Sarenrae: channel energy, healing, armor and shield',
+    key: 'amara', name: 'Sister Amara Dunmoor', blurb: 'Sarenrae’s healer: channel energy, armor and shield',
     race: 'Human', pick: 'wis', alignment: 'NG', deity: 'Sarenrae', ab: { str: 12, dex: 10, con: 14, int: 10, wis: 18, cha: 13 },
     classes: [{ c: 'cleric', lv: 8, fc: 'hp' }],
     skills: { heal: 8, k_religion: 8, diplomacy: 4, sense: 4, spellcraft: 4 },
@@ -66,7 +66,7 @@ export const SAMPLES = [
       4: ['Freedom of Movement', 'Divine Power', 'Cure Critical Wounds', 'Death Ward'] } }],
   },
   {
-    key: 'pip', name: 'Pip Thistlewhit', blurb: 'Gnome arcane duelist bard 5: rapier, spontaneous spells, bardic performance',
+    key: 'pip', name: 'Pip Thistlewhit', blurb: 'Rapier, spontaneous spells, bardic performance',
     race: 'Gnome', alt: ['Academician'], alignment: 'CG', deity: 'Desna', ab: { str: 10, dex: 16, con: 13, int: 10, wis: 10, cha: 16 },
     classes: [{ c: 'bard', lv: 5, arch: ['Arcane Duelist'], fc: 'hp' }],
     skills: { 'perform:sing': 5, acrobatics: 5, bluff: 5, diplomacy: 5, perception: 5, stealth: 5 },
@@ -82,7 +82,7 @@ export const SAMPLES = [
       2: ['Blur', 'Heroism', 'Invisibility'] } }],
   },
   {
-    key: 'kaelen', name: 'Kaelen Marrow', blurb: 'Half-elf fighter 1 / wizard 5 / eldritch knight 4: sword and spells',
+    key: 'kaelen', name: 'Kaelen Marrow', blurb: 'Sword and spells',
     race: 'Half-Elf', pick: 'int', alt: ['Dual Minded'], alignment: 'N', deity: '', ab: { str: 14, dex: 14, con: 14, int: 17, wis: 10, cha: 8 },
     classes: [{ c: 'fighter', lv: 1 }, { c: 'wizard', lv: 5, fc: 'hp' }, { c: 'eldritch knight', lv: 4 }],
     skills: { k_arcana: 10, spellcraft: 10, perception: 10, climb: 5, intimidate: 5, k_planes: 10, k_engineering: 5, linguistics: 5 },
@@ -101,7 +101,7 @@ export const SAMPLES = [
       4: ['Stoneskin', 'Dimension Door', 'Black Tentacles'] } }],
   },
   {
-    key: 'rusk', name: 'Rusk Ashgrove', blurb: 'Half-orc druid 6 with a wolf companion: wild shape, nature spells, a second sheet',
+    key: 'rusk', name: 'Rusk Ashgrove', blurb: 'Wolf companion, wild shape, nature spells, a second sheet',
     race: 'Half-Orc', pick: 'wis', alignment: 'N', deity: 'Gozreh', ab: { str: 14, dex: 14, con: 14, int: 10, wis: 16, cha: 8 },
     classes: [{ c: 'druid', lv: 6, fc: 'hp' }],
     skills: { k_nature: 6, perception: 6, survival: 6, handle: 6 },
@@ -121,7 +121,7 @@ export const SAMPLES = [
       skills: { perception: 4, stealth: 2 }, feats: ['Power Attack', ['Weapon Focus', 'Bite'], 'Toughness'] },
   },
   {
-    key: 'tibbet', name: 'Tibbet Larkspur', blurb: 'Gnome summoner 6 with a four-armed eidolon: evolutions, summoning, a second sheet',
+    key: 'tibbet', name: 'Tibbet Larkspur', blurb: 'Four-armed eidolon, evolutions, summoning, a second sheet',
     race: 'Gnome', alignment: 'CG', deity: '', ab: { str: 12, dex: 14, con: 12, int: 10, wis: 11, cha: 17 },
     classes: [{ c: 'summoner', lv: 6, fc: 'hp' }],
     skills: { k_planes: 6, spellcraft: 6 },

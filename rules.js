@@ -2408,6 +2408,7 @@ export function newCharacter(name = 'New hero') {
     traits: [],
     pets: [],
     crest: '',      // your own crest letters (up to 3); empty = from the name
+    label: '',      // your own line for the Characters list; empty = race, classes and HP
     booksOff: [],   // books switched off for this character (BOOKS keys); Core never
     xp: 0,
     xpTrack: 'medium',
@@ -2421,6 +2422,7 @@ export function normalize(c) {
   const out = { ...fresh, ...c };
   for (const k of ['hp', 'speed', 'defense', 'misc']) out[k] = { ...fresh[k], ...(c[k] || {}) };
   out.crest = typeof c.crest === 'string' ? c.crest.replace(/\s+/g, '').slice(0, 3) : '';
+  out.label = typeof c.label === 'string' ? c.label.slice(0, 120) : '';
   if (typeof c.portrait !== 'string' || !c.portrait.startsWith('data:image/')) delete out.portrait;
   out.booksOff = Array.isArray(c.booksOff) ? [...new Set(c.booksOff.filter((b) => BOOKS.includes(b) && b !== 'Core'))] : [];
   out.abilities = {};

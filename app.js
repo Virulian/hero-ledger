@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.37.0';
+const APP_VERSION = '0.38.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -111,6 +111,12 @@ const mark = (k) => {
 };
 const markKey = (k) => (k.startsWith('abilities.') ? 'ab.' + k.slice(10) : k.startsWith('saves.') ? 'save.' + k.slice(6) : k);
 const sizeName = (k) => R.sizeOf(k).name;
+// A sample's two lines: race and classes in the Characters list's own format (archetypes after a dot), then its pitch.
+const sampleLines = (x) => {
+  const cls = x.classes.map((k) => `${R.CLASSES[k.c]?.name || k.c} ${k.lv}`).join(' / ');
+  const arch = x.classes.flatMap((k) => k.arch || []).join(', ');
+  return `<small>${esc([`${x.race} ${cls}`, arch].filter(Boolean).join(' · '))}</small><small class="sample-pitch">${esc(x.blurb)}</small>`;
+};
 const classLine = (c) => {
   const cls = c.classes.filter((x) => R.num(x.level) > 0).map((x) => `${x.name} ${x.level}`).join(' / ');
   return [c.race, cls].filter(Boolean).join(' ') || 'No class yet';
@@ -1078,6 +1084,8 @@ function viewBuild() {
   const c = char();
   const identity = `
     <div class="grid">${textIn('name', 'Character name')}</div>
+    <div class="grid gap-top">${textIn('label', 'List label (optional)', `${classLine(c)} · HP`)}</div>
+    <p class="hint">Shown under the name in your Characters list, in place of race, classes and HP. Handy for “Monday night campaign”.</p>
     <div class="crest-edit gap-top"${tintStyle(c)}>${portraitOf(c, 'md')}
       <div class="grow">${textIn('crest', 'Crest letters', `${crestLetters({ ...c, crest: '' })} (from the name)`)}
         <div class="btn-row" style="margin-top:6px"><label class="btn small">${c.portrait ? 'Change picture' : 'Add a picture'}<input type="file" accept="image/*" id="portrait-in" hidden></label>
@@ -1262,7 +1270,7 @@ function viewMenu() {
     ${chars.map((c) => {
       const d = c.id === store.activeId ? D : R.compute(c);
       return `<button class="list-btn char-btn" data-act="switch" data-id="${c.id}"${tintStyle(c)}>${portraitOf(c, 'sm')}
-        <span class="grow"><div>${esc(c.name || 'Unnamed')}</div><small>${esc(classLine(c))} · HP ${d.hp.current}/${d.hp.max}</small></span>
+        <span class="grow"><div>${esc(c.name || 'Unnamed')}</div><small>${esc(c.label?.trim() || `${classLine(c)} · HP ${d.hp.current}/${d.hp.max}`)}</small></span>
         ${c.id === store.activeId ? '<span class="tag cls">open</span>' : ''}</button>`;
     }).join('')}
     <div class="btn-row gap-top">
@@ -1275,8 +1283,8 @@ function viewMenu() {
   <section class="card">
     ${head('Sample characters', 'people')}
     <p class="hint" style="margin-top:0">Ready-made characters for trying things out. Adding one makes a new copy; your own characters aren’t touched.</p>
-    ${Samples.SAMPLES.map(({ key: k, name: n, blurb }) => `<button class="list-btn" data-act="sample-add" data-key="${k}">
-      <span class="grow"><div>${esc(n)}</div><small>${esc(blurb)}</small></span><span class="plus" aria-hidden="true">+</span></button>`).join('')}
+    ${Samples.SAMPLES.map((x) => `<button class="list-btn" data-act="sample-add" data-key="${x.key}">
+      <span class="grow"><div>${esc(x.name)}</div>${sampleLines(x)}</span><span class="plus" aria-hidden="true">+</span></button>`).join('')}
   </section>
 
   <section class="card">
@@ -1550,10 +1558,11 @@ function welcomeView() {
     <p class="welcome-lead">A character sheet that does the math. Build your hero once, and every bonus, buff and condition is counted for you at the table, even offline.</p>
     <button class="btn primary welcome-go" data-act="welcome-new">${icon('levelUp')}Make my hero</button>
     <h2 class="welcome-h">Or try one of ours</h2>
-    <div class="welcome-samples">${Samples.SAMPLES.map(({ key: k, name: n, blurb, classes }) => {
+    <div class="welcome-samples">${Samples.SAMPLES.map((x) => {
+      const { key: k, name: n, classes } = x;
       const look = { name: n, classes: (classes || []).map((x) => ({ preset: x.c, name: x.c, level: x.lv })) };   // just enough for a crest
       return `<button class="list-btn char-btn" data-act="welcome-sample" data-key="${k}"${tintStyle(look)}>${crestOf(look, 'sm')}
-      <span class="grow"><div>${esc(n)}</div><small>${esc(blurb)}</small></span><span class="go">›</span></button>`;
+      <span class="grow"><div>${esc(n)}</div>${sampleLines(x)}</span><span class="go">›</span></button>`;
     }).join('')}</div>
     <button class="link welcome-skip" data-act="welcome-restore">I have a backup or a share link</button>
   </section>`;
