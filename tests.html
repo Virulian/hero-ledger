@@ -695,6 +695,20 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('A thrown dagger in each hand pairs up (light, −4/−8); a bow and a dagger don’t', [R.twoWeapons(th)?.pen, R.twoWeapons({ ...th, attacks: [{ ...th.attacks[0], name: 'Longbow', base: 'Longbow' }, th.attacks[1]] })],
       [[-4, -8], null]);
     eq('The roll makes rows for each hand, then the natural attacks', [/put\(T\.off, T\.off\.double \? T\.off\.name : `\$\{T\.off\.name \|\| 'Weapon'\} \(off hand\)`\)/.test(app)], [true]); }
+  // Deities (0.70): the list, favored weapon, the one-step alignment check, domains
+  { eq('20 core deities, each with an alignment, domains and a favored weapon', [R.DEITIES.length, R.DEITIES.filter((g) => !R.alignAxes(g.al) || g.dom.length < 5 || !g.fw).map((g) => g.n)], [20, []]);
+    eq('The deity is found by name, with or without a title; a homebrew god is not', [R.deityOf({ deity: 'sarenrae' })?.fw, R.deityOf({ deity: 'Sarenrae, the Dawnflower' })?.al, R.deityOf({ deity: 'Cayden Cailean' })?.fw, R.deityOf({ deity: 'Bob' })], ['scimitar', 'NG', 'rapier', null]);
+    eq('Alignments read as two axes', [R.alignAxes('NG'), R.alignAxes('Chaotic Evil'), R.alignAxes('TN'), R.alignAxes('N'), R.alignAxes('?')], [[0, 1], [-1, -1], [0, 0], [0, 0], null]);
+    const cl = R.normalize({ ...R.newCharacter('Priest'), classes: [{ ...R.newClass('cleric'), level: 3 }], deity: 'Sarenrae', alignment: 'NG' });
+    const scim = { n: 'Scimitar', p: 'martial' };
+    eq('A cleric is proficient with their deity’s favored weapon, and not without one', [R.isProficient(cl, scim), R.isProficient({ ...cl, deity: '' }, scim), R.isProficient({ ...cl, deity: 'Asmodeus' }, { n: 'Heavy mace', p: 'simple' })], [true, false, true]);
+    eq('One step from the deity is fine; two is flagged; a fighter isn’t checked', [R.deityFlags({ ...cl, alignment: 'CG' }), R.deityFlags({ ...cl, alignment: 'N' }).length, R.deityFlags({ ...cl, alignment: 'CN' })[0], R.deityFlags({ ...cl, alignment: 'LN' }).length,
+      R.deityFlags({ ...cl, alignment: 'CE', classes: [{ ...R.newClass('fighter'), level: 3 }] })],
+      [[], 0, 'A cleric must be within one step of their deity’s alignment (Sarenrae: NG); yours is CN', 1, []]);
+    const slot = { cls: cl.classes[0].id, kinds: ['domain'], lv: 1 };
+    eq('A domain not the deity’s is flagged for a cleric; with no deity, none is', [R.choiceUnmet(cl, slot, { k: 'domain', n: 'Healing' }), R.choiceUnmet(cl, slot, { k: 'domain', n: 'Death' }), R.choiceUnmet({ ...cl, deity: '' }, slot, { k: 'domain', n: 'Death' })],
+      [[], ['not one of Sarenrae’s domains'], []]);
+    eq('The deity list is in the compendium and the Build tab', [/\['deities', 'Deities'/.test(app), /list="deity-names"/.test(app)], [true, true]); }
   // Poisons (0.69): the list, gear doses, Apply poison, the reminder on a hit
   { const IT = (await import('./data/items.js')).default, P = IT.filter((e) => e.k === 'poison'), get = (n) => P.find((e) => e.n === n);
     eq('53 poisons from the books, each with a type and a save DC', [P.length, P.filter((e) => !['injury', 'contact', 'ingested', 'inhaled'].includes(e.pz.t) || !e.pz.dc).map((e) => e.n)], [53, []]);

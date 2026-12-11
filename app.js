@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.69.0';
+const APP_VERSION = '0.70.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1275,7 +1275,9 @@ function viewBuild() {
           ${c.portrait ? '<button class="btn small ghost" data-act="portrait-off">Use the crest</button>' : ''}</div></div></div>
     <p class="hint">The crest shows on the Sheet and in your character list. Its letters come from the name unless you type your own (up to 3). A picture stays on this phone and in backups, but isn’t sent in share links.</p>
     ${raceBlock(c)}
-    <div class="grid g2 gap-top">${textIn('alignment', 'Alignment', 'e.g. NG')}${textIn('deity', 'Deity')}</div>
+    <div class="grid g2 gap-top">${textIn('alignment', 'Alignment', 'e.g. NG')}${textIn('deity', 'Deity', 'Pick or type').replace('autocomplete="off"', 'autocomplete="off" list="deity-names"')}</div>
+    <datalist id="deity-names">${R.DEITIES.map((g) => `<option value="${esc(g.n)}">${esc(g.al)}</option>`).join('')}</datalist>
+    ${deityCard(c)}
     <div class="grid g2 gap-top">${textIn('player', 'Player')}<div></div></div>
     <div class="grid g2 gap-top">${selectIn('size', 'Size', { list: R.SIZES.map((s) => [s.key, s.name]) })}
       <div class="field" style="justify-content:end">${checkIn('quadruped', 'Four-legged')}</div></div>
@@ -3029,6 +3031,8 @@ view.addEventListener('change', (e) => {
     return;
   }
   if (el.dataset.path?.startsWith('pet.')) { setPath(char(), el.dataset.path, readInput(el)); touched(); render(); return; }   // level, increases: redraw
+  // A deity or alignment typed in: redraw its card (domains, weapon, the one-step check).
+  if (el.dataset.path === 'deity' || el.dataset.path === 'alignment') { setPath(char(), el.dataset.path, readInput(el)); touched(); render(); return; }
   if (!el.dataset.path || !(el.tagName === 'SELECT' || el.type === 'checkbox')) return;
   const path = el.dataset.path;
   setPath(char(), path, readInput(el));
@@ -3935,6 +3939,30 @@ function traitCountsText(t, c = null) {
   if (t.prof?.length) bits.push(`proficient with ${t.prof.join(', ')}`);
   return bits.filter(Boolean).join(' · ');
 }
+// Deities (0.70): what the chosen god gives the sheet, and its row in the deity list.
+const godTitle = (g) => `${g.n}, ${/^The /.test(g.title) ? 'the' + g.title.slice(3) : g.title}`;
+function deityCard(c) {
+  const g = R.deityOf(c), cls = R.deityClasses(c).map((x) => (R.CLASSES[x.preset]?.name || x.preset).toLowerCase());
+  return `<div class="deity-card gap-top">${g ? `<p><b>${esc(godTitle(g))}</b> · ${esc(g.al)} · <span class="muted">${esc(g.areas)}</span></p>
+      <p class="small-note">Domains: ${esc(g.dom.join(', '))}</p>
+      <p class="small-note">Favored weapon: ${esc(g.fw)}${cls.length ? ` <span class="muted">· proficient (${esc([...new Set(cls)].join(', '))})</span>` : ''}</p>
+      ${R.deityFlags(c).map((f) => `<p class="hint warn-note">▲ ${esc(f)}.</p>`).join('')}`
+    : c.deity ? '<p class="hint">Not one of the core deities, so the app takes your word for its domains and weapon.</p>' : ''}
+    <button class="link" data-act="comp-open" data-list="deities">${g ? 'See the deity list' : 'Choose from the deity list'}</button></div>`;
+}
+function deityPickRow(e, i, open) {
+  const mine = R.deityOf(char())?.n === e.n;
+  return `<div class="pick-row ${open ? 'open' : ''}">
+    <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
+      <small>${esc(e.al)} · ${esc(e.areas)} · ${esc(e.fw)}</small></span>${mine ? '<span class="tag">✓ yours</span>' : ''}</button>
+    ${open ? `<div class="pick-body">
+      <p>${esc(godTitle(e))} · ${esc(e.al)}</p><p>${esc(e.areas)}</p>
+      <p>Domains: <b>${esc(e.dom.join(', '))}</b></p>${e.sub.length ? `<p class="muted">Subdomains: ${esc(e.sub.join(', '))}</p>` : ''}
+      <p>Favored weapon: <b>${esc(e.fw)}</b></p>
+      <div class="btn-row">${mine ? '' : `<button class="btn small primary" data-pick-add="${i}">Make ${esc(e.n)} your deity</button>`}
+        <a class="btn small" href="https://aonprd.com/DeityDisplay.aspx?ItemName=${encodeURIComponent(e.n)}" target="_blank" rel="noopener">Full rules ↗</a></div>
+    </div>` : ''}</div>`;
+}
 function traitPickRow(e, i, open) {
   const c = char(), have = c.traits.some((t) => R.traitKey(t.n) === R.traitKey(e.n)), flags = have ? [] : traitWouldFlag(e), counts = traitCountsText(e);
   return `<div class="pick-row ${open ? 'open' : ''}">
@@ -3975,7 +4003,10 @@ function traitsSection(c) {
     <p class="hint">Most characters start with two traits from different categories; taking a drawback earns one more. ✓ means the app counts it for you. ▲ flags what doesn’t fit the usual rules; it doesn’t stop you.</p>`;
 }
 const itemKind = (...ks) => (e) => ks.includes(e.k);
+const godAxes = (e) => R.alignAxes(e.al);
 const PICK_FILTERS = {
+  deities: [['fits', 'Fits your alignment', (e) => { const a = R.alignAxes(char().alignment), b = godAxes(e); return !a || Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) <= 1; }],
+    ['good', 'Good', (e) => godAxes(e)[1] === 1], ['neutral', 'Neutral', (e) => godAxes(e)[1] === 0], ['evil', 'Evil', (e) => godAxes(e)[1] === -1]],
   choices: [['mine', 'I qualify', (e) => !drawerState?.cslot || !R.choiceUnmet(char(), drawerState.cslot, e).length]],
   races: [['core', 'Core Rulebook', (e) => e.src.some((x) => x.startsWith('Core'))], ['any', '+2 to any ability', (e) => e.ab === 'any'],
     ['small', 'Small', (e) => e.size === 'S'], ['medium', 'Medium', (e) => e.size === 'M'], ['fast', '30 ft or faster', (e) => e.speed >= 30]],
@@ -4118,7 +4149,7 @@ const COMP_LISTS = [['feats', 'Feats', 'What they do and need; ✓ the ones the 
   ['races', 'Races', 'Ability scores, size, speed and racial traits'], ['archetypes', 'Archetypes', 'For every class, with what they replace'],
   ['choices', 'Class choices', 'Rage powers, talents, hexes, bloodlines, domains, mysteries…'],
   ['animals', 'Animal companions & mounts', 'Stats and their 4th- or 7th-level growth'], ['familiars', 'Familiars', 'What each one gives its master'],
-  ['eidolons', 'Eidolon base forms', 'Biped, quadruped, serpentine and aquatic'], ['evolutions', 'Eidolon evolutions', 'What each costs and needs; ✓ the ones the app counts']];
+  ['deities', 'Deities', 'Alignment, domains and favored weapon'], ['eidolons', 'Eidolon base forms', 'Biped, quadruped, serpentine and aquatic'], ['evolutions', 'Eidolon evolutions', 'What each costs and needs; ✓ the ones the app counts']];
 // Sorting a list: [key, label, value (null = unknown, sorted last), what to show on each row].
 const PAGE = 60;
 const SIZE_ORDER = ['F', 'D', 'T', 'S', 'M', 'L', 'H', 'G', 'C'];
@@ -4282,7 +4313,12 @@ async function openPicker(list, then, slot = '', target = null) {
     drawerState.fslot = target.featSlot === 'extra' ? null : featSlotsNow(char()).find((s) => s.key === target.featSlot) || null;
     drawerState.featOnly = R.slotLimited(drawerState.fslot);
   }
-  if (drawerState?.type === 'pick' && list === 'choices') { drawerState.cslot = choiceSlotFor(target); drawerState.parentOnly = true; }
+  if (drawerState?.type === 'pick' && list === 'choices') {
+    drawerState.cslot = choiceSlotFor(target); drawerState.parentOnly = true;
+    // A cleric's or inquisitor's domain, or a warpriest's blessing: the deity's own first (the chip turns it off).
+    const cl = char().classes.find((x) => x.id === drawerState.cslot?.cls);
+    if (R.deityOf(char()) && R.DEITY_CLASSES.includes(cl?.preset) && drawerState.cslot.kinds.some((k) => ['domain', 'subdomain', 'blessing'].includes(k))) drawerState.filters = ['mine'];
+  }
   if (drawerState?.type === 'pick' && list === 'spells') drawerState.cls = R.spellClass(targetCaster(target) || {}, char(), spellClasses());
   if (drawerState?.type === 'pick') { drawerState.loading = false; renderDrawer(); setTimeout(() => $('#pick-q')?.focus(), 50); }
 }
@@ -4853,7 +4889,7 @@ function choicePickRow(e, i, open) {
   return `<div class="pick-row ${open ? 'open' : ''}">
     <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
       <small>${esc(st.cslot && st.cslot.kinds.length === 1 ? e.s || '' : `${R.choiceName(e.k)}${e.s ? ' · ' + e.s : ''}`)}</small></span>
-      ${taken ? '<span class="tag">✓ taken</span>' : ''}${unmet.length ? '<span class="tag warn">▲ needs more</span>' : ''}</button>
+      ${taken ? '<span class="tag">✓ taken</span>' : ''}${unmet.length ? `<span class="tag warn">▲ ${unmet.every((u) => /^not one of /.test(u)) ? `not ${esc(R.deityOf(c).n)}’s` : 'needs more'}</span>` : ''}</button>
     ${open ? `<div class="pick-body">${e.s ? `<p>${esc(e.s)}</p>` : ''}${choiceFacts(e)}
       ${unmet.length ? `<p class="warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
       <div class="btn-row">${st.then === 'comp' && !R.choiceSlotList(c).some((s) => s.kinds.includes(e.k)) ? ''
@@ -4925,6 +4961,7 @@ function pickMatches() {
     : st.list === 'racealt' ? `${e.n} ${e.s || ''} ${e.rep.join(' ')}`
     : st.list === 'animals' || st.list === 'familiars' ? `${e.n} ${e.sq || ''} ${e.sa || ''} ${e.bonus || ''} ${e.speed || ''} ${e.senses || ''}`
     : st.list === 'traits' ? `${e.n} ${e.s || ''} ${R.TRAIT_CATS[e.c]} ${e.req || ''}`
+    : st.list === 'deities' ? `${e.n} ${e.title} ${e.al} ${e.areas} ${e.dom.join(' ')} ${e.sub.join(' ')} ${e.fw}`
     : st.list === 'archetypes' ? `${e.n} ${e.c} ${e.s || ''} ${(e.rep || []).map((r) => r.n).join(' ')} ${(e.features || []).map((f) => `${f.n} ${f.s || ''}`).join(' ')}` : st.list === 'spells' ? `${e.n} ${e.s || ''} ${e.sch || ''}` : `${e.n} ${e.sp || ''} ${e.g || ''} ${e.base || ''} ${e.s || ''}`).toLowerCase();
   const inSlot = (e) => (!st.slot || itemTag(e) === R.slotTag(st.slot)) && (st.list !== 'arms' || propFits(e, st.target))
     && (st.list !== 'spells' || !st.cls || e.lv[st.cls] !== undefined)
@@ -4982,6 +5019,7 @@ function pickRow(e, st, c) {
     if (st.list === 'racealt') return altPickRow(e, i, open);
     if (st.list === 'archetypes') return archPickRow(e, i, open);
     if (st.list === 'traits') return traitPickRow(e, i, open);
+    if (st.list === 'deities') return deityPickRow(e, i, open);
     if (st.list === 'animals' || st.list === 'familiars') return petPickRow(e, i, open);
     if (st.list === 'eidolons') return formPickRow(e, i, open);
     if (st.list === 'evolutions') return evoPickRow(e, i, open);
@@ -5007,7 +5045,7 @@ function pickDrawer() {
     weapons: ['Weapons', 'Search names, specials, groups'], traits: ['Traits & drawbacks', 'Search names, what they do, races, deities'], races: ['Races', 'Search names and racial traits'],
     archetypes: [`Archetypes for ${esc(targetClass(st.target)?.name || 'your class')}`, 'Search names, what they do, what they replace'],
     choices: [st.cslot ? `${esc(R.choiceName(st.cslot.kinds[0], true))}${st.cslot.label ? ` for ${esc(st.cslot.label)}` : ''}` : 'Class choices', 'Search names, what they do, prerequisites'],
-    animals: ['Animal companions & mounts', 'Search names, speeds, abilities'], familiars: ['Familiars', 'Search names and what you gain'],
+    deities: ['Deities', 'Search names, domains, weapons, areas'], animals: ['Animal companions & mounts', 'Search names, speeds, abilities'], familiars: ['Familiars', 'Search names and what you gain'],
     eidolons: ['Eidolon base forms', 'Search forms'], evolutions: [char().pet?.kind === 'eidolon' ? `Evolutions for ${esc(char().name || 'your eidolon')}` : 'Evolutions', 'Search names and what they do'],
     racealt: [st.target?.trait ? `Swap ${esc(st.target.name)} for…` : `Alternate traits for ${esc(char().raceInfo?.n || 'your race')}`, 'Search names, what they do, what they replace'], spells: [`Spells for ${esc(targetCaster(st.target)?.name || 'your list')}`, 'Search names, what they do, schools'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'],
     ...(st.then === 'comp' ? { archetypes: ['Archetypes', 'Search names, classes, what they replace'], spells: ['Spells', 'Search names, what they do, schools'],
@@ -5129,6 +5167,10 @@ function evoPickRow(e, i, open) {
 function addFromList(entry, then) {
   if (drawerState?.list === 'choices') { addChoice(entry); return; }
   const c = char(), before = JSON.parse(JSON.stringify(c)), st = R.actionState(c);
+  if (drawerState?.list === 'deities') {
+    c.deity = entry.n; closeDrawer(); touched(); render();
+    toast(`${entry.n} is your deity${R.deityClasses(c).length ? `: ${R.deityWeapon(c)} counts as proficient` : ''}.`, 'Undo', () => restoreChar(before)); return;
+  }
   if (drawerState?.list === 'evolutions') {
     const m = master(), b4 = JSON.parse(JSON.stringify(m));
     if (c.pet?.kind !== 'eidolon') { closeDrawer(); return; }

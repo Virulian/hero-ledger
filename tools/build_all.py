@@ -48,6 +48,7 @@ BUILD = [
     ('choices', ['build_choices.py', S('choices'), D('choices.js'), T('choice_summaries.tsv')]),
     ('companions', ['build_companions.py', S('comp'), D('companions.js')]),
     ('eidolon', ['build_eidolon.py', S('eid'), D('eidolon.js')]),
+    ('deities', ['build_deities.py', S('details'), D('deities.js')]),
 ]
 AFTER = [('attrs', ['extract_attrs.py', TEXT]), ('rulestext', ['ship_rules.py', TEXT]), ('audit', ['audit.py', SRC])]
 

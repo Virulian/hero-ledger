@@ -3,6 +3,7 @@
 import CLASS_LIST from './data/classes.js';
 import EIDOLON from './data/eidolon.js';
 import WEAPON_LIST from './data/weapons.js';
+import DEITY_LIST from './data/deities.js';
 
 export const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 export const ABILITY_NAMES = {
@@ -778,6 +779,33 @@ export const improvisedWeapon = () => newAttack({ name: 'Improvised weapon', dic
   notes: 'Not proficient (−4). The GM may set damage like a similar real weapon.' });
 // ---------- Weapon list ----------
 // What the character is proficient with: worked out from the classes, unless the player set it by hand.
+// Deities (0.70): the core gods, found by the name typed on the Build tab ("Sarenrae" or "Sarenrae, the Dawnflower").
+export const DEITIES = DEITY_LIST;
+export function deityOf(c) {
+  const t = String(c?.deity || '').trim().toLowerCase();
+  if (!t) return null;
+  return DEITY_LIST.find((g) => { const n = g.n.toLowerCase(); return t === n || t.startsWith(n + ',') || t.startsWith(n + ' '); }) || null;
+}
+// "Mace" means either mace.
+export const deityWeapon = (c) => { const g = deityOf(c); return !g ? '' : g.fw === 'mace' ? 'light mace, heavy mace' : g.fw; };
+// The classes that serve a deity: their alignment must be within one step of it, and their domains or blessings are its.
+export const DEITY_CLASSES = ['cleric', 'inquisitor', 'warpriest'];
+export const deityClasses = (c) => (c.classes || []).filter((x) => num(x.level) > 0 && DEITY_CLASSES.includes(x.preset));
+// [law–chaos, good–evil] as 1, 0, −1; null for anything else.
+export function alignAxes(a) {
+  const s = String(a || '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+  if (!s) return null;
+  if (/^(n|tn|nn|neutral|true neutral)$/.test(s)) return [0, 0];
+  const m = s.match(/^([lnc])([gne])$/);
+  if (m) return [{ l: 1, n: 0, c: -1 }[m[1]], { g: 1, n: 0, e: -1 }[m[2]]];
+  const w = s.split(' '), x = { lawful: 1, neutral: 0, chaotic: -1 }[w[0]], y = { good: 1, neutral: 0, evil: -1 }[w[1]];
+  return w.length === 2 && x !== undefined && y !== undefined ? [x, y] : null;
+}
+export function deityFlags(c) {
+  const g = deityOf(c), me = alignAxes(c.alignment), god = g && alignAxes(g.al), cl = deityClasses(c)[0];
+  if (!cl || !me || !god || Math.abs(me[0] - god[0]) + Math.abs(me[1] - god[1]) <= 1) return [];
+  return [`A ${(CLASSES[cl.preset]?.name || cl.preset).toLowerCase()} must be within one step of their deity’s alignment (${g.n}: ${g.al}); yours is ${String(c.alignment).trim()}`];
+}
 export function weaponProfs(c) {
   const w = c.weaponProf || {};
   if (w.auto === false) return { groups: w.groups || [], names: w.names || '', known: true };
@@ -793,7 +821,8 @@ export function weaponProfs(c) {
     for (const x of archBits(cl, 'prof')) names.push(x.join(', '));
   }
   for (const t of [...raceTraits(c), ...(c.traits || [])]) if (t.prof.length) names.push(t.prof.join(', '));
-  return { groups: [...groups], names: names.join(', '), known };
+  const fw = deityWeapon(c);
+  return { groups: [...groups], names: names.join(', ').replace(/your deity’s favored weapon/g, fw || 'your deity’s favored weapon'), known };
 }
 // "Crossbow, light" and "light crossbow" are the same weapon.
 const weaponKey = (n) => String(n).toLowerCase().replace(/[^a-z]+/g, ' ').trim().split(' ').sort().join(' ');
@@ -2394,6 +2423,9 @@ export function choiceUnmet(c, slot, e) {
     if (e.k === 'subdomain' ? mine.some((m) => e.parent.includes(m)) : mine.length && !e.parent.some((p) => mine.includes(p)))
       out.push(e.k === 'subdomain' ? `not with the ${e.parent.join(' or ')} domain itself` : `${e.parent.join(' or ')} ${choiceName(par[0]).toLowerCase()}`);
   }
+  // A cleric's or inquisitor's domains and a warpriest's blessings come from their deity.
+  const g = deityOf(c), dk = { domain: 'dom', blessing: 'dom', subdomain: 'sub' }[e.k];
+  if (g && dk && cl && DEITY_CLASSES.includes(cl.preset) && !g[dk].includes(e.n)) out.push(`not one of ${g.n}’s ${e.k === 'subdomain' ? 'subdomains' : 'domains'}`);
   return out;
 }
 // The fields of a list entry a pick keeps.

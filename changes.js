@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.70.0', date: '2026-12-11', title: 'Deities', notes: [
+    'The Deity box on the Build tab now suggests the 20 core deities as you type, and a new Deities list in the compendium shows each one’s alignment, areas of concern, domains, subdomains and favored weapon. A god from elsewhere can still be typed in.',
+    'Under the box: your deity’s domains and favored weapon. Clerics, inquisitors and warpriests now count as proficient with that weapon.',
+    'A cleric’s or inquisitor’s domain picker and a warpriest’s blessing picker open on the deity’s own; the rest are marked ▲, and you can still take them.',
+    'A cleric, inquisitor or warpriest more than one step from their deity’s alignment gets a ▲ note, and the deity list can show only the gods that fit your alignment.',
+  ] },
   { v: '0.69.0', date: '2026-12-11', title: 'Poisons', notes: [
     'The item list now has 53 poisons from the books, under a Poisons filter, each with its type, save DC, onset, how often it strikes, what it does and the cure. Buy one into your gear and its count is your doses.',
     'Apply poison (a standard action, or a move action with Swift Poison) puts one dose of an injury or contact poison on the weapon in your hand. The app rolls the 5% chance of poisoning yourself, unless you have Poison Use.',
