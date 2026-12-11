@@ -12,9 +12,8 @@ if os.path.exists(sump):
     for line in open(sump, encoding='utf-8'):
         p = line.rstrip('\n').split('\t')
         if len(p) >= 2: sums[p[0]] = (p[1], p[2] if len(p) > 2 else '')
-BOOKS = {'PRPG Core Rulebook': 'Core', "Advanced Player's Guide": 'APG', 'Advanced Class Guide': 'ACG', 'Ultimate Combat': 'UC',
-         'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI',
-         'Ultimate Wilderness': 'UW', 'Advanced Race Guide': 'ARG'}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
+BOOKS = books.LONG
 EXTRA = {'Nagaji'}  # in the Advanced Race Guide, though the rules site lists other books
 ABS = {'strength': 'str', 'dexterity': 'dex', 'constitution': 'con', 'intelligence': 'int', 'wisdom': 'wis', 'charisma': 'cha'}
 SIZES = {'fine': 'F', 'diminutive': 'D', 'tiny': 'T', 'small': 'S', 'medium': 'M', 'large': 'L'}
@@ -91,6 +90,7 @@ for f in sorted(os.listdir(src_dir)):
         if key in sums: tr['s'] = sums[key][0]; tr.update(effects(sums[key][1], key))
         e['traits'].append(tr)
         dump.append(f'{key} | standard | {v[:420]}')
+        textstore.add('race_traits', key, k, v, race=name)
     alt = sect('Alternate Racial Trait') or sect('Alternate Racial Traits')
     if alt:
         block = t[alt[0]:alt[1]]
@@ -110,6 +110,7 @@ for f in sorted(os.listdir(src_dir)):
                 if key in sums: a['s'] = sums[key][0]; a.update(effects(sums[key][1], key))
                 e['alt'].append(a)
                 dump.append(f'{key} | alternate, replaces {", ".join(reps) or "nothing"} | {v[:420]}')
+                textstore.add('race_traits', key, k, v, race=name, alt=True, rep=reps)
     out.append(e)
 out.sort(key=lambda e: e['n'])
 clean = lambda x: {k: v for k, v in x.items() if v not in ('', None, [], {})}

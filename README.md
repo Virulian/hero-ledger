@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.54)
+## What it does (v0.55)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -12,6 +12,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - HP tracker with temp HP and nonlethal damage.
 - Class ability rolls (0.53): R.classRolls works out Channel Energy (cleric, warpriest, paladin and antipaladin channels), Lay on Hands with mercies, Touch of Corruption, Fervor, alchemist bombs (splash, DC, discoveries that change a bomb) and Smite Evil/Good. Combat actions and Daily Use roll them in the spell drawer; Heal me (and your companions); a smite adds a chip to attack rolls.
 - Class choice power rolls (0.54): tools/power_rolls.tsv (format in tools/power_rolls.md) puts roll data `r` on domain, bloodline, school and other powers and on revelations, hexes and exploits; the Combat tab lists the ones your class level has reached and rolls them in the spell drawer with the class level as caster level.
+- Data foundation (0.55): `tools/books.json` is the one book list every fetch/build script reads (via `tools/books.py`; the OGL Section 15 book lines come from it). `python -I -X utf8 tools/build_all.py [--fetch] [--only …]` rebuilds every `data/*.js` table from the downloaded pages, which live outside the repo in `../hero-ledger-sources/aon` (never committed). Builders hand each entry's full rules text to `tools/textstore.py` (→ `../hero-ledger-sources/text/<table>.jsonl`; feat and equipment pages from `tools/fetch_details.py`). `tools/audit.py` writes `../hero-ledger-sources/ledger.sqlite` (every table plus child tables and the text, for SQL checks; the app never reads it) and `audit.md` (broken links, per-book coverage against the rules site, dice without roll data, text coverage).
 - Wands, scrolls and potions (0.52): using a wand's charge (Combat or Daily), or Use/Drink on a scroll or potion in Gear, rolls the spell inside it, found by name ("Wand of Magic Missile (CL 3)"). Without a caster level in the name it uses the lowest for the spell's level, and the lowest save DC.
 - Spell attacks and concentration (0.51): rays and touch spells roll an attack for each ray (ranged touch from your ranged bonus, melee touch from melee, +1 for Weapon Focus (ray)); you say hit or miss, a confirmed 20 doubles the dice and bonuses. A concentration check with the DC for each distraction (defensively, hurt, grappled, weather…), Combat Casting's +4 where it counts.
 - Spell rolls (0.50): 284 spells know their damage, healing or temporary hit point dice (tools/spell_rolls.tsv), scaled by caster level with caps, several rays/missiles, extra parts; casting rolls them, with the save DC, a spell resistance check, Empower/Maximize/Intensified chips, Surprise Spells, Heal me, and your own dice. Combat maneuver rolls CMB.

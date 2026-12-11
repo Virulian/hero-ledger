@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.55.0', date: '2026-12-11', title: 'Groundwork for the rules data', notes: [
+    'Behind the scenes: all the rules data now rebuilds from one saved copy of the books with one command, and a new book is a one-line change.',
+    'Mounts, pets, vehicles and services (horses, carts, an inn stay…) are in the item list now: about 120 more items.',
+    'The eidolon\'s level table now comes from the rules data instead of being typed in, and monk, brawler and warpriest damage for Small and Large characters is on hand for later.',
+  ] },
   { v: '0.54.0', date: '2026-12-11', title: 'Domain, bloodline and school powers roll', notes: [
     'Powers from your domains, bloodline, school, spirit and blessings that deal damage or heal now roll: Fire Bolt, Breath Weapon, Force Missile, Rebuke Death and about 140 more.',
     'Revelations, hexes and exploits with dice roll too (Fire Breath, Brain Drain…).',

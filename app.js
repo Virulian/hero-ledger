@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.54.0';
+const APP_VERSION = '0.55.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));

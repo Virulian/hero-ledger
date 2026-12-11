@@ -3,14 +3,22 @@
 # Numbers, names and requirements come from the pages; each evolution's summary is our own (evolution_summaries.tsv).
 import sys, os, re, html, json
 src, dst = sys.argv[1], sys.argv[2]
-BOOKS = {'PRPG Core Rulebook': 'Core', "Advanced Player's Guide": 'APG', 'Advanced Class Guide': 'ACG', 'Ultimate Combat': 'UC',
-         'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI',
-         'Ultimate Wilderness': 'UW', 'Advanced Race Guide': 'ARG'}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
+BOOKS = books.LONG
 here = os.path.dirname(os.path.abspath(__file__))
 SUM = dict(l.rstrip('\n').split('\t')[:2] for l in open(os.path.join(here, 'evolution_summaries.tsv'), encoding='utf-8') if '\t' in l)
 read = lambda f: open(os.path.join(src, f), encoding='utf-8', errors='replace').read()
 flat = lambda t: html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', t))).strip()
 
+# Eidolon Base Statistics (eidolon.html): one row per summoner level.
+cellt = lambda x: flat(x).replace('—', '').strip()
+table = []
+for tb in re.findall(r'<table.*?</table>', read('eidolon.html'), re.S):
+    rows = [[cellt(c) for c in re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', r, re.S)] for r in re.findall(r'<tr.*?</tr>', tb, re.S)]
+    if rows and 'Evolution Pool' in rows[0]:
+        for r in rows[1:]:
+            table.append([int(re.match(r'\d+', r[0]).group(0))] + [int(x.replace('+', '')) for x in r[1:11]])
+assert len(table) == 20, len(table)
 # Base forms
 ft = flat(re.sub(r'<script.*?</script>|<style.*?</style>|<input type="hidden"[^>]*>', '', read('forms.html'), flags=re.S))
 SIZE = {'Small': 'S', 'Medium': 'M', 'Large': 'L'}
@@ -48,6 +56,7 @@ for m in re.finditer(r'<span id="MainContent_\w+_LabelName_\d+"><i>(?:<img[^>]*>
     needs = re.findall(r'must (?:have|possess) the ([^.,]+?) evolutions?', t)
     needs = [x.strip().title() for part in needs for x in re.split(r' and ', part)]
     if n not in SUM: print('no summary:', n)
+    textstore.add('evolutions', n, n, t, cost=cost)
     evos.append({'n': n, 'cost': cost, 'src': [f'{BOOKS[m.group(2)]} {m.group(3)}'], 's': SUM.get(n, ''),
                  **({'lv': int(lv.group(1))} if lv else {}),
                  **({'forms': [x.strip().title() for x in re.split(r',\s*(?:and |or )?|\s+(?:and|or)\s+', forms_only.group(1)) if x.strip()]} if forms_only else {}),
@@ -56,5 +65,6 @@ for m in re.finditer(r'<span id="MainContent_\w+_LabelName_\d+"><i>(?:<img[^>]*>
                  'u': 'SummonerEvolutions.aspx'})
 with open(dst, 'w', encoding='utf-8') as f:
     f.write('// Built by tools/build_eidolon.py: the summoner eidolon\'s base forms and evolutions from our books (Open Game Content).\n')
-    f.write('export default ' + json.dumps({'forms': forms, 'evolutions': evos}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    f.write('// table: Eidolon Base Statistics by summoner level [level, HD, BAB, good save, poor save, skill ranks, feats, armor bonus, Str/Dex bonus, evolution pool, max attacks].\n')
+    f.write('export default ' + json.dumps({'forms': forms, 'evolutions': evos, 'table': table}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 print(len(forms), 'forms,', len(evos), 'evolutions')

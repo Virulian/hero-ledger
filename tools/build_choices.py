@@ -13,10 +13,9 @@ powp = sys.argv[sys.argv.index('--dumppowers') + 1] if '--dumppowers' in sys.arg
 PW_LOG = {}
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
-BOOK = {'PRPG Core Rulebook': 'Core', "Advanced Player's Guide": 'APG', 'Advanced Class Guide': 'ACG', 'Ultimate Combat': 'UC',
-        'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI',
-        'Ultimate Wilderness': 'UW', 'Advanced Race Guide': 'ARG'}
-ORDER = list(BOOK.values())
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
+BOOK = books.LONG
+ORDER = books.ORDER
 
 def text(s): return re.sub(r' ([,.:;)])', r'\1', re.sub(r'\( ', '(', re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s or ''))))).strip()
 def read(p): return open(p, encoding='utf-8', errors='replace').read()
@@ -306,11 +305,11 @@ def patron(e, body, txt): e['spells'] = spells_by_ord(body)
 list_page(P('WitchPatrons.html'), lambda h1, h2: 'patron', G2, special=patron)
 def inquisition(e, body, txt):
     f = fields(body)
-    e['powers'] = [{'n': p['n'], 'lv': p['lv']} for p in powers(between(body, 'Granted Powers', 'Domain Spells'), bold=True)]
+    e['powers'] = [{'n': p['n'], 'text': p['text'], 'lv': p['lv']} for p in powers(between(body, 'Granted Powers', 'Domain Spells'), bold=True)]
 list_page(P('Inquisitions.html'), lambda h1, h2: 'inquisition', G2, special=inquisition, suffix=r'\s+Inquisition$')
 def druid_domain(e, body, txt):
     f = fields(body)
-    e['powers'] = [{'n': p['n'], 'lv': p['lv']} for p in powers(between(body, 'Granted Powers', 'Domain Spells'), bold=True)]
+    e['powers'] = [{'n': p['n'], 'text': p['text'], 'lv': p['lv']} for p in powers(between(body, 'Granted Powers', 'Domain Spells'), bold=True)]
     e['spells'] = spells_by_ord(f.get('Domain Spells', ''))
 list_page(P('DruidDomains.html'), lambda h1, h2: 'druid domain', G2, special=druid_domain, suffix=r'\s+Domain$')
 
@@ -364,7 +363,7 @@ def bloodline_parts(sec, sorcerer=True):
     pw = []
     if 'Bloodline Arcana' in f: pw.append({'n': 'Bloodline Arcana', 'lv': 1, 's': ''})
     for p in powers(f.get('Bloodline Powers', '')):
-        pw.append({'n': p['n'], 'lv': p['lv'], 's': ''})
+        pw.append({'n': p['n'], 'text': p['text'], 'lv': p['lv'], 's': ''})
     e['powers'] = pw
     return e
 BLOOD = {}
@@ -397,7 +396,7 @@ for path, nm in detail_files('WildbloodedDisplay'):
         if lv == 1 and rep:
             old = [q for q in pe.get('powers', []) if q['n'].lower() == rep.group(1).lower().strip()]
             if old and not re.match(r'\s*(At|Starting)', p['text']): lv = old[0]['lv']
-        pw.append({'n': p['n'], 'lv': lv, 's': ''})
+        pw.append({'n': p['n'], 'text': p['text'], 'lv': lv, 's': ''})
     e['powers'] = sorted(pw, key=lambda q: (q['lv'], q['n'] != 'Bloodline Arcana'))
     add('bloodline', n, source_of(sec)[0], text(after_fields(sec)), arch='Wildblooded', parent=[pn],
         u='WildbloodedDisplay.aspx?FixedName=' + nm, **e)
@@ -411,7 +410,7 @@ for path, nm in detail_files('DomainDisplay'):
     sec = parts[0]
     n = re.sub(r'\s+Domain$', '', h1_name(sec))
     f = fields(sec)
-    pw = [{'n': p['n'], 'lv': p['lv']} for p in powers(between(sec, 'Granted Powers', 'Domain Spells'), bold=True)]
+    pw = [{'n': p['n'], 'text': p['text'], 'lv': p['lv']} for p in powers(between(sec, 'Granted Powers', 'Domain Spells'), bold=True)]
     sp = spells_by_ord(f.get('Domain Spells', ''))
     add('domain', n, source_of(sec)[0], text(after_fields(sec)), u='DomainDisplay.aspx?ItemName=' + nm, powers=pw, spells=sp,
         druid=True if n in DRUID_CORE else None)
@@ -428,8 +427,8 @@ for path, nm in detail_files('DomainDisplay'):
             old = m[0][0].lower().strip() if m else ''
             hit = [i for i, q in enumerate(spw) if q['n'].lower() == old]
             lv = p['lv'] if re.match(r'\s*(At|Starting|Beginning)', p['text']) else (spw[hit[0]]['lv'] if hit else p['lv'])
-            if hit: spw[hit[0]] = {'n': p['n'], 'lv': lv}
-            else: spw.append({'n': p['n'], 'lv': lv})
+            if hit: spw[hit[0]] = {'n': p['n'], 'text': p['text'], 'lv': lv}
+            else: spw.append({'n': p['n'], 'text': p['text'], 'lv': lv})
         ssp = dict(sp)
         ssp.update(spells_by_ord(sf.get('Replacement Domain Spells', '')))
         SUBS.setdefault(sn, []).append((n, sub, spw, ssp))
@@ -478,7 +477,7 @@ for path, nm in detail_files('ShamanSpiritDisplay'):
     hx = powers(f.get('Hexes', ''))
     pw = []
     for lab, lv in (('Spirit Ability', 1), ('Greater Spirit Ability', 8), ('True Spirit Ability', 16)):
-        for p in powers(f.get(lab, ''))[:1]: pw.append({'n': p['n'], 'lv': lv})
+        for p in powers(f.get(lab, ''))[:1]: pw.append({'n': p['n'], 'text': p['text'], 'lv': lv})
     if 'Manifestation' in f: pw.append({'n': 'Manifestation', 'lv': 20})
     add('spirit', n, src, text(after_fields(sec)), u='ShamanSpiritDisplay.aspx?ItemName=' + nm, hexes=[p['n'] for p in hx],
         spells=spells_by_ord(f.get('Spirit Magic Spells', '') or f.get('Spirit Magic', ''), before=False), powers=pw)
@@ -506,7 +505,7 @@ for path, nm in detail_files('SchoolDisplay'):
     raw = h1_name(sec)
     elem = '(Elemental School)' in raw or 'Elemental School' in raw
     n = re.sub(r'\s*\(Elemental School\)|\s+School$', '', raw)
-    pw = [{'n': p['n'], 'lv': p['lv']} for p in powers(sec)]
+    pw = [{'n': p['n'], 'text': p['text'], 'lv': p['lv']} for p in powers(sec)]
     add('school', n, source_of(sec)[0], text(after_fields(sec)), u='SchoolDisplay.aspx?ItemName=' + nm, powers=pw,
         g='Elemental' if elem else '', opp=OPP.get(n, ''))
     for sub in parts[1:]:
@@ -520,8 +519,8 @@ for path, nm in detail_files('SchoolDisplay'):
         for p in powers(sf.get('Replacement Powers', '') or sf.get('Replacement Power', '')):
             hit = [i for i, q in enumerate(spw) if q['n'].lower() in olds]
             lv = p['lv'] if re.match(r'\s*(At|Starting)', p['text']) else (spw[hit[0]]['lv'] if hit else p['lv'])
-            if hit: spw[hit[0]] = {'n': p['n'], 'lv': lv}
-            else: spw.append({'n': p['n'], 'lv': lv})
+            if hit: spw[hit[0]] = {'n': p['n'], 'text': p['text'], 'lv': lv}
+            else: spw.append({'n': p['n'], 'text': p['text'], 'lv': lv})
         add('school', sn, source_of(sub)[0], text(re.sub(r'^<h2 class="title">.*?</h2>', '', sub, flags=re.S)), parent=par,
             g='Focused', powers=spw, u='SchoolDisplay.aspx?ItemName=' + nm)
 
@@ -533,7 +532,7 @@ for path, nm in detail_files('CavalierOrders'):
     raw, srch, body = entry_parts(m.group(1))
     n = clean_name(raw)[0]
     f = fields(body)
-    pw = [{'n': p['n'], 'lv': p['lv']} for p in powers(f.get('Order Abilities', ''))]
+    pw = [{'n': p['n'], 'text': p['text'], 'lv': p['lv']} for p in powers(f.get('Order Abilities', ''))]
     add('order', n, books(srch)[0], text(body), u='CavalierOrders.aspx?ItemName=' + nm, skills=skill_list(f.get('Skills', '')),
         powers=pw, edict=text(f.get('Edicts', '')))
 
@@ -664,6 +663,9 @@ for key in sorted(ENT, key=lambda x: (x[0], x[1].lower(), x[1])):
     e['src'] = sorted(e['src'], key=lambda s: (ORDER.index(s.split()[0]), s))
     e['s'] = sums.get((e['n'], e['k']), '')
     if not e['s']: missing += 1
+    textstore.add('choices', f"{e['k']}|{e['n']}", e['n'], e.get('text', ''), k=e['k'], parent=sorted(e.get('parent', [])), src=e['src'])
+    for pw in e.get('powers', []):
+        textstore.add('powers', f"{e['k']}|{e['n']}|{pw['n']}", pw['n'], pw.pop('text', ''), k=e['k'], parent=e['n'], lv=pw.get('lv'))
     if 'powers' in e: e['powers'] = [{a: b for a, b in pw.items() if b is not None} for pw in e['powers']]
     o = {f: e[f] for f in FIELDS if f in e and e[f] not in (None, '', [], {})}
     if 'parent' in o: o['parent'] = sorted(o['parent'])

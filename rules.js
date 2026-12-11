@@ -1778,9 +1778,8 @@ export const PET_KINDS = { animal: 'Animal companion', familiar: 'Familiar', eid
 
 // The summoner's eidolon. By summoner level: [Hit Dice, armor bonus, Str/Dex bonus, evolution pool, most natural attacks].
 // Its base attack equals its Hit Dice, its saves are good or poor by base form, and it gets a feat at odd Hit Dice.
-export const EIDOLON_TABLE = [[1, 0, 0, 3, 3], [2, 2, 1, 4, 3], [3, 2, 1, 5, 3], [3, 2, 1, 7, 4], [4, 4, 2, 8, 4], [5, 4, 2, 9, 4],
-  [6, 6, 3, 10, 4], [6, 6, 3, 11, 4], [7, 6, 3, 13, 5], [8, 8, 4, 14, 5], [9, 8, 4, 15, 5], [9, 10, 5, 16, 5], [10, 10, 5, 17, 5],
-  [11, 10, 5, 19, 6], [12, 12, 6, 20, 6], [12, 12, 6, 21, 6], [13, 14, 7, 22, 6], [14, 14, 7, 23, 6], [15, 14, 7, 25, 7], [15, 16, 8, 26, 7]];
+// From data/eidolon.js (the Eidolon Base Statistics table on the rules site).
+export const EIDOLON_TABLE = EIDOLON.table.map(([, hd, , , , , , armor, sd, pool, maxAtk]) => [hd, armor, sd, pool, maxAtk]);
 export const EIDOLON_FORMS = EIDOLON.forms;
 export const EVOLUTIONS = EIDOLON.evolutions;
 export const evolutionDef = (n) => EVOLUTIONS.find((x) => x.n === n);

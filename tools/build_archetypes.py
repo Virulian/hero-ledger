@@ -12,9 +12,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 src_dir, classes_js, outp, sump = sys.argv[1:5]
 def text(s): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 def fix(s): return re.sub(r'(?<=\w)[�?](?=[a-z]\b|s\b|t\b|ll\b|re\b|ve\b|d\b)', '’', s).replace('�', '—')
-BOOKS = {'PRPG Core Rulebook': 'Core', "Advanced Player's Guide": 'APG', 'Advanced Class Guide': 'ACG', 'Ultimate Combat': 'UC',
-         'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI',
-         'Ultimate Wilderness': 'UW', 'Advanced Race Guide': 'ARG'}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
+BOOKS = books.LONG
 KNOW = ['arcana', 'dungeoneering', 'engineering', 'geography', 'history', 'local', 'nature', 'nobility', 'planes', 'religion']
 ALT_FIX = {'rogue|Knife Master': ['Sneak Attack']}   # Sneak Stab supplements sneak attack
 SKILLS = 'acrobatics appraise bluff climb craft diplomacy disable disguise escape fly handle heal intimidate linguistics perception perform profession ride sense sleight spellcraft stealth survival swim umd'.split() + ['k_' + k for k in KNOW]
@@ -167,6 +166,7 @@ for fixed, where in sorted(lists.items()):
         sk = f'{cls}|{shown}|'
         if sk in sums: e['s'] = sums[sk][0]; e.update(effects(sums[sk][1], sk))
         dump.append(f'{sk} | {CLS[cls]["n"]} archetype; replaces: {rep} | {intro[:300]}')
+        textstore.add('archetypes', sk, shown, intro, cls=CLS[cls]['n'], rep=rep)
         fl, replaced, altered = [], set(), set()
         for nm, v in feats:
             # The level it arrives at is named in its first two sentences; a later "At 20th level" is an upgrade.
@@ -195,6 +195,7 @@ for fixed, where in sorted(lists.items()):
                 fe['lv'] = [min(lvls)] if lvls else [1]
             fl.append(fe)
             dump.append(f'{fk} | level {fe["lv"][0]} | {v[:4000]}')
+            textstore.add('archetype_features', fk, nm, v, cls=CLS[cls]['n'], arch=shown, lv=fe['lv'])
         featgrants.apply(fl, f'{cls}|{shown}|', FG, FG_used)
         featgrants.apply_choices(fl, f'{cls}|{shown}|', CG, CG_used)
         e['features'] = fl

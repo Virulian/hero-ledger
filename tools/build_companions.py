@@ -2,9 +2,8 @@
 # Reads the pages tools/fetch_companions.py saved and writes the animal companion and familiar lists.
 import sys, os, re, html, json, glob
 src_dir, out_path = sys.argv[1], sys.argv[2]
-BOOKS = {'PRPG Core Rulebook': 'Core', "Advanced Player's Guide": 'APG', 'Advanced Class Guide': 'ACG', 'Ultimate Combat': 'UC',
-         'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI',
-         'Ultimate Wilderness': 'UW', 'Advanced Race Guide': 'ARG'}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
+BOOKS = books.LONG
 SKILLS = {'acrobatics': 'acrobatics', 'appraise': 'appraise', 'bluff': 'bluff', 'climb': 'climb', 'diplomacy': 'diplomacy',
           'disable device': 'disable', 'disguise': 'disguise', 'escape artist': 'escape', 'fly': 'fly', 'handle animal': 'handle',
           'heal': 'heal', 'intimidate': 'intimidate', 'linguistics': 'linguistics', 'perception': 'perception', 'ride': 'ride',
@@ -98,6 +97,7 @@ for p in sorted(glob.glob(os.path.join(src_dir, 'c_*.html'))):
     if 'ab' not in e or 'atk' not in e: print('skip (no stats):', name); continue
     for r in re.findall(r'([+-]\d+)\s+([A-Za-z ]+?)(?:,|$)', e.get('racial', '')):
         e.setdefault('skillMods', {})[SKILLS.get(r[1].strip().lower(), r[1].strip().lower())] = int(r[0])
+    textstore.add('companions', name, name, text(t), type=e['type'])
     animals.append(e)
 
 # ---------- Familiars ----------

@@ -12,8 +12,8 @@ sums = {}
 if os.path.exists(sump):
     for line in open(sump, encoding='utf-8'):
         if '\t' in line: k, *v = line.rstrip('\n').split('\t'); sums[k] = v
-LONG = {'PRPG Core Rulebook': 'Core', "Advanced Player's Guide": 'APG', 'Advanced Class Guide': 'ACG', 'Ultimate Combat': 'UC',
-        'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI', 'Ultimate Wilderness': 'UW', 'Advanced Race Guide': 'ARG'}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
+LONG = books.LONG
 num = lambda s: int(re.sub(r'[^\d]', '', s) or 0)
 
 # ---------- Read the pages ----------
@@ -70,6 +70,7 @@ for (kind, title), p in pages.items():
       e['key'] = key
       props[(kind, low)] = e
     dump.append(f'{key} | {p["slot"]} | {p["desc"][:450]}')
+    textstore.add('arms', key, name, p['desc'])
 
 # ---------- Specific weapons, armor and shields ----------
 weapons = {re.sub(r'\s*\(\d+\)$', '', w['n']).lower(): w for w in rows('weapons.js') if w.get('p') != 'ammo'}
@@ -122,6 +123,7 @@ for (kind, title), p in sorted(pages.items(), key=lambda x: x[0][1].lower()):
     if is_prop(p): continue
     key = ('mw:' if kind == 'Weapons' else 'ma:') + title
     dump.append(f'{key} | {p["slot"]} | {p["price"]} | {p["desc"][:450]}')
+    textstore.add('arms', key, title, p['desc'])
     if kind == 'Weapons' and re.search(r'\b(arrows?|bolts?|bullets?|ammunition)\b', title, re.I):
         e = {'n': title, 'k': 'ammo', 'cat': 'Magic ammunition', 'cost': p['price'].split(';')[0].strip(), 'qty': 1, 'magic': True,
              'wt': round(sum(eval(x) for x in re.findall(r'[\d/]+', p['wt'].split()[0])) if re.match(r'[\d/]', p['wt']) else 0, 3),

@@ -10,10 +10,8 @@ sums = {}
 if os.path.exists(sump):
     for line in open(sump, encoding='utf-8'):
         if '\t' in line: k, s = line.rstrip('\n').split('\t', 1); sums[k] = s
-BOOKS = [('PRPG_Core_Rulebook', 'Core', 'PRPG Core Rulebook'), ('Advanced_Player_s_Guide', 'APG', "Advanced Player's Guide"),
-         ('Advanced_Class_Guide', 'ACG', 'Advanced Class Guide'), ('Ultimate_Combat', 'UC', 'Ultimate Combat'), ('Ultimate_Magic', 'UM', 'Ultimate Magic'),
-         ('Ultimate_Equipment', 'UE', 'Ultimate Equipment'), ('Ultimate_Campaign', 'UCa', 'Ultimate Campaign'), ('Ultimate_Intrigue', 'UI', 'Ultimate Intrigue'),
-         ('Ultimate_Wilderness', 'UW', 'Ultimate Wilderness'), ('Advanced_Race_Guide', 'ARG', 'Advanced Race Guide')]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books as BK, textstore  # tools/books.json: the one book list; textstore: the rules-text store
+BOOKS = [(BK.stem(b['aon']), b['short'], b['aon']) for b in BK.BOOKS]
 LONG = {b[2]: b[1] for b in BOOKS}
 in_book = {}  # (page type, name) -> [books]
 for f, short, _ in BOOKS:
@@ -54,17 +52,20 @@ for cat in ['Light', 'Medium', 'Heavy', 'Shield']:
                     'wt': lbs(r.get('Weight')), 'ac': numv(r.get('Armor Bonus')), 'maxDex': numv(md) if numv(md) != '' else '',
                     'acp': abs(numv(r.get('Armor Check Penalty')) or 0), 'asf': numv(r.get('Arcane Spell Failure Chance')) or 0,
                     'src': src, 'u': 'EquipmentArmorDisplay.aspx?ItemName=' + name})
+        textstore.add('items', 'armor:' + name, fix(name), textstore.detail('armor', name), kind='armor')
 # Armor and shield add-ons (armor spikes, shield spikes, locked gauntlet): gear that rides on your armor or shield.
 for name, r in table(os.path.join(items, 'armor_Extra.html')):
     src = in_book.get(('EquipmentArmorDisplay', name))
     if src: out.append({'n': fix(name), 'k': 'gear', 'cat': 'Armor extra', 'cost': r.get('Cost', ''), 'wt': lbs(r.get('Weight')),
                         'src': src, 'u': 'EquipmentArmorDisplay.aspx?ItemName=' + name})
+    if src: textstore.add('items', 'armor:' + name, fix(name), textstore.detail('armor', name), kind='armor extra')
 # Ordinary gear
-SKIP = {'LodgingServices', 'MountsPets', 'TransportAir', 'TransportLand', 'TransportSea', 'PFChronicle', 'DungeonGuides', 'Torture', 'Dragoncraft'}
+SKIP = {'PFChronicle', 'DungeonGuides', 'Torture', 'Dragoncraft'}   # other books (the book check drops them anyway)
 NAMES = {'AdventuringGear': 'Adventuring gear', 'AlchemicalRemedies': 'Alchemical remedy', 'AlchemicalTools': 'Alchemical tool',
          'AlchemicalWeapons': 'Alchemical weapon', 'AnimalGear': 'Animal gear', 'BlackMarket': 'Black market', 'ChannelFoci': 'Channel focus',
          'Clothing': 'Clothing', 'Concoction': 'Concoction', 'Entertainment': 'Entertainment', 'FoodDrink': 'Food and drink', 'Herbs': 'Herb',
-         'Kit': 'Kit', 'Tincture': 'Tincture', 'Tools': 'Tools and skill kits'}
+         'Kit': 'Kit', 'Tincture': 'Tincture', 'Tools': 'Tools and skill kits', 'LodgingServices': 'Lodging and services',
+         'MountsPets': 'Mounts and pets', 'TransportAir': 'Vehicle (air)', 'TransportLand': 'Vehicle (land)', 'TransportSea': 'Vehicle (sea)'}
 USED_UP = {'AlchemicalRemedies', 'AlchemicalWeapons', 'Concoction', 'Herbs', 'Tincture', 'FoodDrink'}
 seen = set()
 for f in sorted(os.listdir(items)):
@@ -76,6 +77,7 @@ for f in sorted(os.listdir(items)):
         seen.add(name)
         e = {'n': fix(name), 'k': 'consumable' if m.group(1) in USED_UP else 'gear', 'cat': NAMES.get(m.group(1), m.group(1)), 'cost': r.get('Cost', ''),
              'wt': lbs(r.get('Weight')), 'src': src, 'u': 'EquipmentMiscDisplay.aspx?ItemName=' + name}
+        textstore.add('items', 'gear:' + name, e['n'], textstore.detail('gear', name), kind='gear', cat=e['cat'])
         if r.get('DMG'): e['s'] = ' · '.join(x for x in [r.get('DMG'), r.get('Range') and r['Range'] + ' range', r.get('Type'), r.get('Special')] if x and x != '—')
         out.append(e)
 # Gear from Ultimate Wilderness that the site's gear lists leave out (tools/fetch_items.py saves their own pages).
@@ -87,6 +89,7 @@ for name, cat in EXTRA_MISC.items():
     flat = text(open(p, encoding='utf-8').read().split('<h1 class="title">', 1)[-1].split('</span>', 1)[0])
     pr = re.search(r'\bPrice (.*?);', flat); wt = re.search(r'\bWeight (.*?)(?: Category| Description|$)', flat)
     seen.add(name)
+    textstore.add('items', 'gear:' + name, fix(name), textstore.detail('gear', name) or textstore.clean(open(p, encoding='utf-8').read().split('<h1 class="title">', 1)[-1].split('<div class="footer"', 1)[0]), kind='gear')
     out.append({'n': fix(name), 'k': 'gear', 'cat': NAMES[cat], 'cost': pr.group(1).strip() if pr else '', 'wt': lbs(wt.group(1) if wt else ''),
                 'src': src, 'u': 'EquipmentMiscDisplay.aspx?ItemName=' + name})
 # Ammunition, from the weapon list: "Arrows (20)" weighing 3 lb becomes 20 arrows at 0.15 lb each.
@@ -150,6 +153,7 @@ for f in sorted(os.listdir(os.path.join(items, 'magic'))):
 for (kind, title), (base, variants, price, desc) in sorted(pages.items(), key=lambda x: x[0][1].lower()):
     key = f'{kind}:{title}'
     dump.append(f'{key} | {desc[:500]}')
+    textstore.add('items', key, title, desc, kind=kind)
     variants = [v for v in variants if v[1] not in SKIP_VARIANT.get(title, ())]
     rows = [(f'{title} {lab}' if lab.startswith('+') else f'{title} ({lab})', cost, lab) for cost, lab in variants] if len(variants) > 1 else [(title, (variants[0][0] if variants else price.split(';')[0].strip()), '')]
     for name, cost, lab in rows:

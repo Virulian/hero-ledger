@@ -13,9 +13,8 @@ if os.path.exists(sump):
     for line in open(sump, encoding='utf-8'):
         p = line.rstrip('\n').split('\t')
         if len(p) >= 2: sums[p[0]] = (p[1], p[2] if len(p) > 2 else '')
-BOOKS = {'PRPG Core Rulebook': 'Core', "Advanced Player's Guide": 'APG', 'Advanced Class Guide': 'ACG', 'Ultimate Combat': 'UC',
-         'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI',
-         'Ultimate Wilderness': 'UW', 'Advanced Race Guide': 'ARG'}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
+BOOKS = books.LONG
 def books(s): return [f'{BOOKS[b]} {pg}' for b, pg in re.findall(r'<i>\s*([^<]*?) pg\. (\d+)\s*</i>', s) if b in BOOKS]
 SKILL = {'acrobatics': 'acrobatics', 'appraise': 'appraise', 'bluff': 'bluff', 'climb': 'climb', 'craft': 'craft', 'diplomacy': 'diplomacy',
          'disable device': 'disable', 'disguise': 'disguise', 'escape artist': 'escape', 'fly': 'fly', 'handle animal': 'handle', 'heal': 'heal',
@@ -221,6 +220,15 @@ for path, name, pr in pages:
         e['spdFrom'] = 0 if spell_cols[0] == '0' else 1
     extra = [h for h in hdr if h.lower() not in ('level', 'base attack bonus', 'fort save', 'ref save', 'will save', 'special', 'spells per day') and h not in spell_cols]
     if extra: e['extra'] = {h: colv(h.lower()) for h in extra}
+    # A second table of damage by size (monk, brawler: "Damage (Small Monk)" / "(Large Monk)"), level ranges → every level.
+    for tb in re.findall(r'<table.*?</table>', t, re.S):
+        rows = [[fix(text(c)) for c in re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', r_, re.S)] for r_ in re.findall(r'<tr.*?</tr>', tb, re.S)]
+        if rows and len(rows[0]) == 3 and rows[0][1].startswith('Damage (Small'):
+            sized = {'S': [''] * 20, 'L': [''] * 20}
+            for r_ in rows[1:]:
+                a_ = [int(x) for x in re.findall(r'\d+', r_[0])]
+                for L in range(a_[0], (a_[1] if len(a_) > 1 else 20) + 1): sized['S'][L - 1], sized['L'][L - 1] = r_[1], r_[2]
+            e['sized'] = sized
     # Spells known table
     m = re.search(r'<h2>Spells (?:Known|Prepared)</h2>\s*(<table.*?</table>)', t[k:k + 20000], re.S)
     if m:
@@ -279,6 +287,7 @@ for path, name, pr in pages:
         flist.append(fe_)
         seen.add(fk)
         dump.append(f'{sk} | levels {",".join(map(str, fe_["lv"])) or "?"} | {v[:4000]}')
+        textstore.add('class_features', sk, nm, v, cls=name, lv=fe_['lv'])
     featgrants.apply(flist, f'{name}|', FG, FG_used)
     featgrants.apply_choices(flist, f'{name}|', CG, CG_used)
     if name in STYLES: e['styles'] = STYLES[name]
@@ -316,7 +325,7 @@ with open(outp, 'w', encoding='utf-8') as fo:
     fo.write('// Open Game Content; see OGL.txt. Numbers from the Archives of Nethys pages; feature summaries (s) are our own.\n')
     fo.write('// k key, n name, hd hit die, bab full|3/4|1/2, fort/ref/will good|poor, ranks per level, skills class skills,\n')
     fo.write('// wp weapon proficiency { groups, names }, prof proficiency text, spd spells per day by level (from spdFrom),\n')
-    fo.write('// known spells known by level (from knownFrom), cast { ab, style, list }, extra other table columns,\n')
+    fo.write('// known spells known by level (from knownFrom), cast { ab, style, list }, extra other table columns, sized { S, L } damage by level for Small/Large,\n')
     fo.write('// features [{ n, lv levels it appears or improves at, s, fx [[target, value or 20 values by level, type, ability whose bonus is added]],\n')
     fo.write('//   sw switches [{ n, fx }], uses { base, perLevel, ability, rounds }, feat, prof }], src books, u page,\n')
     fo.write('// fco favored class options by race [{ s, t target, a per d times taken, y type | f counter feature for a more uses per d }].\n')

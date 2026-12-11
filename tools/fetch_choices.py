@@ -18,8 +18,8 @@ LISTS = ['AlchemistDiscoveries', 'ArcanistExploits', 'BarbarianRagePowers', 'Bar
 CLASSES = ['Antipaladin', 'Ranger', 'Bard']
 # Each book's source page lists everything printed in it by category: the builder checks books against them,
 # takes the shifter aspect names from them (ShifterAspects.aspx?ItemName=All shows none) and the weapon group books.
-BOOKS = ['PRPG Core Rulebook', "Advanced Player's Guide", 'Advanced Class Guide', 'Ultimate Combat', 'Ultimate Magic',
-         'Ultimate Equipment', 'Ultimate Campaign', 'Ultimate Intrigue', 'Ultimate Wilderness', 'Advanced Race Guide']
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books  # tools/books.json: the one book list
+BOOKS = books.NAMES
 # Linked pages we need: one page per bloodline, domain, mystery, order ...; followed from list pages and from those pages.
 FOLLOW = re.compile(r'^(BarbarianRagePowers\.aspx\?Type|ShifterAspects\.aspx\?ItemName|CavalierOrders\.aspx\?ItemName|DomainDisplay\.aspx\?ItemName|'
                     r'MysteryDisplay\.aspx\?ItemName|OathDisplay\.aspx\?FixedName|ShamanSpiritDisplay\.aspx\?ItemName|BloodlineDisplay\.aspx\?ItemName|'

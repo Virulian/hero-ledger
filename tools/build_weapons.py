@@ -2,8 +2,8 @@
 # Build data/weapons.js from the downloaded Archives of Nethys pages. Only rule numbers and short game terms are kept.
 import sys, os, re, html, json
 raw, outp = sys.argv[1], sys.argv[2]
-BOOKS = [('Core Rulebook', 'Core'), ("Advanced Player's Guide", 'APG'), ('Advanced Class Guide', 'ACG'), ('Ultimate Combat', 'UC'),
-         ('Ultimate Magic', 'UM'), ('Ultimate Equipment', 'UE'), ('Ultimate Campaign', 'UCa'), ('Ultimate Intrigue', 'UI'), ('Ultimate Wilderness', 'UW'), ('Advanced Race Guide', 'ARG')]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
+BOOKS = [(b['aon'].replace('PRPG ', ''), b['short']) for b in books.BOOKS]   # the weapon tables print 'Core Rulebook'
 def text(s): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 rows = {}
 for prof in ['Simple', 'Martial', 'Exotic', 'Ammo', 'Firearm', 'Special', 'Mod']:
@@ -68,6 +68,9 @@ for name, r in sorted(rows.items(), key=lambda x: x[0].lower()):
     if misfire: e['sp'] = ', '.join(x for x in [f'misfire {misfire}', f'capacity {cap}' if cap else '', e['sp']] if x)
     if groups: e['g'] = ', '.join(x.strip() for x in groups.group(1).strip().rstrip(';').split(';') if x.strip())
     out.append({k: v for k, v in e.items() if v not in ('', None)})
+    if j > 0:
+        end = t.find('<div class="footer"', j)
+        textstore.add('weapons', name, name, textstore.clean(re.sub(r'^Description\s*(</[^>]+>)?', '', t[j:end if end > 0 else None])), p=r['prof'])
 os.makedirs(os.path.dirname(outp), exist_ok=True)
 import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from titlecase import title_case
 for x in out: x['n'] = title_case(x['n'])

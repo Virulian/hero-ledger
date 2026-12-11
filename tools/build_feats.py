@@ -9,8 +9,8 @@ if len(sys.argv) > 3 and os.path.exists(sys.argv[3]):
         if '\t' in line:
             n, s = line.rstrip('\n').split('\t', 1); sums[n.strip()] = s.strip()
 def text(s): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
-BOOKS = [('PRPG_Core_Rulebook', 'Core'), ('Advanced_Player_s_Guide', 'APG'), ('Advanced_Class_Guide', 'ACG'), ('Ultimate_Combat', 'UC'),
-         ('Ultimate_Magic', 'UM'), ('Ultimate_Equipment', 'UE'), ('Ultimate_Campaign', 'UCa'), ('Ultimate_Intrigue', 'UI'), ('Ultimate_Wilderness', 'UW'), ('Advanced_Race_Guide', 'ARG')]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
+BOOKS = [(books.stem(b['aon']), b['short']) for b in books.BOOKS]
 src = {}
 for f, short in BOOKS:
     t = open(os.path.join(d, f'src_{f}.html'), encoding='utf-8').read()
@@ -71,6 +71,7 @@ for n in sorted(src, key=str.lower):
     if s: e['s'] = s
     else: missing.append(n)
     out.append({k: v for k, v in e.items() if v not in ('', None)})
+    textstore.add('feats', n, n, textstore.detail('feat', n), t=e['t'], pre=e['pre'])
 with open(outp, 'w', encoding='utf-8') as f:
     f.write('// Feats from the Pathfinder RPG Core Rulebook, Advanced Player\'s Guide, Advanced Class Guide, Advanced Race Guide and the Ultimate books.\n')
     f.write('// Open Game Content; see OGL.txt. Names, types, prerequisites and books from the Archives of Nethys lists; s is our own summary.\n')

@@ -21,9 +21,8 @@ if os.path.exists(sump):
     for line in open(sump, encoding='utf-8'):
         p = line.rstrip('\n').split('\t')
         if len(p) >= 2 and not line.startswith('#'): sums[p[0]] = (p[1], p[2] if len(p) > 2 else '')
-BOOKS = {'PRPG Core Rulebook': 'Core', "Advanced Player's Guide": 'APG', 'Advanced Class Guide': 'ACG', 'Ultimate Combat': 'UC',
-         'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI',
-         'Ultimate Wilderness': 'UW', 'Advanced Race Guide': 'ARG'}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
+BOOKS = books.LONG
 CATS = {'Basic__Combat_': 'combat', 'Basic__Faith_': 'faith', 'Basic__Magic_': 'magic', 'Basic__Social_': 'social',
         'Campaign': 'campaign', 'Drawback': 'drawback', 'Race': 'race', 'Region': 'region', 'Religion': 'religion'}
 SKILLS = 'acrobatics appraise bluff climb craft diplomacy disable disguise escape fly handle heal intimidate k_arcana k_dungeoneering k_engineering k_geography k_history k_local k_nature k_nobility k_planes k_religion linguistics perception perform profession ride sense sleight spellcraft stealth survival swim umd'.split()
@@ -106,6 +105,7 @@ for f in sorted(os.listdir(src_dir)):
         e.update(effects(code, key))
         out.append(e)
         rows.append(f"{key} | {cat} | {e.get('req', '')} | {fix(text(body))[:1500]}")
+        textstore.add('traits', key, name, fix(text(body)), c=cat, req=e.get('req', ''))
 out.sort(key=lambda e: e['n'].lower())
 head = ("// Character traits and drawbacks from the Pathfinder RPG books we use (nearly all from Ultimate Campaign).\n"
         "// Open Game Content; see OGL.txt. Names, categories, requirements and books from the Archives of Nethys lists; s is our own summary.\n"

@@ -9,8 +9,8 @@ sums = {}
 if os.path.exists(sump):
     for line in open(sump, encoding='utf-8'):
         if '\t' in line: k, v = line.rstrip('\n').split('\t', 1); sums[k] = v
-LONG = {'PRPG Core Rulebook': 'Core', "Advanced Player's Guide": 'APG', 'Advanced Class Guide': 'ACG', 'Ultimate Combat': 'UC',
-        'Ultimate Magic': 'UM', 'Ultimate Equipment': 'UE', 'Ultimate Campaign': 'UCa', 'Ultimate Intrigue': 'UI', 'Ultimate Wilderness': 'UW', 'Advanced Race Guide': 'ARG'}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
+LONG = books.LONG
 LABELS = ['School', 'Level', 'Casting Time', 'Components', 'Range', 'Area', 'Target', 'Targets', 'Effect', 'Target or Area', 'Area or Target',
           'Duration', 'Saving Throw', 'Spell Resistance', 'Description']
 out, dump, seen, dice_dump = [], [], set(), []
@@ -60,6 +60,7 @@ for f in sorted(os.listdir(src_dir)):
         out.append(e)
         if re.search(r'\d+d\d+', desc): dice_dump.append({'n': name, 'sv': e['sv'], 'rng': e['rng'], 'area': area, 'lv': min(lv.values()), 'desc': desc[:2500]})
         dump.append(f'{name} | {e["sch"]} | {desc[:420]}')
+        textstore.add('spells', name, name, desc, src=src)
 out.sort(key=lambda e: e['n'].lower())
 with open(outp, 'w', encoding='utf-8') as f:
     f.write("// Spells from the Pathfinder RPG Core Rulebook, Advanced Player's Guide, Advanced Class Guide, Advanced Race Guide and the Ultimate books.\n")

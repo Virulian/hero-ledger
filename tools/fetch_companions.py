@@ -5,8 +5,8 @@
 import sys, os, re, time, html, urllib.parse, urllib.request
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
-BOOKS = ['PRPG Core Rulebook', "Advanced Player's Guide", 'Advanced Class Guide', 'Ultimate Combat', 'Ultimate Magic',
-         'Ultimate Equipment', 'Ultimate Campaign', 'Ultimate Intrigue', 'Ultimate Wilderness', 'Advanced Race Guide']
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books  # tools/books.json: the one book list
+BOOKS = books.NAMES
 safe = lambda s: ''.join(ch if ch.isalnum() else '_' for ch in s)
 
 def get(url, path):
