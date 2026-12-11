@@ -1,6 +1,14 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.45.0', date: '2026-12-10', title: 'Skills that show their working', notes: [
+    'Each skill now spells out its total: “3 ranks · +3 class · +5 Str · −5 armor”. No more tapping to find out where a number comes from.',
+    'Tags with icons show the ability a skill uses, class skills, armor check penalty (with the actual penalty from what you’re wearing) and trained-only skills.',
+    'Bonuses that only count sometimes sit under the skill they change, worked out for you: “+1 noticing unusual stonework · Stonecunning · +2”. Tap one to count it everywhere. Pride moved here from the Combat tab.',
+    'New switches for racial bonuses like these: dwarf Stonecunning and Greed, the strix in dim light, the grippli and leshy in forests and swamps, and more (17 in all). Characters you already have get them automatically.',
+    'By ability groups your skills under Strength, Dexterity and so on. Prefer a paper-sheet table with columns? Menu → Look → Skills → Table.',
+    'The ranks counter now shows the most ranks a skill can have at your level.',
+  ] },
   { v: '0.44.0', date: '2026-12-10', title: 'Initiative gets its sometimes-bonuses', notes: [
     'Bonuses to initiative that only count somewhere (the Tunnel Fighter trait underground, a terrain druid’s home ground) now sit beside your initiative on the Combat tab, worked out like the defenses: “Init +5 underground · Tunnel Fighter”. They’re no longer mixed in with your attack switches.',
     'When a sometimes-bonus would change nothing because a bonus of the same type already counts, the line says so: “No change · doesn’t stack with Reactionary” (two trait bonuses don’t add up).',

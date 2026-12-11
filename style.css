@@ -781,3 +781,47 @@ body.welcoming #top, body.welcoming #tabs, body.welcoming #combat { display: non
 .cb-hp:has(.init-row) { flex-wrap: wrap; }
 .cb-hp .def-row { flex-basis: 100%; margin-top: 0; }
 .def-row.has-sit:has(.init-row) { grid-template-columns: 84px minmax(0, 1fr); }
+/* Skills tab (0.45): rows that spell out each total, tags with icons, an optional table, groups by ability */
+.skr { border-top: 1px solid var(--line); padding: 9px 0; }
+.skr:first-child, .sk-grp + .skr { border-top: 0; }
+.skr.off { opacity: .55; }
+.skr-main { display: block; width: 100%; border: 0; background: none; text-align: left; padding: 0; color: inherit; }
+.skr-top { display: flex; align-items: center; gap: 8px; }
+.skr-top .nm { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skr-top .tot { font-size: 20px; font-weight: 800; min-width: 44px; text-align: right; }
+.skr-top .tot.tro, .sk-table .tro { font-size: 13px; font-weight: 600; color: var(--muted); }
+.skr-math { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px; line-height: 1.45; }
+.skr-math b { color: var(--text); font-weight: 700; }
+.skr-math b.neg, .sk-table .neg { color: var(--orange); }
+.skr-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.sk-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px 1px 5px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.sk-tag .ico { width: 14px; height: 14px; }
+.sk-tag.ab { color: var(--text); }
+.sk-tag.cls { color: var(--blue); border-color: var(--blue); background: var(--blue-soft); }
+.sk-tag.acp.on { color: var(--orange); border-color: var(--orange); background: var(--orange-soft); }
+.sk-tag.warn { color: var(--orange); border-color: var(--orange); }
+.skr .sit { margin-top: 6px; }
+.sk-grp { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; letter-spacing: .03em; padding: 12px 0 4px; border-top: 1px solid var(--line); }
+.sk-grp:first-child { border-top: 0; padding-top: 6px; }
+.sk-grp small { font-weight: 600; color: var(--muted); }
+.sk-grp .ico { width: 18px; height: 18px; }
+.chip.sk-by .ico { width: 15px; height: 15px; vertical-align: -3px; margin-right: 3px; }
+.sk-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sk-table th { font-size: 11px; font-weight: 700; color: var(--muted); text-align: right; padding: 8px 4px 4px; text-transform: uppercase; letter-spacing: .04em; }
+.sk-table th:first-child { text-align: left; }
+.sk-table td { padding: 7px 4px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
+.sk-table td.nm { text-align: left; white-space: normal; }
+.sk-table td.nm > * { vertical-align: middle; }
+.sk-table td.nm span { font-weight: 600; margin: 0 4px 0 3px; }
+.sk-table td.nm .ico { width: 15px; height: 15px; }
+.sk-table td.t { font-weight: 800; font-size: 16px; }
+.sk-table td.c { color: var(--blue); font-weight: 700; }
+.sk-table td.z { color: var(--muted); }
+.sk-table tr.off { opacity: .55; }
+.sk-table tr[data-show] { cursor: pointer; }
+.sk-table tr.sk-sits td { border-top: 0; padding: 0 4px 7px; text-align: left; white-space: normal; }
+.sk-table tr.grp-row th { text-align: left; padding: 12px 0 2px; text-transform: none; letter-spacing: 0; color: var(--text); }
+.sk-table tr.grp-row .sk-grp { border: 0; padding: 0; }
+.sk-table .fx-mark { margin-right: 4px; }
+.sk-key .ico { width: 14px; height: 14px; vertical-align: -2px; }
+@media (max-width: 520px) { .sk-table { font-size: 13px; } .sk-table td, .sk-table th { padding-left: 2px; padding-right: 2px; } .sk-table td.nm > .ico:first-child { display: none; } }

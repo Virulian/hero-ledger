@@ -540,6 +540,14 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     { id: 'tf', name: 'Underground', preset: 'custom', active: true, effects: [{ target: 'init', type: 'trait', value: 2 }] },
     { id: 'rx', name: 'Reactionary', preset: 'custom', active: true, effects: [{ target: 'init', type: 'trait', value: 2 }] }] };
   eq('Tunnel Fighter and Reactionary are both trait bonuses, so only one counts (the line says “doesn’t stack”)', [R.compute(tf).init.total, /doesn’t stack with/.test(app)], [2, true]);
+  // The Skills tab (0.45)
+  eq('Skills: rows spell out the sum, a table layout in Look, a By ability toggle, lines for skill switches', [/function skillMath\(s\)/.test(app), /settings\.skillLayout === 'table'/.test(app), /data-act="skill-group"/.test(app), /sitLine\(c, b, 'skill:' \+ s\.id\)/.test(app)], [true, true, true, true]);
+  eq('Switches that only change skills (Pride) leave the Combat tab for the Skills tab', /every\(\(x\) => x\.startsWith\('skill'\)\)\) return 'skill'/.test(app), true);
+  const races = (await import('./data/races.js')).default, dw = races.find((r) => r.n === 'Dwarf');
+  eq('Dwarves get Stonecunning and Greed as switches (+2 Perception to notice stonework, +2 Appraise on precious goods)',
+    ['Stonecunning', 'Greed'].map((n) => JSON.stringify(dw.traits.find((t) => t.n === n).sw[0].fx)), ['[["skill.perception",2,"racial"]]', '[["skill.appraise",2,"racial"]]']);
+  eq('Woodcraft in a forest is +2 racial, replacing the +1 (racial bonuses don’t stack)', JSON.stringify(races.find((r) => r.n === 'Elf').alt.find((t) => t.n === 'Woodcraft').sw[0].fx), '[["skill.k_nature",2,"racial"],["skill.survival",2,"racial"]]');
+  eq('Old sheets get new race switches when the app starts', [/async function refreshRaces\(\)/.test(app), /\nrefreshRaces\(\);/.test(app)], [true, true]);
   eq('Swiping goes Sheet, Combat, Gear, Daily, Skills', /TAB_ORDER = \['sheet', 'combat', 'gear', 'daily', 'skills'\]/.test(app), true);
 }
 

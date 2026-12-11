@@ -6,7 +6,7 @@ Aasimar|Celestial Resistance	Resist acid, cold and electricity 5
 Aasimar|Deathless Spirit	Resist negative energy 5, no HP loss from negative levels, +2 saves vs death and drain	sw(Vs death, drain, negative energy or necromancy) save +2 racial
 Aasimar|Exalted Resistance	Spell resistance 5 + level against evil spells and evil outsiders	
 Aasimar|Celestial Crusader	+1 attack and AC against evil outsiders, plus Knowledge and Spellcraft help to identify them	sw(Vs evil outsiders) attack +1 insight & ac +1 insight
-Aasimar|Halo	Make light from your head at will; +2 Intimidate vs evil, +2 vs blinding and dazzling	
+Aasimar|Halo	Make light from your head at will; +2 Intimidate vs evil, +2 vs blinding and dazzling	sw(Vs evil creatures) skill.intimidate +2 racial
 Aasimar|Scion of Humanity	Counts as both native outsider and human; passes for human	
 Aasimar|Truespeaker	+2 on Linguistics and Sense Motive; extra languages per Linguistics rank	skill.linguistics +2 racial ; skill.sense +2 racial
 Aasimar|Heavenborn	+2 on Knowledge (planes); +1 caster level for good and light spells	skill.k_planes +2 racial
@@ -53,7 +53,7 @@ Drow|Light Blindness	Blinded 1 round by sudden bright light, then dazzled
 Drow|Weapon Familiarity	Proficient with hand crossbow, rapier and short sword	prof hand crossbow, rapier, short sword
 Drow|Surface Infiltrator	Low-light vision in place of darkvision and light blindness	
 Drow|Seducer	+1 DC for your enchantment spells; charm person once per day with high Wisdom	
-Drow|Blasphemous Covenant	+2 Diplomacy vs demons, +2 hp per HD for demons you summon, cheaper binding	
+Drow|Blasphemous Covenant	+2 Diplomacy vs demons, +2 hp per HD for demons you summon, cheaper binding	sw(Dealing with demons) skill.diplomacy +2 racial
 Drow|Ambitious Schemer	Choose Bluff or Diplomacy as class skill and get +2 on it	
 Drow|Ancestral Grudge	+1 attack against dwarf and elf humanoids (not drow)	sw(Vs dwarves or elves) attack +1 untyped
 Drow|Darklands Stalker	Ignore difficult terrain underground; Nimble Moves free with Dex 13	
@@ -69,24 +69,24 @@ Duergar|Dwarf Traits	Take dwarf traits that replace stability or hardy
 Duergar|Daysighted	No light sensitivity; darkvision only 60 ft	
 Dwarf|Darkvision	See in the dark to 60 ft	
 Dwarf|Defensive Training	+4 dodge AC against giants	sw(Fighting giants) ac +4 dodge
-Dwarf|Greed	+2 on Appraise for goods with precious metals or gems	
+Dwarf|Greed	+2 on Appraise for goods with precious metals or gems	sw(Goods with precious metals or gems) skill.appraise +2 racial
 Dwarf|Hatred	+1 attack against orcs and goblinoids	sw(Vs orcs or goblinoids) attack +1 untyped
 Dwarf|Hardy	+2 on saves vs poison, spells and spell-like abilities	sw(Save vs poison, spells or spell-likes) save +2 racial
 Dwarf|Stability	+4 CMD against bull rush or trip while on the ground	sw(Resisting bull rush or trip) cmd +4 racial
-Dwarf|Stonecunning	+2 Perception to notice unusual stonework, even when not looking	
+Dwarf|Stonecunning	+2 Perception to notice unusual stonework, even when not looking	sw(Noticing unusual stonework) skill.perception +2 racial
 Dwarf|Weapon Familiarity	Proficient with battleaxe, heavy pick and warhammer; dwarven weapons count as martial	prof battleaxe, heavy pick, warhammer
 Dwarf|Minesight	Darkvision 90 ft, but dazzled in bright light and −2 saves vs light effects	
 Dwarf|Surface Survivalist	Wind and climate count as one step less severe; no darkvision	
 Dwarf|Deep Warrior	+2 dodge AC against aberrations and +2 to grapple them	sw(Fighting aberrations) ac +2 dodge
-Dwarf|Saltbeard	+2 on Profession (sailor) and Survival at sea; bonuses against aquatic creatures	sw(Vs aquatic or water creatures) attack +1 racial & ac +2 dodge
-Dwarf|Sky Sentinel	Higher-ground foes get no bonus; +1 attack, +2 dodge AC and +2 Perception vs fliers	sw(Vs flying creatures) attack +1 racial & ac +2 dodge
+Dwarf|Saltbeard	+2 on Profession (sailor) and Survival at sea; bonuses against aquatic creatures	sw(Vs aquatic or water creatures) attack +1 racial & ac +2 dodge ; sw(At sea) skill.survival +2 racial
+Dwarf|Sky Sentinel	Higher-ground foes get no bonus; +1 attack, +2 dodge AC and +2 Perception vs fliers	sw(Vs flying creatures) attack +1 racial & ac +2 dodge & skill.perception +2 racial
 Dwarf|Wyrmscourged	+1 attack and +2 dodge AC and saves against dragons and their abilities	sw(Vs dragons) attack +1 untyped & ac +2 dodge & save +2 dodge
 Dwarf|Craftsman	+2 on Craft and Profession checks tied to metal or stone	
 Dwarf|Lorekeeper	+2 on Knowledge (history) about dwarves and their foes, usable untrained	
 Dwarf|Magic Resistant	Spell resistance 5 + level (can lower it); −2 concentration for arcane spells	
 Dwarf|Stubborn	+2 Will vs charm and compulsion, plus a second save a round later	sw(Will vs charm or compulsion) save.will +2 racial
 Dwarf|Ancient Enmity	+1 attack against elves	sw(Vs elves) attack +1 racial
-Dwarf|Giant Hunter	+1 attack against giants; +2 Survival to track giants	sw(Vs giants) attack +1 untyped
+Dwarf|Giant Hunter	+1 attack against giants; +2 Survival to track giants	sw(Vs giants) attack +1 untyped ; sw(Tracking giants) skill.survival +2 untyped
 Dwarf|Xenophobic	Speak only Dwarven; +1 on saves vs mind-affecting effects except fear	sw(Vs mind-affecting, not fear) save +1 untyped
 Dwarf|Mountaineer	Immune to altitude sickness; keep Dex to AC on narrow or slippery surfaces	
 Dwarf|Relentless	+2 on bull rush and overrun maneuvers while both stand on the ground	sw(Bull rush or overrun) cmb +2 untyped
@@ -104,7 +104,7 @@ Elf|Desert Runner	+4 on Constitution checks and Fortitude saves against fatigue,
 Elf|Envoy	Four utility spells once per day with Intelligence 11 (comprehend languages, detect magic and others)	
 Elf|Eternal Grudge	+1 attack against dwarves and orcs	sw(Vs dwarves or orcs) attack +1 untyped
 Elf|Silent Hunter	Smaller Stealth penalty when moving or running	
-Elf|Woodcraft	+1 on Knowledge (nature) and Survival, +2 in forests	skill.k_nature +1 racial ; skill.survival +1 racial
+Elf|Woodcraft	+1 on Knowledge (nature) and Survival, +2 in forests	skill.k_nature +1 racial ; skill.survival +1 racial ; sw(In forests) skill.k_nature +2 racial & skill.survival +2 racial
 Elf|Spirit of the Waters	+4 on Swim, always take 10 swimming; proficient with longspear, trident and net	skill.swim +4 racial ; prof longspear, trident, net
 Elf|Urbanite	+2 on Diplomacy to gather information and Sense Motive for hunches	
 Elf|Fleet-Footed	Run as a bonus feat; +2 on initiative	feat 1 ; init +2 racial
@@ -178,7 +178,7 @@ Goblin|Darkvision	See in the dark to 60 ft
 Goblin|Skilled	+4 on Ride and Stealth	skill.ride +4 racial ; skill.stealth +4 racial
 Goblin|Cave Crawler	Climb speed 10 ft with +8 on Climb; speed changes from standard	
 Goblin|City Scavenger	+2 on Perception and Survival; forage in cities	skill.perception +2 racial ; skill.survival +2 racial
-Goblin|Eat Anything	+4 Survival to forage; +4 on saves vs ingested poisons and food sickness	
+Goblin|Eat Anything	+4 Survival to forage; +4 on saves vs ingested poisons and food sickness	sw(Foraging) skill.survival +4 racial
 Goblin|Hard Head, Big Teeth	Primary bite attack, 1d4 damage	
 Goblin|Over-Sized Ears	+4 on Perception	skill.perception +4 untyped
 Goblin|Tree Runner	+4 on Acrobatics and Climb	skill.acrobatics +4 racial ; skill.climb +4 racial
@@ -186,7 +186,7 @@ Goblin|Weapon Familiarity	Proficient with dogslicer and horsechopper; goblin wea
 Grippli|Grippli	Humanoid with the grippli subtype	
 Grippli|Natural Climber	Climb speed 20 ft	
 Grippli|Darkvision	See in the dark to 60 ft	
-Grippli|Camouflage	+4 Stealth in marshes and forests	
+Grippli|Camouflage	+4 Stealth in marshes and forests	sw(In marshes or forests) skill.stealth +4 racial
 Grippli|Swamp Stride	Move through swamp difficult terrain at full speed	
 Grippli|Weapon Familiarity	Proficient with nets	prof net
 Grippli|Jumper	Always counts as having a running start for jump checks	
@@ -254,7 +254,7 @@ Hobgoblin|Bandy-Legged	+2 on Climb and Ride; +2 CMD vs bull rush and trip; speed
 Hobgoblin|Battle-Hardened	+1 to CMD	cmd +1 untyped
 Hobgoblin|Engineer	+2 on Craft (alchemy) and Knowledge (engineering)	skill.k_engineering +2 racial
 Hobgoblin|Fearsome	+4 on Intimidate	skill.intimidate +4 racial
-Hobgoblin|Magehunter	+2 Spellcraft to identify spells being cast; +1 attack against spellcasters	sw(Vs arcane spellcasters) attack +1 racial
+Hobgoblin|Magehunter	+2 Spellcraft to identify spells being cast; +1 attack against spellcasters	sw(Vs arcane spellcasters) attack +1 racial ; sw(Identifying spells being cast) skill.spellcraft +2 racial
 Hobgoblin|Pit Boss	Proficient with whips; +1 to disarm and trip with a whip	prof whip
 Hobgoblin|Slave Hunter	+2 on Survival; +2 Fortitude vs disease	skill.survival +2 racial ; sw(Save vs disease) save.fort +2 racial
 Hobgoblin|Unfit	Proficient with one martial weapon; +1 on Bluff and Diplomacy	skill.bluff +1 racial ; skill.diplomacy +1 racial
@@ -269,7 +269,7 @@ Human|Mixed Heritage	Pick a second Heart of the racial trait
 Human|Heart of the Fields	Half-level bonus to one Craft or Profession; ignore fatigue once a day	
 Human|Heart of the Mountains	+2 on Climb; +2 on Acrobatics on narrow or uneven ground	skill.climb +2 racial
 Human|Heart of the Sea	+2 on Swim and Profession (sailor); double breath; +4 concentration underwater	skill.swim +2 racial
-Human|Heart of the Slums	+2 on Sleight of Hand and Stealth; +4 Survival in cities and underground	skill.sleight +2 racial ; skill.stealth +2 racial
+Human|Heart of the Slums	+2 on Sleight of Hand and Stealth; +4 Survival in cities and underground	skill.sleight +2 racial ; skill.stealth +2 racial ; sw(In cities or underground) skill.survival +4 racial
 Human|Heart of the Snows	Cold climates one step milder; +2 saves against cold and slipping	
 Human|Heart of the Streets	+1 Reflex; +1 dodge AC beside two allies; crowds are not difficult terrain	save.ref +1 racial ; sw(Next to two or more allies) ac +1 dodge
 Human|Heart of the Sun	Hot climates one step milder; +2 Fortitude vs heat, swarms and poison	
@@ -281,7 +281,7 @@ Ifrit|Spell-Like Ability	Cast burning hands once per day	uses 1
 Ifrit|Energy Resistance	Resist fire 5	
 Ifrit|Fire Affinity	Fire sorcerers and domain casters get a Charisma or caster level boost	
 Ifrit|Wildfire Heart	+4 on initiative	init +4 racial
-Ifrit|Desert Mirage	+2 Stealth in deserts and +2 on saves against heat	
+Ifrit|Desert Mirage	+2 Stealth in deserts and +2 on saves against heat	sw(In deserts) skill.stealth +2 racial
 Ifrit|Fire in the Blood	Fast healing 2 for 1 round whenever you take fire damage	
 Ifrit|Fire Insight	Summoned fire creatures last 2 rounds longer	
 Ifrit|Fire-Starter	Gain a +1 morale bonus after setting a creature on fire	
@@ -340,7 +340,7 @@ Oread|Fertile Soil	Verdant sorcerers and Plant domain casters get a boost
 Oread|Stone in the Blood	Fast healing 2 for 1 round whenever you take acid damage	
 Oread|Granite Skin	+1 natural armor bonus to AC	ac +1 natural
 Oread|Ferrous Growth	Once a day, grow touched iron or steel into an object up to 10 lb	uses 1
-Oread|Mountain-Born	+2 on Acrobatics on narrow ledges, and other mountain benefits	
+Oread|Mountain-Born	+2 on Acrobatics on narrow ledges, and other mountain benefits	sw(On narrow ledges) skill.acrobatics +2 racial
 Oread|Treacherous Earth	Once a day, turn a 10-ft area of ground into difficult terrain	uses 1
 Ratfolk|Ratfolk	Humanoid with the ratfolk subtype	
 Ratfolk|Darkvision	See in the dark to 60 ft	
@@ -361,7 +361,7 @@ Strix|Normal Speed	Land speed 30 ft, fly speed 60 ft (average)
 Strix|Low-Light Vision	Low-light vision: see twice as far in dim light	
 Strix|Darkvision	See in the dark to 60 ft	
 Strix|Hatred	+1 attack against humans	sw(Vs humans) attack +1 untyped
-Strix|Nocturnal	+2 on Perception and Stealth in dim light or darkness	
+Strix|Nocturnal	+2 on Perception and Stealth in dim light or darkness	sw(In dim light or darkness) skill.perception +2 racial & skill.stealth +2 racial
 Strix|Suspicious	+2 on saves vs illusions	sw(Save vs illusion) save +2 racial
 Strix|Dayguard	+2 on Perception; Perception is a class skill	skill.perception +2 racial
 Strix|Frightening	+2 on Intimidate	skill.intimidate +2 racial
@@ -380,7 +380,7 @@ Svirfneblin|Senses	Darkvision 120 ft and low-light vision
 Svirfneblin|Fortunate	+2 on all saving throws	save +2 racial
 Svirfneblin|Skilled	+2 on Stealth (+4 underground), Craft (alchemy) and Perception	skill.stealth +2 racial ; skill.perception +2 racial
 Svirfneblin|Hatred	+1 attack against reptilians and dwarves	sw(Vs reptilians or dwarves) attack +1 untyped
-Svirfneblin|Stonecunning	Stonecunning like a dwarf: +2 Perception to notice stonework	
+Svirfneblin|Stonecunning	Stonecunning like a dwarf: +2 Perception to notice stonework	sw(Noticing unusual stonework) skill.perception +2 racial
 Svirfneblin|Spell Resistance	Spell resistance 11 + character level	
 Svirfneblin|Svirfneblin Magic	Nondetection constantly; several minor spells once per day each	
 Svirfneblin|Healthy	+4 Fortitude vs disease and poison	sw(Save vs disease or poison) save.fort +4 untyped
@@ -449,11 +449,11 @@ Vine Leshy|Pass without Trace	Constant pass without trace
 Vine Leshy|Change Shape	Turn into a small vine as a swift action	
 Vine Leshy|Plantspeech	Speak with vines at will	
 Vine Leshy|Verdant Burst	When slain, heal nearby plants and sprout vines	
-Vine Leshy|Unassuming Foliage	+4 on Stealth in forests	
+Vine Leshy|Unassuming Foliage	+4 on Stealth in forests	sw(In forests) skill.stealth +4 racial
 Vine Leshy|Climber	+2 on Climb	skill.climb +2 racial
 Vine Leshy|Grapevine	Cast goodberry once per day	uses 1
 Vine Leshy|Agile	+2 Dexterity instead of +2 Constitution	
-Vine Leshy|Swamp Leshy	+2 on Swim and +4 Stealth in swamps	skill.swim +2 racial
+Vine Leshy|Swamp Leshy	+2 on Swim and +4 Stealth in swamps	skill.swim +2 racial ; sw(In swamps) skill.stealth +4 racial
 Vine Leshy|Poisonous	Imbue unarmed strikes with an irritating poison	
 Vishkanya|Vishkanya	Humanoid with the vishkanya subtype	
 Vishkanya|Low-Light Vision	Low-light vision: see twice as far in dim light	

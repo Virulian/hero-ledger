@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.44.0';
+const APP_VERSION = '0.45.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -828,6 +828,67 @@ function viewDaily() {
 }
 
 // ---------- Skills tab ----------
+// ---------- Skills tab (0.45): each row spells out its sum; tags for ability, class skill, armor penalty, trained only ----------
+const ABBR = { str: 'Str', dex: 'Dex', con: 'Con', int: 'Int', wis: 'Wis', cha: 'Cha' };
+const skillTag = (cls, ic, text, tip) => `<span class="sk-tag ${cls}" title="${esc(tip)}">${icon(ic)}${esc(text)}</span>`;
+// The parts of a skill's total in a few words: "3 ranks · +3 class · +5 Str · −5 armor · −2 Shaken".
+function skillMath(s) {
+  const bits = [];
+  for (const p of s.parts) {
+    if (!p.applied) continue;
+    if (p.label === 'Ranks') { bits.push(p.value ? `<b>${p.value}</b> rank${p.value === 1 ? '' : 's'}` : 'untrained'); continue; }
+    if (!p.value) continue;
+    const lbl = p.label === 'Trained class skill' ? 'class' : /^Check penalty/.test(p.label) ? 'armor'
+      : ABBR[p.label.toLowerCase()] ? p.label : p.label.replace(/^[\w-]+ \((.+)\)$/, '$1');
+    bits.push(`<b class="${p.value < 0 ? 'neg' : ''}">${signed(p.value)}</b> ${esc(lbl)}`);
+  }
+  return bits.join(' · ');
+}
+const acpOf = (s) => s.parts.find((p) => p.applied && /^Check penalty/.test(p.label))?.value || 0;
+function skillTags(s) {
+  const acp = acpOf(s);
+  return [store.settings.skillGroup ? '' : skillTag('ab', s.ability, ABBR[s.ability], `Uses ${R.ABILITY_NAMES[s.ability]}`),
+    s.cs ? skillTag('cls', 'classSkill', 'Class skill', 'A class skill: +3 once it has a rank') : '',
+    s.acp ? skillTag(acp ? 'acp on' : 'acp', 'acp', acp ? `Armor ${signed(acp).replace('-', '−')}` : 'Armor penalty', 'Your armor check penalty applies') : '',
+    R.skillDef(s.key)?.trained ? skillTag('tr', 'trained', 'Trained only', 'Needs at least 1 rank to use') : '',
+    s.overMax ? skillTag('warn', 'flag', 'Over max', 'More ranks than your level') : ''].join('');
+}
+// Switches that change this skill (Pride, Stonecunning, a druid's home terrain), worked out like the Combat tab's.
+const skillSwitches = (c) => switchList(c).filter((b) => b.preset === 'custom' && (b.effects || []).some((e) => e.target.startsWith('skill')));
+function switchesFor(c, s, sws) {
+  const hits = (t) => t === 'skill' || t === 'skill.' + s.key || t === 'skill@' + s.ability || t === 'skill#' + s.id;
+  return sws.filter((b) => b.effects.some((e) => hits(e.target)));
+}
+function skillGroups(rows) {
+  if (!store.settings.skillGroup) return [[null, rows]];
+  return R.ABILITIES.map((a) => [a, rows.filter((s) => s.ability === a)]).filter(([, r]) => r.length);
+}
+const groupHead = (a, tag = 'div') => (a ? `<${tag} class="sk-grp">${icon(a)}${R.ABILITY_NAMES[a]} <small>${signed(D.abilities[a].mod)}</small></${tag}>` : '');
+function skillList(c, rows) {
+  const sws = skillSwitches(c);
+  const sits = (s) => (s.unusable ? '' : switchesFor(c, s, sws).map((b) => sitLine(c, b, 'skill:' + s.id)).join(''));
+  if (store.settings.skillLayout === 'table') {
+    const cell = (s, label) => s.parts.filter((p) => p.applied && label(p.label)).reduce((t, p) => t + p.value, 0);
+    const tr = (s) => {
+      const ab = cell(s, (l) => l.toLowerCase() === s.ability), cls = cell(s, (l) => l === 'Trained class skill');
+      const other = s.total - ab - s.ranks - cls, sl = sits(s);
+      return `<tr class="${s.unusable ? 'off' : ''}" data-show="skills.#${s.id}">
+        <td class="nm">${icon(s.ability)}<span>${esc(s.name)}</span>${s.cs ? icon('classSkill', 'def') : ''}${s.acp ? icon('acp', acpOf(s) ? 'off' : '') : ''}${R.skillDef(s.key)?.trained ? icon('trained') : ''}${s.overMax ? '<span class="sk-tag warn">max</span>' : ''}</td>
+        ${s.unusable ? '<td colspan="5" class="tro">trained only</td>' : `<td class="t">${mark('skill.' + s.id)}${signed(s.total)}</td><td>${signed(ab)}</td><td>${s.ranks}</td><td class="${cls ? 'c' : 'z'}">${cls ? '+3' : '—'}</td><td class="${other < 0 ? 'neg' : other ? '' : 'z'}">${other ? signed(other) : '—'}</td>`}</tr>
+        ${sl ? `<tr class="sk-sits"><td colspan="6">${sl}</td></tr>` : ''}`;
+    };
+    return `<table class="sk-table"><thead><tr><th>Skill</th><th>Total</th><th>Abil</th><th>Ranks</th><th>Class</th><th>Other</th></tr></thead>
+      ${skillGroups(rows).map(([a, r]) => `<tbody>${a ? `<tr class="grp-row"><th colspan="6">${groupHead(a, 'span')}</th></tr>` : ''}${r.map(tr).join('')}</tbody>`).join('')}</table>
+      <p class="hint sk-key">${icon('classSkill', 'def')} class skill · ${icon('acp', 'off')} armor penalty · ${icon('trained')} trained only · Other = armor, racial, trait, feat, item and effects.</p>`;
+  }
+  const row = (s) => `<div class="skr ${s.unusable ? 'off' : ''}">
+      <button class="skr-main" data-show="skills.#${s.id}">
+        <span class="skr-top"><span class="nm">${esc(s.name)}</span>${s.unusable ? '<span class="tot tro">trained only</span>' : `${mark('skill.' + s.id)}<span class="tot">${signed(s.total)}</span>`}</span>
+        ${s.unusable ? '' : `<span class="skr-math">${skillMath(s)}</span>`}
+        <span class="skr-tags">${skillTags(s)}</span>
+      </button>${sits(s)}</div>`;
+  return skillGroups(rows).map(([a, r]) => `${groupHead(a)}${r.map(row).join('')}`).join('');
+}
 function viewSkills() {
   const c = char();
   const over = D.ranks.used > D.ranks.available;
@@ -863,25 +924,21 @@ function viewSkills() {
         ${def.multi ? `<button class="link" data-act="skill-add" data-key="${s.key}">+ Add another ${def.name}</button>` : ''}
       </div>`;
     }).join('')
-    : rows.map((s) => `
-      <button class="sk ${s.unusable ? 'off' : ''}" data-show="skills.#${s.id}">
-        <span class="nm"><div>${esc(s.name)}</div><small>${s.ability.toUpperCase()}${s.acp ? ' · armor penalty' : ''}${s.ranks ? ` · ${s.ranks} rank${s.ranks > 1 ? 's' : ''}` : ''}</small></span>
-        ${s.cs ? '<span class="tag cls">class</span>' : ''}
-        ${s.overMax ? '<span class="tag warn">over max</span>' : ''}
-        ${s.unusable ? '' : mark('skill.' + s.id)}<span class="tot">${s.unusable ? 'trained only' : signed(s.total)}</span>
-      </button>`).join('');
+    : skillList(c, rows);
 
   return `
   <div class="toolbar">
     ${filters.map(([k, t]) => `<button class="chip" data-act="skill-filter" data-f="${k}" aria-pressed="${ui.skillFilter === k}">${t}</button>`).join('')}
+    <button class="chip sk-by" data-act="skill-group" aria-pressed="${!!store.settings.skillGroup}">${icon('str')}By ability</button>
   </div>
   <div class="toolbar">
     ${c.pet?.kind === 'familiar' ? `<span class="hint">A familiar uses its own ranks or ${esc(master().name || 'yours')}’s, whichever is better, in each skill.</span>` : `<button class="btn small ${ui.skillEdit ? 'primary' : ''}" data-act="skill-edit">${ui.skillEdit ? 'Done editing' : 'Edit ranks'}</button>
-    <span class="ranks-meter ${over ? 'over' : ''}">Ranks <b data-out="ranks.used" data-fmt="plain">${D.ranks.used}</b> of <b>${D.ranks.available}</b></span>`}
+    <span class="ranks-meter ${over ? 'over' : ''}">Ranks <b data-out="ranks.used" data-fmt="plain">${D.ranks.used}</b> of <b>${D.ranks.available}</b> · max ${D.level} a skill</span>`}
   </div>
   <section class="card skills">${body || '<p class="hint">Nothing matches this filter.</p>'}</section>
   <p class="hint">Rank budget = (class ranks + Int modifier, at least 1) per level, plus extra ranks set on the Build tab.
-  A class skill with at least 1 rank gets +3. Tap any skill to see how it adds up.</p>`;
+  A class skill with at least 1 rank gets +3. A line under a skill is a bonus that only counts sometimes; tap it to count it everywhere.
+  Table or rows: Menu → Look → Skills.</p>`;
 }
 
 // ---------- Effects tab ----------
@@ -965,6 +1022,7 @@ function switchRow(b) {
   if (t.some((x) => x.startsWith('cmd'))) return 'cmd';
   if (t.some((x) => x.startsWith('save'))) return 'saves';
   if (t.includes('init')) return 'init';
+  if (t.length && t.every((x) => x.startsWith('skill'))) return 'skill';   // lives on the Skills tab
   return 'chip';
 }
 // "AC 28 · fighting giants": the number with the switch on, worked out like the sheet does.
@@ -972,7 +1030,9 @@ function sitLine(c, b, row) {
   const withIt = (on) => R.compute({ ...c, buffs: c.buffs.map((x) => (x.id === b.id ? { ...x, active: on } : x)) });
   const A = withIt(true), B = withIt(false);
   let v = '';
-  if (row === 'ac') v = `AC ${A.ac.total}`;
+  const skId = row.startsWith('skill:') ? row.slice(6) : '';
+  if (skId) v = signed(A.skills.find((x) => x.id === skId).total);
+  else if (row === 'ac') v = `AC ${A.ac.total}`;
   else if (row === 'cmd') v = `CMD ${A.cmd.total}`;
   else if (row === 'init') v = `Init ${signed(A.init.total)}`;
   else {
@@ -980,11 +1040,13 @@ function sitLine(c, b, row) {
     v = d.length === 3 && d.every(([, x]) => x === d[0][1]) ? `${signed(d[0][1])} saves` : d.map(([k, x]) => `${signed(x)} ${{ fort: 'Fort', ref: 'Ref', will: 'Will' }[k]}`).join(', ');
   }
   // Nothing changes when a bigger bonus of the same type is already counted (two trait bonuses don't stack): say why.
-  const stat = { ac: 'ac', cmd: 'cmd', init: 'init' }[row], sum = (X) => (stat ? X[stat].total : X.saves.fort.total + X.saves.ref.total + X.saves.will.total);
-  let why = '';
-  if (sum(A) === sum(B)) {
-    const lost = (stat ? A[stat].parts : Object.values(A.saves).flatMap((x) => x.parts)).find((p) => !p.applied && p.label === b.name);
-    const won = lost && (stat ? A[stat].parts : Object.values(A.saves).flatMap((x) => x.parts)).find((p) => p.applied && p.type === lost.type);
+  const stat = { ac: 'ac', cmd: 'cmd', init: 'init' }[row];
+  const pick = (X) => (skId ? X.skills.find((x) => x.id === skId) : stat ? X[stat]
+    : { total: X.saves.fort.total + X.saves.ref.total + X.saves.will.total, parts: Object.values(X.saves).flatMap((x) => x.parts) });
+  let why = skId && pick(A).total !== pick(B).total ? ` · ${signed(pick(A).total - pick(B).total)}` : '';
+  if (pick(A).total === pick(B).total) {
+    const lost = pick(A).parts.find((p) => !p.applied && p.label === b.name);
+    const won = lost && pick(A).parts.find((p) => p.applied && p.type === lost.type);
     v = 'No change';
     if (won) why = ` · doesn’t stack with ${won.label.replace(/^\w+ \((.+)\)$/, '$1')}`;
   }
@@ -994,7 +1056,7 @@ function sitLine(c, b, row) {
 }
 function viewCombat() {
   const c = char(), hp = D.hp, sw = switchList(c);
-  const rows = { init: [], ac: [], cmd: [], saves: [], chip: [] };
+  const rows = { init: [], ac: [], cmd: [], saves: [], skill: [], chip: [] };
   const asked = new Set(askSwitches(c).map((b) => b.id));
   for (const b of sw) if (!asked.has(b.id)) rows[switchRow(b)].push(b);
   const defRow = (cls, tiles, row) => `<div class="def-row ${rows[row].length ? 'has-sit' : ''}"><div class="grid ${cls}">${tiles}</div>
@@ -1453,6 +1515,11 @@ function viewMenu() {
       ${[['boxes', 'Boxes'], ['list', 'List']].map(([k, t]) => `<button class="chip" data-act="feat-layout" data-v="${k}" aria-pressed="${(store.settings.featLayout || 'boxes') === k}">${t}</button>`).join('')}
     </div>
     <p class="hint" style="margin:6px 0 0">On Build: boxes grouped by what gives each slot, or one row per slot.</p>
+    <h3 class="lib-h">Skills</h3>
+    <div class="toolbar" style="margin:0">
+      ${[['rows', 'Rows'], ['table', 'Table']].map(([k, t]) => `<button class="chip" data-act="skill-layout" data-v="${k}" aria-pressed="${(store.settings.skillLayout || 'rows') === k}">${t}</button>`).join('')}
+    </div>
+    <p class="hint" style="margin:6px 0 0">Rows spell out each total in words; the table lays it out in columns like a paper sheet (best on a wide screen).</p>
     <h3 class="lib-h">Card headings</h3>
     <div class="toolbar" style="margin:0">
       ${[['ribbon', 'Ribbon'], ['tab', 'Tab'], ['plain', 'Plain']].map(([k, t]) => `<button class="chip" data-act="headings" data-v="${k}" aria-pressed="${(store.settings.headings || 'ribbon') === k}">${t}</button>`).join('')}
@@ -2088,6 +2155,8 @@ view.addEventListener('click', (e) => {
   switch (act) {
     case 'hp': openDrawer({ type: 'hp' }); return;
     case 'skill-filter': ui.skillFilter = b.dataset.f; render(); return;
+    case 'skill-group': store.settings.skillGroup = !store.settings.skillGroup; save(); render(); return;
+    case 'skill-layout': store.settings.skillLayout = b.dataset.v; save(); render(); return;
     case 'skill-edit': ui.skillEdit = !ui.skillEdit; render(); return;
     case 'rank': {
       const s = c.skills.find((x) => x.id === b.dataset.id);
@@ -3138,6 +3207,30 @@ async function refreshArchetypes() {
   }
   if (changed) { save(); recalc(); render(); }
 }
+// A sheet keeps its own copy of its race's traits. When the list gains a switch (0.45: Stonecunning, Greed…) or a switch
+// changes, bring the copies, and the switches made from them, up to date.
+async function refreshRaces() {
+  if (!store.characters.some((c) => c.raceInfo?.n)) return;
+  const by = new Map((await loadDb('races')).map((e) => [e.n, e]));
+  let changed = false;
+  for (const c of store.characters) {
+    const e = c.raceInfo?.n && by.get(c.raceInfo.n);
+    if (!e) continue;
+    let mine = false;
+    for (const t of c.raceInfo.traits || []) {
+      const src = (t.alt ? e.alt : e.traits)?.find((x) => x.n === t.n);
+      if (!src) continue;
+      const fresh = R.newTrait(src);
+      for (const f of ['fx', 'sw']) if (JSON.stringify(fresh[f]) !== JSON.stringify(t[f])) { t[f] = fresh[f]; mine = true; }
+      for (const w of t.sw) {
+        const b = c.buffs.find((x) => x.fromRace === `${R.traitKey(t.n)}|${w.n}`), fx = w.fx.map(([target, value, type]) => ({ target, value, type }));
+        if (b && JSON.stringify(b.effects) !== JSON.stringify(fx)) { b.effects = fx; mine = true; }
+      }
+    }
+    if (mine) { R.syncRace(c); changed = true; }
+  }
+  if (changed) { save(); recalc(); render(); }
+}
 let racesLoading = false;
 function raceAlts(r) {
   if (DB.races) return DB.races.find((e) => e.n === r.n)?.alt || [];
@@ -4127,6 +4220,7 @@ render();
   if (sp) setTimeout(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 350); }, Math.max(0, 550 - performance.now())); }
 receiveLink();
 refreshArchetypes();
+refreshRaces();
 
 view.addEventListener('contextmenu', (e) => {
   const tipped = e.target.closest('[data-tip]');
