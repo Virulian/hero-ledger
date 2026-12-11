@@ -1275,6 +1275,21 @@ export function spellDice(r, cl, { intensified = false } = {}) {
   const parts = [spellPart(r, cl, intensified, 'main'), ...(r.x || []).map((x, i) => spellPart(x, cl, intensified, 'x' + i))];
   return { k: r.k || 'dmg', count: n, parts, atk: r.atk || '', undead: !!r.undead, note: r.note || '', canIntensify: !!(r.per && r.max) };
 }
+// "Wand of Magic Missile (CL 3) charges", "Potion of Cure Light Wounds", "Scrolls of Fireball (caster level 6)" → the spell and caster level.
+// Without a caster level the item has the lowest one for the spell's level (1st → 1, 2nd → 3, 3rd → 5…), as most bought items do.
+// Its save DC is the lowest too: 10 + spell level + the ability bonus a caster needs for that level.
+export function itemSpell(name, spells) {
+  let n = String(name || '').replace(/\s+charges?\s*$/i, '').trim();
+  const clm = n.match(/\(\s*(?:CL|caster level)\s*(\d+)\s*\)/i);
+  n = n.replace(/\([^)]*\)/g, '').trim();
+  const m = n.match(/^(wand|scroll|potion|oil)s?\s+of\s+(.+)$/i);
+  if (!m || !spells) return null;
+  const d = spells.find((e) => e.n.toLowerCase() === m[2].trim().toLowerCase());
+  if (!d?.r) return null;
+  const L = Math.min(...Object.values(d.lv || { x: 1 }).map(Number).filter((x) => x >= 0));
+  return { kind: m[1].toLowerCase(), d, L, cl: clm ? Math.max(1, +clm[1]) : Math.max(1, L * 2 - 1), set: !!clm,
+    dc: 10 + L + Math.floor(L / 2), label: `${m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()} of ${d.n}` };
+}
 // Knife Master: d8s with these, d4s with anything else.
 export const KNIFE_BLADES = /dagger|kerambit|kukri|starknife/i;
 export const FIREARM = /pistol|musket|rifle|blunderbuss|pepperbox|shotgun|firearm/i;

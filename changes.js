@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.52.0', date: '2026-12-10', title: 'Wands, scrolls and potions roll', notes: [
+    'Use a wand charge (on the Combat or Daily tab) and the spell in it rolls, with Heal me for healing wands, attack rows for rays and the save DC.',
+    'Potions and scrolls in your gear get a Drink or Use button: it takes one away (with Undo) and rolls the spell.',
+    'The sheet finds the spell from the item’s name, like “Wand of Cure Light Wounds” or “Scroll of Fireball”. Items use the lowest caster level for the spell’s level (a 3rd level spell: caster level 5) unless you add it to the name, like “Scroll of Fireball (CL 7)”.',
+    'Fixed: the first roll of a spell now goes in the roll log.',
+  ] },
   { v: '0.51.0', date: '2026-12-10', title: 'Ray attacks and concentration', notes: [
     'Rays and touch spells now roll an attack for each ray, from your ranged or melee attack bonus (Weapon Focus (ray) adds 1). Tap Hit or Missed for each; only hits roll damage.',
     'A 20 is a critical threat: confirm it and the crit doubles the spell’s dice and bonuses (Surprise Spells’ sneak dice stay single).',

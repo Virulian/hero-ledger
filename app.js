@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.51.0';
+const APP_VERSION = '0.52.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -643,6 +643,7 @@ function viewGear() {
       <button class="gear-main" data-act="gear-edit" data-id="${g.id}" aria-expanded="${ui.gearEdit === g.id}">
         <span class="grow"><div>${icon(gearIcon(g))} ${esc(g.name || 'Item')}${offTag(listEntry('items', g.base || g.name))}</div><small>${esc([also, gearMeta(g)].filter(Boolean).join(' · '))}</small></span></button>
       ${isArmor(g) ? `<button class="chip" data-act="gear-wear" data-id="${g.id}">Wear</button>` : ''}
+      ${R.num(g.qty) > 0 && !/^\s*wand/i.test(g.name) && itemSp(g.name) && diceMode() !== 'off' ? `<button class="chip" data-act="item-use" data-id="${g.id}">${/^potion|^oil/i.test(g.name) ? 'Drink' : 'Use'}</button>` : ''}
       ${counted(g) ? `<span class="stepper"><button data-act="gear-qty" data-id="${g.id}" data-d="-1" aria-label="One fewer">−</button>
         <output>${R.num(g.qty)}</output><button data-act="gear-qty" data-id="${g.id}" data-d="1" aria-label="One more">+</button></span>` : ''}
     </div>${ui.gearEdit === g.id ? gearEditor(g) : ''}`;
@@ -2184,7 +2185,7 @@ async function openSpellRoll(kId, spId) {
   if (st.chips.surp) ui.nextRoll.delete('sneak');
   // Rays and touch spells (0.51): an attack roll for each, like a weapon's; only hits deal damage, a confirmed 20 doubles it.
   if (spellAtk(st)) st.hits = Array.from({ length: R.spellDice(r, st.cl).count }, () => ({ die: null, conf: null, res: null }));
-  if (diceMode() === 'auto') { rollSpell(st); st.hits?.forEach((h, i) => { spellDie(st, h, rollDie()); logSpellAtk(st, i); }); }
+  if (diceMode() === 'auto') { rollSpell(st); st.hits?.forEach((h, i) => { spellDie(st, h, rollDie()); logSpellAtk(st, i); }); logSpell(st); }
   else st.how = 'yours';
   openDrawer(st); render();
 }
@@ -2236,6 +2237,29 @@ function spellTotal(st, parts, mine = null, crit = false) {
   }
   return { total: Math.max(st.r.k === 'heal' || st.r.k === 'temp' ? 0 : 1, total), detail: bits.join(' + ') };
 }
+// The spell a roll is for: one from your spell lists, or the one inside a wand, scroll or potion (0.52).
+function spellOf(st) {
+  if (st.item) return { name: st.item.label, d: st.item.d };
+  const sp = char().casters.find((x) => x.id === st.kId)?.spells.find((x) => x.id === st.spId);
+  return sp ? { name: sp.name, d: sp.d || DB_BASE.spells?.find((e) => e.n.toLowerCase() === String(sp.name).toLowerCase()) || {} } : null;
+}
+// A wand, scroll or potion's spell, once the spell list has loaded (only names that start with one load it).
+function itemSp(name) {
+  if (!/^\s*(wand|scroll|potion|oil)/i.test(name || '')) return null;
+  if (!DB_BASE.spells) { if (!LOADING_IX.spells) { LOADING_IX.spells = true; loadDb('spells').then(() => render()).catch(() => {}); } return null; }
+  return R.itemSpell(name, DB_BASE.spells);
+}
+async function openItemRoll(name) {
+  if (diceMode() === 'off') return;
+  if (!DB_BASE.spells) await loadDb('spells').catch(() => {});
+  const it = R.itemSpell(name, DB_BASE.spells);
+  if (!it) return;
+  const st = { type: 'spell', item: it, L: it.L, r: it.d.r, cl: it.cl, dc: it.dc, chips: {}, rolls: null, mine: null, how: 'app', logId: null, applied: false, srRoll: null, hits: null };
+  if (spellAtk(st)) st.hits = Array.from({ length: R.spellDice(st.r, st.cl).count }, () => ({ die: null, conf: null, res: null }));
+  if (diceMode() === 'auto') { rollSpell(st); st.hits?.forEach((h, i) => { spellDie(st, h, rollDie()); logSpellAtk(st, i); }); logSpell(st); }
+  else st.how = 'yours';
+  openDrawer(st); render();
+}
 function spellResults(st) {
   if (!st.rolls && st.mine == null && !st.hits) return null;
   const sd = spellParts(st);
@@ -2251,7 +2275,7 @@ function spellResults(st) {
   return { each, sum: each.reduce((t, x) => t + x.total, 0), allMine: st.mine != null && sd.count > 1 };
 }
 function logSpell(st) {
-  const c = char(), sp = c.casters.find((x) => x.id === st.kId)?.spells.find((x) => x.id === st.spId), res = spellResults(st);
+  const sp = spellOf(st), res = spellResults(st);
   if (!sp || !res) return;
   const word = st.r.k === 'heal' ? 'healing' : st.r.k === 'temp' ? 'temporary HP' : 'damage';
   const mm = MM.filter(([key]) => st.chips[key]).map(([, , n]) => n).concat(st.chips.surp ? ['Surprise Spells'] : []);
@@ -2264,7 +2288,7 @@ function logSpell(st) {
   log.length = Math.min(log.length, 50); st.logId = e.id; save();
 }
 function logSpellAtk(st, i) {
-  const c = char(), sp = c.casters.find((x) => x.id === st.kId)?.spells.find((x) => x.id === st.spId), h = st.hits[i], bonus = spellAtkBonus(st);
+  const sp = spellOf(st), h = st.hits[i], bonus = spellAtkBonus(st);
   if (!sp || h.die == null) return;
   const e = { id: h.logId || R.uid(), t: Date.now(), name: `${sp.name}${st.hits.length > 1 ? ` ${i + 1}` : ''} attack`, die: h.die, bonus, total: h.die + bonus, how: st.how, adds: [],
     note: [h.conf != null ? `confirm ${h.conf} ${plusMinus(bonus)} = ${h.conf + bonus}` : h.die === 20 ? 'threat' : '', h.res === 'miss' ? 'missed' : h.res || ''].filter(Boolean).join(', ') };
@@ -2304,14 +2328,15 @@ function spellHitRows(st, sd, res, many, label, word) {
     <p class="hint" style="margin:6px 0 0">Only your GM knows the target’s AC: say whether each one hit.</p>`;
 }
 function spellRollDrawer() {
-  const c = char(), st = drawerState, k = c.casters.find((x) => x.id === st.kId), sp = k?.spells.find((x) => x.id === st.spId);
+  const c = char(), st = drawerState, sp = spellOf(st);
   if (!sp) return '<p class="hint">That spell is gone.</p>';
-  const d = sp.d || DB_BASE.spells?.find((e) => e.n.toLowerCase() === String(sp.name).toLowerCase()) || {}, sd = spellParts(st), res = spellResults(st);
+  const d = sp.d, sd = spellParts(st), res = spellResults(st);
   const heal = st.r.k === 'heal', temp = st.r.k === 'temp', half = /half/i.test(d.sv || ''), save = d.sv && R.spellHasSave(d.sv) && !/harmless/i.test(d.sv);
   const pill = save ? `<span class="pill">${esc(d.sv.replace(/\s*\(.*\)/, ''))} · <b>DC ${st.dc}</b></span>` : '';
-  const mmChips = MM.filter(([key, feat]) => R.hasFeat(c, feat) && (key !== 'int' || sd.canIntensify)).map(([key, , label, what, up]) =>
+  // A wand, scroll or potion's spell is set when it's made: your metamagic feats and Surprise Spells don't change it.
+  const mmChips = st.item ? [] : MM.filter(([key, feat]) => R.hasFeat(c, feat) && (key !== 'int' || sd.canIntensify)).map(([key, , label, what, up]) =>
     `<button class="chip" data-schip="${key}" aria-pressed="${!!st.chips[key]}">${st.chips[key] ? '✓ ' : ''}${label}<small> ${what} · a ${lvlName(Math.min(9, st.L + up)).toLowerCase()} slot</small></button>`);
-  if (D.sneak && D.sneakInfo?.spells && sd.k === 'dmg') mmChips.push(`<button class="chip" data-schip="surp" aria-pressed="${!!st.chips.surp}">${st.chips.surp ? '✓ ' : ''}Surprise Spells +${D.sneak}d6<small> flat-footed targets</small></button>`);
+  if (!st.item && D.sneak && D.sneakInfo?.spells && sd.k === 'dmg') mmChips.push(`<button class="chip" data-schip="surp" aria-pressed="${!!st.chips.surp}">${st.chips.surp ? '✓ ' : ''}Surprise Spells +${D.sneak}d6<small> flat-footed targets</small></button>`);
   const chipRow = pill || mmChips.length ? `<div class="roll-chips">${pill}${mmChips.join('')}</div>` : '';
   const word = heal ? 'Heals' : temp ? 'Temporary HP' : 'Damage';
   const many = sd.count > 1, label = st.r.n ? (/ray/i.test(sp.name + (d.area || '')) ? 'Ray' : 'Missile') : 'Hit';
@@ -2331,20 +2356,22 @@ function spellRollDrawer() {
       ${temp ? `<div class="btn-row gap-top"><button class="btn small primary" data-sact="temp" ${st.applied ? 'disabled' : ''}>${st.applied ? `Added ✓` : `Give me ${res.sum} temp HP`}</button></div>` : ''}
     </div>`;
   }
+  const drunk = st.item?.kind === 'potion';   // you drink it: no attack, no undead to worry about
   const notes = [
-    st.r.atk && !st.hits ? `Needs a ${{ rt: 'ranged touch', mt: 'melee touch', r: 'ranged', m: 'melee' }[st.r.atk]} attack${heal ? ' against an unwilling target' : ''}${many ? ' for each' : ''}.` : '',
-    st.r.undead ? (heal ? 'Undead take it as damage instead (Will half).' : 'Undead are healed by it instead.') : '',
-    sd.parts.some((p) => p.capped) ? `At its most dice${R.hasFeat(c, 'Intensified Spell') && sd.canIntensify && !st.chips.int ? ' (Intensified raises the cap)' : ''}.` : '',
+    st.r.atk && !st.hits && !drunk ? `Needs a ${{ rt: 'ranged touch', mt: 'melee touch', r: 'ranged', m: 'melee' }[st.r.atk]} attack${heal ? ' against an unwilling target' : ''}${many ? ' for each' : ''}.` : '',
+    st.r.undead && !drunk ? (heal ? 'Undead take it as damage instead (Will half).' : 'Undead are healed by it instead.') : '',
+    st.item && !st.item.set ? `Caster level ${st.cl}, the lowest for a ${lvlName(st.L).toLowerCase()} spell; if yours is higher, add (CL ${st.cl + 2}) to its name.` : '',
+    sd.parts.some((p) => p.capped) ? `At its most dice${!st.item && R.hasFeat(c, 'Intensified Spell') && sd.canIntensify && !st.chips.int ? ' (Intensified raises the cap)' : ''}.` : '',
     st.r.note ? st.r.note[0].toUpperCase() + st.r.note.slice(1) + '.' : '',
   ].filter(Boolean);
   const srOn = /^yes/i.test(d.sr || '') && !/harmless/i.test(d.sr || '');
   const sr = srOn ? `<div class="sr-line">${st.srRoll ? `Spell resistance check: <span class="die mini">${D20_SVG}<span>${st.srRoll.die}</span></span> ${st.srRoll.die} + ${st.cl} = <b>${st.srRoll.die + st.cl}</b>
       <button class="link" data-sact="sr">again</button>` : `Spell resistance: <button class="btn small" data-sact="sr">Roll d20 + ${st.cl}</button>`}</div>` : '';
-  return `<div class="grab"></div><h3>${esc(sp.name)} <small class="muted">${lvlName(st.L)} · caster level ${st.cl}</small></h3>
+  return `<div class="grab"></div><h3>${esc(sp.name)} <small class="muted">${lvlName(st.L)}${st.item ? ' spell' : ''} · caster level ${st.cl}</small></h3>
     ${chipRow}${body}
     ${notes.length ? `<p class="hint" style="margin:6px 0 0">${esc(notes.join(' '))}</p>` : ''}
     ${sr}
-    <div class="sr-line"><button class="btn small ghost" data-sact="conc">Concentration check</button></div>
+    ${st.item ? '' : '<div class="sr-line"><button class="btn small ghost" data-sact="conc">Concentration check</button></div>'}
     <div class="btn-row gap-top">
       ${res && !(st.hits && spellBlank(st) && st.how === 'yours') ? `<button class="btn primary" data-sact="roll">Roll again</button><button class="btn" data-sact="mine">Enter my ${st.hits ? 'rolls' : 'dice'}</button>` : ''}
       <button class="btn ghost" data-act="close">Close</button>
@@ -2891,7 +2918,10 @@ view.addEventListener('click', (e) => {
     case 'trk-del': { const t = c.trackers.find((x) => x.id === b.dataset.id); ui.trkEdit = null; removeWithUndo(c.trackers, t, t.name || 'the counter'); return; }
     case 'trk': {
       const t = c.trackers.find((x) => x.id === b.dataset.id);
-      t.used = Math.max(0, Math.min(R.trackerMax(t, c), R.num(t.used) + Number(b.dataset.d))); break;
+      const was = R.num(t.used);
+      t.used = Math.max(0, Math.min(R.trackerMax(t, c), R.num(t.used) + Number(b.dataset.d)));
+      if (t.used > was) { touched(); render(); openItemRoll(t.name); return; }
+      break;
     }
     case 'cst-add': { const k = R.newCaster(c, b.dataset.cls); c.casters.push(k); ui.cstEdit = k.id; break; }
     case 'cst-edit': ui.cstEdit = ui.cstEdit === b.dataset.id ? null : b.dataset.id; render(); return;
@@ -2939,6 +2969,12 @@ view.addEventListener('click', (e) => {
       putInSlot(g, R.defaultSlot(g)); return;
     }
     case 'gear-qty': { const g = c.gear.find((x) => x.id === b.dataset.id); g.qty = Math.max(0, R.num(g.qty) + Number(b.dataset.d)); break; }
+    case 'item-use': {
+      const g = c.gear.find((x) => x.id === b.dataset.id);
+      g.qty = Math.max(0, R.num(g.qty) - 1); touched(); render(); openItemRoll(g.name);
+      toast(`${g.name}: ${g.qty} left.`, 'Undo', () => { g.qty = R.num(g.qty) + 1; touched(); render(); });
+      return;
+    }
     case 'ammo-use': {
       const g = c.gear.find((x) => x.id === b.dataset.id);
       g.qty = Math.max(0, R.num(g.qty) - 1); touched(); render();
@@ -3433,6 +3469,7 @@ async function doAction(key, asked = null) {
   touched(); render();
   if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || []);
   if (key === 'maneuver' && diceMode() !== 'off') openRoll('cmb');
+  if (d.kind === 'tracker') openItemRoll(c.trackers.find((x) => x.id === d.id)?.name);
   if (timed) { openDrawer({ type: 'dur', buffId: timed.id, took: { id: c.combat.took?.at(-1)?.id, st } }); return; }
   toast(`${msg}${traded ? ` (${traded})` : ''}.`, 'Undo', () => restoreChar(before));
 }

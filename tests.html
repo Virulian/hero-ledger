@@ -612,6 +612,14 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       [/\['def', 'Casting defensively', \(L\) => 15 \+ 2 \* L, '', true\]/.test(app), /\['hurt', 'Hurt while casting', \(L, a\) => 10 \+ a \+ L/.test(app),
         /\['grap', 'Grappled or pinned', \(L, a\) => 10 \+ a \+ L, 'their CMB', true\]/.test(app), /R\.hasFeat\(c, 'Combat Casting'\) && why\?\.\[4\] \? 4 : 0/.test(app),
         /data-conc-open=/.test(app), /data-act="conc"/.test(app), /data-sact="conc"/.test(app)], [true, true, true, true, true, true, true]); }
+  // Wands, scrolls and potions (0.52)
+  { const SP = (await import('./data/spells.js')).default, it = (n) => { const x = R.itemSpell(n, SP); return x ? [x.label, x.L, x.cl, x.dc] : null; };
+    eq('Item names: spell, level, caster level (lowest for the level unless named), DC; no dice → nothing',
+      [it('Wand of Magic Missile (CL 1) charges'), it('Wand of Cure Light Wounds charges'), it('Potion of Cure Moderate Wounds'), it('Scroll of Fireball (caster level 7)'), it('Wands of Scorching Ray'), it('Wand of Mage Armor charges'), it('Cloak of Resistance +1')],
+      [['Wand of Magic Missile', 1, 1, 11], ['Wand of Cure Light Wounds', 1, 1, 11], ['Potion of Cure Moderate Wounds', 2, 3, 13], ['Scroll of Fireball', 3, 7, 14], ['Wand of Scorching Ray', 2, 3, 13], null, null]);
+    eq('Using a wand (Combat or Daily), drinking a potion or reading a scroll (Gear) rolls its spell; the first roll is logged; no metamagic or Surprise Spells on items',
+      [/if \(d\.kind === 'tracker'\) openItemRoll\(/.test(app), /if \(t\.used > was\) \{ touched\(\); render\(\); openItemRoll\(t\.name\); return; \}/.test(app), /data-act="item-use"/.test(app),
+        (app.match(/logSpellAtk\(st, i\); \}\); logSpell\(st\); \}/g) || []).length, /const mmChips = st\.item \? \[\]/.test(app)], [true, true, true, 2, true]); }
   eq('Swiping goes Sheet, Combat, Gear, Daily, Skills', /TAB_ORDER = \['sheet', 'combat', 'gear', 'daily', 'skills'\]/.test(app), true);
 }
 
