@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.63.0';
+const APP_VERSION = '0.64.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -2140,6 +2140,29 @@ function openAttackRoll(atk, full, yes = [], opts = {}) {
   if (diceMode() === 'auto') st.rows.forEach((r, i) => { r.die = rollDie(); afterDie(st, r, i); });
   openDrawer(st); render();
 }
+// What a natural attack does on a hit besides damage (0.64): free combat maneuvers to roll, and reminders for the GM.
+const RIDER_MOVES = {
+  trip: ['Trip', 'Trip for free: no attack of opportunity, and a failed trip doesn’t trip it in return.', 0],
+  grab: ['Grab', 'Grab for free: start a grapple without an attack of opportunity, +4 from grab (a foe its size or smaller).', 4],
+  pull: ['Pull', 'Pull for free: a combat maneuver to pull the target 5 ft closer.', 0],
+  push: ['Push', 'Push for free: a combat maneuver to push the target 5 ft away.', 0],
+};
+function riderHtml(c, st, r) {
+  const ra = atkOf(st, r), X = ra?.riders;
+  if (!X) return '';
+  const moves = Object.entries(RIDER_MOVES).filter(([k]) => X[k]).map(([k, [name, text, plus]]) => {
+    const cmb = D.cmb.total + plus, got = r.rid?.[k];
+    return `<div class="rider"><p>${esc(text)}</p><div class="btn-row">
+      <button class="btn small" data-rider="${k}">${got ? 'Roll again' : `Roll ${name.toLowerCase()}`} · CMB ${signed(cmb)}</button>
+      ${got ? `<span>${got.die} ${plusMinus(got.cmb)} = <b>${got.die + got.cmb}</b> vs its CMD</span>` : ''}</div></div>`;
+  }).join('');
+  const notes = [
+    X.poison ? `Tell your GM: the target makes a Fort save${ra.poisonDc ? ` (DC ${ra.poisonDc})` : ''} or is poisoned. What the poison does is in the notes.` : '',
+    X.bleed ? `Tell your GM: the target takes ${X.bleed} bleed damage at the start of each of its turns until it’s healed.` : '',
+    X.attach ? 'Tell your GM: it attaches, holding on to the target and moving with it, until it’s pulled off.' : '',
+  ].filter(Boolean).map((t) => `<p class="rider-note">${esc(t)}</p>`).join('');
+  return moves + notes;
+}
 const isThreat = (st, r) => r.die != null && r.die !== 1 && r.die >= critOf(atkOf(st, r).crit).lo;
 function afterDie(st, r, i) {
   if (isThreat(st, r) && diceMode() === 'auto' && r.how === 'app') r.conf = rollDie();
@@ -2199,7 +2222,7 @@ function attackRollDrawer() {
         <span class="die mini ${spin ? 'spin' : ''} ${r.die === 20 ? 'n20' : r.die === 1 ? 'n1' : ''}">${D20_SVG}<span>${r.die}</span></span>
         <b class="ar-tot">${tot}</b>${natBadge('', r.die)}</div>
       ${threat ? `<div class="threat">Critical threat${r.conf != null ? ` · confirm: ${r.conf} ${plusMinus(r.bonus)} = <b>${r.conf + r.bonus}</b>${r.conf === 20 ? ' (natural 20)' : r.conf === 1 ? ' (natural 1)' : ''}` : ' · roll again to confirm'}</div>` : ''}
-      ${res}${dmg}</div>`;
+      ${res}${dmg}${r.res === 'hit' || r.res === 'crit' ? riderHtml(c, st, r) : ''}</div>`;
   };
   const padFor = blank && (diceMode() === 'manual' || st.rows.some((r) => r.how === 'yours')) ? blank : null;
   return `<div class="grab"></div><h3>${esc(st.natural || st.mixed ? `Full attack: ${[...new Set(st.rows.map((r) => r.label.replace(/ \d+$/, '')))].join(', ')}` : st.full ? `Full attack: ${at.name}` : `${st.chips.vital && D.vital ? R.VITAL_NAMES[D.vital] : 'Attack'}: ${at.name}`)} <small class="muted">${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}${st.mixed ? '' : `<span class="nowrap">crit ${esc(at.crit)}</span>`}</small></h3>
@@ -2771,6 +2794,15 @@ $('#drawer').addEventListener('click', (e) => {
     }
     save(); renderDrawer(); render(); return;
   }
+  const rd = e.target.closest('[data-rider]');
+  if (rd && drawerState?.type === 'atk') {
+    const st = drawerState, i = +rd.closest('[data-i]').dataset.i, r = st.rows[i], k = rd.dataset.rider, [name, , plus] = RIDER_MOVES[k];
+    const cmb = D.cmb.total + plus, die = rollDie(), log = rollLog(), old = r.rid?.[k];
+    r.rid = { ...(r.rid || {}), [k]: { die, cmb, logId: old?.logId || R.uid() } };
+    const e2 = { id: r.rid[k].logId, t: Date.now(), name: `${r.label || atkOf(st, r).name} ${name.toLowerCase()}`, die, bonus: cmb, total: die + cmb, how: 'app', adds: [], note: 'vs its CMD' };
+    const j = log.findIndex((x) => x.id === e2.id); if (j >= 0) log[j] = e2; else log.unshift(e2);
+    save(); renderDrawer(); render(); return;
+  }
   const ac = e.target.closest('[data-achip]');
   if (ac && drawerState?.type === 'atk') { const st = drawerState, k = ac.dataset.achip; st.chips[k] = !st.chips[k]; rechip(st); save(); renderDrawer(); render(); return; }
   const ao = e.target.closest('[data-ares], [data-apad], [data-aact], [data-rdmg], [data-rdmg-roll]');
@@ -2793,11 +2825,11 @@ $('#drawer').addEventListener('click', (e) => {
       const r = rowOf(ao), ra = atkOf(st, r); r.dmg = rollDamage(ra, r.res === 'crit', critOf(ra.crit).mult, null, st.chips, st.full); logAttack(st, r, st.rows.indexOf(r));
     } else if (ao.dataset.aact === 'again') {
       st.rows.forEach((r, i) => { if (r.dlogId) store.rolls[char().id] = rollLog().filter((x) => x.id !== r.dlogId);
-        Object.assign(r, { die: rollDie(), conf: null, res: null, dmg: null, how: 'app', logId: null, dlogId: null }); afterDie(st, r, i); });
+        Object.assign(r, { die: rollDie(), conf: null, res: null, dmg: null, how: 'app', logId: null, dlogId: null, rid: null }); afterDie(st, r, i); });
       st.spin = 1;
     } else if (ao.dataset.aact === 'mine') {
       // Your own dice replace the app's: same log entries, filled in as you tap.
-      st.rows.forEach((r) => { if (r.dlogId) store.rolls[char().id] = rollLog().filter((x) => x.id !== r.dlogId); Object.assign(r, { die: null, conf: null, res: null, dmg: null, how: 'yours', dlogId: null }); });
+      st.rows.forEach((r) => { if (r.dlogId) store.rolls[char().id] = rollLog().filter((x) => x.id !== r.dlogId); Object.assign(r, { die: null, conf: null, res: null, dmg: null, how: 'yours', dlogId: null, rid: null }); });
       store.rolls[char().id] = rollLog().filter((x) => !st.rows.some((r) => r.logId === x.id)); st.rows.forEach((r) => { r.logId = null; });
     }
     save(); renderDrawer(); render(); return;

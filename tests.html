@@ -671,6 +671,19 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       [R.naturalCount(h.attacks[0]), R.naturalCount({ name: 'Talon ×3' }), R.naturalCount({ name: 'Gore' }), R.naturalFull(h).map((w) => w.name)], [2, 3, 1, ['Claw ×2', 'Bite']]);
     eq('Its Full attack button rolls them all; the secondary bite is 5 lower', [fa?.do.natural, fa?.sub.includes('Rake'), claw - bite], [true, false, 5]);
     eq('The roll makes a row for each strike, each with its own weapon', [/for \(let k = 0; k < n; k\+\+\) st\.rows\.push\(\{ atk: w\.id, label:/.test(app), /const atkOf = \(st, r\)/.test(app)], [true, true]); }
+  // On-hit riders (0.64): trip, grab, poison, bleed, energy dice
+  { eq('A creature’s “plus …” text: trip, grab, acid dice that roll with the damage, bleed, poison',
+      [R.parseRiders('trip'), R.parseRiders('1d2 acid plus grab'), R.parseRiders('1d4 bleed'), R.parseRiders('bleed and grab'), R.parseRiders('poison')].map((r) => Object.keys(r).filter((k) => r[k] === true || (k === 'bleed' && r[k])).concat(r.dice)),
+      [['trip'], ['grab', '1d2 acid'], ['bleed'], ['bleed', 'grab'], ['poison']]);
+    const h = R.normalize({ ...R.newCharacter('Ant'), classes: [{ ...R.newClass('fighter'), level: 4 }] }); h.abilities.con.base = 14;
+    h.attacks = [{ ...R.newAttack({ name: 'Bite', natural: true, dice: '1d4' }), riders: R.parseRiders('1d2 acid plus grab and poison') }];
+    const at = R.compute(h).attacks[0];
+    eq('Acid dice join the damage (rolled once, not on a crit); the poison DC is 10 + half its Hit Dice + Con', [at.extra, at.damageText.endsWith('+ 1d2 acid'), at.riders.grab, at.poisonDc], [['1d2 acid'], true, true, 14]);
+    const m = R.newCharacter('Summoner'); m.classes = [{ ...R.newClass('summoner'), level: 4 }]; R.syncClasses(m);
+    const p = R.addPet(m, 'eidolon', R.EIDOLON_FORMS.find((e) => e.n === 'Biped'));
+    p.pet.evo.push(R.newEvolution('Grab', { choice: 'claw' }), R.newEvolution('Poison', { choice: 'claw' })); R.petCompute(m, p);
+    eq('An eidolon’s Grab and Poison evolutions ride on the attack chosen for them', [p.attacks.find((w) => w.natural)?.riders?.grab, p.attacks.find((w) => w.natural)?.riders?.poison], [true, true]);
+    eq('After a hit the roll shows the free maneuver with its CMB, and the poison as a reminder for the GM', [/data-rider="\$\{k\}"/.test(app), /Tell your GM: the target makes a Fort save/.test(app)], [true, true]); }
   // Weapon and natural attacks in one full attack (0.62)
   { const h = R.normalize({ ...R.newCharacter('Mix'), classes: [{ ...R.newClass('fighter'), level: 6 }] });
     h.abilities.str.base = 16;

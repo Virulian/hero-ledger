@@ -873,6 +873,10 @@ body.welcoming #top, body.welcoming #tabs, body.welcoming #combat { display: non
 .ar-dmg b { font-size: 22px; font-weight: 800; }
 .ar-dmg small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
 .ar-dmg.ask { align-items: center; }
+.rider { margin-top: 8px; border: 1px solid var(--blue); background: var(--blue-soft); border-radius: var(--r-sm); padding: 7px 9px; font-size: 13px; }
+.rider p { margin: 0; }
+.rider .btn-row { margin-top: 6px; align-items: center; }
+.rider-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 .ar-dmg.ask span { font-size: 13px; }
 .nowrap { white-space: nowrap; }
 

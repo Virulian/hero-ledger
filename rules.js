@@ -1958,6 +1958,10 @@ export function eidolonCalc(P, L) {
   for (const a of atk) {
     a.dice = stepDice(a.dice, step + (better.has(a.n) ? 1 : 0));
     if (energy.length) a.extra = energy.join(' and ');
+    // Grab, pull, push and poison ride on the attack they were chosen for; trip on the bite.
+    const rides = paid.filter((x) => (['Grab', 'Pull', 'Push', 'Poison'].includes(x.n) && String(x.choice || '').toLowerCase().replace(/s$/, '') === a.n.replace(/s$/, ''))
+      || (x.n === 'Trip' && a.n === 'bite')).map((x) => x.n.toLowerCase());
+    if (rides.length) a.extra = [a.extra, ...new Set(rides)].filter(Boolean).join(' plus ');
     const r = baseReach + 5 * paid.filter((x) => x.n === 'Reach' && x.choice === a.n).length + 5 * (e.free || []).filter((f) => f.n === 'Reach' && f.choice === a.n).length;
     if (r !== 5) a.reach = r;
   }
@@ -2027,6 +2031,19 @@ export const eidolonFree = (e) => (e.free || []).map((f) => newEvolution(f.n, { 
 const capFirst = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 // Natural attacks from the creature's entry, as attack rows. Keeps each row's id (and anything else the player
 // changed except the numbers that come from the entry).
+// What a natural attack does on a hit besides its damage (0.64), from the creature's "plus …" text:
+// trip, grab, pull and push (free combat maneuvers), poison, attach, bleed, and energy dice that add to the damage.
+export function parseRiders(extra) {
+  const r = { dice: [], other: [] };
+  for (const t of String(extra || '').split(/\s*(?:,|;|\band\b|\bplus\b)\s*/i).map((x) => x.trim()).filter(Boolean)) {
+    const lo = t.toLowerCase(), m = /^(\d+(?:d\d+)?)\s+(acid|cold|electricity|fire|sonic|nonlethal|negative energy|bleed)$/.exec(lo);
+    if (m && m[2] === 'bleed') r.bleed = m[1];
+    else if (m) r.dice.push(`${m[1]} ${m[2]}`);
+    else if (/^(trip|grab|pull|push|attach|poison|bleed)$/.test(lo)) r[lo] = true;
+    else r.other.push(t);
+  }
+  return r;
+}
 function naturalAttacks(p, list, ability) {
   const total = list.reduce((t, a) => t + a.count, 0);
   const keep = p.attacks.filter((w) => !w.fromPet);
@@ -2036,7 +2053,7 @@ function naturalAttacks(p, list, ability) {
       dice: a.dice || '1', dmgAbility: 'str', dmgMult: a.mult || (total === 1 ? 1.5 : a.sec ? 0.5 : 1), sec: !!a.sec, natural: true,
       notes: [a.extra ? 'plus ' + a.extra : '', a.sec ? 'secondary' : '', a.count > 1 ? `${a.count} attacks` : '', a.reach ? `reach ${a.reach} ft` : '',
         a.grapple ? 'only against a foe it grapples' : ''].filter(Boolean).join(' · '),
-      proficient: true, crit: '20/×2', fromPet: key, count: a.count || 1, grappleOnly: !!a.grapple };
+      proficient: true, crit: '20/×2', fromPet: key, count: a.count || 1, grappleOnly: !!a.grapple, riders: parseRiders(a.extra) };
   });
   p.attacks = [...rows, ...keep];
 }
@@ -2627,8 +2644,11 @@ export function compute(c) {
     const extra = props.filter((p) => p.dmg && !COND_PROPS[String(p.n || '').toLowerCase()]).map((p) => ' + ' + p.dmg).join('')
       + condProps(props).map((p) => ` (+${p.dice}${p.flat ? ' +' + p.flat : ''} ${p.vs})`).join('');
     return {
-      id: w.id, name: w.name || 'Weapon', kind, base: w.base || '', twoHand: w.slot === 'both', hit, dmg, attacks: w.natural ? [hit.total] : iter(hit.total), dice, extra: props.filter((p) => p.dmg && !COND_PROPS[String(p.n || '').toLowerCase()]).map((p) => String(p.dmg)), props: props.map((p) => ({ n: p.n || '', dmg: p.dmg || '' })),
-      damageText: (dice ? dice + (dmg.total ? ' ' + signed(dmg.total) : '') : signed(dmg.total)) + extra,
+      id: w.id, name: w.name || 'Weapon', kind, base: w.base || '', twoHand: w.slot === 'both', hit, dmg, attacks: w.natural ? [hit.total] : iter(hit.total), dice,
+      extra: [...props.filter((p) => p.dmg && !COND_PROPS[String(p.n || '').toLowerCase()]).map((p) => String(p.dmg)), ...(w.riders?.dice || [])], props: props.map((p) => ({ n: p.n || '', dmg: p.dmg || '' })),
+      damageText: (dice ? dice + (dmg.total ? ' ' + signed(dmg.total) : '') : signed(dmg.total)) + extra + (w.riders?.dice || []).map((x) => ` + ${x}`).join(''),
+      // On-hit riders (0.64); a poison's save DC is 10 + half its Hit Dice + its Con modifier.
+      riders: w.riders || null, poisonDc: w.riders?.poison ? 10 + Math.floor(num(D.level) / 2) + M('con') : null,
       crit: props.some((p) => p.keen) ? keenCrit(w.crit || '20/×2') : w.crit || '20/×2', notes: w.notes || '',
     };
   });

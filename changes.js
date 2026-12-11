@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.64.0', date: '2026-12-11', title: 'What a bite does besides damage', notes: [
+    'When a companion’s or eidolon’s attack hits, the roll now shows what else it does: a wolf’s trip, a bear’s grab, an eidolon’s Grab, Trip, Pull or Push evolution. Each has a button to roll its free combat maneuver (grab adds its +4); you tell your GM the total against the target’s CMD.',
+    'Poison, bleed and attach are reminders to tell your GM, such as “the target makes a Fort save (DC 13) or is poisoned”. The DC is worked out for you.',
+    'Extra dice like “1d4 acid” and an eidolon’s Energy Attacks are now rolled with the damage. Before, they were only written in the notes.',
+  ] },
   { v: '0.63.0', date: '2026-12-11', title: 'Shields take a hand', notes: [
     'A shield in your hand now keeps that hand from clawing, like a weapon does: a sword and a heavy shield leave no claws, only the bite. Anything else held (a torch, a wand) counts too.',
     'A buckler doesn’t: it’s strapped to your forearm, so that hand can still claw.',
