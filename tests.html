@@ -589,6 +589,18 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       R.compute(R.normalize({ ...R.newCharacter('H'), attacks: [{ ...R.newAttack(), name: 'Sword', dice: '1d8', props: [{ n: 'Holy', dmg: '2d6 vs evil' }, { n: 'Flaming', dmg: '1d6 fire' }] }] })).attacks[0].extra],
       [['Holy 2d6+0 hit 0', 'Bane 2d6+2 hit 2', 'Valiant 1d6+0 hit 0'], ['1d6 fire']]);
     eq('Accomplished Sneak Attacker is in the feat list (Dirty Tactics Toolbox)', (await import('./data/feats.js')).default.some((f) => f.n === 'Accomplished Sneak Attacker' && f.src[0] === 'DTT'), true); }
+  // Spell rolls (0.50)
+  { const SP = (await import('./data/spells.js')).default, r = (n) => SP.find((e) => e.n === n)?.r;
+    const show = (n, cl, o) => { const d = R.spellDice(r(n), cl, o); return `${d.count}× ${d.parts.map((p) => `${p.dice.map(([a, f]) => `${a}d${f}`).join('+')}${p.flat ? '+' + p.flat : ''}`).join(' & ')}`; };
+    eq('Spell dice by caster level: fireball 7 → 7d6, 15 → 10d6 (cap), intensified 15 → 15d6; scorching ray 7 → 2 rays, 11 → 3; magic missile 9 → 5 missiles 1d4+1',
+      [show('Fireball', 7), show('Fireball', 15), show('Fireball', 15, { intensified: true }), show('Scorching Ray', 7), show('Scorching Ray', 11), show('Magic Missile', 9)],
+      ['1× 7d6', '1× 10d6', '1× 15d6', '2× 4d6', '3× 4d6', '5× 1d4+1']);
+    eq('Healing: cure light wounds 1d8 + level up to +5; cure critical 4d8 + level up to +20; ice storm has two parts; flame blade +1 per two levels',
+      [show('Cure Light Wounds', 3), show('Cure Light Wounds', 9), show('Cure Critical Wounds', 20), show('Ice Storm', 9), show('Flame Blade', 7)], ['1× 1d8+3', '1× 1d8+5', '1× 4d8+20', '1× 3d6 & 2d6', '1× 1d8+3']);
+    eq('Roll data: 280+ spells, every one with a kind and dice; cure spells flip on undead', [SP.filter((e) => e.r).length >= 280, SP.filter((e) => e.r).every((e) => /^(dmg|heal|temp)$/.test(e.r.k) && /^\d+d\d+$/.test(e.r.d)), r('Cure Light Wounds').undead], [true, true, true]);
+    eq('Arcane Trickster 10 gets Surprise Spells', R.sneakInfo(R.normalize({ ...R.newCharacter('A'), classes: [{ ...R.newClass('rogue'), level: 3 }, { ...R.newClass('arcane trickster'), level: 10 }] })).spells, true);
+    eq('Casting opens the roll; spell details have a Roll button; heal me changes HP with undo; Combat maneuver rolls CMB',
+      [/if \(diceMode\(\) !== 'off' && spellR\(sp\)\) openSpellRoll\(k\.id, sp\.id\);/.test(app), /data-act="spell-roll"/.test(app), /hp\.damage = Math\.max\(0, R\.num\(hp\.damage\) - res\.sum\)/.test(app), /if \(key === 'maneuver' && diceMode\(\) !== 'off'\) openRoll\('cmb'\);/.test(app)], [true, true, true, true]); }
   eq('Swiping goes Sheet, Combat, Gear, Daily, Skills', /TAB_ORDER = \['sheet', 'combat', 'gear', 'daily', 'skills'\]/.test(app), true);
 }
 

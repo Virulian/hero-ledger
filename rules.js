@@ -1248,6 +1248,7 @@ export function sneakInfo(c) {
       else if (k === 'studied strike') out.studied += n;
       else if (k === 'sneak stab') out.knife = true;
       else if (k === 'bold strike') out.bold = true;
+      else if (k === 'surprise spells') out.spells = true;
     }
   }
   // Accomplished Sneak Attacker: +1d6, but not past half your character level (rounded up).
@@ -1256,6 +1257,24 @@ export function sneakInfo(c) {
   return out;
 }
 export const sneakDice = (c) => sneakInfo(c).dice;
+// A spell's dice at a caster level (r from data/spells.js, see tools/spell_rolls.md). intensified: Intensified Spell raises
+// a per-level cap by 5 levels. Returns how many rays/missiles (each rolled on its own) and the parts of one.
+const diceOf = (s) => { const m = String(s || '').match(/(\d*)d(\d+)/); return m ? [Math.max(1, +(m[1] || 1)), +m[2]] : null; };
+function spellPart(p, cl, intensified, key) {
+  const d = diceOf(p.d);
+  let groups = 1;
+  if (p.per) groups = Math.max(1, p.from ? 1 + Math.floor((cl - p.from) / p.per) : Math.floor(cl / p.per));
+  if (p.max) groups = Math.min(groups, p.max + (intensified && p.per ? Math.floor(5 / p.per) : 0));
+  const flat = num(p.plus) + (p.lvl ? Math.min(Math.floor(cl * num(p.lvl)), p.lvlMax ? num(p.lvlMax) : Infinity) : 0);
+  return { key, dice: d ? [[d[0] * groups, d[1]]] : [], flat, t: p.t || '', capped: !!(p.per && p.max && groups >= p.max) };
+}
+export function spellDice(r, cl, { intensified = false } = {}) {
+  if (!r) return null;
+  cl = Math.max(1, num(cl));
+  const n = r.n ? Math.max(1, Math.min(r.n.max || Infinity, num(r.n.base || 1) + (r.n.every && cl >= (r.n.from || 1) ? Math.floor((cl - (r.n.from || 1)) / r.n.every) : 0))) : 1;
+  const parts = [spellPart(r, cl, intensified, 'main'), ...(r.x || []).map((x, i) => spellPart(x, cl, intensified, 'x' + i))];
+  return { k: r.k || 'dmg', count: n, parts, atk: r.atk || '', undead: !!r.undead, note: r.note || '', canIntensify: !!(r.per && r.max) };
+}
 // Knife Master: d8s with these, d4s with anything else.
 export const KNIFE_BLADES = /dagger|kerambit|kukri|starknife/i;
 export const FIREARM = /pistol|musket|rifle|blunderbuss|pepperbox|shotgun|firearm/i;

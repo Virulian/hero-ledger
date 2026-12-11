@@ -1,0 +1,285 @@
+# Spell damage, healing and temporary hit point dice for the roller; format in tools/spell_rolls.md.
+Acid Arrow	{"k":"dmg","d":"2d4","t":"acid","atk":"rt","note":"more 2d4 each round, 1 round per 3 levels"}
+Acid Fog	{"k":"dmg","d":"2d6","t":"acid","note":"each round to everything in the fog"}
+Acid Pit	{"k":"dmg","d":"2d6","t":"acid","note":"each round in the acid, plus falling damage"}
+Acid Splash	{"k":"dmg","d":"1d3","t":"acid","atk":"rt"}
+Acidic Spray	{"k":"dmg","d":"1d6","per":1,"max":15,"t":"acid","note":"next round 1d6 per 2 levels (max 7d6) if failed"}
+Aggressive Thundercloud	{"k":"dmg","d":"3d6","t":"electricity","note":"when the cloud enters a creature's space"}
+Aggressive Thundercloud, Greater	{"k":"dmg","d":"6d6","t":"electricity","note":"when the cloud enters a creature's space"}
+Agonizing Rebuke	{"k":"dmg","d":"2d6","t":"nonlethal","note":"each time target attacks or harms you"}
+Aid	{"k":"temp","d":"1d8","lvl":1,"lvlMax":10}
+Air Geyser	{"k":"dmg","d":"2d6","t":"bludgeoning","note":"plus falling damage if hurled upward"}
+Aqueous Orb	{"k":"dmg","d":"2d6","t":"nonlethal","note":"again each round while engulfed"}
+Arboreal Hammer	{"k":"dmg","d":"2d6","t":"bludgeoning","atk":"m","note":"Huge tree; 3d6 Gargantuan, 4d6 Colossal; plus 1.5x Str"}
+Arcane Cannon	{"k":"dmg","d":"4d10","t":"untyped","atk":"rt","note":"fires every other round; crit x4"}
+Arrow of Law	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"untyped","atk":"rt","note":"vs chaotic; chaotic outsiders 1d6/level max 10d6"}
+Aspect of the Stag	{"k":"dmg","d":"1d8","t":"piercing","atk":"m","note":"antler attack after an AoO hits you; plus Str"}
+Ball Lightning	{"k":"dmg","d":"3d6","t":"electricity","n":{"base":2,"from":7,"every":4,"max":5},"note":"per globe entering a creature's space"}
+Banshee Blast	{"k":"dmg","d":"1d4","per":1,"max":15,"t":"untyped"}
+Battle Trance	{"k":"temp","d":"1d6","lvl":1,"lvlMax":10}
+Binding Earth	{"k":"dmg","d":"1d6","t":"untyped","note":"per 5 ft. target moves over earth or stone"}
+Black Tentacles	{"k":"dmg","d":"1d6","plus":4,"t":"bludgeoning","note":"each round the grapple succeeds"}
+Blade Barrier	{"k":"dmg","d":"1d6","per":1,"max":15,"t":"force","note":"when passing through the wall"}
+Blasphemy	{"k":"dmg","d":"3d6","lvl":1,"lvlMax":25,"t":"untyped","note":"only those who save against the kill effect"}
+Blaze of Glory	{"k":"heal","d":"1d6","per":2,"note":"heals good creatures; same as damage to evil"}
+Blessing of Courage and Life	{"k":"heal","d":"1d8","lvl":1,"lvlMax":10,"note":"when target ends the spell as swift action"}
+Blight	{"k":"dmg","d":"1d6","per":1,"max":15,"t":"untyped","atk":"mt","note":"plant creatures only"}
+Blinding Ray	{"k":"dmg","d":"1d4","per":2,"max":5,"t":"untyped","atk":"rt","n":{"base":1,"from":3,"every":4,"max":3},"note":"only vs creatures sensitive to light"}
+Blistering Invective	{"k":"dmg","d":"1d10","t":"fire","note":"enemies demoralized by your Intimidate check"}
+Bloatbomb	{"k":"dmg","d":"3d6","t":"acid","note":"slain target's corpse explodes when touched"}
+Blood Blaze	{"k":"dmg","d":"1d6","t":"fire","note":"blood spray when someone in aura is wounded"}
+Brand, Greater	{"k":"dmg","d":"1d6","t":"untyped","atk":"mt"}
+Breath of Life	{"k":"heal","d":"5d8","lvl":1,"lvlMax":25,"t":"positive energy","undead":true,"atk":"mt"}
+Burning Gaze	{"k":"dmg","d":"1d6","t":"fire","note":"each gaze; 1d6 more per round while burning"}
+Burning Hands	{"k":"dmg","d":"1d4","per":1,"max":5,"t":"fire"}
+Burst Bonds	{"k":"dmg","d":"1d6","per":1,"max":5,"t":"untyped","note":"objects restraining you only"}
+Burst of Nettles	{"k":"dmg","d":"3d6","t":"untyped","note":"then 1d6 acid next round if failed save"}
+Call Lightning	{"k":"dmg","d":"3d6","t":"electricity","note":"one bolt per round; 3d10 in stormy weather"}
+Call Lightning Storm	{"k":"dmg","d":"5d6","t":"electricity","note":"one bolt per round; 5d10 in stormy weather"}
+Campfire Wall	{"k":"dmg","d":"1d6","t":"fire","note":"when passing through the barrier from outside"}
+Cast Out	{"k":"dmg","d":"2d8","lvl":1,"lvlMax":15,"t":"untyped","atk":"mt"}
+Caustic Eruption	{"k":"dmg","d":"1d6","per":1,"max":20,"t":"acid","note":"then 1d6/2 levels (max 10d6) for 2 rounds"}
+Cave Fangs	{"k":"dmg","d":"3d8","t":"bludgeoning and piercing","note":"per trap triggered; 4d8 inside caves"}
+Chain Lightning	{"k":"dmg","d":"1d6","per":1,"max":20,"t":"electricity","note":"same damage to one secondary target per level"}
+Chaos Hammer	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"untyped","note":"vs lawful; lawful outsiders 1d6/level max 10d6"}
+Chill Metal	{"k":"dmg","d":"2d4","t":"cold","note":"rounds 3-5; 1d4 on rounds 2 and 6"}
+Chill Touch	{"k":"dmg","d":"1d6","t":"negative energy","atk":"mt","note":"one touch per level; no damage to undead"}
+Chord of Shards	{"k":"dmg","d":"2d6","t":"piercing"}
+Clashing Rocks	{"k":"dmg","d":"20d6","t":"bludgeoning","atk":"rt","note":"10d6 on a miss; 10d6 to others in path"}
+Cleanse	{"k":"heal","d":"4d8","lvl":1,"lvlMax":25,"t":"positive energy"}
+Clenched Fist	{"k":"dmg","d":"1d8","plus":11,"t":"bludgeoning","atk":"m","note":"hand attacks once per round"}
+Cloak of Winds	{"k":"dmg","d":"3d6","t":"nonlethal","note":"Tiny attackers knocked away; +1d6 hitting an obstacle"}
+Cold Ice Strike	{"k":"dmg","d":"1d6","per":1,"max":15,"t":"cold"}
+Cone of Cold	{"k":"dmg","d":"1d6","per":1,"max":15,"t":"cold"}
+Confess	{"k":"dmg","d":"1d6","per":2,"max":5,"t":"untyped","note":"only if target fails to answer truthfully"}
+Contagious Flame	{"k":"dmg","d":"4d6","t":"fire","atk":"rt","n":{"base":3,"from":11,"every":4,"max":5},"note":"rays jump from damaged creatures for 3 rounds"}
+Corrosive Consumption	{"k":"dmg","d":"1d4","per":1,"max":15,"t":"acid","atk":"mt","note":"round 2; round 1 1/level, round 3 1d6/level"}
+Corrosive Touch	{"k":"dmg","d":"1d4","per":1,"max":5,"t":"acid","atk":"mt"}
+Crushing Hand	{"k":"dmg","d":"2d6","plus":12,"t":"bludgeoning","note":"each successful grapple check"}
+Cure Critical Wounds	{"k":"heal","d":"4d8","lvl":1,"lvlMax":20,"t":"positive energy","undead":true,"atk":"mt"}
+Cure Critical Wounds, Mass	{"k":"heal","d":"4d8","lvl":1,"lvlMax":40,"t":"positive energy","undead":true}
+Cure Light Wounds	{"k":"heal","d":"1d8","lvl":1,"lvlMax":5,"t":"positive energy","undead":true,"atk":"mt"}
+Cure Light Wounds, Mass	{"k":"heal","d":"1d8","lvl":1,"lvlMax":25,"t":"positive energy","undead":true}
+Cure Moderate Wounds	{"k":"heal","d":"2d8","lvl":1,"lvlMax":10,"t":"positive energy","undead":true,"atk":"mt"}
+Cure Moderate Wounds, Mass	{"k":"heal","d":"2d8","lvl":1,"lvlMax":30,"t":"positive energy","undead":true}
+Cure Serious Wounds	{"k":"heal","d":"3d8","lvl":1,"lvlMax":15,"t":"positive energy","undead":true,"atk":"mt"}
+Cure Serious Wounds, Mass	{"k":"heal","d":"3d8","lvl":1,"lvlMax":35,"t":"positive energy","undead":true}
+Curse of Burning Sleep	{"k":"dmg","d":"1d6","per":2,"max":8,"t":"fire","note":"triggers in sleep; then 2d6 per round burning"}
+Damnation Stride	{"k":"dmg","d":"4d6","t":"fire"}
+Deadly Finale	{"k":"dmg","d":"2d8","t":"sonic","note":"plus 3d6 bleed per round for 1d6 rounds"}
+Deafening Song Bolt	{"k":"dmg","d":"3d10","t":"sonic","atk":"rt","n":{"base":3}}
+Death Knell	{"k":"temp","d":"1d8"}
+Defensive Shock	{"k":"dmg","d":"1d6","per":2,"max":6,"t":"electricity","note":"to attackers; dice halve after each discharge"}
+Delayed Blast Fireball	{"k":"dmg","d":"1d6","per":1,"max":20,"t":"fire"}
+Desperate Weapon	{"k":"dmg","d":"1d6","t":"bludgeoning, piercing, or slashing","atk":"m","note":"improvised weapon; plus Str; 1d4 if Small"}
+Destruction	{"k":"dmg","d":"10d6","t":"untyped","note":"on save; failed save is 10 per level"}
+Detonate	{"k":"dmg","d":"1d8","per":1,"max":10,"t":"acid, cold, electricity, or fire","note":"half beyond 15 ft.; you take half"}
+Dictum	{"k":"dmg","d":"3d6","lvl":1,"lvlMax":25,"t":"untyped","note":"only those who save against the kill effect"}
+Discordant Blast	{"k":"dmg","d":"3d6","t":"sonic"}
+Disintegrate	{"k":"dmg","d":"2d6","per":1,"max":40,"t":"untyped","atk":"rt","note":"5d6 on a successful save"}
+Disrupt Undead	{"k":"dmg","d":"1d6","t":"positive energy","atk":"rt","note":"undead only"}
+Dragon's Breath	{"k":"dmg","d":"1d6","per":1,"max":12,"t":"acid, cold, electricity, or fire","note":"energy type and shape set by dragon scale"}
+Dread Bolt	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"untyped","atk":"rt","note":"vs good; good outsiders 1d6/level max 10d6"}
+Ear-Piercing Scream	{"k":"dmg","d":"1d6","per":2,"max":5,"t":"sonic"}
+Earth Tremor	{"k":"dmg","d":"1d4","per":1,"max":10,"t":"bludgeoning"}
+Earthquake	{"k":"dmg","d":"8d6","t":"bludgeoning","note":"only cave-ins, landslides, collapsing buildings"}
+Elemental Aura	{"k":"dmg","d":"2d6","t":"acid, cold, electricity, or fire","note":"adjacent creatures at cast and each turn start"}
+Elemental Touch	{"k":"dmg","d":"1d6","t":"acid, cold, electricity, or fire","atk":"mt","note":"or added to unarmed, claw, or slam"}
+Enemy Hammer	{"k":"dmg","d":"2d6","t":"bludgeoning","atk":"r","note":"Medium creature hurled; dice by its size; both hurt"}
+Enemy's Heart	{"k":"temp","d":"1d8","note":"plus 1 per Hit Die of the slain target"}
+Eruptive Pustules	{"k":"dmg","d":"1d6","t":"acid","note":"to each creature striking you in melee"}
+Excruciating Deformation	{"k":"dmg","d":"2d6","t":"nonlethal","atk":"mt","note":"each round; also 1 Dex and 1 Con damage"}
+Explosion of Rot	{"k":"dmg","d":"1d6","per":1,"max":15,"t":"untyped","note":"plant creatures take +1 per die"}
+Explosive Runes	{"k":"dmg","d":"6d6","t":"force","note":"when the writing is read"}
+False Life	{"k":"temp","d":"1d10","lvl":1,"lvlMax":10}
+False Life, Greater	{"k":"temp","d":"2d10","lvl":1,"lvlMax":20}
+Fiery Shuriken	{"k":"dmg","d":"1d8","t":"fire","atk":"rt","n":{"base":2,"from":3,"every":2,"max":8}}
+Finger of Death	{"k":"dmg","d":"3d6","lvl":1,"t":"untyped","note":"on save; failed save is 10 per level"}
+Fire Breath	{"k":"dmg","d":"4d6","t":"fire","note":"second breath 2d6, third 1d6"}
+Fire of Judgment	{"k":"dmg","d":"1d6","t":"divine","note":"each turn and attack; 1d10 vs evil outsiders/dragons, undead"}
+Fire of Vengeance	{"k":"dmg","d":"3d8","t":"fire","note":"when smitten target attacks someone else"}
+Fire Seeds	{"k":"dmg","d":"1d8","lvl":1,"t":"fire","note":"per holly berry; acorns 1d4/level (max 20d4) split"}
+Fire Shield	{"k":"dmg","d":"1d6","lvl":1,"lvlMax":15,"t":"fire or cold","note":"to each creature striking you in melee"}
+Fire Snake	{"k":"dmg","d":"1d6","per":1,"max":15,"t":"fire"}
+Fire Storm	{"k":"dmg","d":"1d6","per":1,"max":20,"t":"fire","note":"failed save: burning, 4d6 per round"}
+Fire Trail	{"k":"dmg","d":"1d6","lvl":1,"lvlMax":10,"t":"fire","note":"entering the trail; 1d6 if adjacent"}
+Fire Trap	{"k":"dmg","d":"1d4","lvl":1,"lvlMax":20,"t":"fire","note":"when the warded object is opened"}
+Fireball	{"k":"dmg","d":"1d6","per":1,"max":10,"t":"fire"}
+Firebrand	{"k":"dmg","d":"6d6","t":"fire","atk":"rt","note":"one ray per marked ally; weapons +1d6 fire"}
+Firefall	{"k":"dmg","d":"5d6","t":"fire"}
+Firestream	{"k":"dmg","d":"2d6","t":"fire","note":"new line each round you concentrate"}
+Flame Blade	{"k":"dmg","d":"1d8","lvl":0.5,"lvlMax":10,"t":"fire","atk":"mt","note":"+1 per two caster levels"}
+Flame Strike	{"k":"dmg","d":"1d6","per":1,"max":15,"t":"fire and divine"}
+Flaming Sphere	{"k":"dmg","d":"3d6","t":"fire","note":"when the sphere enters a creature's space"}
+Flaming Sphere, Greater	{"k":"dmg","d":"6d6","t":"fire","note":"when the sphere enters a creature's space"}
+Flashfire	{"k":"dmg","d":"1d6","per":3,"max":5,"t":"fire","note":"entering or starting turn in flames"}
+Fleshworm Infestation	{"k":"dmg","d":"1d6","t":"untyped","atk":"mt","note":"each round on failed save; 2 Dex damage"}
+Forbiddance	{"k":"dmg","d":"6d6","t":"untyped","note":"12d6 if alignment differs on both axes"}
+Force Punch	{"k":"dmg","d":"1d4","per":1,"max":10,"t":"force","atk":"mt"}
+Form of the Dragon I	{"k":"dmg","d":"6d8","t":"acid, cold, electricity, or fire","note":"breath weapon, once per casting; energy by dragon"}
+Form of the Dragon II	{"k":"dmg","d":"8d8","t":"acid, cold, electricity, or fire","note":"breath weapon, twice, 1d4 rounds apart"}
+Form of the Dragon III	{"k":"dmg","d":"12d8","t":"acid, cold, electricity, or fire","note":"breath weapon, wait 1d4 rounds between uses"}
+Freezing Sphere	{"k":"dmg","d":"1d6","per":1,"max":15,"t":"cold","note":"1d8 per level vs water subtype"}
+Frigid Touch	{"k":"dmg","d":"4d6","t":"cold","atk":"mt"}
+Frost Fall	{"k":"dmg","d":"2d6","t":"cold","note":"then 1d6 cold each round in area"}
+Frostbite	{"k":"dmg","d":"1d6","lvl":1,"t":"nonlethal cold","atk":"mt","note":"up to one touch per level"}
+Fury of the Sun	{"k":"dmg","d":"1d4","t":"nonlethal","note":"plus severe heat exposure"}
+Geyser	{"k":"dmg","d":"3d6","t":"fire","x":[{"d":"1d6","per":2,"t":"falling"}],"note":"save negates fall; spray 1d6 fire each round"}
+Gloomblind Bolts	{"k":"dmg","d":"4d6","t":"negative energy","atk":"rt","undead":true,"n":{"base":1,"from":5,"every":4,"max":3}}
+Glyph of Warding	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"acid, cold, electricity, fire, or sonic","note":"blast glyph; energy chosen at casting"}
+Glyph of Warding, Greater	{"k":"dmg","d":"1d8","per":2,"max":10,"t":"acid, cold, electricity, fire, or sonic","note":"blast glyph; energy chosen at casting"}
+Gusting Sphere	{"k":"dmg","d":"1d6","t":"nonlethal bludgeoning","note":"each bull rush it makes"}
+Healing Warmth	{"k":"heal","d":"1d8","note":"spends 12 points of fire absorption each"}
+Heat Metal	{"k":"dmg","d":"2d4","t":"fire","note":"rounds 3-5; 1d4 on rounds 2 and 6"}
+Hellmouth Lash	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"acid, electricity, or fire","atk":"mt","note":"tongue whip; energy chosen at casting"}
+Hero's Defiance	{"k":"heal","d":"1d6","note":"added to your lay on hands healing"}
+Heroes' Feast	{"k":"temp","d":"1d8","lvl":0.5,"lvlMax":10,"note":"+1 per two levels"}
+Heroic Invocation	{"k":"temp","d":"2d8","plus":4}
+Holy Ice	{"k":"dmg","d":"1d6","plus":2,"t":"untyped","atk":"r","n":{"base":1,"from":1,"every":1,"max":15},"note":"javelins; +2 is 1 cold, 1 holy water"}
+Holy Smite	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"untyped","note":"1d6/level (max 10d6) vs evil outsiders; half to neutral"}
+Holy Whisper	{"k":"dmg","d":"2d8","t":"untyped","note":"only evil outsiders, evil dragons, undead"}
+Holy Word	{"k":"dmg","d":"3d6","lvl":1,"lvlMax":25,"t":"untyped","note":"only when save beats the killed effect"}
+Horrid Wilting	{"k":"dmg","d":"1d6","per":1,"max":20,"t":"untyped","note":"1d8 per level vs water elementals and plants"}
+Hungry Pit	{"k":"dmg","d":"4d6","t":"bludgeoning","note":"each round in the pit, plus falling damage"}
+Ice Storm	{"k":"dmg","d":"3d6","t":"bludgeoning","x":[{"d":"2d6","t":"cold"}]}
+Incendiary Cloud	{"k":"dmg","d":"6d6","t":"fire","note":"each round inside the cloud"}
+Inflict Critical Wounds	{"k":"dmg","d":"4d8","lvl":1,"lvlMax":20,"t":"negative energy","undead":true,"atk":"mt"}
+Inflict Critical Wounds, Mass	{"k":"dmg","d":"4d8","lvl":1,"lvlMax":40,"t":"negative energy","undead":true}
+Inflict Light Wounds	{"k":"dmg","d":"1d8","lvl":1,"lvlMax":5,"t":"negative energy","undead":true,"atk":"mt"}
+Inflict Light Wounds, Mass	{"k":"dmg","d":"1d8","lvl":1,"lvlMax":25,"t":"negative energy","undead":true}
+Inflict Moderate Wounds	{"k":"dmg","d":"2d8","lvl":1,"lvlMax":10,"t":"negative energy","undead":true,"atk":"mt"}
+Inflict Moderate Wounds, Mass	{"k":"dmg","d":"2d8","lvl":1,"lvlMax":30,"t":"negative energy","undead":true}
+Inflict Serious Wounds	{"k":"dmg","d":"3d8","lvl":1,"lvlMax":15,"t":"negative energy","undead":true,"atk":"mt"}
+Inflict Serious Wounds, Mass	{"k":"dmg","d":"3d8","lvl":1,"lvlMax":35,"t":"negative energy","undead":true}
+Interrogation	{"k":"dmg","d":"1d4","t":"untyped","note":"plus Wisdom bonus, per unanswered question"}
+Interrogation, Greater	{"k":"dmg","d":"1d8","t":"untyped","note":"plus Wisdom bonus, per unanswered question"}
+Iron Stake	{"k":"dmg","d":"1d6","per":2,"max":10,"t":"piercing","atk":"rt"}
+Jolting Portent	{"k":"dmg","d":"4d6","t":"electricity","note":"plus Cha or Wis mod; when target attacks/casts"}
+Judgment Light	{"k":"dmg","d":"4d8","t":"untyped","note":"destruction judgment; healing judgment heals 1d8 + Wis"}
+Ki Shout	{"k":"dmg","d":"1d6","per":1,"max":20,"t":"sonic"}
+Life Conduit	{"k":"heal","d":"1d6","note":"moved between you and eidolon"}
+Life Conduit, Greater	{"k":"heal","d":"3d6","note":"moved between you and eidolon"}
+Life Conduit, Improved	{"k":"heal","d":"2d6","note":"moved between you and eidolon"}
+Lightning Arc	{"k":"dmg","d":"1d6","per":1,"max":15,"t":"electricity"}
+Lightning Bolt	{"k":"dmg","d":"1d6","per":1,"max":10,"t":"electricity"}
+Lightning Lash Bomb Admixture	{"k":"dmg","d":"1d6","t":"electricity","note":"each move by bomb victims who failed save"}
+Mage's Sword	{"k":"dmg","d":"4d6","plus":3,"t":"force","atk":"m","note":"sword attacks each round; crit 19-20/x2"}
+Magic Missile	{"k":"dmg","d":"1d4","plus":1,"t":"force","n":{"base":1,"from":1,"every":2,"max":5}}
+Magic Stone	{"k":"dmg","d":"1d6","plus":1,"t":"bludgeoning","atk":"r","n":{"base":3},"note":"2d6+2 vs undead; thrown or slung"}
+Magnifying Chime	{"k":"dmg","d":"1d6","t":"sonic","note":"grows 1d6 and 5 ft each round"}
+Meteor Swarm	{"k":"dmg","d":"6d6","t":"fire","n":{"base":4},"x":[{"d":"2d6","t":"bludgeoning"}],"note":"bludgeoning only on ranged touch hit"}
+Molten Orb	{"k":"dmg","d":"2d6","t":"fire","atk":"rt","note":"1d6 splash; 1d6 more for 1d3 rounds"}
+Nauseating Dart	{"k":"dmg","d":"1d2","t":"piercing","atk":"r"}
+Nightmare	{"k":"dmg","d":"1d10","t":"untyped"}
+Nine Lives	{"k":"heal","d":"3d6","note":"rejuvenate option, at 0 or fewer hit points"}
+Obsidian Flow	{"k":"dmg","d":"1d6","per":2,"max":10,"t":"fire"}
+Order's Wrath	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"untyped","note":"1d6/level (max 10d6) vs chaotic outsiders; half to neutral"}
+Pain Strike	{"k":"dmg","d":"1d6","t":"nonlethal","note":"each round, 1 round per level (max 10)"}
+Pellet Blast	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"piercing"}
+Persuasive Goad	{"k":"dmg","d":"1d6","t":"nonlethal"}
+Phantasmal Killer	{"k":"dmg","d":"3d6","t":"untyped","note":"only if Fortitude save against death succeeds"}
+Phantasmal Revenge	{"k":"dmg","d":"5d6","lvl":1,"t":"untyped","note":"on Fortitude save; failure means 10 per level"}
+Pillar of Life	{"k":"heal","d":"2d8","lvl":1,"lvlMax":20,"t":"positive energy","note":"undead entering take 1d6/level (max 10d6)"}
+Poisonous Balm	{"k":"heal","d":"3d8","lvl":1,"lvlMax":15,"t":"positive energy","note":"hidden toxin can later deal Strength damage"}
+Polar Midnight	{"k":"dmg","d":"5d6","t":"cold","note":"each round; plus 1d6 Dexterity damage"}
+Polar Ray	{"k":"dmg","d":"1d6","per":1,"max":25,"t":"cold","atk":"rt","note":"plus 1d4 Dexterity drain"}
+Produce Flame	{"k":"dmg","d":"1d6","lvl":1,"lvlMax":5,"t":"fire","atk":"mt","note":"or hurl it as a ranged touch"}
+Quench	{"k":"dmg","d":"1d6","per":1,"max":10,"t":"untyped","note":"fire-subtype creatures only"}
+Raging Rubble	{"k":"dmg","d":"1d6","t":"untyped","note":"swarm damage to creatures in its space"}
+Ray of Frost	{"k":"dmg","d":"1d3","t":"cold","atk":"rt"}
+Rebuke	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"sonic and divine","note":"1d6/level (max 10d6) vs worshipers of your god"}
+Regenerate	{"k":"heal","d":"4d8","lvl":1,"lvlMax":35,"note":"living creatures only"}
+Rejuvenate Eidolon	{"k":"heal","d":"3d10","lvl":1,"lvlMax":10,"note":"eidolons only"}
+Rejuvenate Eidolon, Greater	{"k":"heal","d":"5d10","lvl":1,"lvlMax":20,"note":"eidolons only"}
+Rejuvenate Eidolon, Lesser	{"k":"heal","d":"1d10","lvl":1,"lvlMax":5,"note":"eidolons only"}
+Repair Undead	{"k":"heal","d":"1d8","lvl":1,"lvlMax":5,"t":"negative energy","note":"undead only"}
+Repair Undead, Mass	{"k":"heal","d":"1d8","lvl":1,"lvlMax":20,"t":"negative energy","note":"undead only"}
+Repel Vermin	{"k":"dmg","d":"2d6","t":"untyped","note":"vermin crossing the barrier"}
+Resilient Reservoir	{"k":"dmg","d":"1d6","per":2,"max":10,"t":"force","note":"really 1d6 per 2 stored points; assumes full"}
+Resonating Word	{"k":"dmg","d":"5d6","t":"sonic","note":"round 2 another 5d6, round 3 10d6"}
+Resounding Blow	{"k":"dmg","d":"1d6","t":"sonic","atk":"m","note":"added on your weapon hits"}
+Resurgent Transformation	{"k":"heal","d":"4d8","lvl":1,"lvlMax":25,"note":"triggers at one-quarter hit points or less"}
+Reviving Finale	{"k":"heal","d":"2d6","note":"allies in burst; ends your bardic performance"}
+Ride the Lightning	{"k":"dmg","d":"10d6","t":"electricity","note":"creatures along your 120-ft path"}
+Righteous Vigor	{"k":"temp","d":"1d8","note":"per melee hit, up to 20 total"}
+River of Wind	{"k":"dmg","d":"4d6","t":"nonlethal","note":"then 2d6 each round starting in line"}
+River Whip	{"k":"dmg","d":"1d6","t":"untyped","atk":"mt","note":"fire subtype only; plus normal whip damage"}
+Rusting Grasp	{"k":"dmg","d":"3d6","lvl":1,"lvlMax":15,"t":"untyped","atk":"mt","note":"ferrous creatures only; one touch per round"}
+Sands of Time	{"k":"dmg","d":"3d6","lvl":1,"lvlMax":15,"t":"untyped","atk":"mt","note":"objects, constructs, undead only; living creatures age instead"}
+Scorching Ash Form	{"k":"dmg","d":"2d6","t":"fire","note":"each turn to creatures sharing its space"}
+Scorching Ray	{"k":"dmg","d":"4d6","t":"fire","atk":"rt","n":{"base":1,"from":3,"every":4,"max":3}}
+Scouring Winds	{"k":"dmg","d":"3d6","t":"piercing","note":"each round in the sandstorm"}
+Searing Light	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"untyped","atk":"rt","note":"1d6/level (max 10d6) vs undead; less vs constructs"}
+Serenity	{"k":"dmg","d":"3d6","t":"nonlethal","note":"each round the target tries violence"}
+Shard of Chaos	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"untyped","atk":"rt","note":"1d6/level (max 10d6) vs lawful outsiders; half to neutral"}
+Shatter	{"k":"dmg","d":"1d6","per":1,"max":10,"t":"sonic","note":"crystalline creatures only"}
+Shock Shield	{"k":"dmg","d":"1d6","t":"electricity","note":"when dismissed; 5-ft burst including you"}
+Shocking Grasp	{"k":"dmg","d":"1d6","per":1,"max":5,"t":"electricity","atk":"mt"}
+Shocking Image	{"k":"dmg","d":"2d6","t":"electricity","note":"melee attacker who destroys an image"}
+Shout	{"k":"dmg","d":"5d6","t":"sonic","note":"crystalline creatures take 1d6/level (max 15d6)"}
+Shout, Greater	{"k":"dmg","d":"10d6","t":"sonic","note":"1d6 per level, max 20d6, vs crystalline"}
+Silver Darts	{"k":"dmg","d":"1d6","per":1,"max":10,"t":"piercing","note":"half vs armor or natural armor above +4"}
+Sirocco	{"k":"dmg","d":"4d6","lvl":1,"t":"fire","note":"double vs water subtype"}
+Slay Living	{"k":"dmg","d":"12d6","lvl":1,"t":"untyped","atk":"mt","note":"3d6 + level on a successful save"}
+Snapdragon Fireworks	{"k":"dmg","d":"1d4","t":"fire","note":"one firework per round as a move action"}
+Snare	{"k":"dmg","d":"1d6","t":"untyped","note":"when triggered, only if a tree is nearby"}
+Snowball	{"k":"dmg","d":"1d6","per":1,"max":5,"t":"cold","atk":"rt"}
+Sonic Form	{"k":"dmg","d":"1d6","lvl":1,"t":"sonic","atk":"mt","note":"one touch attack per round while transformed"}
+Sonic Scream	{"k":"dmg","d":"4d4","t":"sonic","note":"second cone 2d4, third cone 1d4"}
+Sound Burst	{"k":"dmg","d":"1d8","t":"sonic"}
+Spear of Purity	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"untyped","atk":"rt","note":"evil outsider 1d6/level max 10d6; half vs neutral"}
+Spike Growth	{"k":"dmg","d":"1d4","t":"piercing","note":"per 5 feet moved through the area"}
+Spike Stones	{"k":"dmg","d":"1d8","t":"piercing","note":"per 5 feet moved through the area"}
+Spiked Pit	{"k":"dmg","d":"2d6","t":"piercing","note":"plus falling; 1d6 per round touching walls"}
+Spiritual Ally	{"k":"dmg","d":"1d10","t":"force","atk":"m","note":"+1 per three levels (max +5); attacks each round"}
+Spiritual Weapon	{"k":"dmg","d":"1d8","t":"force","atk":"m","note":"+1 per three levels (max +5); attacks each round"}
+Spontaneous Immolation	{"k":"dmg","d":"3d6","t":"fire","note":"burning: 1d6 fire each round until saved"}
+Steal Breath	{"k":"dmg","d":"2d6","t":"untyped"}
+Stone Call	{"k":"dmg","d":"2d6","t":"bludgeoning"}
+Stone Discus	{"k":"dmg","d":"4d6","t":"bludgeoning","atk":"r","n":{"base":1,"from":3,"every":4,"max":3},"note":"or slashing, chosen per discus"}
+Storm of Vengeance	{"k":"dmg","d":"10d6","t":"electricity","n":{"base":6},"note":"round 3; acid 1d6 round 2, hail 5d6 round 4"}
+Stormbolts	{"k":"dmg","d":"1d8","per":1,"max":20,"t":"electricity"}
+Strangling Hair	{"k":"dmg","d":"1d6","t":"untyped","note":"each round on a successful grapple check"}
+Stricken Heart	{"k":"dmg","d":"2d6","t":"negative energy","atk":"mt"}
+Stumble Gap	{"k":"dmg","d":"1d6","t":"untyped","note":"on a failed save when entering the hole"}
+Sunbeam	{"k":"dmg","d":"4d6","t":"untyped","note":"one beam per round; undead 1d6/level max 20d6"}
+Sunburst	{"k":"dmg","d":"6d6","t":"untyped","note":"undead 1d6/level max 25d6; double vs light-sensitive"}
+Sundering Shards	{"k":"dmg","d":"1d6","t":"piercing and slashing","note":"when the sundered item shatters; also adjacent creatures"}
+Symbol of Healing	{"k":"heal","d":"2d8","lvl":1,"lvlMax":15,"t":"positive energy","undead":true}
+Tamer's Lash	{"k":"dmg","d":"1d4","t":"sonic","atk":"m","note":"sonic whip with 15-foot reach"}
+Tar Ball	{"k":"dmg","d":"1d4","t":"fire","atk":"r","note":"+Str; then 1d4 fire each round for 1d4 rounds"}
+Tar Pool	{"k":"dmg","d":"1d6","per":2,"max":10,"t":"fire","note":"2d6 fire on entering or starting turn in"}
+Thorn Body	{"k":"dmg","d":"1d6","lvl":1,"lvlMax":15,"t":"piercing","note":"to attackers; 2d6 vs grapplers; +1d6 to your natural attacks"}
+Thorny Entanglement	{"k":"dmg","d":"2d6","t":"piercing","note":"in area each turn; thrown thorns within 15 ft."}
+Thundering Drums	{"k":"dmg","d":"1d8","per":1,"max":5,"t":"sonic"}
+Tidal Surge	{"k":"dmg","d":"1d6","per":2,"max":10,"t":"bludgeoning","note":"1d10 per two levels when cast in water"}
+Touch of Combustion	{"k":"dmg","d":"1d6","t":"fire","atk":"mt","note":"target may catch fire; adjacent creatures take 1d4"}
+Transmute Blood To Acid	{"k":"dmg","d":"1d6","per":2,"max":12,"t":"acid","note":"each round; attackers who hit take 3d6 acid"}
+Transmute Rock to Mud	{"k":"dmg","d":"8d6","t":"bludgeoning","note":"only when cast on a cavern ceiling"}
+Tsunami	{"k":"dmg","d":"8d6","t":"bludgeoning","note":"6d6 more each failed escape while carried"}
+Twilight Knife	{"k":"dmg","d":"1d4","t":"force","atk":"m","note":"+1d6 sneak attack per four levels when flanking"}
+Unholy Blight	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"untyped","note":"good outsider 1d6/level max 10d6; half vs neutral"}
+Unshakable Chill	{"k":"dmg","d":"1d6","t":"nonlethal cold","note":"again every 10 minutes on a failed save"}
+Vampiric Shadow Shield	{"k":"dmg","d":"1d6","lvl":1,"lvlMax":15,"t":"negative energy","note":"to melee attackers; you heal 25% of it"}
+Vampiric Touch	{"k":"dmg","d":"1d6","per":2,"max":10,"t":"untyped","atk":"mt","note":"you gain that many temporary hit points"}
+Veil of Heaven	{"k":"dmg","d":"1d8","t":"untyped","note":"+1 per paladin level; on dismissal, evil outsiders only"}
+Volcanic Storm	{"k":"dmg","d":"3d6","t":"bludgeoning","x":[{"d":"2d6","t":"fire"}]}
+Vortex	{"k":"dmg","d":"3d6","t":"bludgeoning","note":"held creatures 1d8 each round; boats 6d6"}
+Wall of Fire	{"k":"dmg","d":"2d6","lvl":1,"lvlMax":20,"t":"fire","note":"passing through; heat 2d4 near, 1d4 far; x2 undead"}
+Wall of Ice	{"k":"dmg","d":"1d6","lvl":1,"t":"cold","note":"stepping through a breach in the ice plane"}
+Wall of Iron	{"k":"dmg","d":"10d6","t":"untyped","note":"only if the wall is tipped onto creatures"}
+Wall of Lava	{"k":"dmg","d":"10d6","t":"fire","atk":"rt","note":"plume, move action; passing through 20d6; strikes 2d6"}
+Wall of Sound	{"k":"dmg","d":"2d6","lvl":1,"lvlMax":20,"t":"sonic","note":"passing through; 2d4 to creatures within 10 ft"}
+Weird	{"k":"dmg","d":"3d6","t":"untyped","note":"on a successful Fortitude save; failure means death"}
+Whip of Ants	{"k":"dmg","d":"3d6","t":"untyped","atk":"mt","note":"plus swarm poison and distraction"}
+Whip of Centipedes	{"k":"dmg","d":"2d6","t":"untyped","atk":"mt","note":"plus swarm poison and distraction"}
+Whip of Spiders	{"k":"dmg","d":"1d6","t":"untyped","atk":"mt","note":"plus swarm poison and distraction"}
+Whirlwind	{"k":"dmg","d":"3d6","t":"untyped","note":"carried creatures take 1d8 each round"}
+Wilderness Soldiers	{"k":"dmg","d":"1d8","t":"untyped","atk":"m","note":"tree; +Wis, +1 per three levels (max +5)"}
+Wind Blades	{"k":"dmg","d":"1d6","t":"slashing","note":"when moving; +1d6 per extra 10 feet"}
+Winds of Vengeance	{"k":"dmg","d":"5d8","t":"bludgeoning","note":"immediate action against a melee attacker"}
+Winter Grasp	{"k":"dmg","d":"1d6","t":"cold","note":"to creatures starting their turn on the ice"}
+Word of Chaos	{"k":"dmg","d":"3d6","lvl":1,"lvlMax":25,"t":"untyped","note":"only on saving against the killed effect"}
+World Wave	{"k":"dmg","d":"6d6","t":"bludgeoning","note":"swell 1d6; double vs constructs and undead"}
+Wrathful Mantle	{"k":"dmg","d":"2d8","t":"force","note":"when dismissed, creatures within 5 ft"}
+Wreath of Blades	{"k":"dmg","d":"1d4","per":2,"max":10,"t":"untyped","note":"starting turn in area; bypasses DR/silver"}

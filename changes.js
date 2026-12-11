@@ -1,6 +1,15 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.50.0', date: '2026-12-10', title: 'Spells roll their dice', notes: [
+    'Cast a damage or healing spell and its dice roll, sized for your caster level: Fireball at caster level 7 rolls 7d6 and stops at 10d6, Scorching Ray fires 2 rays at 7th and 3 at 11th, each rolled on its own.',
+    'The roll shows the save DC and what a made save leaves (half), and a button for the caster level check against spell resistance.',
+    'Healing spells get a Heal me button that adds it to your HP (with Undo); temporary hit point spells get one too.',
+    'Chips for the metamagic feats you have (Empower, Maximize, Intensified) and Arcane Trickster’s Surprise Spells. Each says which slot it uses; the sheet doesn’t move the spell to that slot yet.',
+    'Rolling your own dice? The sheet says which to roll (all four missiles: 4d4) and adds the rest.',
+    'Not casting? Open a spell on the Daily tab and tap Roll damage. 284 spells know their dice.',
+    'Combat maneuver on the Combat tab now rolls your CMB.',
+  ] },
   { v: '0.49.0', date: '2026-12-10', title: 'More extra damage on your attacks', notes: [
     'Knife Master: sneak attack rolls d8s with a dagger, kerambit, kukri, punching dagger, starknife or swordbreaker dagger, and d4s with anything else. Knife Masters had lost sneak attack on the sheet by mistake; it’s back.',
     'New feat: Accomplished Sneak Attacker (+1d6 sneak attack, up to half your level in dice). It’s from Dirty Tactics Toolbox, the first feat from outside the ten books, added because the sheet can do its math.',

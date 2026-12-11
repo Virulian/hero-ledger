@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.49.0';
+const APP_VERSION = '0.50.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1881,6 +1881,7 @@ function renderDrawer() {
   if (drawerState.type === 'roll') { dr.innerHTML = rollDrawer(); return; }
   if (drawerState.type === 'rolls') { dr.innerHTML = rollsDrawer(); return; }
   if (drawerState.type === 'atk') { dr.innerHTML = attackRollDrawer(); return; }
+  if (drawerState.type === 'spell') { dr.innerHTML = spellRollDrawer(); return; }
   if (drawerState.type === 'hp') {
     const hp = D.hp;
     dr.innerHTML = `<div class="grab"></div><h3>Hit points</h3>
@@ -2162,6 +2163,123 @@ function attackRollDrawer() {
       <button class="btn ghost" data-act="close">Close</button>
     </div>`;
 }
+// ---------- Spell rolls (0.50): damage and healing dice, save DC, spell resistance, metamagic ----------
+// A spell's roll data: from the sheet's copy, else the spell list (loaded on first need).
+function spellR(sp) {
+  if (sp?.d?.r) return sp.d.r;
+  if (!DB_BASE.spells) { if (!LOADING_IX.spells) { LOADING_IX.spells = true; loadDb('spells').then(() => render()).catch(() => {}); } return null; }
+  const n = String(sp?.name || '').toLowerCase();
+  return n ? DB_BASE.spells.find((e) => e.n.toLowerCase() === n)?.r || null : null;
+}
+const MM = [['emp', 'Empower Spell', 'Empower', '×1½', 2], ['max', 'Maximize Spell', 'Maximize', 'highest rolls', 3], ['int', 'Intensified Spell', 'Intensified', '+5 levels to the cap', 1]];
+async function openSpellRoll(kId, spId) {
+  const c = char(), k = c.casters.find((x) => x.id === kId), sp = k?.spells.find((x) => x.id === spId);
+  if (!sp) return;
+  if (!spellR(sp) && !DB_BASE.spells) await loadDb('spells').catch(() => {});
+  const r = spellR(sp);
+  if (!r) { toast(`${sp.name || 'That spell'} has no damage or healing dice to roll.`); return; }
+  const K = R.casterStats(k, c, D), L = R.num(sp.level);
+  const st = { type: 'spell', kId, spId, L, r, cl: K.cl, dc: K.levels[L]?.dc, chips: { surp: ui.nextRoll.has('sneak') && !!D.sneakInfo?.spells }, rolls: null, mine: null, how: 'app', logId: null, applied: false, srRoll: null };
+  if (st.chips.surp) ui.nextRoll.delete('sneak');
+  if (diceMode() === 'auto') rollSpell(st);
+  else st.how = 'yours';
+  openDrawer(st); render();
+}
+function spellParts(st) {
+  const sd = R.spellDice(st.r, st.cl, { intensified: !!st.chips.int });
+  const surp = st.chips.surp && D.sneak && sd.k === 'dmg' ? [{ key: 'surp', dice: [[D.sneak, 6]], flat: 0, t: 'sneak attack' }] : [];
+  return { ...sd, each: (i) => [...sd.parts, ...(i === 0 ? surp : [])] };
+}
+function rollSpell(st, keep = false) {
+  const sd = spellParts(st), old = keep && st.rolls;
+  st.rolls = Array.from({ length: sd.count }, (_, i) => sd.each(i).map((p) => {
+    const was = old?.[i]?.find((q) => q.key === p.key && diceText(q.dice) === diceText(p.dice));
+    return was ? { ...p, faces: was.faces } : rollPart(p);
+  }));
+  st.mine = null; st.how = 'app'; st.applied = false;
+}
+// One ray or missile: dice, then Maximize/Empower on the spell's own dice (sneak attack dice are never changed), then flat.
+function spellTotal(st, parts, mine = null) {
+  let total = 0; const bits = [];
+  for (const p of parts) {
+    const most = p.dice.reduce((t, [n, f]) => t + n * f, 0);
+    const rolled = mine != null ? (p.key === 'main' ? mine : 0) : (p.faces || []).reduce((a, b) => a + b, 0);
+    let v = rolled;
+    const mm = p.key !== 'surp';
+    if (mm && st.chips.max) v = most + (st.chips.emp ? Math.floor(rolled / 2) : 0);
+    else if (mm && st.chips.emp) v = Math.floor(rolled * 1.5);
+    total += v + p.flat;
+    const what = `${diceText(p.dice)}${p.t ? ` ${p.t}` : ''}`;
+    const faces = mine != null ? (p.key === 'main' ? ` [your dice ${mine}]` : '') : p.faces?.length ? ` [${p.faces.join(', ')}]` : '';
+    const how = mm && st.chips.max ? (st.chips.emp ? ' maximized, +½ of the roll' : ' maximized') : mm && st.chips.emp ? ' ×1½' : '';
+    bits.push(`${what}${st.chips.max && mm ? '' : faces}${how}${p.flat ? ` ${plusMinus(p.flat)}` : ''}`);
+  }
+  return { total: Math.max(st.r.k === 'heal' || st.r.k === 'temp' ? 0 : 1, total), detail: bits.join(' + ') };
+}
+function spellResults(st) {
+  if (!st.rolls && st.mine == null) return null;
+  const sd = spellParts(st);
+  // Your own dice for several missiles: one total for all of them, each missile's flat bonus counted.
+  const all = (parts) => parts.map((p) => ({ ...p, dice: p.dice.map(([n, f]) => [n * sd.count, f]), flat: p.flat * sd.count }));
+  const each = st.mine != null ? [spellTotal(st, sd.count > 1 ? all(sd.each(0)) : sd.each(0), st.mine)] : st.rolls.map((parts) => spellTotal(st, parts));
+  return { each, sum: each.reduce((t, x) => t + x.total, 0), allMine: st.mine != null && sd.count > 1 };
+}
+function logSpell(st) {
+  const c = char(), sp = c.casters.find((x) => x.id === st.kId)?.spells.find((x) => x.id === st.spId), res = spellResults(st);
+  if (!sp || !res) return;
+  const word = st.r.k === 'heal' ? 'healing' : st.r.k === 'temp' ? 'temporary HP' : 'damage';
+  const mm = MM.filter(([key]) => st.chips[key]).map(([, , n]) => n).concat(st.chips.surp ? ['Surprise Spells'] : []);
+  const e = { id: st.logId || R.uid(), t: Date.now(), kind: 'dmg', name: `${sp.name} ${word}${res.each.length > 1 ? ` (${res.each.length})` : ''}`, total: res.sum,
+    detail: res.each.map((x) => x.detail).join(' · '), how: st.how, adds: mm };
+  const log = rollLog(), i = log.findIndex((x) => x.id === e.id);
+  if (i >= 0) log[i] = e; else log.unshift(e);
+  log.length = Math.min(log.length, 50); st.logId = e.id; save();
+}
+function spellRollDrawer() {
+  const c = char(), st = drawerState, k = c.casters.find((x) => x.id === st.kId), sp = k?.spells.find((x) => x.id === st.spId);
+  if (!sp) return '<p class="hint">That spell is gone.</p>';
+  const d = sp.d || DB_BASE.spells?.find((e) => e.n.toLowerCase() === String(sp.name).toLowerCase()) || {}, sd = spellParts(st), res = spellResults(st);
+  const heal = st.r.k === 'heal', temp = st.r.k === 'temp', half = /half/i.test(d.sv || ''), save = d.sv && R.spellHasSave(d.sv) && !/harmless/i.test(d.sv);
+  const pill = save ? `<span class="pill">${esc(d.sv.replace(/\s*\(.*\)/, ''))} · <b>DC ${st.dc}</b></span>` : '';
+  const mmChips = MM.filter(([key, feat]) => R.hasFeat(c, feat) && (key !== 'int' || sd.canIntensify)).map(([key, , label, what, up]) =>
+    `<button class="chip" data-schip="${key}" aria-pressed="${!!st.chips[key]}">${st.chips[key] ? '✓ ' : ''}${label}<small> ${what} · a ${lvlName(Math.min(9, st.L + up)).toLowerCase()} slot</small></button>`);
+  if (D.sneak && D.sneakInfo?.spells && sd.k === 'dmg') mmChips.push(`<button class="chip" data-schip="surp" aria-pressed="${!!st.chips.surp}">${st.chips.surp ? '✓ ' : ''}Surprise Spells +${D.sneak}d6<small> flat-footed targets</small></button>`);
+  const chipRow = pill || mmChips.length ? `<div class="roll-chips">${pill}${mmChips.join('')}</div>` : '';
+  const word = heal ? 'Heals' : temp ? 'Temporary HP' : 'Damage';
+  const many = sd.count > 1, label = st.r.n ? (/ray/i.test(sp.name + (d.area || '')) ? 'Ray' : 'Missile') : 'Hit';
+  let body;
+  if (!res) {
+    const dice = sd.each(0).map((p) => `${diceText(p.dice)}${p.t ? ` ${p.t}` : ''}`).join(' + ');
+    const allDice = many ? sd.each(0).map((p) => `${diceText(p.dice.map(([n, f]) => [n * sd.count, f]))}${p.t ? ` ${p.t}` : ''}`).join(' + ') : dice;
+    body = `<div class="ar-dmg ask"><span>${word}${many ? ` (${sd.count} ${label.toLowerCase()}s)` : ''}: roll ${esc(allDice)}; your dice came to</span><input type="number" inputmode="numeric" min="0" class="tiny-num" id="spell-mine">
+      <button class="btn small" data-sact="mine-add">Add it up</button><button class="btn small ghost" data-sact="roll">Roll for me</button></div>`;
+  } else {
+    const rows = res.each.map((x, i) => `<div class="ar-dmg">${res.allMine ? `<span>All ${sd.count}</span>` : many ? `<span>${label} ${i + 1}</span>` : `<span>${word}</span>`}<b>${x.total}</b><small>${esc(x.detail)}</small></div>`).join('');
+    body = `<div class="atk-roll">${rows}
+      ${res.each.length > 1 ? `<p class="small-note" style="margin:6px 0 0">${res.each.length === 2 ? 'Both' : `All ${res.each.length}`} at one target: <b>${res.sum}</b></p>` : ''}
+      ${!heal && !temp && half ? `<p class="small-note" style="margin:6px 0 0">Made the save: <b>${Math.floor(res.sum / 2)}</b></p>` : ''}
+      ${heal ? `<div class="btn-row gap-top"><button class="btn small primary" data-sact="heal" ${st.applied ? 'disabled' : ''}>${st.applied ? `Healed ✓` : `Heal me (+${res.sum} HP)`}</button></div>` : ''}
+      ${temp ? `<div class="btn-row gap-top"><button class="btn small primary" data-sact="temp" ${st.applied ? 'disabled' : ''}>${st.applied ? `Added ✓` : `Give me ${res.sum} temp HP`}</button></div>` : ''}
+    </div>`;
+  }
+  const notes = [
+    st.r.atk ? `Needs a ${{ rt: 'ranged touch', mt: 'melee touch', r: 'ranged', m: 'melee' }[st.r.atk]} attack${heal ? ' against an unwilling target' : ''}${many ? ' for each' : ''}.` : '',
+    st.r.undead ? (heal ? 'Undead take it as damage instead (Will half).' : 'Undead are healed by it instead.') : '',
+    sd.parts.some((p) => p.capped) ? `At its most dice${R.hasFeat(c, 'Intensified Spell') && sd.canIntensify && !st.chips.int ? ' (Intensified raises the cap)' : ''}.` : '',
+    st.r.note ? st.r.note[0].toUpperCase() + st.r.note.slice(1) + '.' : '',
+  ].filter(Boolean);
+  const srOn = /^yes/i.test(d.sr || '') && !/harmless/i.test(d.sr || '');
+  const sr = srOn ? `<div class="sr-line">${st.srRoll ? `Spell resistance check: <span class="die mini">${D20_SVG}<span>${st.srRoll.die}</span></span> ${st.srRoll.die} + ${st.cl} = <b>${st.srRoll.die + st.cl}</b>
+      <button class="link" data-sact="sr">again</button>` : `Spell resistance: <button class="btn small" data-sact="sr">Roll d20 + ${st.cl}</button>`}</div>` : '';
+  return `<div class="grab"></div><h3>${esc(sp.name)} <small class="muted">${lvlName(st.L)} · caster level ${st.cl}</small></h3>
+    ${chipRow}${body}
+    ${notes.length ? `<p class="hint" style="margin:6px 0 0">${esc(notes.join(' '))}</p>` : ''}
+    ${sr}
+    <div class="btn-row gap-top">
+      ${res ? `<button class="btn primary" data-sact="roll">Roll again</button><button class="btn" data-sact="mine">Enter my dice</button>` : ''}
+      <button class="btn ghost" data-act="close">Close</button>
+    </div>`;
+}
 function copyText(text, msg) {
   (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => toast(msg), () => toast(text));
 }
@@ -2240,6 +2358,32 @@ $('#drawer').addEventListener('click', (e) => {
     else { const keep = rollLog().slice(); store.rolls[char().id] = []; save(); renderDrawer(); render();
       toast('Roll log cleared.', 'Undo', () => { store.rolls[char().id] = keep; save(); render(); }); }
     return;
+  }
+  const sc = e.target.closest('[data-schip], [data-sact]');
+  if (sc && drawerState?.type === 'spell') {
+    const st = drawerState, c = char();
+    if (sc.dataset.schip) { const k = sc.dataset.schip; st.chips[k] = !st.chips[k]; if (st.rolls) { rollSpell(st, true); logSpell(st); } }
+    else {
+      const a = sc.dataset.sact;
+      if (a === 'roll') { rollSpell(st); logSpell(st); }
+      else if (a === 'mine') { st.rolls = null; st.mine = null; st.how = 'yours'; st.applied = false; }
+      else if (a === 'mine-add') { const v = Math.floor(R.num($('#spell-mine')?.value)); if (!(v >= 0) || $('#spell-mine').value === '') { $('#spell-mine')?.focus(); return; } st.mine = v; st.how = 'yours'; logSpell(st); }
+      else if (a === 'sr') {
+        st.srRoll = { die: rollDie() };
+        const sp = c.casters.find((x) => x.id === st.kId)?.spells.find((x) => x.id === st.spId), log = rollLog();
+        log.unshift({ id: R.uid(), t: Date.now(), name: `${sp?.name || 'Spell'}: spell resistance`, die: st.srRoll.die, bonus: st.cl, total: st.srRoll.die + st.cl, how: 'app', adds: [] });
+        log.length = Math.min(log.length, 50); save();
+      } else if (a === 'heal' || a === 'temp') {
+        const res = spellResults(st), before = JSON.parse(JSON.stringify(c)), hp = c.hp;
+        if (!res || st.applied) return;
+        if (a === 'heal') { hp.damage = Math.max(0, R.num(hp.damage) - res.sum); hp.nonlethal = Math.max(0, R.num(hp.nonlethal) - res.sum); }
+        else hp.temp = Math.max(R.num(hp.temp), res.sum);
+        st.applied = true; touched(); renderDrawer(); render();
+        toast(a === 'heal' ? `Healed ${res.sum}: ${D.hp.current} of ${D.hp.max} HP.` : `${res.sum} temporary HP.`, 'Undo', () => { st.applied = false; restoreChar(before); });
+        return;
+      }
+    }
+    save(); renderDrawer(); render(); return;
   }
   const ac = e.target.closest('[data-achip]');
   if (ac && drawerState?.type === 'atk') { const st = drawerState, k = ac.dataset.achip; st.chips[k] = !st.chips[k]; rechip(st); save(); renderDrawer(); render(); return; }
@@ -2624,8 +2768,10 @@ view.addEventListener('click', (e) => {
       const sp = c.casters.find((x) => x.id === b.dataset.k).spells.find((x) => x.id === b.dataset.id);
       sp.cast = R.num(sp.cast) + 1; touched(); render();
       toast(`Cast ${sp.name || 'spell'}.`, 'Undo', () => { sp.cast = Math.max(0, R.num(sp.cast) - 1); touched(); render(); });
+      if (diceMode() !== 'off' && spellR(sp)) openSpellRoll(b.dataset.k, sp.id);
       return;
     }
+    case 'spell-roll': openSpellRoll(b.dataset.k, b.dataset.id); return;
     case 'slot': {
       const k = c.casters.find((x) => x.id === b.dataset.k), L = Number(b.dataset.l);
       const max = R.casterStats(k, c, D).levels[L].perDay;
@@ -3145,6 +3291,7 @@ async function doAction(key, asked = null) {
   const traded = R.spendAction(c, a.type, { key: a.key, name: a.name, undo: R.actionChanges(st, c) });
   touched(); render();
   if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || []);
+  if (key === 'maneuver' && diceMode() !== 'off') openRoll('cmb');
   if (timed) { openDrawer({ type: 'dur', buffId: timed.id, took: { id: c.combat.took?.at(-1)?.id, st } }); return; }
   toast(`${msg}${traded ? ` (${traded})` : ''}.`, 'Undo', () => restoreChar(before));
 }
@@ -3198,6 +3345,7 @@ function castFromDrawer(ds) {
   const buff = c.buffs.find((b) => !b.active && b.name && sp.name && b.name.toLowerCase() === sp.name.toLowerCase());
   closeDrawer(); touched(); render();
   toast(`Cast ${sp.name || 'a spell'}${L ? '' : ' (at will)'}${traded ? ` (${traded})` : ''}.${buff ? ' Switch its buff on from the Combat tab (Add effect).' : ''}`, 'Undo', () => restoreChar(before));
+  if (diceMode() !== 'off' && spellR(sp)) openSpellRoll(k.id, sp.id);
 }
 
 // ---------- Rules lists (weapons and feats now; gear and magic items later) ----------
@@ -3733,6 +3881,7 @@ function spellDetail(k, sp, K) {
     ${line(esc(cap(area[0] || '')), esc(area.slice(1).join(': ')))}
     ${line('Duration', d.dur ? `<b>${esc(R.spellDuration(d.dur, K.cl))}</b>${R.spellDuration(d.dur, K.cl) !== d.dur ? ` <span class="muted">(${esc(d.dur)})</span>` : ''}` : '')}
     ${line('Save', [save, d.sr ? `spell resistance ${esc(d.sr)}` : ''].filter(Boolean).join(' · '))}
+    ${diceMode() !== 'off' && spellR(sp) ? `<div><button class="btn small" data-act="spell-roll" data-k="${k.id}" data-id="${sp.id}">${spellR(sp).k === 'heal' ? 'Roll healing' : spellR(sp).k === 'temp' ? 'Roll temp HP' : 'Roll damage'}</button></div>` : ''}
     ${line('School', esc(d.sch || ''))}
     ${!sp.d ? `<p class="hint" style="margin:0">Not from the spell list, so no details. Add it from the list in Edit to get them.</p>` : ''}
     <div class="grid gap-top">${textIn(path, 'My notes', 'targets, tactics, reminders')}</div>
