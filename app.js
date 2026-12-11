@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.55.0';
+const APP_VERSION = '0.56.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -4007,11 +4007,107 @@ async function loadDb(name) {
   if (name === 'feats' && !featsReady) { featsReady = true; featIndex = null; recalc(); }
   return DB[name];
 }
+// The rules text and standard attributes (tools/attributes.md) of each list, from data/text/*.js (tools/ship_rules.py):
+// loaded the first time a list is opened, as {key: [text, attributes or 0, {part name: [text, attributes or 0]}]}.
+const RULES = {}, RULES_WAIT = {};
+const RULES_FILE = { feats: 'feats', spells: 'spells', traits: 'traits', weapons: 'weapons', items: 'items', arms: 'arms', choices: 'choices',
+  archetypes: 'archetypes', races: 'races', racealt: 'races', animals: 'animals', evolutions: 'evolutions' };
+function loadRulesFile(f) {
+  if (!RULES_WAIT[f]) {
+    RULES_WAIT[f] = import('./data/text/index.js').then((m) => import(`./data/text/${f}.js?h=${m.default[f] || ''}`))
+      .then((m) => { RULES[f] = m.default; }, () => { RULES[f] = {}; delete RULES_WAIT[f]; });
+  }
+  return RULES_WAIT[f];
+}
+// Weapons and gear also hold the specific magic arms, whose text is in the arms file.
+const loadRules = (list) => (RULES_FILE[list] ? Promise.all([loadRulesFile(RULES_FILE[list]), ...(['weapons', 'items'].includes(list) ? [loadRulesFile('arms')] : [])]) : Promise.resolve());
+const rulesReady = (list) => !RULES_FILE[list] || (!!RULES[RULES_FILE[list]] && (!['weapons', 'items'].includes(list) || !!RULES.arms));
+const stripVariant = (n) => n.replace(/\s*(\+\d+|\([^)]*\))\s*$/, '');
+// An entry's rules: {t: text, a: attributes or null, parts: {name: [text, attributes]} or null}, or null when there is none.
+function rulesFor(list, e) {
+  if (!e || e.hb || !RULES_FILE[list]) return null;
+  const f = list !== 'arms' && DB_BASE.arms?.includes(e) ? 'arms' : RULES_FILE[list], T = RULES[f];
+  if (!T) return null;
+  let r;
+  if (list === 'racealt') { const p = T[char().raceInfo?.n]?.[2] || {}; r = p[e.n] || p[Object.keys(p).find((k) => R.traitKey(k) === R.traitKey(e.n))]; return r ? { t: r[0], a: r[1] || null, parts: null } : null; }
+  const key = f === 'choices' || f === 'arms' ? `${e.k}|${e.n}` : f === 'archetypes' ? `${e.c}|${e.n}` : e.n;
+  r = T[key] || (f === 'items' ? T[stripVariant(key)] || T[stripVariant(stripVariant(key))] : null);
+  return r ? { t: r[0], a: r[1] || null, parts: r[2] || null } : null;
+}
+// Its attributes, with those of its parts (an archetype's features, a domain's powers, a race's traits); spells take
+// their action and save from the spell line.
+function rulesAttrs(list, e) {
+  const r = rulesFor(list, e), out = [];
+  if (r?.a) out.push(r.a);
+  for (const p of Object.values(r?.parts || {})) if (p[1]) out.push(p[1]);
+  if (list === 'spells') {
+    const ct = String(e.ct || '').toLowerCase();
+    out.push({ act: /full.round/.test(ct) ? 'full' : /standard/.test(ct) ? 'standard' : /swift/.test(ct) ? 'swift' : /immediate/.test(ct) ? 'immediate' : /move/.test(ct) ? 'move' : '',
+      sv: R.spellHasSave(e.sv) ? { s: '' } : null });
+  }
+  return out;
+}
+const RULE_FILTERS = [['r-std', 'Standard action', (a) => a.act === 'standard'], ['r-quick', 'Swift or immediate', (a) => a.act === 'swift' || a.act === 'immediate'],
+  ['r-use', 'Uses per day', (a) => !!a.use], ['r-save', 'Foe saves', (a) => !!a.sv], ['r-cond', 'Causes a condition', (a) => !!a.cond?.length]];
+const ruleHas = (list, e, f) => rulesAttrs(list, e).some(f);
+const rulesPlain = (list, e) => { const r = rulesFor(list, e); return r ? `${r.t} ${Object.entries(r.parts || {}).map(([n, p]) => `${n} ${p[0]}`).join(' ')}` : ''; };
+function rulesChips() {
+  const st = drawerState;
+  if (!RULES_FILE[st.list]) return '';
+  if (!rulesReady(st.list)) return '<p class="hint" style="margin:8px 0 0">Loading the rules text…</p>';
+  const all = DB[st.list] || [];
+  // Only the filters that find something in this list (spells don't count uses, for one).
+  const chips = RULE_FILTERS.filter(([k, , f]) => st.filters.includes(k) || all.some((e) => ruleHas(st.list, e, f)));
+  return `<p class="hint" style="margin:10px 0 4px">From the rules text</p><div class="toolbar">${[...chips, ['r-text', 'Search the full text']]
+    .map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>`;
+}
+const SAVE_NAMES = { fort: 'Fort', ref: 'Reflex', will: 'Will' };
+function attrTags(a) {
+  if (!a) return '';
+  const tag = (t, cls = '') => `<span class="rtag ${cls}">${esc(t)}</span>`, out = [];
+  if (a.act) out.push(tag(a.act === 'full' ? 'Full-round action' : a.act === 'none' ? 'Always on' : `${cap1(a.act)} action`, 'b'));
+  if (a.use?.t) out.push(tag(cap1(a.use.t), 'b'));
+  if (a.sv?.s) out.push(tag(`${SAVE_NAMES[a.sv.s]}${a.sv.e ? ' ' + a.sv.e : ' save'}${a.dc ? ` · DC ${typeof a.dc === 'number' ? a.dc : cap1(a.dc)}` : ''}`, 'b'));
+  else if (a.dc) out.push(tag(`DC ${typeof a.dc === 'number' ? a.dc : cap1(a.dc)}`, 'b'));
+  if (a.atk) out.push(tag({ mt: 'Melee touch', rt: 'Ranged touch', m: 'Melee attack', r: 'Ranged attack' }[a.atk] || a.atk, 'b'));
+  for (const c of a.cond || []) out.push(tag(cap1(c), 'o'));
+  if (a.rng) out.push(tag(typeof a.rng === 'number' ? `${a.rng} ft` : cap1(a.rng)));
+  if (a.area) out.push(tag(a.area));
+  if (a.dur) out.push(tag(a.dur));
+  if (a.ends?.length) out.push(tag(`Ends ${a.ends.join(', ')}`));
+  return out.length ? `<div class="rtags">${out.join('')}</div>` : '';
+}
+// Rules text as paragraphs, labels ("Benefit:") in bold and the searched words marked.
+function rulesHtml(t, words) {
+  const mark = (h) => (words.length ? h.replace(new RegExp(`(${words.map((w) => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi'), '<mark>$1</mark>') : h);
+  return t.split(/\n+/).filter((x) => x.trim()).map((x) => {
+    const m = x.match(/^((?:Prerequisites?|Benefits?|Normal|Special|Note|Requirements?|Construction|Description|Completion Benefit|Goal|Combat Trick[^:]{0,60}?)\s*):\s*/);
+    return `<p>${m ? `<b>${esc(m[1].trim())}:</b> ${mark(esc(x.slice(m[0].length)))}` : mark(esc(x))}</p>`;
+  }).join('');
+}
+function rulesBlock(list, e) {
+  if (!RULES_FILE[list] || e.hb) return '';
+  if (!rulesReady(list)) return '<p class="hint">Loading the rules text…</p>';
+  const r = rulesFor(list, e);
+  if (!r) return '';
+  const st = drawerState, words = st.filters.includes('r-text') ? st.q.toLowerCase().split(/\s+/).filter(Boolean) : [];
+  const parts = Object.entries(r.parts || {});
+  const hit = (t) => words.length && words.some((w) => t.toLowerCase().includes(w));
+  return `${attrTags(r.a)}${r.t ? `<details class="rules"${hit(r.t) ? ' open' : ''}><summary>Rules text</summary><div class="rules-text">${rulesHtml(r.t, words)}</div></details>` : ''}
+    ${parts.length ? `<details class="rules"${parts.some(([n, p]) => hit(n + ' ' + p[0])) ? ' open' : ''}><summary>${list === 'archetypes' ? 'Each feature' : list === 'races' ? 'Racial traits' : 'Its powers'}, in full (${parts.length})</summary>
+      <div class="rules-text">${parts.map(([n, p]) => `<h4>${esc(n)}</h4>${attrTags(p[1])}${rulesHtml(p[0], words)}`).join('')}</div></details>` : ''}`;
+}
 async function openPicker(list, then, slot = '', target = null) {
   openDrawer({ type: 'pick', list, then, q: '', filters: [], open: null, loading: true, slot, target });
   // A race's alternate traits: a small list made from the race list.
   if (list === 'racealt') DB.racealt = ((await loadDb('races')).find((e) => e.n === char().raceInfo?.n)?.alt || []);
   await loadDb(list);
+  loadRules(list).then(() => {
+    const st = drawerState;
+    if (st?.type !== 'pick' || st.list !== list || st.loading) return;
+    if ($('#pick-rules')) $('#pick-rules').innerHTML = rulesChips();
+    if ($('#pick-list')) $('#pick-list').innerHTML = pickList();
+  });
   if (drawerState?.type === 'pick' && list === 'feats' && target?.featSlot) {
     drawerState.fslot = target.featSlot === 'extra' ? null : featSlotsNow(char()).find((s) => s.key === target.featSlot) || null;
     drawerState.featOnly = R.slotLimited(drawerState.fslot);
@@ -4665,7 +4761,9 @@ function pickMatches() {
     && (st.list !== 'choices' || (st.cslot ? st.cslot.kinds.includes(e.k) && (!st.parentOnly || R.choiceFits(char(), st.cslot, e)) : !st.kind || e.k === st.kind))
     && (st.list !== 'racealt' || !st.target?.trait || replacesTrait(e, st.target.trait))
     && (st.list !== 'archetypes' || st.then === 'comp' || e.c === targetClass(st.target)?.preset);
-  const found = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && words.every((w) => text(e).includes(w)));
+  const rf = RULE_FILTERS.filter(([k]) => st.filters.includes(k)), full = st.filters.includes('r-text');
+  const hay = (e) => (full ? `${text(e)} ${rulesPlain(st.list, e).toLowerCase()}` : text(e));
+  const found = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && rf.every(([, , f]) => ruleHas(st.list, e, f)) && (!words.length || ((h) => words.every((w) => h.includes(w)))(hay(e))));
   // Entries only in books switched off for this character: left out, but counted, and shown on request.
   const off = new Set(found.filter((e) => offBook(e)));
   st.offCount = off.size;
@@ -4681,7 +4779,10 @@ function pickList() {
   const st = drawerState, hits = pickMatches(), c = char(), shown = hits.slice(0, st.limit || PAGE);
   const sorter = sortsFor(st.list).find((x) => x[0] === st.sort), shows = sorter?.[3];
   return (shown.map((e) => {
-    const html = pickRow(e, st, c), v = shows ? shows(e) : '';
+    const html0 = pickRow(e, st, c), v = shows ? shows(e) : '';
+    // The open row gets its rules: attribute tags and the full text, above its buttons.
+    const html = st.open !== null && DB[st.list].indexOf(e) === st.open ? ((b) => (html0.includes('<div class="btn-row')
+      ? html0.replace('<div class="btn-row', `${b}<div class="btn-row`) : html0.replace(/<\/div>\s*$/, `${b}</div>`)))(rulesBlock(st.list, e)) : html0;
     const out0 = v ? html.replace('</b>', `</b> <span class="sort-val">${esc(v)}</span>`) : html;
     const out = offBook(e) ? out0.replace('</b>', `</b>${offTag(e).replace('class="tag warn"', `class="tag warn" title="${esc(booksOf(e))} is switched off"`)}`) : out0;
     return e.hb ? homebrewRow(out, e) : out;
@@ -4761,6 +4862,7 @@ function pickDrawer() {
       <option value="">${st.q ? 'Best match' : 'As listed'}</option>${sorts.map(([k, t]) => `<option value="${k}" ${st.sort === k ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
       ${st.sort ? `<button class="chip" data-pick-dir aria-pressed="${!!st.desc}">${st.desc ? '↓ High to low' : '↑ Low to high'}</button>` : ''}</div>` : ''}
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
+    <div id="pick-rules">${rulesChips()}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
     <p class="hint">From the Core Rulebook, the Advanced Player’s, Advanced Class and Advanced Race Guides and the Ultimate books (Open Game Content)${HB.HB_LISTS[st.list] ? ', plus your homebrew' : ''}.${master().booksOff?.length ? ` Books switched off for ${esc(master().name || 'this character')} are left out (menu → Books).` : ''}</p>
     <div class="btn-row gap-top">${HB.HB_LISTS[st.list] ? `<button class="btn small" data-hb-new>+ Make your own ${esc(HB.HB_LISTS[st.list].toLowerCase())}</button>` : ''}

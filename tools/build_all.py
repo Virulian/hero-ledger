@@ -2,7 +2,8 @@
 # Rebuilds every data/*.js table from the downloaded pages, in the order they depend on each other.
 # Pages live outside the repo (never committed): ../hero-ledger-sources/aon next to this project, or --src.
 # --fetch first runs the fetchers, which only download pages they don't have yet (a new book in tools/books.json
-# brings its new pages). Then tools/rules_text.py and tools/audit.py, when present, refresh the text store and the checks.
+# brings its new pages). The builders also fill the rules-text store; then tools/extract_attrs.py reads the standard
+# attributes from it (tools/attributes.md), tools/ship_rules.py writes data/text/*.js for the app and tools/audit.py checks.
 import os, sys, subprocess, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -48,7 +49,7 @@ BUILD = [
     ('companions', ['build_companions.py', S('comp'), D('companions.js')]),
     ('eidolon', ['build_eidolon.py', S('eid'), D('eidolon.js')]),
 ]
-AFTER = [('text', ['rules_text.py', SRC]), ('audit', ['audit.py', SRC])]
+AFTER = [('attrs', ['extract_attrs.py', TEXT]), ('rulestext', ['ship_rules.py', TEXT]), ('audit', ['audit.py', SRC])]
 
 def run(name, cmd):
     if ONLY and name not in ONLY: return

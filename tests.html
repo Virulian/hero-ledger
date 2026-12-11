@@ -640,6 +640,28 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       [/add\('abil:channel' \+ i, 'standard'/.test(rulesSrc), /add\('abil:bomb', 'standard', 'Throw a bomb'/.test(rulesSrc), /t\.used = R\.num\(t\.used\) \+ cost;/.test(app), /function trackerRoll\(t, d = \{\}\)/.test(app),
         /key: 'smite', label:[^\n]*mult: true/.test(app), /smite: !!ui\.smiteOn/.test(app)], [true, true, true, true, true, true]);
     eq('Heal me ends the mercies you ticked; companions can be healed by channel or a touch on someone else', [/if \(a === 'heal' && st\.abil\?\.key === 'touch'\)/.test(app), /data-sact="heal-pet"/.test(app)], [true, true]); }
+  // Rules text and attributes (0.56): every list's full text, keyed the way the app looks it up
+  { const idx = (await import('./data/text/index.js')).default, T = {}, sw = await (await fetch('./sw.js', { cache: 'reload' })).text();
+    for (const f of Object.keys(idx)) T[f] = (await import(`./data/text/${f}.js`)).default;
+    eq('A rules-text file for each compendium list, with a hash for each', Object.keys(idx).sort(),
+      ['animals', 'archetypes', 'arms', 'choices', 'evolutions', 'feats', 'items', 'races', 'spells', 'traits', 'weapons']);
+    const L = async (n) => (await import(`./data/${n}.js`)).default, strip = (n) => n.replace(/\s*(\+\d+|\([^)]*\))\s*$/, '');
+    const miss = (rows, t, key) => rows.filter((e) => !t[key(e)]).map((e) => e.n);
+    const items = await L('items');
+    eq('Every feat, spell, trait and weapon has its text; every item but ammunition (variants share their page: "Amulet of Mighty Fists +3")',
+      [miss(await L('feats'), T.feats, (e) => e.n).length <= 1, miss(await L('spells'), T.spells, (e) => e.n), miss(await L('traits'), T.traits, (e) => e.n),
+        miss(await L('weapons'), T.weapons, (e) => e.n), items.filter((e) => e.k !== 'ammo' && !(T.items[e.n] || T.items[strip(e.n)] || T.items[strip(strip(e.n))])).map((e) => e.n)],
+      [true, [], [], [], []]);
+    eq('Class choices go by kind|name, archetypes by class|name with each feature, races with their traits',
+      [miss(await L('choices'), T.choices, (e) => `${e.k}|${e.n}`).length <= 3, miss(await L('archetypes'), T.archetypes, (e) => `${e.c}|${e.n}`),
+        Object.keys(T.archetypes['fighter|Two-Handed Fighter'][2]).length >= 5, Object.keys(T.races.Dwarf[2]).includes('Hardy')], [true, [], true, true]);
+    const sf = T.feats['Stunning Fist'][1], bb = T.feats['Barroom Brawler'][1], fb = T.choices['domain|Fire'][2]['Fire Bolt'][1];
+    eq('Attributes: Stunning Fist 1 per 4 levels a day, Fort negates, Wis DC, stuns; Barroom Brawler a move action once a day; Fire Bolt a ranged touch',
+      [sf.use.perLevel, sf.sv.s, sf.sv.e, sf.dc, sf.cond, bb.act, bb.use.base, fb.atk], [0.25, 'fort', 'negates', 'wis', ['stunned'], 'move', 1, 'rt']);
+    eq('Feat text stops before the Mythic version and the Unchained combat trick', Object.values(T.feats).filter((v) => /\nSource .*pg\./.test(v[0])).length, 0);
+    eq('The lists load their text and show rules filters and the text of an open entry; the service worker keeps the text between releases',
+      [/import\(`\.\/data\/text\/\$\{f\}\.js\?h=/.test(app), /<div id="pick-rules">\$\{rulesChips\(\)\}<\/div>/.test(app), /rulesBlock\(st\.list, e\)/.test(app),
+        /const RULES_CACHE = 'hero-ledger-rules'/.test(sw), /'\.\/data\/text\/index\.js'/.test(sw)], [true, true, true, true, true]); }
   // Data foundation (0.55): tables that used to be typed into the code come from the data
   { const typed = [[1, 0, 0, 3, 3], [2, 2, 1, 4, 3], [3, 2, 1, 5, 3], [3, 2, 1, 7, 4], [4, 4, 2, 8, 4], [5, 4, 2, 9, 4],
       [6, 6, 3, 10, 4], [6, 6, 3, 11, 4], [7, 6, 3, 13, 5], [8, 8, 4, 14, 5], [9, 8, 4, 15, 5], [9, 10, 5, 16, 5], [10, 10, 5, 17, 5],

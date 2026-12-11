@@ -1,0 +1,944 @@
+# Corrections to tools/extract_attrs.py (one JSON per line: {"t": table, "key", "a": {field: value or null}}); first pass checked by helpers 2026-12-11.
+{"t":"class_features","key":"Alchemist|Alchemy (Su)","a":{"act":null}}
+{"t":"class_features","key":"Alchemist|Mutagen (Su)","a":{"act":"standard"}}
+{"t":"class_features","key":"Alchemist|Swift Alchemy (Ex)","a":{"act":null}}
+{"t":"class_features","key":"Antipaladin|Smite Good (Su)","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"class_features","key":"Arcane Archer|Phase Arrow (Su)","a":{"use":{"base":1,"perLevel":0.5,"t":"1 + ½ level a day"}}}
+{"t":"class_features","key":"Assassin|Death Attack (Ex)","a":{"dc":null}}
+{"t":"class_features","key":"Barbarian|Greater Rage (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Barbarian|Indomitable Will (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Barbarian|Mighty Rage (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Barbarian|Rage (Ex)","a":{"use":{"base":2,"perLevel":2,"ability":"con","rounds":true,"t":"4 + Con + 2 per level after 1st rounds a day"},"sv":null}}
+{"t":"class_features","key":"Barbarian|Trap Sense (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Bard|Bardic Performance","a":{"use":{"base":2,"perLevel":2,"ability":"cha","rounds":true,"t":"4 + Cha + 2 per level after 1st rounds a day"}}}
+{"t":"class_features","key":"Bard|Deadly Performance (Su)","a":{"dc":"cha"}}
+{"t":"class_features","key":"Bard|Fascinate (Su)","a":{"dc":"cha"}}
+{"t":"class_features","key":"Bard|Frightening Tune (Sp)","a":{"dc":"cha"}}
+{"t":"class_features","key":"Bard|Inspire Greatness (Su)","a":{"sv":null}}
+{"t":"class_features","key":"Bard|Lore Master (Ex)","a":{"use":{"base":1,"perLevel":0.167,"t":"1 + 1 per 6 levels a day"}}}
+{"t":"class_features","key":"Bard|Suggestion (Sp)","a":{"dc":"cha"}}
+{"t":"class_features","key":"Battle Herald|Inspiring Command (Ex)","a":{"use":{"base":2,"perLevel":2,"ability":"cha","rounds":true,"t":"4 + Cha + 2 per level after 1st rounds a day"}}}
+{"t":"class_features","key":"Battle Herald|Keep Your Heads","a":{"sv":null}}
+{"t":"class_features","key":"Battle Herald|Persistent Commands (Ex)","a":{"use":null}}
+{"t":"class_features","key":"Battle Herald|Stand Firm","a":{"sv":null}}
+{"t":"class_features","key":"Battle Herald|Teamwork Feat","a":{"act":null}}
+{"t":"class_features","key":"Battle Herald|Tuck and Roll","a":{"sv":null}}
+{"t":"class_features","key":"Bloodrager|Bloodrage (Su)","a":{"use":{"base":2,"perLevel":2,"ability":"con","rounds":true,"t":"4 + Con + 2 per level after 1st rounds a day"},"sv":null}}
+{"t":"class_features","key":"Bloodrager|Greater Bloodrage (Su)","a":{"sv":null}}
+{"t":"class_features","key":"Bloodrager|Indomitable Will (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Bloodrager|Mighty Bloodrage (Su)","a":{"sv":null}}
+{"t":"class_features","key":"Brawler|Improved Awesome Blow (Ex)","a":{"act":null}}
+{"t":"class_features","key":"Cavalier|Challenge (Ex)","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"class_features","key":"Cavalier|Supreme Charge (Ex)","a":{"sv":{"s":"will","e":"partial"}}}
+{"t":"class_features","key":"Cleric|Channel Energy (Su)","a":{"sv":{"s":"will","e":"half"}}}
+{"t":"class_features","key":"Cleric|Domains","a":{"act":null}}
+{"t":"class_features","key":"Druid|Wild Shape (Su)","a":{"use":{"base":1,"perLevel":0.5,"t":"1 + ½ level a day"}}}
+{"t":"class_features","key":"Duelist|Grace (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Fighter|Bravery (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Inquisitor|Bane (Su)","a":{"use":{"base":0,"perLevel":1,"rounds":true,"t":"level rounds a day"}}}
+{"t":"class_features","key":"Inquisitor|Judgment (Su)","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"class_features","key":"Inquisitor|Stalwart (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Investigator|Inspiration (Ex)","a":{"use":{"base":0,"perLevel":0.5,"ability":"int","t":"½ level + Int a day"}}}
+{"t":"class_features","key":"Investigator|Studied Combat (Ex)","a":{"act":"move"}}
+{"t":"class_features","key":"Investigator|Swift Alchemy (Ex)","a":{"act":null}}
+{"t":"class_features","key":"Investigator|Trap Sense (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Magus|Arcane Pool (Su)","a":{"use":{"base":0,"perLevel":0.5,"ability":"int","t":"½ level + Int a day"}}}
+{"t":"class_features","key":"Master Chymist|Disguise (Ex)","a":{"sv":null,"dc":null}}
+{"t":"class_features","key":"Master Chymist|Dual Mind (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Master Chymist|Mutate (Su)","a":{"sv":null,"dc":null}}
+{"t":"class_features","key":"Monk|Evasion (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Monk|Improved Evasion (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Monk|Ki Pool (Su)","a":{"use":{"base":0,"perLevel":0.5,"ability":"wis","t":"½ level + Wis a day"}}}
+{"t":"class_features","key":"Monk|Quivering Palm (Su)","a":{"dc":"wis"}}
+{"t":"class_features","key":"Nature Warden|Companion Soul (Su)","a":{"sv":null}}
+{"t":"class_features","key":"Ninja|Ki Pool (Su)","a":{"use":{"base":0,"perLevel":0.5,"ability":"cha","t":"½ level + Cha a day"}}}
+{"t":"class_features","key":"Paladin|Small Paladins","a":{"use":{"base":1,"perLevel":0.25,"t":"1 + 1 per 4 levels a day"}}}
+{"t":"class_features","key":"Paladin|Smite Evil (Su)","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"class_features","key":"Pathfinder Chronicler|Lay of the Exalted Dead (Su)","a":{"dc":null}}
+{"t":"class_features","key":"Pathfinder Chronicler|Live to Tell the Tale (Ex)","a":{"use":{"base":0,"perLevel":0.5,"t":"½ level a day"}}}
+{"t":"class_features","key":"Pathfinder Chronicler|Master Scribe (Ex)","a":{"act":null}}
+{"t":"class_features","key":"Rage Prophet|Greater Rage (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Ranger|Evasion (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Ranger|Improved Evasion (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Ranger|Master Hunter (Ex)","a":{"use":null}}
+{"t":"class_features","key":"Rogue|Evasion (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Rogue|Trap Sense (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Samurai|Challenge (Ex)","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"class_features","key":"Samurai|Resolute","a":{"sv":null}}
+{"t":"class_features","key":"Samurai|Weapon Expertise (Ex)","a":{"act":null}}
+{"t":"class_features","key":"Shadowdancer|Evasion (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Shadowdancer|Improved Evasion (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Shadowdancer|Shadow Illusion (Sp)","a":{"use":{"base":0,"perLevel":0.5,"t":"½ level a day"}}}
+{"t":"class_features","key":"Shadowdancer|Shadow Jump (Su)","a":{"use":null}}
+{"t":"class_features","key":"Shadowdancer|Summon Shadow (Su)","a":{"sv":null,"dc":null}}
+{"t":"class_features","key":"Shaman|Hex","a":{"dc":"wis"}}
+{"t":"class_features","key":"Skald|Inspired Rage (Su)","a":{"sv":null}}
+{"t":"class_features","key":"Skald|Rage Powers (Ex)","a":{"act":null}}
+{"t":"class_features","key":"Skald|Raging Song (Su)","a":{"use":{"base":1,"perLevel":2,"ability":"cha","rounds":true,"t":"3 + Cha + 2 per level after 1st rounds a day"}}}
+{"t":"class_features","key":"Stalwart Defender|Clear Mind (Ex)","a":{"sv":null}}
+{"t":"class_features","key":"Stalwart Defender|Defensive Stance (Ex)","a":{"use":{"base":2,"perLevel":2,"ability":"con","rounds":true,"t":"4 + Con + 2 per level after 1st rounds a day"},"sv":null}}
+{"t":"class_features","key":"Swashbuckler|Charmed Life (Ex)","a":{"use":{"base":2.5,"perLevel":0.25,"t":"3 + 1 per 4 levels a day"}}}
+{"t":"class_features","key":"Warpriest|Channel Energy (Su)","a":{"sv":{"s":"will","e":"half"}}}
+{"t":"class_features","key":"Witch|Hex","a":{"dc":"int"}}
+{"t":"archetype_features","key":"alchemist|Alchemical Sapper|Demolition Bomb (Su)","a":{"use":{"base":1,"perLevel":0.25,"t":"1 + 1 per 4 levels a day"}}}
+{"t":"archetype_features","key":"alchemist|Herbalist|Seedpods (Su)","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"alchemist|Interrogator|Injections (Su)","a":{"sv":null}}
+{"t":"archetype_features","key":"alchemist|Ragechemist|Lumbering Rage","a":{"sv":null}}
+{"t":"archetype_features","key":"alchemist|Ragechemist|Rage Mutagen","a":{"sv":null,"dc":null}}
+{"t":"archetype_features","key":"alchemist|Ragechemist|Sturdy Rage","a":{"sv":null}}
+{"t":"archetype_features","key":"antipaladin|Blighted Myrmidon|Enervating Touch (Su)","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"antipaladin|Knight of the Sepulcher|Undying Champion (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"arcanist|Eldritch Font|Bottomless Well","a":{"use":null}}
+{"t":"archetype_features","key":"arcanist|Spell Specialist|Signature Spells","a":{"act":null}}
+{"t":"archetype_features","key":"barbarian|Armored Hulk|Indomitable Stance (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"barbarian|Hateful Rager|Favored Enemy (Ex)","a":{"sv":null,"dc":null}}
+{"t":"archetype_features","key":"barbarian|Urban Barbarian|Controlled Rage (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"barbarian|Wild Rager|Uncontrolled Rage (Ex)","a":{"sv":null,"dc":null}}
+{"t":"archetype_features","key":"barbarian|Wildborn|Live Off the Land (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"bard|Archaeologist|Archaeologist’s Luck (Ex)","a":{"use":{"base":2,"perLevel":2,"ability":"cha","rounds":true,"t":"4 + Cha + 2 per level after 1st rounds a day"}}}
+{"t":"archetype_features","key":"bard|Archaeologist|Clever Explorer (Ex)","a":{"act":null}}
+{"t":"archetype_features","key":"bard|Archivist|Bardic Performance","a":{"dc":"cha"}}
+{"t":"archetype_features","key":"bard|Archivist|Lore Master (Ex)","a":{"use":{"base":1,"perLevel":0.167,"t":"1 + 1 per 6 levels a day"}}}
+{"t":"archetype_features","key":"bard|Court Bard|Bardic Performance","a":{"dc":"cha","sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"bard|Court Bard|Heraldic Expertise (Ex)","a":{"use":{"base":1,"perLevel":0.2,"t":"1 + 1 per 5 levels a day"}}}
+{"t":"archetype_features","key":"bard|Daredevil|Bardic Performance","a":{"sv":null}}
+{"t":"archetype_features","key":"bard|Dervish Dancer|Battle Dance","a":{"sv":null}}
+{"t":"archetype_features","key":"bard|Detective|Bardic Performance","a":{"dc":"cha","sv":{"s":"will","e":""}}}
+{"t":"archetype_features","key":"bard|Fey Courtier|Bardic Performance","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"bard|Filidh|Nature’s Song","a":{"sv":null}}
+{"t":"archetype_features","key":"bard|Prankster|Bardic Performance","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"bard|Ringleader (UI)|Bardic Performance","a":{"use":null}}
+{"t":"archetype_features","key":"bard|Sandman|Bardic Performance","a":{"dc":"cha","sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"bard|Sandman|Trap Sense (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"bard|Savage Skald|Bardic Performance","a":{"dc":"cha","sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"bard|Sea Singer|World Traveler (Ex)","a":{"use":{"base":1,"perLevel":0.2,"t":"1 + 1 per 5 levels a day"}}}
+{"t":"archetype_features","key":"bard|Songhealer|Enhance Healing (Su)","a":{"use":{"base":0,"ability":"cha","t":"Cha a day"}}}
+{"t":"archetype_features","key":"bard|Sorrowsoul|Lyric Sorrow (Su)","a":{"sv":null}}
+{"t":"archetype_features","key":"bard|Street Performer|Bardic Performance","a":{"dc":"cha","sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"bard|Street Performer|Quick Change (Ex)","a":{"use":{"base":1,"perLevel":0.167,"t":"1 + 1 per 6 levels a day"}}}
+{"t":"archetype_features","key":"bard|Thundercaller|Bardic Performance","a":{"sv":{"s":"fort","e":"partial"}}}
+{"t":"archetype_features","key":"bard|Watersinger|Bardic Performance","a":{"use":null}}
+{"t":"archetype_features","key":"bloodrager|Crossblooded Rager|Drawbacks","a":{"sv":null}}
+{"t":"archetype_features","key":"bloodrager|Steelblood|Indomitable Stance (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"brawler|Exemplar|Field Instruction (Ex)","a":{"use":{"base":-0.5,"perLevel":0.3,"t":"once a day, +1 per 5 levels"}}}
+{"t":"archetype_features","key":"brawler|Exemplar|Inspiring Prowess (Ex)","a":{"use":{"base":0,"perLevel":1,"ability":"cha","rounds":true,"t":"level + Cha rounds a day"}}}
+{"t":"archetype_features","key":"brawler|Feral Striker|Feral Aspect (Su)","a":{"use":null}}
+{"t":"archetype_features","key":"brawler|Shield Champion|Champion Defense (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"brawler|Snakebite Striker|Snake Feint (Ex)","a":{"act":null}}
+{"t":"archetype_features","key":"brawler|Steel-Breaker|Exploit Weakness (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"brawler|Strangler|Sleeper Hold (Ex)","a":{"use":{"base":0.3333,"perLevel":0.1667,"t":"once a day, 2 at 10th, 3 at 16th"}}}
+{"t":"archetype_features","key":"brawler|Venomfist|Venomous Strike (Ex)","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"cavalier|Daring General|Aides-de-Camp (Ex)","a":{"act":null}}
+{"t":"archetype_features","key":"cavalier|Daring General|Supreme Tactician (Ex)","a":{"act":null}}
+{"t":"archetype_features","key":"cavalier|Green Knight|Stalwart (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"cavalier|Luring Cavalier|Far Challenge (Ex)","a":{"use":{"base":0.6667,"perLevel":0.3334,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"archetype_features","key":"cavalier|Musketeer|Gifted Firearm (Ex)","a":{"use":{"base":0,"perLevel":0.25,"t":"2 + 1 per 4 levels after 8th a day"}}}
+{"t":"archetype_features","key":"cleric|Cloistered Cleric|Verbal Instruction (Ex)","a":{"act":"standard"}}
+{"t":"archetype_features","key":"cleric|Divine Strategist|Tactical Expertise (Ex)","a":{"use":{"base":-3,"perLevel":0.5,"t":"1 + 1 per 2 levels after 8th a day"}}}
+{"t":"archetype_features","key":"cleric|Forgemaster|Runeforger (Su)","a":{"act":"full"}}
+{"t":"archetype_features","key":"cleric|Undead Lord|Corpse Companion (Su)","a":{"act":null}}
+{"t":"archetype_features","key":"druid|Aerie Protector|Wind at Her Back (Su)","a":{"sv":null}}
+{"t":"archetype_features","key":"druid|Blight Druid|Miasma (Ex)","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"druid|Blight Druid|Plaguebearer (Su)","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"druid|Green Faith Initiate|Path to Refuge (Sp)","a":{"use":{"base":-0.79,"perLevel":0.2,"t":"1 + 1 per 5 levels after 9th a day"}}}
+{"t":"archetype_features","key":"druid|Leshy Warden|Wild Shape (Su)","a":{"use":null}}
+{"t":"archetype_features","key":"druid|Nature Fang|Swift Studied Target","a":{"act":"swift"}}
+{"t":"archetype_features","key":"druid|Plains Druid|Savanna Ambush (Ex)","a":{"act":null}}
+{"t":"archetype_features","key":"druid|Road Keeper|Road Less Traveled (Su)","a":{"sv":{"s":"will","e":""}}}
+{"t":"archetype_features","key":"druid|Season Sage|Season’s Veil (Su)","a":{"use":{"base":-2,"perLevel":0.5,"t":"1 + 1 per 2 levels after 6th a day"}}}
+{"t":"archetype_features","key":"druid|Skinshaper|Skinshaping (Su)","a":{"use":{"base":-1,"perLevel":0.5,"t":"1 + 1 per 2 levels after 4th a day"}}}
+{"t":"archetype_features","key":"druid|Urushiol|Toxic Secretions (Su)","a":{"sv":{"s":"fort","e":"negates"},"dc":"wis"}}
+{"t":"archetype_features","key":"druid|World Walker|Path of Trees (Su)","a":{"use":{"base":-2,"perLevel":0.3334,"t":"1 + 1 per 3 levels after 9th a day"}}}
+{"t":"archetype_features","key":"fighter|Foehammer|Ground Breaker (Ex)","a":{"sv":{"s":"ref","e":"negates"},"dc":15}}
+{"t":"archetype_features","key":"fighter|Martial Master|Martial Flexibility (Ex)","a":{"act":"move"}}
+{"t":"archetype_features","key":"fighter|Mobile Fighter|Fleet Footed (Ex)","a":{"use":{"base":0,"perLevel":0.2,"t":"1 per 5 levels a day"}}}
+{"t":"archetype_features","key":"fighter|Phalanx Soldier|Ready Pike (Ex)","a":{"use":{"base":-0.25,"perLevel":0.25,"t":"1 + 1 per 4 levels after 5th a day"}}}
+{"t":"archetype_features","key":"fighter|Phalanx Soldier|Shield Ally (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"fighter|Roughrider|Relentless Steed (Ex)","a":{"use":{"base":-1.75,"perLevel":0.25,"t":"1 + 1 per 4 levels after 11th a day"}}}
+{"t":"archetype_features","key":"fighter|Shielded Fighter|Shield Ward (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"fighter|Skirmisher|Conditioning (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"fighter|Skirmisher|Reconnaissance Training (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"fighter|Tactician|Tactician (Ex)","a":{"use":{"base":0,"perLevel":0.2,"t":"1 per 5 levels a day"}}}
+{"t":"archetype_features","key":"fighter|Tower Shield Specialist|Burst Barrier (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"fighter|Unbreakable|Heroic Defiance (Ex)","a":{"use":{"base":-1,"perLevel":0.25,"t":"1 + 1 per 4 levels after 9th a day"}}}
+{"t":"archetype_features","key":"fighter|Unbreakable|Heroic Recovery (Ex)","a":{"use":{"base":-0.25,"perLevel":0.25,"t":"1 + 1 per 4 levels after 5th a day"}}}
+{"t":"archetype_features","key":"fighter|Unbreakable|Stalwart (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"fighter|Unbreakable|Unflinching (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"fighter|Weapon Master|Deadly Critical (Ex)","a":{"use":{"base":-3.3334,"perLevel":0.3334,"t":"1 + 1 per 3 levels after 13th a day"}}}
+{"t":"archetype_features","key":"fighter|Weapon Master|Reliable Strike (Ex)","a":{"use":{"base":0,"perLevel":0.2,"t":"1 + 1 per 5 levels after 5th a day"}}}
+{"t":"archetype_features","key":"gunslinger|Bolt Ace|Deeds","a":{"act":null}}
+{"t":"archetype_features","key":"gunslinger|Buccaneer|Deeds","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"gunslinger|Buccaneer|Grit (Ex)","a":{"use":{"base":0,"ability":"cha","t":"Cha a day"}}}
+{"t":"archetype_features","key":"gunslinger|Bushwhacker|Trembling Grit (Ex)","a":{"use":{"base":-1,"ability":"wis","t":"Wis - 1 a day"}}}
+{"t":"archetype_features","key":"gunslinger|Gun Tank|Deeds","a":{"sv":null}}
+{"t":"archetype_features","key":"gunslinger|Mysterious Stranger|Lucky (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"hunter|Chameleon Adept|Animal Shape (Su)","a":{"use":{"base":0,"perLevel":1,"t":"level min a day"}}}
+{"t":"archetype_features","key":"hunter|Feral Hunter|Feral Focus (Su)","a":{"act":null}}
+{"t":"archetype_features","key":"hunter|Forester|Evasion (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"hunter|Forester|Improved Evasion (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"hunter|Forester|Tactician (Ex)","a":{"use":{"base":0.25,"perLevel":0.25,"t":"1 + 1 per 5 levels after 7th a day"}}}
+{"t":"archetype_features","key":"hunter|Primal Companion Hunter|Primal Transformation (Su)","a":{"use":{"base":0,"perLevel":1,"t":"level min a day"}}}
+{"t":"archetype_features","key":"hunter|Scarab Stalker|Sacred Animal Focus (Su)","a":{"sv":null}}
+{"t":"archetype_features","key":"hunter|Treestrider|Animal Companion","a":{"act":null}}
+{"t":"archetype_features","key":"hunter|Treestrider|Brachiation (Ex)","a":{"use":{"base":0,"perLevel":1,"t":"level min a day"}}}
+{"t":"archetype_features","key":"hunter|Treestrider|Tree Stride (Sp)","a":{"act":"full"}}
+{"t":"archetype_features","key":"inquisitor|Exarch|Aura of Reversion (Su)","a":{"sv":{"s":"fort","e":"negates"},"dc":"wis"}}
+{"t":"archetype_features","key":"inquisitor|Exorcist|Verdict of Exorcism (Su)","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"inquisitor|Faith Hunter|Sworn Enemy (Sp, Su)","a":{"use":{"base":-0.5,"perLevel":0.25,"t":"1 + 1 per 4 levels after 6th a day"}}}
+{"t":"archetype_features","key":"inquisitor|Iconoclast|Negating Critical (Sp)","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"inquisitor|Immolator|Burnt Offering (Su)","a":{"use":{"base":0,"perLevel":1,"rounds":true,"t":"level rounds a day"}}}
+{"t":"archetype_features","key":"inquisitor|Immolator|Judgment by Fire (Su)","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"inquisitor|Sacred Huntsmaster|Animal Companion (Ex)","a":{"use":null}}
+{"t":"archetype_features","key":"inquisitor|Sanctified Slayer|Studied Target (Ex)","a":{"use":null}}
+{"t":"archetype_features","key":"inquisitor|Secret Seeker|Detect Mind (Sp)","a":{"use":{"base":0,"perLevel":2,"t":"2 x level min a day"}}}
+{"t":"archetype_features","key":"inquisitor|Spellbreaker|Strong-Willed (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"investigator|Cipher|Tenuous Threat (Su)","a":{"use":{"base":1,"t":"once a day"},"sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"investigator|Empiricist|Unfailing Logic (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"investigator|Majordomo|Delegate (Ex)","a":{"use":{"base":0.6667,"perLevel":0.3334,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"archetype_features","key":"investigator|Mastermind|A Quiet Word (Ex)","a":{"use":{"base":1,"perLevel":0.3334,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"archetype_features","key":"investigator|Sleuth|Deeds","a":{"sv":null}}
+{"t":"archetype_features","key":"magus|Bladebound|Black Blade Ability Descriptions","a":{"sv":null}}
+{"t":"archetype_features","key":"magus|Eldritch Scion|Eldritch Pool (Su)","a":{"use":{"base":0,"perLevel":0.5,"ability":"cha","t":"½ level + Cha a day"}}}
+{"t":"archetype_features","key":"magus|Kensai|Iaijutsu (Ex)","a":{"act":null}}
+{"t":"archetype_features","key":"magus|Kensai|Iaijutsu Focus (Ex)","a":{"act":null}}
+{"t":"archetype_features","key":"magus|Myrmidarch|Ranged Spellstrike (Su)","a":{"act":null}}
+{"t":"archetype_features","key":"monk|Drunken Master|Drunken Ki (Su)","a":{"use":{"base":-0.5,"perLevel":0.5,"t":"1 + 1 per 2 levels after 3rd a day"}}}
+{"t":"archetype_features","key":"monk|Drunken Master|Firewater Breath (Su)","a":{"dc":"wis"}}
+{"t":"archetype_features","key":"monk|Flowing Monk|Elusive Target (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"monk|Flowing Monk|Redirection (Ex)","a":{"use":null,"sv":{"s":"ref","e":"half"},"dc":"wis"}}
+{"t":"archetype_features","key":"monk|Gray Disciple|Earthen Thrall (Sp)","a":{"sv":{"s":"will","e":"negates"},"dc":"wis"}}
+{"t":"archetype_features","key":"monk|Ironskin Monk|Resilience (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"monk|Ironskin Monk|Staggering Blow (Ex)","a":{"sv":{"s":"fort","e":"negates"},"dc":"wis"}}
+{"t":"archetype_features","key":"monk|Maneuver Master|Flurry of Maneuvers (Ex)","a":{"act":null}}
+{"t":"archetype_features","key":"monk|Martial Artist|Defensive Roll (Ex)","a":{"use":{"base":-3.3334,"perLevel":0.3334,"t":"1 + 1 per 3 levels after 13th a day"}}}
+{"t":"archetype_features","key":"monk|Martial Artist|Exploit Weakness (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"monk|Martial Artist|Greater Defensive Roll (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"monk|Menhir Guardian|Rebuking Strike (Ex)","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"monk|Monk of the Four Winds|Aspect Master (Su)","a":{"use":{"base":0,"perLevel":1,"t":"level min a day"}}}
+{"t":"archetype_features","key":"monk|Nimble Guardian|Defensive Aid (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"monk|Nimble Guardian|Defensive Mastery (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"monk|Nimble Guardian|Nimble Reflexes (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"monk|Qinggong Monk|Activation","a":{"act":null}}
+{"t":"archetype_features","key":"monk|Wasteland Meditant|Dehydrating Strike (Su)","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"monk|Wasteland Meditant|Improved Vigor (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"monk|Wasteland Meditant|Pillar of Salt (Su)","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"monk|Wasteland Meditant|Vigor (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"monk|Wildcat|Knockout (Ex)","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"oracle|Possessed Oracle|Revelations","a":{"sv":null}}
+{"t":"archetype_features","key":"oracle|Purifier|Revelations","a":{"use":{"base":0,"ability":"cha","t":"Cha a day"}}}
+{"t":"archetype_features","key":"oracle|Reincarnated Oracle|Revelations","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"oracle|Tree Soul|Tree Soul Revelation (Su)","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"archetype_features","key":"oracle|Warsighted|Martial Flexibility (Ex)","a":{"act":"move"}}
+{"t":"archetype_features","key":"paladin|Empyreal Knight|Celestial Heart (Su)","a":{"use":{"base":0,"perLevel":1,"rounds":true,"t":"level rounds a day"}}}
+{"t":"archetype_features","key":"paladin|Holy Tactician|Weal’s Champion (Su)","a":{"act":"swift","use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"archetype_features","key":"paladin|Hunting Paladin|Detect Evil (Su)","a":{"act":null}}
+{"t":"archetype_features","key":"paladin|Hunting Paladin|Hunt Evil (Su)","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"archetype_features","key":"paladin|Shining Knight|Knight’s Charge (Su)","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"paladin|Stonelord|Stonestrike (Su)","a":{"use":{"base":0,"perLevel":1,"t":"level a day"}}}
+{"t":"archetype_features","key":"paladin|Tranquil Guardian|Apostle of Peace (Su)","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"paladin|Undead Scourge|Aura of Life (Su)","a":{"sv":null}}
+{"t":"archetype_features","key":"paladin|Undead Scourge|Undead Annihilation (Su)","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"paladin|Warrior of the Holy Light|Shining Light (Su)","a":{"dc":"cha"}}
+{"t":"archetype_features","key":"ranger|Dusk Stalker|Shadow Bond (Su)","a":{"sv":null}}
+{"t":"archetype_features","key":"ranger|Guide|Ranger’s Focus (Ex)","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"archetype_features","key":"ranger|Skirmisher|Hunter’s Tricks","a":{"act":"swift"}}
+{"t":"archetype_features","key":"ranger|Spirit Ranger|Spirit Bond (Ex)","a":{"use":null}}
+{"t":"archetype_features","key":"ranger|Transporter|Smuggler’s Bond (Ex)","a":{"act":null}}
+{"t":"archetype_features","key":"ranger|Wild Hunter|Animal Focus (Su)","a":{"use":{"base":0,"perLevel":1,"t":"level minutes a day"}}}
+{"t":"archetype_features","key":"ranger|Wild Shadow|Wild Stalker (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"ranger|Wild Soul|Break the Interloper (Su)","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"ranger|Wild Soul|Nemesis Slayer (Ex)","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"ranger|Wilderness Explorer|Hazard Sense (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"rogue|Bandit|Ambush (Ex)","a":{"act":null}}
+{"t":"archetype_features","key":"rogue|Cat Burglar|Trap Saboteur (Su)","a":{"act":null}}
+{"t":"archetype_features","key":"rogue|Counterfeit Mage|Signature Wand (Ex)","a":{"act":null,"use":null}}
+{"t":"archetype_features","key":"rogue|Driver|Driver’s Fortitude (Ex)","a":{"sv":null,"dc":null}}
+{"t":"archetype_features","key":"rogue|Fey Prankster|Steal Appearance (Sp)","a":{"dc":"int"}}
+{"t":"archetype_features","key":"rogue|Filcher|Quicker than the Eye (Ex)","a":{"act":null}}
+{"t":"archetype_features","key":"rogue|Kitsune Trickster|Kitsune’s Charm (Sp)","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"archetype_features","key":"rogue|Master of Disguise|Consummate Actor (Ex)","a":{"act":null}}
+{"t":"archetype_features","key":"rogue|Pirate|Swinging Reposition (Ex)","a":{"act":null}}
+{"t":"archetype_features","key":"rogue|Roof Runner|Roof Running (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"rogue|Sanctified Rogue|Divine Purpose (Su)","a":{"sv":null}}
+{"t":"archetype_features","key":"shaman|Animist|Exorcism (Su)","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"shifter|Oozemorph|Fluidic Body (Su)","a":{"sv":null,"dc":null}}
+{"t":"archetype_features","key":"shifter|Rageshaper|Devastating Form (Su)","a":{"sv":null}}
+{"t":"archetype_features","key":"shifter|Rageshaper|Terrible Leap (Ex)","a":{"use":{"base":0,"perLevel":1,"t":"level a day"}}}
+{"t":"archetype_features","key":"shifter|Verdant Shifter|Speak with Plants (Sp)","a":{"use":{"base":3,"ability":"cha","t":"3 + Cha a day"}}}
+{"t":"archetype_features","key":"skald|Bacchanal|Raging Song (Su)","a":{"act":null,"sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"skald|Herald of the Horn|Crumbling Blast (Su)","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"archetype_features","key":"skald|Spell Warrior|Spell Tamper (Su)","a":{"sv":{"s":"will","e":"half"}}}
+{"t":"archetype_features","key":"skald|Totemic Skald|Totem Empathy (Ex and Sp)","a":{"use":{"base":1,"perLevel":0.25,"t":"1 + 1 per 4 levels a day"}}}
+{"t":"archetype_features","key":"skald|Warlord|Intimidated Push (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"slayer|Avalancher|Death from Above (Ex)","a":{"sv":{"s":"fort","e":"negates"},"dc":null}}
+{"t":"archetype_features","key":"slayer|Cleaner|Mislead (Sp)","a":{"act":null}}
+{"t":"archetype_features","key":"slayer|Deliverer|Determined Zeal (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"slayer|Dune Rider|Dunes of Death (Su)","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"slayer|Dune Rider|Dust Vision (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"slayer|Grave Warden|Dustbringer (Ex)","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"archetype_features","key":"slayer|Stygian Slayer|Invisibility (Sp)","a":{"use":{"base":1,"perLevel":0.25,"t":"1 + 1 per 4 levels a day"}}}
+{"t":"archetype_features","key":"sorcerer|Crossblooded|Drawbacks","a":{"sv":null}}
+{"t":"archetype_features","key":"sorcerer|Eldritch Scrapper|Martial Flexibility (Ex)","a":{"use":{"base":3,"perLevel":0.5,"t":"3 + ½ level a day"}}}
+{"t":"archetype_features","key":"sorcerer|Wishcrafter|Wishbound Arcana (Su)","a":{"act":null}}
+{"t":"archetype_features","key":"vigilante|Brute|Brute Form (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"vigilante|Brute|Brutish Fortitude (Ex)","a":{"sv":null}}
+{"t":"archetype_features","key":"vigilante|Cabalist|Shadowy Appearance (Sp)","a":{"act":null}}
+{"t":"archetype_features","key":"vigilante|Gunmaster|Gunmaster Talents","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"archetype_features","key":"vigilante|Wildsoul|Arachnid","a":{"act":null,"sv":{"s":"ref","e":"negates"},"dc":"con"}}
+{"t":"archetype_features","key":"vigilante|Wildsoul|Falconine","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"archetype_features","key":"vigilante|Zealot|Zealot Talents","a":{"sv":null}}
+{"t":"archetype_features","key":"warpriest|Divine Commander|Greater Battle Tactician (Ex)","a":{"act":"swift"}}
+{"t":"archetype_features","key":"warpriest|Sacred Fist|Blessed Fortitude (Su)","a":{"sv":null}}
+{"t":"archetype_features","key":"warpriest|Sacred Fist|Miraculous Fortitude (Su)","a":{"sv":null}}
+{"t":"archetype_features","key":"witch|Beast-Bonded|Twin Soul (Su)","a":{"act":null}}
+{"t":"archetype_features","key":"wizard|Spellslinger|Arcane Gun (Su)","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"archetype_features","key":"wizard|Wind Listener|Listening to the Wind (Sp)","a":{"act":null}}
+{"t":"choices","key":"advanced rogue talent|Defensive Roll","a":{"sv":null}}
+{"t":"choices","key":"advanced rogue talent|Improved Evasion","a":{"sv":null}}
+{"t":"choices","key":"advanced rogue talent|Knock-Out Blow","a":{"sv":{"s":"fort","e":"partial"}}}
+{"t":"choices","key":"advanced slayer talent|Assassinate","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"animal focus|Cow","a":{"sv":null}}
+{"t":"choices","key":"blessing|Charm","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"blessing|Darkness","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"blessing|Earthquake","a":{"sv":{"s":"ref","e":"negates"}}}
+{"t":"choices","key":"blessing|Plant","a":{"sv":{"s":"ref","e":"negates"}}}
+{"t":"choices","key":"blessing|Repose","a":{"sv":{"s":"will","e":"half"}}}
+{"t":"choices","key":"blessing|Sun","a":{"sv":{"s":"ref","e":"partial"}}}
+{"t":"choices","key":"bloodline|Arcane","a":{"use":{"base":1,"perLevel":0.25,"t":"1 + 1 per 4 levels after 3rd a day"}}}
+{"t":"choices","key":"bloodline|Destined","a":{"sv":null,"dc":null}}
+{"t":"choices","key":"bloodline|Draconic","a":{"sv":null,"dc":null}}
+{"t":"choices","key":"bloodline|Fey","a":{"act":"standard"}}
+{"t":"choices","key":"bloodline|Imperious","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"choices","key":"bloodline|Karmic","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"bloodline|Maestro","a":{"sv":{"s":"will","e":"negates"},"dc":"cha"}}
+{"t":"choices","key":"bloodline|Marid","a":{"sv":null,"dc":null}}
+{"t":"choices","key":"bloodline|Rakshasa","a":{"dc":null}}
+{"t":"choices","key":"bloodline|Rime-Blooded","a":{"sv":{"s":"ref","e":"half"},"dc":"cha"}}
+{"t":"choices","key":"bloodline|Seaborn","a":{"sv":{"s":"ref","e":"negates"},"dc":"cha"}}
+{"t":"choices","key":"bloodline|Serpentine","a":{"sv":{"s":"fort","e":""},"dc":"con"}}
+{"t":"choices","key":"bloodline|Stormborn","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"choices","key":"bloodline|Undead","a":{"sv":null,"dc":null}}
+{"t":"choices","key":"bloodline|Warped","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"bloodrager bloodline|Destined","a":{"sv":null,"dc":null}}
+{"t":"choices","key":"curse|Haunted","a":{"act":null}}
+{"t":"choices","key":"dare|Desperate Evasion","a":{"sv":null}}
+{"t":"choices","key":"discovery|Bitter Pill","a":{"act":null,"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"discovery|Blinding Bomb","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"discovery|Breath Weapon Bomb","a":{"sv":{"s":"ref","e":"half"},"dc":"int"}}
+{"t":"choices","key":"discovery|Concussive Bomb","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"discovery|Confusion Bomb","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"discovery|Enhance Potion","a":{"use":{"base":0,"ability":"int","t":"Int a day"}}}
+{"t":"choices","key":"discovery|Explosive Bomb","a":{"act":null}}
+{"t":"choices","key":"discovery|Force Bomb","a":{"sv":{"s":"ref","e":"negates"}}}
+{"t":"choices","key":"discovery|Frost Bomb","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"discovery|Grand Inspiring Cognatogen","a":{"sv":null}}
+{"t":"choices","key":"discovery|Greater Inspiring Cognatogen","a":{"sv":null}}
+{"t":"choices","key":"discovery|Immolation Bomb","a":{"act":null,"dc":"int"}}
+{"t":"choices","key":"discovery|Inspiring Cognatogen","a":{"sv":null,"dc":null}}
+{"t":"choices","key":"discovery|Nauseating Flesh","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"discovery|Rag Doll Mutagen","a":{"sv":null}}
+{"t":"choices","key":"discovery|Scrap Bomb","a":{"sv":{"s":"ref","e":"negates"}}}
+{"t":"choices","key":"druid domain|Aquatic","a":{"act":null,"dc":"cha"}}
+{"t":"choices","key":"druid domain|Arctic","a":{"dc":"cha"}}
+{"t":"choices","key":"druid domain|Desert","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"druid domain|Erosion","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"druid domain|Plains","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels after 6th a day"}}}
+{"t":"choices","key":"druid domain|Vermin","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"exploit|Flame Arc","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"choices","key":"exploit|School Understanding","a":{"use":{"base":3,"ability":"cha","t":"3 + Cha a day"}}}
+{"t":"choices","key":"exploit|Swift Consume","a":{"act":"swift"}}
+{"t":"choices","key":"grand hex|Summon Spirit","a":{"act":null}}
+{"t":"choices","key":"greater exploit|Burning Flame","a":{"act":null}}
+{"t":"choices","key":"greater exploit|Dancing Electricity","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"choices","key":"greater exploit|Icy Tomb","a":{"act":null}}
+{"t":"choices","key":"hex|Beast of Ill-Omen","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"hex|Blight","a":{"use":null,"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"hex|City Sight","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"hex|Enemy Ground","a":{"sv":{"s":"will","e":"partial"}}}
+{"t":"choices","key":"hex|Evil Eye","a":{"sv":{"s":"will","e":"partial"}}}
+{"t":"choices","key":"hex|No Place Like Home","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"hex|Scar","a":{"act":null,"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"hex|Summer's Heat","a":{"sv":{"s":"fort","e":"partial"}}}
+{"t":"choices","key":"inquisition|Black Powder","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"inquisition|Conversion","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"inquisition|Illumination","a":{"sv":null}}
+{"t":"choices","key":"inquisition|Imprisonment","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"inquisition|Oblivion","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"inquisition|Spellkiller","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"inquisition|Tactics","a":{"use":{"base":3,"ability":"wis","t":"3 + Wis a day"}}}
+{"t":"choices","key":"inquisition|Valor","a":{"use":{"base":3,"ability":"wis","t":"3 + Wis a day"}}}
+{"t":"choices","key":"inquisition|Vengeance","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"choices","key":"inquisition|Zeal","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"choices","key":"investigator talent|Blinding Strike","a":{"sv":{"s":"fort","e":"partial"}}}
+{"t":"choices","key":"investigator talent|Confusing Strike","a":{"sv":{"s":"fort","e":"partial"}}}
+{"t":"choices","key":"investigator talent|Deafening Strike","a":{"sv":{"s":"fort","e":"partial"}}}
+{"t":"choices","key":"magus arcana|Arcane Redoubt, Greater","a":{"sv":null}}
+{"t":"choices","key":"magus arcana|Prescient Defense","a":{"sv":null}}
+{"t":"choices","key":"major hex|Beast Eye","a":{"use":null,"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"major hex|Infected Wounds","a":{"use":null,"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"master trick|Blinding Bomb","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"master trick|Evasion","a":{"sv":null}}
+{"t":"choices","key":"master trick|Master Disguise","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"master trick|Shadow Split","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"masterpiece|At the Heart of It All","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"masterpiece|The House of Imaginary Walls","a":{"act":"standard"}}
+{"t":"choices","key":"masterpiece|The Requiem of the Fallen Priest-King","a":{"act":null}}
+{"t":"choices","key":"mystery|Ancestor","a":{"sv":null}}
+{"t":"choices","key":"mystery|Bones","a":{"sv":null}}
+{"t":"choices","key":"mystery|Flame","a":{"act":"standard","sv":{"s":"ref","e":"half"},"dc":"cha"}}
+{"t":"choices","key":"mystery|Intrigue","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"mystery|Life","a":{"act":null}}
+{"t":"choices","key":"mystery|Nature","a":{"sv":{"s":"fort","e":"half"}}}
+{"t":"choices","key":"mystery|Stone","a":{"sv":null,"dc":null}}
+{"t":"choices","key":"mystery|Time","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"mystery|Wood","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"ninja trick|Choking Bomb","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"ninja trick|Ki Block","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"ninja trick|Ki Charge","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"choices","key":"oath|Oath Against Corruption","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"oath|Oath Against Fiends","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"oath|Oath of Chastity","a":{"sv":null}}
+{"t":"choices","key":"order|Order of the Blue Rose","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"choices","key":"order|Order of the Seal","a":{"use":null}}
+{"t":"choices","key":"order|Ronin","a":{"sv":null}}
+{"t":"choices","key":"rage power|Clear Mind","a":{"sv":null}}
+{"t":"choices","key":"rage power|Crippling Blow","a":{"sv":{"s":"fort","e":"half"}}}
+{"t":"choices","key":"rage power|Energy Eruption","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"choices","key":"rage power|Ferocious Trample","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"choices","key":"rage power|Fey Blood, Lesser","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"rage power|Flesh Wound","a":{"sv":null}}
+{"t":"choices","key":"rage power|Ground Breaker","a":{"sv":{"s":"ref","e":"negates"}}}
+{"t":"choices","key":"rage power|Hissing Rage","a":{"sv":{"s":"fort","e":""},"dc":"con"}}
+{"t":"choices","key":"rage power|Hurling, Lesser","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"choices","key":"rage power|Inspire Ferocity","a":{"act":"move"}}
+{"t":"choices","key":"rage power|Linnorm Death Curse, Cairn","a":{"use":null,"sv":{"s":"will","e":"negates"},"dc":"cha"}}
+{"t":"choices","key":"rage power|Perfect Clarity","a":{"sv":null}}
+{"t":"choices","key":"rage power|Reflexive Dodge","a":{"sv":null}}
+{"t":"choices","key":"rage power|Summer Rage","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"ranger trap|Burning Trap","a":{"act":null}}
+{"t":"choices","key":"ranger trap|Snare Trap","a":{"act":null,"sv":{"s":"ref","e":"negates"}}}
+{"t":"choices","key":"revelation|Ancestral Weapon","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"revelation|Assumed Form","a":{"sv":null}}
+{"t":"choices","key":"revelation|Blood of Heroes","a":{"sv":null}}
+{"t":"choices","key":"revelation|Burning Magic","a":{"act":null}}
+{"t":"choices","key":"revelation|Channel","a":{"act":"standard","sv":{"s":"will","e":"half"},"dc":"cha"}}
+{"t":"choices","key":"revelation|Earth Glide","a":{"sv":null,"dc":null,"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"revelation|Erase from Time","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"revelation|Fire Breath","a":{"dc":"cha"}}
+{"t":"choices","key":"revelation|Forgotten Presence","a":{"use":{"base":1,"perLevel":0.067,"t":"once a day (twice at 15th)"},"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"revelation|Gaseous Form","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"revelation|Gift of Madness","a":{"dc":"cha"}}
+{"t":"choices","key":"revelation|Invisibility","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"revelation|Iron Constitution","a":{"sv":null}}
+{"t":"choices","key":"revelation|Life Leach","a":{"sv":{"s":"fort","e":"half"}}}
+{"t":"choices","key":"revelation|Lignification","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"revelation|Lure of the Heavens","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"revelation|Many Forms","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"revelation|Mighty Pebble","a":{"sv":{"s":"ref","e":"negates"}}}
+{"t":"choices","key":"revelation|Mirrored Retreat","a":{"sv":null}}
+{"t":"choices","key":"revelation|Poetic Vengeance","a":{"use":{"base":1,"t":"once a day"},"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"revelation|Punitive Transformation","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"revelation|Resiliency","a":{"act":null}}
+{"t":"choices","key":"revelation|Sidestep Secret","a":{"sv":null}}
+{"t":"choices","key":"revelation|Spirit Walk","a":{"act":null}}
+{"t":"choices","key":"revelation|Time Flicker","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"revelation|Time Sight","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"revelation|Touch of the Void","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"revelation|Wings of Air","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"revelation|Wings of Darkness","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"revelation|Wings of Fire","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"rogue talent|Charmer","a":{"use":{"base":1,"perLevel":0.2,"t":"1 + 1 per 5 levels a day"}}}
+{"t":"choices","key":"rogue talent|Cunning Trigger","a":{"act":"swift"}}
+{"t":"choices","key":"rogue talent|Fast Fingers","a":{"use":{"base":1,"perLevel":0.2,"t":"1 + 1 per 5 levels a day"}}}
+{"t":"choices","key":"rogue talent|Hard to Fool","a":{"use":{"base":1,"perLevel":0.2,"t":"1 + 1 per 5 levels a day"}}}
+{"t":"choices","key":"rogue talent|Honeyed Words","a":{"use":{"base":1,"perLevel":0.2,"t":"1 + 1 per 5 levels a day"}}}
+{"t":"choices","key":"rogue talent|Peerless Maneuver","a":{"use":{"base":1,"perLevel":0.2,"t":"1 + 1 per 5 levels a day"}}}
+{"t":"choices","key":"school|Banishment","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"school|Controller","a":{"dc":"int"}}
+{"t":"choices","key":"school|Fire","a":{"act":"standard"}}
+{"t":"choices","key":"school|Manipulator","a":{"dc":"int"}}
+{"t":"choices","key":"school|Metal","a":{"dc":"int"}}
+{"t":"choices","key":"shaman hex|Confusion Curse","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"shaman hex|Erosion Curse","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"choices","key":"shaman hex|Evil Eye","a":{"sv":{"s":"will","e":"partial"}}}
+{"t":"choices","key":"shaman hex|Hampering Hex","a":{"sv":{"s":"will","e":"partial"}}}
+{"t":"choices","key":"shaman hex|Hex of Lignification","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"shaman hex|Lure of the Heavens","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"shaman hex|Shapeshift","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"shaman hex|Tongues","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"shifter aspect|Wolverine","a":{"use":{"base":0,"perLevel":1.0,"rounds":true,"t":"level rounds a day"}}}
+{"t":"choices","key":"slayer talent|Foil Scrutiny","a":{"sv":null}}
+{"t":"choices","key":"slayer talent|Slowing Strike","a":{"dc":"int"}}
+{"t":"choices","key":"spirit|Battle","a":{"sv":null}}
+{"t":"choices","key":"subdomain|Ancestors","a":{"sv":null}}
+{"t":"choices","key":"subdomain|Ash","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"},"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"subdomain|Caves","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"choices","key":"subdomain|Daemon","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"subdomain|Day","a":{"use":{"base":1,"perLevel":0.5,"t":"1 + 1 per 2 levels a day"}}}
+{"t":"choices","key":"subdomain|Freedom","a":{"use":{"base":3,"ability":"wis","t":"3 + Wis a day"}}}
+{"t":"choices","key":"subdomain|Light","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"choices","key":"subdomain|Loss","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"choices","key":"subdomain|Nightmare","a":{"sv":null}}
+{"t":"choices","key":"vigilante talent|Unexpected Strike","a":{"act":null}}
+{"t":"choices","key":"vigilante talent|Unkillable","a":{"act":null}}
+{"t":"choices","key":"vigilante talent|Up Close and Personal","a":{"act":"swift"}}
+{"t":"powers","key":"bloodline|Destined|Within Reach","a":{"sv":null,"dc":null}}
+{"t":"powers","key":"bloodline|Envenomed|Serpent's Fang","a":{"sv":{"s":"fort","e":""},"dc":"con"}}
+{"t":"powers","key":"bloodline|Fey|Laughing Touch","a":{"act":null}}
+{"t":"powers","key":"bloodline|Imperious|Heroic Echo","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"powers","key":"bloodline|Imperious|Heroic Legends","a":{"act":"swift"}}
+{"t":"powers","key":"bloodline|Karmic|Fate's Retribution","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"powers","key":"bloodline|Karmic|Within Reach","a":{"sv":null,"dc":null}}
+{"t":"powers","key":"bloodline|Kobold Sorcerer|Nimble Walker","a":{"sv":null}}
+{"t":"powers","key":"bloodline|Kobold Sorcerer|Trap Sense","a":{"sv":null}}
+{"t":"powers","key":"bloodline|Marid|Water's Fury","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"powers","key":"bloodline|Rime-Blooded|Freezing Bolt","a":{"sv":{"s":"ref","e":"half"},"dc":"cha"}}
+{"t":"powers","key":"bloodline|Seaborn|Water Blast","a":{"sv":{"s":"ref","e":"negates"},"dc":"cha"}}
+{"t":"powers","key":"bloodline|Serpentine|Serpent's Fang","a":{"sv":{"s":"fort","e":""},"dc":"con"}}
+{"t":"powers","key":"bloodline|Starsoul|Breaching the Gulf","a":{"act":null,"sv":{"s":"will","e":"negates"}}}
+{"t":"powers","key":"bloodline|Stormborn|Thunderbolt","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"powers","key":"bloodline|Void-Touched|Breaching the Gulf","a":{"act":null,"sv":{"s":"will","e":"negates"}}}
+{"t":"powers","key":"bloodline|Warped|Warp Touch","a":{"sv":{"s":"fort","e":"negates"},"dc":"cha"}}
+{"t":"powers","key":"bloodrager bloodline|Aberrant|Staggering Strike","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"powers","key":"bloodrager bloodline|Destined|Defy Death","a":{"sv":null,"dc":null}}
+{"t":"powers","key":"bloodrager bloodline|Fey|Confusing Critical","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"powers","key":"domain|Charm|Charming Smile","a":{"use":{"base":0,"perLevel":1.0,"rounds":true,"t":"level rounds a day"},"sv":{"s":"will","e":"negates"},"dc":"wis"}}
+{"t":"powers","key":"domain|Glory|Divine Presence","a":{"sv":{"s":"will","e":"negates"},"dc":"wis"}}
+{"t":"powers","key":"domain|Madness|Aura of Madness","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"powers","key":"domain|Weather|Lightning Lord","a":{"act":"standard"}}
+{"t":"powers","key":"druid domain|Aquatic|Sealord","a":{"dc":"cha"}}
+{"t":"powers","key":"druid domain|Arctic|Call Cold","a":{"dc":"cha"}}
+{"t":"powers","key":"druid domain|Desert|Heat Shimmer","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"powers","key":"druid domain|Erosion|Erosion Aura","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"powers","key":"druid domain|Mountain|Thin Air","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"powers","key":"druid domain|Plains|Pounce","a":{"use":{"base":1,"perLevel":0.333,"t":"1 + 1 per 3 levels a day"}}}
+{"t":"powers","key":"druid domain|Vermin|Sudden Sting","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"powers","key":"inquisition|Anger|Divine Anger","a":{"use":{"base":-4,"perLevel":1.0,"ability":"wis","rounds":true,"t":"Wis + level - 4 rounds a day"}}}
+{"t":"powers","key":"inquisition|Conversion|Swaying Word","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"powers","key":"inquisition|Heresy|Word of Anathema","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"powers","key":"inquisition|Illumination|Illuminating Touch","a":{"sv":null}}
+{"t":"powers","key":"inquisition|Imprisonment|Caging Strike","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"powers","key":"inquisition|Imprisonment|Divine Prison","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"powers","key":"inquisition|Justice|Chains of Justice","a":{"act":null,"sv":{"s":"will","e":"negates"}}}
+{"t":"powers","key":"inquisition|Oblivion|Stare of Oblivion","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"powers","key":"inquisition|Order|Mantle Against Chaos","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"powers","key":"inquisition|Tactics|Inquisitor's Direction","a":{"use":{"base":3,"ability":"wis","t":"3 + Wis a day"}}}
+{"t":"powers","key":"inquisition|Truth|Grasp of Honesty","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"powers","key":"inquisition|Valor|Touch of Resolve","a":{"use":{"base":3,"ability":"wis","t":"3 + Wis a day"}}}
+{"t":"powers","key":"order|Order of the Blue Rose|Inner Peace","a":{"use":{"base":1,"perLevel":0.25,"t":"1 + 1 per 4 levels a day"}}}
+{"t":"powers","key":"order|Ronin|Self Reliant","a":{"sv":null}}
+{"t":"powers","key":"school|Counterspell|Counterspell Mastery","a":{"use":{"base":1,"perLevel":0.25,"t":"1 + 1 per 4 levels a day"}}}
+{"t":"powers","key":"school|Necromancy|Power Over Undead","a":{"sv":{"s":"will","e":"negates"},"dc":"cha"}}
+{"t":"powers","key":"school|Undead|Power Over Undead","a":{"sv":{"s":"will","e":"negates"},"dc":"cha"}}
+{"t":"powers","key":"spirit|Bones|Shedding Form","a":{"use":{"base":0,"perLevel":1.0,"rounds":true,"t":"level rounds a day"}}}
+{"t":"powers","key":"spirit|Bones|Touch of the Grave","a":{"use":{"base":3,"ability":"cha","t":"3 + Cha a day"}}}
+{"t":"powers","key":"spirit|Life|Channel","a":{"sv":{"s":"will","e":"half"},"dc":"cha"}}
+{"t":"powers","key":"subdomain|Ancestors|Speak With Dead","a":{"sv":null}}
+{"t":"powers","key":"subdomain|Caves|Tunnel Runner","a":{"use":{"base":0,"perLevel":1.0,"t":"level minutes a day"}}}
+{"t":"powers","key":"subdomain|Freedom|Liberty's Blessing","a":{"use":{"base":3,"ability":"wis","t":"3 + Wis a day"}}}
+{"t":"powers","key":"subdomain|Honor|Divine Presence","a":{"sv":{"s":"will","e":"negates"},"dc":"wis"}}
+{"t":"powers","key":"subdomain|Insanity|Aura of Madness","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"powers","key":"subdomain|Light|Blinding Flash","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"powers","key":"subdomain|Love|Charming Smile","a":{"use":{"base":0,"perLevel":1.0,"rounds":true,"t":"level rounds a day"},"sv":{"s":"will","e":"negates"},"dc":"wis"}}
+{"t":"powers","key":"subdomain|Nightmare|Aura of Madness","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"powers","key":"subdomain|Nightmare|Fearful Touch","a":{"sv":null}}
+{"t":"powers","key":"subdomain|Seasons|Lightning Lord","a":{"act":"standard"}}
+{"t":"powers","key":"subdomain|Wards|Warding Rune","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"feats","key":"Accursed Hex","a":{"use":null}}
+{"t":"feats","key":"Amateur Investigator","a":{"use":{"base":0,"ability":"int","t":"Int a day"}}}
+{"t":"feats","key":"Befuddling Strike","a":{"use":{"perLevel":0.25,"t":"1 per 4 levels a day"}}}
+{"t":"feats","key":"Believer's Boon","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"feats","key":"Binding Throw","a":{"act":"swift"}}
+{"t":"feats","key":"Blooded Arcane Strike","a":{"act":null}}
+{"t":"feats","key":"Bodyguard","a":{"act":null}}
+{"t":"feats","key":"Burn! Burn! Burn!","a":{"sv":null}}
+{"t":"feats","key":"Careful Flyer","a":{"act":null}}
+{"t":"feats","key":"Channeling Force","a":{"act":"swift"}}
+{"t":"feats","key":"Combat Reflexes","a":{"act":null}}
+{"t":"feats","key":"Command Animals","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"feats","key":"Command Plants","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"feats","key":"Conceal Spell","a":{"act":null}}
+{"t":"feats","key":"Contingent Channeling","a":{"act":"standard"}}
+{"t":"feats","key":"Covering Defense","a":{"sv":null}}
+{"t":"feats","key":"Crane Style","a":{"act":null}}
+{"t":"feats","key":"Crashing Wave Buffet","a":{"sv":{"s":"fort","e":""}}}
+{"t":"feats","key":"Crusader's Fist","a":{"act":"swift"}}
+{"t":"feats","key":"Dazing Fist","a":{"use":{"perLevel":0.25,"t":"1 per 4 levels a day"}}}
+{"t":"feats","key":"Deadly Finish","a":{"dc":null}}
+{"t":"feats","key":"Deadly Stroke","a":{"sv":null,"dc":null}}
+{"t":"feats","key":"Death from Above","a":{"act":null}}
+{"t":"feats","key":"Deathless Master","a":{"act":null}}
+{"t":"feats","key":"Deep Diver","a":{"act":null}}
+{"t":"feats","key":"Deflect Arrows","a":{"act":null}}
+{"t":"feats","key":"Deny the Reaper","a":{"act":null}}
+{"t":"feats","key":"Die for Your Master","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"feats","key":"Diehard","a":{"act":null}}
+{"t":"feats","key":"Dispelling Critical","a":{"act":"swift"}}
+{"t":"feats","key":"Divine Protection","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"feats","key":"Djinni Spin","a":{"sv":{"s":"fort","e":"half"},"dc":"wis"}}
+{"t":"feats","key":"Djinni Spirit","a":{"sv":{"s":"fort","e":"negates"},"dc":"wis"}}
+{"t":"feats","key":"Dodge","a":{"act":null}}
+{"t":"feats","key":"Domain Strike","a":{"act":"swift"}}
+{"t":"feats","key":"Draconic Breath","a":{"sv":{"s":"ref","e":"half"},"dc":null}}
+{"t":"feats","key":"Dragon Roar","a":{"sv":{"s":"will","e":"half"},"dc":"wis"}}
+{"t":"feats","key":"Draining Strike","a":{"use":{"perLevel":0.25,"t":"1 per 4 levels a day"}}}
+{"t":"feats","key":"Duck and Cover","a":{"sv":null}}
+{"t":"feats","key":"Efreeti Stance","a":{"sv":{"s":"ref","e":"negates"},"dc":"wis"}}
+{"t":"feats","key":"Efreeti Touch","a":{"sv":{"s":"ref","e":"half"},"dc":"wis"}}
+{"t":"feats","key":"Elemental Fist","a":{"act":null,"use":{"perLevel":0.25,"t":"1 per 4 levels a day"}}}
+{"t":"feats","key":"Endurance","a":{"sv":null}}
+{"t":"feats","key":"Energy Channel","a":{"act":"swift"}}
+{"t":"feats","key":"Ensemble","a":{"act":null}}
+{"t":"feats","key":"Exile's Path","a":{"sv":null}}
+{"t":"feats","key":"Expert Driver","a":{"act":null}}
+{"t":"feats","key":"Extended Animal Focus","a":{"use":null}}
+{"t":"feats","key":"Extended Aspects","a":{"use":null}}
+{"t":"feats","key":"Extended Bane","a":{"use":null}}
+{"t":"feats","key":"Extra Grit","a":{"use":null}}
+{"t":"feats","key":"Far Shot","a":{"act":null}}
+{"t":"feats","key":"Fast Drinker","a":{"act":null}}
+{"t":"feats","key":"Fast Empathy","a":{"act":null}}
+{"t":"feats","key":"Fearless Zeal","a":{"act":"standard"}}
+{"t":"feats","key":"Feral Heart","a":{"sv":null}}
+{"t":"feats","key":"Ferocious Beast","a":{"act":null}}
+{"t":"feats","key":"Ferocious Feint","a":{"act":null}}
+{"t":"feats","key":"Fight On","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"feats","key":"Forester","a":{"sv":null}}
+{"t":"feats","key":"Frightful Shape","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"feats","key":"Furious Focus","a":{"act":null}}
+{"t":"feats","key":"Glimpse Beyond","a":{"sv":null,"dc":null}}
+{"t":"feats","key":"Gorgon's Fist","a":{"sv":{"s":"fort","e":"negates"},"dc":"wis"}}
+{"t":"feats","key":"Gory Finish","a":{"act":"swift"}}
+{"t":"feats","key":"Grasping Strike","a":{"act":null}}
+{"t":"feats","key":"Great Fortitude","a":{"sv":null}}
+{"t":"feats","key":"Greater Called Shot","a":{"act":null}}
+{"t":"feats","key":"Greater Channel Smite","a":{"act":"swift","sv":{"s":"will","e":"half"}}}
+{"t":"feats","key":"Greater Dirty Trick","a":{"act":null}}
+{"t":"feats","key":"Greater Feint","a":{"act":null}}
+{"t":"feats","key":"Greater Grapple","a":{"act":null}}
+{"t":"feats","key":"Green Tongue","a":{"use":{"perLevel":0.2,"t":"1 per 5 levels a day"}}}
+{"t":"feats","key":"Groundling","a":{"use":null}}
+{"t":"feats","key":"Heroic Defiance","a":{"sv":null}}
+{"t":"feats","key":"Heroic Recovery","a":{"sv":null}}
+{"t":"feats","key":"Heroic Will","a":{"sv":null}}
+{"t":"feats","key":"Hex Strike","a":{"act":"swift"}}
+{"t":"feats","key":"Ice Climber","a":{"sv":null}}
+{"t":"feats","key":"Improved Beast Hunter","a":{"sv":null}}
+{"t":"feats","key":"Improved Called Shot","a":{"act":null}}
+{"t":"feats","key":"Improved Feint","a":{"act":null}}
+{"t":"feats","key":"Improved Great Fortitude","a":{"sv":null}}
+{"t":"feats","key":"Improved Impaling Critical","a":{"act":null}}
+{"t":"feats","key":"Improved Iron Will","a":{"sv":null}}
+{"t":"feats","key":"Improved Lightning Reflexes","a":{"sv":null}}
+{"t":"feats","key":"Improved Sidestep","a":{"act":null}}
+{"t":"feats","key":"Improved Stonecunning","a":{"use":null}}
+{"t":"feats","key":"Improved Unarmed Strike","a":{"act":null}}
+{"t":"feats","key":"Improved Whip Mastery","a":{"act":null}}
+{"t":"feats","key":"Indomitable Mountain Style","a":{"act":null}}
+{"t":"feats","key":"Insightful Advice","a":{"use":null}}
+{"t":"feats","key":"Intimidating Performance","a":{"act":"standard"}}
+{"t":"feats","key":"Intoxicating Flattery","a":{"sv":null}}
+{"t":"feats","key":"Iron Will","a":{"sv":null}}
+{"t":"feats","key":"Kick Up","a":{"act":"swift"}}
+{"t":"feats","key":"Learn Ranger Trap","a":{"use":{"base":0,"ability":"wis","t":"Wis a day"}}}
+{"t":"feats","key":"Life Lure","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"feats","key":"Lightning Draw","a":{"act":null}}
+{"t":"feats","key":"Lightning Reflexes","a":{"sv":null}}
+{"t":"feats","key":"Marid Coldsnap","a":{"sv":{"s":"ref","e":"half"},"dc":"wis"}}
+{"t":"feats","key":"Marid Spirit","a":{"sv":{"s":"fort","e":"negates"},"dc":"wis"}}
+{"t":"feats","key":"Missile Shield","a":{"act":null}}
+{"t":"feats","key":"Mobility","a":{"act":null}}
+{"t":"feats","key":"Monastic Legacy","a":{"act":null}}
+{"t":"feats","key":"Moontouched","a":{"sv":null}}
+{"t":"feats","key":"Mountaineer","a":{"sv":null}}
+{"t":"feats","key":"Mounted Archery","a":{"act":null}}
+{"t":"feats","key":"Mounted Combat","a":{"sv":null}}
+{"t":"feats","key":"Net Adept","a":{"act":null}}
+{"t":"feats","key":"Nightmare Weaver","a":{"act":"full"}}
+{"t":"feats","key":"Pinpoint Poisoner","a":{"act":null}}
+{"t":"feats","key":"Point-Blank Shot","a":{"act":null}}
+{"t":"feats","key":"Powerful Shape","a":{"act":null}}
+{"t":"feats","key":"Precise Shot","a":{"act":null}}
+{"t":"feats","key":"Pummeling Style","a":{"act":null}}
+{"t":"feats","key":"Quick Bull Rush","a":{"act":null}}
+{"t":"feats","key":"Quick Dirty Trick","a":{"act":null}}
+{"t":"feats","key":"Quick Drag","a":{"act":null}}
+{"t":"feats","key":"Quick Reposition","a":{"act":null}}
+{"t":"feats","key":"Quick Steal","a":{"act":null}}
+{"t":"feats","key":"Quicken Blessing","a":{"act":"swift"}}
+{"t":"feats","key":"Raging Blood","a":{"sv":null}}
+{"t":"feats","key":"Rapid Reload","a":{"act":null}}
+{"t":"feats","key":"Reflexive Interception","a":{"sv":null}}
+{"t":"feats","key":"Revelation Strike","a":{"act":"swift"}}
+{"t":"feats","key":"River Raider","a":{"act":null}}
+{"t":"feats","key":"School Strike","a":{"act":"swift"}}
+{"t":"feats","key":"Scorpion Style","a":{"dc":"wis"}}
+{"t":"feats","key":"Shaitan Earthblast","a":{"dc":"wis","sv":{"s":"ref","e":"half"}}}
+{"t":"feats","key":"Shaitan Skin","a":{"dc":"wis"}}
+{"t":"feats","key":"Shapeshifting Hunter","a":{"use":null}}
+{"t":"feats","key":"Shared Judgment","a":{"act":null}}
+{"t":"feats","key":"Shield Focus","a":{"act":null}}
+{"t":"feats","key":"Shield Master","a":{"sv":null}}
+{"t":"feats","key":"Shield Slam","a":{"act":null}}
+{"t":"feats","key":"Shifter's Rush","a":{"act":"free"}}
+{"t":"feats","key":"Sickening Critical","a":{"sv":null}}
+{"t":"feats","key":"Spell Mastery","a":{"act":null}}
+{"t":"feats","key":"Spirit's Gift","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"feats","key":"Spirited Charge","a":{"act":null,"sv":null,"dc":null}}
+{"t":"feats","key":"Spit Venom","a":{"use":{"base":1,"perLevel":0.333,"t":"once a day, +1 per 3 levels"}}}
+{"t":"feats","key":"Steadfast Personality","a":{"sv":null}}
+{"t":"feats","key":"Street Sweep","a":{"dc":null}}
+{"t":"feats","key":"Stunning Fist","a":{"act":null,"dc":"wis"}}
+{"t":"feats","key":"Stylized Spell","a":{"act":null}}
+{"t":"feats","key":"Subtle Enchantments","a":{"sv":null}}
+{"t":"feats","key":"Sure Grasp","a":{"sv":null}}
+{"t":"feats","key":"Teleport Tactician","a":{"sv":null}}
+{"t":"feats","key":"Tenacious Survivor","a":{"act":null}}
+{"t":"feats","key":"Thrill of the Hunt","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"feats","key":"Tiger Claws","a":{"act":"full"}}
+{"t":"feats","key":"Twin Thunders Master","a":{"sv":{"s":"fort","e":""},"dc":"str"}}
+{"t":"feats","key":"Twist Away","a":{"sv":null,"act":"immediate"}}
+{"t":"feats","key":"Two-Handed Thrower","a":{"act":null}}
+{"t":"feats","key":"Two-Weapon Fighting","a":{"act":null}}
+{"t":"feats","key":"Uncanny Defense","a":{"sv":null}}
+{"t":"feats","key":"Unforgotten","a":{"sv":null}}
+{"t":"feats","key":"Walking Sleight","a":{"act":null}}
+{"t":"feats","key":"Wandering Mind","a":{"sv":null}}
+{"t":"feats","key":"Weapon Focus","a":{"act":null}}
+{"t":"feats","key":"Wild Growth Channel","a":{"act":null,"sv":{"s":"ref","e":"negates"}}}
+{"t":"feats","key":"Wild Growth Hex","a":{"sv":{"s":"ref","e":""}}}
+{"t":"feats","key":"Wild Speech","a":{"use":null}}
+{"t":"feats","key":"Winter's Strike","a":{"act":null}}
+{"t":"feats","key":"Witchbreaker","a":{"act":null}}
+{"t":"feats","key":"Wolf Savage","a":{"sv":{"s":"fort","e":""}}}
+{"t":"feats","key":"Wolf Style","a":{"act":null}}
+{"t":"race_traits","key":"Catfolk|Cat’s Luck","a":{"sv":null}}
+{"t":"race_traits","key":"Changeling|Hag Racial Trait","a":{"sv":null}}
+{"t":"race_traits","key":"Dwarf|Stubborn","a":{"sv":null}}
+{"t":"race_traits","key":"Elf|Desert Runner","a":{"sv":null}}
+{"t":"race_traits","key":"Gnome|Knack with Poison","a":{"sv":null}}
+{"t":"race_traits","key":"Gnome|Pyromaniac","a":{"use":null}}
+{"t":"race_traits","key":"Half-Elf|Dual Minded","a":{"sv":null}}
+{"t":"race_traits","key":"Halfling|Underfoot","a":{"sv":null}}
+{"t":"race_traits","key":"Hobgoblin|Slave Hunter","a":{"sv":null}}
+{"t":"race_traits","key":"Human|Heart of the Snows","a":{"sv":null}}
+{"t":"race_traits","key":"Human|Heart of the Streets","a":{"sv":null}}
+{"t":"race_traits","key":"Human|Heart of the Sun","a":{"sv":null}}
+{"t":"race_traits","key":"Ifrit|Spell-Like Ability","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"race_traits","key":"Oread|Spell-Like Ability","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"race_traits","key":"Samsaran|Lifebound","a":{"sv":null}}
+{"t":"race_traits","key":"Strix|Nimble","a":{"sv":null}}
+{"t":"race_traits","key":"Strix|Tough","a":{"sv":null}}
+{"t":"race_traits","key":"Svirfneblin|Healthy","a":{"sv":null}}
+{"t":"race_traits","key":"Svirfneblin|Svirfneblin Magic","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"race_traits","key":"Undine|Acid Breath","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"race_traits","key":"Undine|Ooze Breath","a":{"sv":{"s":"ref","e":"half"}}}
+{"t":"race_traits","key":"Vine Leshy|Poisonous","a":{"sv":{"s":"fort","e":""},"dc":"con"}}
+{"t":"race_traits","key":"Vishkanya|Toxic","a":{"sv":{"s":"fort","e":""},"dc":"con"}}
+{"t":"traits","key":"Alchemical Intuition","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"traits","key":"Animal Friend","a":{"sv":null}}
+{"t":"traits","key":"Asmodean Demon Hunter","a":{"sv":null}}
+{"t":"traits","key":"Attached","a":{"sv":null}}
+{"t":"traits","key":"Corpse Cannibal","a":{"sv":null}}
+{"t":"traits","key":"Deathtouched","a":{"sv":null}}
+{"t":"traits","key":"Deft Dodger","a":{"sv":null}}
+{"t":"traits","key":"Disdainful Defender","a":{"sv":null}}
+{"t":"traits","key":"Family Ties","a":{"sv":null,"dc":null,"use":null}}
+{"t":"traits","key":"Forlorn","a":{"sv":null}}
+{"t":"traits","key":"Hedonistic","a":{"sv":null,"dc":null}}
+{"t":"traits","key":"Indomitable Faith","a":{"sv":null}}
+{"t":"traits","key":"Life of Toil","a":{"sv":null}}
+{"t":"traits","key":"Loyalty across Lifetimes","a":{"sv":null}}
+{"t":"traits","key":"Natural-Born Leader","a":{"sv":null}}
+{"t":"traits","key":"Pain Is Pleasure","a":{"sv":null}}
+{"t":"traits","key":"Power-Hungry","a":{"sv":null}}
+{"t":"traits","key":"Resilient","a":{"sv":null}}
+{"t":"traits","key":"Sentimental","a":{"sv":null}}
+{"t":"traits","key":"Veteran of Battle","a":{"act":null}}
+{"t":"traits","key":"Wrecking Wrath","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"items","key":"armor:Armored coat","a":{"act":null}}
+{"t":"items","key":"armor:Light steel quickdraw","a":{"act":null}}
+{"t":"items","key":"gear:Antiplague","a":{"sv":null,"dc":null}}
+{"t":"items","key":"gear:Antitoxin","a":{"sv":null}}
+{"t":"items","key":"gear:Backpack (carrier)","a":{"act":null}}
+{"t":"items","key":"gear:Backpack (common)","a":{"act":null}}
+{"t":"items","key":"gear:Backpack (hydration)","a":{"act":null}}
+{"t":"items","key":"gear:Backpack (masterwork)","a":{"act":null}}
+{"t":"items","key":"gear:Backpack (weaponrack)","a":{"act":null}}
+{"t":"items","key":"gear:Bottled lightning","a":{"sv":{"s":"ref","e":"negates"},"dc":15}}
+{"t":"items","key":"gear:Cold-weather outfit","a":{"sv":null}}
+{"t":"items","key":"gear:Companion cold-weather outfit","a":{"sv":null}}
+{"t":"items","key":"gear:Firework (flame fountain)","a":{"act":"move"}}
+{"t":"items","key":"gear:Flash powder","a":{"act":"standard","sv":{"s":"fort","e":"negates"},"dc":13}}
+{"t":"items","key":"gear:Flash seeds","a":{"dc":11}}
+{"t":"items","key":"gear:Furs","a":{"sv":null}}
+{"t":"items","key":"gear:Fuse grenade","a":{"sv":{"s":"ref","e":"half"},"dc":15}}
+{"t":"items","key":"gear:Ghast retch flask","a":{"sv":{"s":"fort","e":"partial"}}}
+{"t":"items","key":"gear:Goblinvine","a":{"act":null,"sv":{"s":"fort","e":"negates"},"dc":10}}
+{"t":"items","key":"gear:Hammock","a":{"act":null}}
+{"t":"items","key":"gear:Hobgoblin war draught","a":{"sv":null,"dc":null}}
+{"t":"items","key":"gear:Hot weather outfit","a":{"sv":null}}
+{"t":"items","key":"gear:Ice skates","a":{"act":null}}
+{"t":"items","key":"gear:Liquid blade","a":{"act":"move"}}
+{"t":"items","key":"gear:Mellowroot (vial)","a":{"sv":null,"dc":null}}
+{"t":"items","key":"gear:Nightsage","a":{"act":"standard"}}
+{"t":"items","key":"gear:Parasol (common)","a":{"sv":null}}
+{"t":"items","key":"gear:Parasol (umbrella)","a":{"sv":null}}
+{"t":"items","key":"gear:Poisoning sheath","a":{"act":"full"}}
+{"t":"items","key":"gear:Puzzle box","a":{"use":null}}
+{"t":"items","key":"gear:Skis","a":{"act":null}}
+{"t":"items","key":"gear:Snakebite kit","a":{"sv":null}}
+{"t":"items","key":"gear:Stillgut (vial)","a":{"sv":null,"dc":null}}
+{"t":"items","key":"gear:Stilts (common)","a":{"act":null}}
+{"t":"items","key":"gear:Stilts (masterwork)","a":{"act":null}}
+{"t":"items","key":"gear:Sunrod","a":{"act":"standard"}}
+{"t":"items","key":"gear:Tear-away clothing","a":{"act":"standard"}}
+{"t":"items","key":"gear:Tent cover","a":{"act":null,"sv":null,"dc":null}}
+{"t":"items","key":"gear:Tent, hanging","a":{"act":null}}
+{"t":"items","key":"gear:Thurible","a":{"sv":null}}
+{"t":"items","key":"gear:Tindertwig","a":{"act":"move"}}
+{"t":"items","key":"gear:Twitch tonic","a":{"act":null,"use":null}}
+{"t":"items","key":"gear:Wandermeal (per day)","a":{"sv":null,"dc":null}}
+{"t":"items","key":"gear:Wismuth salix","a":{"use":null,"sv":null,"dc":null}}
+{"t":"items","key":"ring:Ring of Djinni Calling","a":{"act":"standard"}}
+{"t":"items","key":"ring:Ring of Evasion","a":{"sv":null}}
+{"t":"items","key":"ring:Ring of Retribution","a":{"sv":{"s":"ref","e":"half"},"dc":14}}
+{"t":"items","key":"ring:Ring of the Ecclesiarch","a":{"sv":null}}
+{"t":"items","key":"ring:Ring of the Troglodyte","a":{"act":"standard"}}
+{"t":"items","key":"rod:Immovable Rod","a":{"act":"move"}}
+{"t":"items","key":"rod:Rod of Balance","a":{"act":"move"}}
+{"t":"items","key":"rod:Rod of Cancellation","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"items","key":"rod:Rod of Flame Extinguishing","a":{"act":"standard"}}
+{"t":"items","key":"rod:Rod of Nettles","a":{"sv":{"s":"fort","e":"partial"},"dc":14}}
+{"t":"items","key":"rod:Rod of Rulership","a":{"act":"standard"}}
+{"t":"items","key":"rod:Rod of Security","a":{"act":"standard"}}
+{"t":"items","key":"rod:Rod of the Python","a":{"act":"standard"}}
+{"t":"items","key":"rod:Rod of Withering","a":{"sv":{"s":"fort","e":"negates"}}}
+{"t":"items","key":"rod:Sapling Rod","a":{"act":null}}
+{"t":"items","key":"wondrous:Acrobat Slippers","a":{"sv":null}}
+{"t":"items","key":"wondrous:Amulet of the Blooded","a":{"act":"standard"}}
+{"t":"items","key":"wondrous:Apple of Eternal Sleep","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"items","key":"wondrous:Band of the Stalwart Warrior","a":{"sv":null}}
+{"t":"items","key":"wondrous:Blazing Robe","a":{"sv":{"s":"ref","e":"half"},"dc":16}}
+{"t":"items","key":"wondrous:Boots of Speed","a":{"use":{"base":10,"rounds":true,"t":"10 rounds a day"}}}
+{"t":"items","key":"wondrous:Boots of the Mire","a":{"sv":null}}
+{"t":"items","key":"wondrous:Boots of Vaulting","a":{"sv":null}}
+{"t":"items","key":"wondrous:Bracers of the Avenging Knight","a":{"use":{"base":1,"t":"once a day"}}}
+{"t":"items","key":"wondrous:Burglar Boots (Major)","a":{"sv":null}}
+{"t":"items","key":"wondrous:Burglar Boots (Minor)","a":{"sv":null}}
+{"t":"items","key":"wondrous:Cape of Bravado","a":{"act":"immediate","sv":{"s":"will","e":"negates"},"dc":11}}
+{"t":"items","key":"wondrous:Cape of Effulgent Escape","a":{"sv":{"s":"ref","e":"negates"},"dc":14}}
+{"t":"items","key":"wondrous:Cape of Feinting","a":{"use":{"base":3,"t":"3× a day"}}}
+{"t":"items","key":"wondrous:Carcanet of Detention","a":{"act":null}}
+{"t":"items","key":"wondrous:Chime of Resounding Silence","a":{"act":null}}
+{"t":"items","key":"wondrous:Cloak of Arachnida","a":{"sv":null}}
+{"t":"items","key":"wondrous:Cloak of Displacement (Major)","a":{"use":{"base":15,"rounds":true,"t":"15 rounds a day"}}}
+{"t":"items","key":"wondrous:Coat of Mist","a":{"use":{"base":5,"rounds":true,"t":"5 rounds a day"}}}
+{"t":"items","key":"wondrous:Corset of the Vishkanya","a":{"use":{"base":10,"rounds":true,"t":"10 rounds a day"}}}
+{"t":"items","key":"wondrous:Costume Bureau","a":{"sv":null}}
+{"t":"items","key":"wondrous:Crown of Heaven","a":{"act":null,"sv":{"s":"will","e":"negates"}}}
+{"t":"items","key":"wondrous:Crystal Ball","a":{"use":null,"sv":{"s":"will","e":"negates"},"dc":16}}
+{"t":"items","key":"wondrous:Daredevil Boots","a":{"use":{"base":10,"rounds":true,"t":"10 rounds a day"}}}
+{"t":"items","key":"wondrous:Daredevil Softpaws","a":{"use":{"base":10,"rounds":true,"t":"10 rounds a day"}}}
+{"t":"items","key":"wondrous:Deadshot Vest","a":{"sv":{"s":"will","e":"negates"},"dc":13}}
+{"t":"items","key":"wondrous:Dragonfoe Amulet","a":{"sv":null}}
+{"t":"items","key":"wondrous:Drinking Horn of Bottomless Valor","a":{"use":{"base":3,"t":"3 a day"}}}
+{"t":"items","key":"wondrous:Drums of Panic","a":{"sv":{"s":"will","e":"partial"},"dc":16}}
+{"t":"items","key":"wondrous:Eagle Cape","a":{"act":null}}
+{"t":"items","key":"wondrous:Elemental Gem","a":{"act":"standard"}}
+{"t":"items","key":"wondrous:Elixir of Truth","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"items","key":"wondrous:Enmity Fetish","a":{"act":null}}
+{"t":"items","key":"wondrous:Figurines of Wondrous Power","a":{"act":null,"use":null}}
+{"t":"items","key":"wondrous:Giant Fist Gauntlets","a":{"use":{"base":20,"rounds":true,"t":"20 rounds a day"}}}
+{"t":"items","key":"wondrous:Gloves of Marking","a":{"sv":{"s":"will","e":""}}}
+{"t":"items","key":"wondrous:Gloves of the Commanding Conjurer","a":{"sv":{"s":"will","e":""},"dc":16}}
+{"t":"items","key":"wondrous:Golembane Scarab","a":{"act":"standard"}}
+{"t":"items","key":"wondrous:Gorgon Belt","a":{"sv":{"s":"fort","e":""},"dc":18}}
+{"t":"items","key":"wondrous:Grave Salt","a":{"act":null}}
+{"t":"items","key":"wondrous:Hand of Stone","a":{"act":"standard"}}
+{"t":"items","key":"wondrous:Harp of Contagion","a":{"sv":{"s":"fort","e":"negates"},"dc":16}}
+{"t":"items","key":"wondrous:Headband of Unshakeable Resolve","a":{"act":"immediate"}}
+{"t":"items","key":"wondrous:Helm of Brilliance","a":{"sv":{"s":"ref","e":"half"},"dc":20}}
+{"t":"items","key":"wondrous:Helm of Telepathy","a":{"sv":{"s":"will","e":"negates"},"dc":14}}
+{"t":"items","key":"wondrous:Horn of Judgment","a":{"sv":{"s":"will","e":"negates"},"dc":17}}
+{"t":"items","key":"wondrous:Hourglass of Last Chances","a":{"act":null}}
+{"t":"items","key":"wondrous:Howling Bracers","a":{"sv":{"s":"will","e":"negates"},"dc":16}}
+{"t":"items","key":"wondrous:Lord's Banner","a":{"use":null}}
+{"t":"items","key":"wondrous:Mantle of Immortality","a":{"sv":null,"dc":null}}
+{"t":"items","key":"wondrous:Master's Perfect Golden Bell","a":{"act":null,"use":{"base":10,"rounds":true,"t":"10 rounds a day"}}}
+{"t":"items","key":"wondrous:Maw of the Wyrm","a":{"sv":{"s":"ref","e":"half"},"dc":16}}
+{"t":"items","key":"wondrous:Mindmaster's Eyes","a":{"sv":{"s":"will","e":"negates"},"dc":19}}
+{"t":"items","key":"wondrous:Murderer's Silence","a":{"act":"full"}}
+{"t":"items","key":"wondrous:Nagaji Scale Polish","a":{"act":"standard"}}
+{"t":"items","key":"wondrous:Needles of Fleshgraving","a":{"act":null}}
+{"t":"items","key":"wondrous:Nightmare Horseshoes","a":{"use":{"base":10,"rounds":true,"t":"10 rounds a day"}}}
+{"t":"items","key":"wondrous:Otherworldly Kimono","a":{"act":null}}
+{"t":"items","key":"wondrous:Pale Blue Rhomboid (Normal) Ioun Stone","a":{"sv":null}}
+{"t":"items","key":"wondrous:Phantasmal Gem","a":{"act":null}}
+{"t":"items","key":"wondrous:Pink and Green Sphere (Normal) Ioun Stone","a":{"sv":null}}
+{"t":"items","key":"wondrous:Pink Rhomboid (Normal) Ioun Stone","a":{"sv":null}}
+{"t":"items","key":"wondrous:Pipes of Haunting","a":{"dc":13}}
+{"t":"items","key":"wondrous:Pliant Gloves","a":{"use":{"base":10,"rounds":true,"t":"10 rounds a day"}}}
+{"t":"items","key":"wondrous:Poisoner's Gloves","a":{"act":null}}
+{"t":"items","key":"wondrous:Robe of Blending","a":{"act":null}}
+{"t":"items","key":"wondrous:Robe of Needles","a":{"act":null}}
+{"t":"items","key":"wondrous:Robe of Scintillating Colors","a":{"act":null,"use":{"base":10,"t":"10 rounds a day","rounds":true},"sv":{"s":"will","e":"negates"},"dc":16}}
+{"t":"items","key":"wondrous:Saboteur's Goggles","a":{"sv":{"s":"will","e":"negates"},"dc":16}}
+{"t":"items","key":"wondrous:Scarlet and Blue Sphere (Normal) Ioun Stone","a":{"sv":null}}
+{"t":"items","key":"wondrous:Seducer's Bane","a":{"sv":null,"dc":null}}
+{"t":"items","key":"wondrous:Shackles of Compliance","a":{"sv":{"s":"will","e":"negates"},"dc":25}}
+{"t":"items","key":"wondrous:Shackles of Durance Vile","a":{"sv":{"s":"will","e":"negates"}}}
+{"t":"items","key":"wondrous:Shadowform Belt","a":{"use":{"base":10,"t":"10 rounds a day","rounds":true}}}
+{"t":"items","key":"wondrous:Shawl of Life-Keeping","a":{"sv":null}}
+{"t":"items","key":"wondrous:Shirt of Immolation","a":{"use":{"base":10,"t":"10 rounds a day","rounds":true}}}
+{"t":"items","key":"wondrous:Shocking Robe","a":{"sv":{"s":"ref","e":"half"},"dc":16}}
+{"t":"items","key":"wondrous:Shrinking Berries","a":{"sv":{"s":"fort","e":"negates"},"dc":14}}
+{"t":"items","key":"wondrous:Skullcrusher Gauntlets","a":{"sv":{"s":"fort","e":"partial"}}}
+{"t":"items","key":"wondrous:Slayer's Robe","a":{"act":null}}
+{"t":"items","key":"wondrous:Soul Soap","a":{"sv":null}}
+{"t":"items","key":"wondrous:Spectral Shroud","a":{"act":null}}
+{"t":"items","key":"wondrous:Steel-mind Cap","a":{"use":{"base":5,"t":"5 rounds a day","rounds":true}}}
+{"t":"items","key":"wondrous:Stormlord's Helm","a":{"act":null}}
+{"t":"items","key":"wondrous:Strand of Prayer Beads","a":{"sv":{"s":"will","e":"partial"},"dc":17}}
+{"t":"items","key":"wondrous:Void Pennant","a":{"act":null,"sv":{"s":"fort","e":"partial"},"use":{"base":10,"t":"10 rounds a day","rounds":true}}}
+{"t":"items","key":"wondrous:Voidfrost Robe","a":{"sv":{"s":"ref","e":"half"},"dc":16}}
+{"t":"items","key":"wondrous:War Paint of the Terrible Visage","a":{"sv":{"s":"will","e":"negates"},"dc":11}}
+{"t":"items","key":"wondrous:Winter Wolf Headband","a":{"sv":{"s":"ref","e":"half"},"dc":16}}
+{"t":"items","key":"wondrous:Wyvern Cloak","a":{"sv":{"s":"fort","e":""},"dc":16}}
+{"t":"arms","key":"a:Adhesive","a":{"use":{"base":10,"t":"10 rounds a day","rounds":true}}}
+{"t":"arms","key":"a:Arrow Deflection","a":{"sv":null,"dc":null}}
+{"t":"arms","key":"a:Bitter","a":{"act":null}}
+{"t":"arms","key":"a:Blinding","a":{"sv":{"s":"ref","e":"negates"}}}
+{"t":"arms","key":"a:Calming","a":{"use":{"base":10,"t":"10 rounds a day","rounds":true}}}
+{"t":"arms","key":"a:Clangorous","a":{"sv":{"s":"fort","e":"partial"},"dc":13}}
+{"t":"arms","key":"a:Titanic","a":{"act":null}}
+{"t":"arms","key":"ma:Dragonslayer's Shield","a":{"sv":null}}
+{"t":"arms","key":"ma:Elysian Shield","a":{"sv":{"s":"will","e":"negates"},"dc":20}}
+{"t":"arms","key":"ma:Force Tower","a":{"sv":null}}
+{"t":"arms","key":"ma:Mithral Full Plate of Speed","a":{"use":{"base":10,"t":"10 rounds a day","rounds":true}}}
+{"t":"arms","key":"ma:Spell Ward Tower Shield","a":{"sv":null}}
+{"t":"arms","key":"ma:Wyrmslayer's Shield","a":{"sv":null}}
+{"t":"arms","key":"mw:Blade of the Rising Sun","a":{"sv":{"s":"ref","e":"negates"},"dc":22}}
+{"t":"arms","key":"mw:Boulderhead Mace","a":{"sv":{"s":"ref","e":"half"},"dc":19}}
+{"t":"arms","key":"mw:Burrowing Bullet","a":{"act":null}}
+{"t":"arms","key":"mw:Courtesan's Ire","a":{"sv":{"s":"ref","e":"half"},"dc":14}}
+{"t":"arms","key":"mw:Dagger of Venom","a":{"sv":{"s":"fort","e":""},"dc":14}}
+{"t":"arms","key":"mw:Dart of Recovery","a":{"act":"swift"}}
+{"t":"arms","key":"mw:Dragoncatch Guisarme","a":{"act":null}}
+{"t":"arms","key":"mw:Headsman's Blade","a":{"sv":{"s":"fort","e":"negates"},"dc":15}}
+{"t":"arms","key":"mw:Hurricane Quarterstaff","a":{"sv":{"s":"fort","e":"negates"},"dc":13}}
+{"t":"arms","key":"mw:Lash of the Howler","a":{"act":null}}
+{"t":"arms","key":"mw:Mace of Terror","a":{"sv":{"s":"will","e":"partial"}}}
+{"t":"arms","key":"mw:Oathbow","a":{"act":"free"}}
+{"t":"arms","key":"mw:Sparkwake Starknife","a":{"sv":{"s":"ref","e":"half"},"dc":14}}
+{"t":"arms","key":"mw:Spider's Fang","a":{"sv":{"s":"fort","e":"negates"},"dc":20}}
+{"t":"arms","key":"mw:Spirit Caller","a":{"act":null}}
+{"t":"arms","key":"mw:Summoner's Sorrow","a":{"dc":17}}
+{"t":"arms","key":"mw:Trident of Fish Command","a":{"sv":{"s":"will","e":"negates"},"dc":16}}
+{"t":"arms","key":"mw:Undercutting Axe","a":{"sv":{"s":"fort","e":"half"},"dc":16}}
+{"t":"arms","key":"w:Grayflame","a":{"act":"swift"}}
+{"t":"arms","key":"w:Returning","a":{"act":null}}
+{"t":"arms","key":"w:Spell Storing","a":{"act":"free"}}
+{"t":"evolutions","key":"Scent","a":{"act":null}}
+{"t":"evolutions","key":"Shadow Blend","a":{"act":null}}
+{"t":"feats","key":"Stunning Fist","a":{"use":{"base":0,"perLevel":0.25,"t":"1 per 4 levels a day"},"sv":{"s":"fort","e":"negates"}}}

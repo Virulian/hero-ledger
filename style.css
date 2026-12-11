@@ -880,3 +880,15 @@ body.welcoming #top, body.welcoming #tabs, body.welcoming #combat { display: non
 .sr-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; font-size: .9rem; }
 .sr-line .die.mini { width: 26px; height: 26px; }
 .ar-res.fail { color: var(--orange); }
+
+/* Rules text in the lists (0.56): attribute tags (blue: action, uses, save; orange: conditions it causes) and the full text. */
+.rtags { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; }
+.rtag { font-size: 12px; border-radius: var(--r-sm); padding: 2px 7px; background: var(--line, rgba(127,127,127,.15)); color: var(--text); }
+.rtag.b { background: var(--blue-soft); color: var(--blue); }
+.rtag.o { background: var(--orange-soft); color: var(--orange); font-weight: 600; }
+details.rules { margin: 8px 0; }
+details.rules > summary { cursor: pointer; color: var(--blue); font-weight: 600; font-size: 14px; padding: 4px 0; }
+.rules-text { border-left: 2px solid var(--line, rgba(127,127,127,.35)); padding-left: 10px; font-size: 14px; line-height: 1.55; }
+.rules-text p { margin: 0 0 8px; }
+.rules-text h4 { margin: 12px 0 2px; font-size: 14px; }
+.rules-text mark { background: var(--orange-soft); color: inherit; border-radius: 2px; }

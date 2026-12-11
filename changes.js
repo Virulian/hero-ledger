@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.56.0', date: '2026-12-11', title: 'The full rules text in every list', notes: [
+    'Open any feat, spell, trait, item, weapon, archetype, class choice, race, companion or evolution and tap “Rules text” to read the whole entry, right in the app. Archetypes show each feature in full; domains and bloodlines show each power.',
+    'Tags above the text sum it up: the action it takes, how often a day, the save and its DC (blue), and the conditions it causes (orange).',
+    'New filters under “From the rules text”: standard action, swift or immediate, uses per day, foe saves, causes a condition, and “Search the full text” to find words anywhere in an entry.',
+    'The text loads the first time you open a list and stays on your phone for offline play; it only downloads again when it changes.',
+  ] },
   { v: '0.55.0', date: '2026-12-11', title: 'Groundwork for the rules data', notes: [
     'Behind the scenes: all the rules data now rebuilds from one saved copy of the books with one command, and a new book is a one-line change.',
     'Mounts, pets, vehicles and services (horses, carts, an inn stay…) are in the item list now: about 120 more items.',
