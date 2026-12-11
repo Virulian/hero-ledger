@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.63.0', date: '2026-12-11', title: 'Shields take a hand', notes: [
+    'A shield in your hand now keeps that hand from clawing, like a weapon does: a sword and a heavy shield leave no claws, only the bite. Anything else held (a torch, a wand) counts too.',
+    'A buckler doesn’t: it’s strapped to your forearm, so that hand can still claw.',
+    '“Full attack: natural only” follows the same rule: a hand holding a sword can’t claw even if you don’t swing the sword.',
+    'Creatures with extra arms (an eidolon with four claws) keep all their claws.',
+  ] },
   { v: '0.62.0', date: '2026-12-11', title: 'Weapons and natural attacks together', notes: [
     'A character with a bite, claws or other natural attacks who holds a weapon now gets a Full attack that rolls both: the weapon’s attacks, then each natural attack as a secondary one (−5 to hit, or −2 with Multiattack, and half Strength on damage).',
     'A claw or slam needs a free hand: with a sword in one hand you get one claw, with a two-handed weapon none. The roll says why any are left out.',

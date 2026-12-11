@@ -815,10 +815,16 @@ export const naturalFull = (c) => (c.attacks || []).filter((w) => w.natural && !
 // Weapons and natural attacks in one full attack (0.62): the natural ones all count as secondary (−5, or −2 with Multiattack,
 // and half Strength on damage), and a claw or slam needs a hand that isn't holding a weapon.
 const HAND_NATURAL = /^(claws?|slams?)\b/i;
-export function mixedNatural(c) {
-  const held = heldWeapons(c).filter((w) => !w.natural);
-  if (!held.length) return [];
-  let free = Math.max(0, 2 - held.reduce((t, w) => t + (w.slot === 'both' ? 2 : 1), 0));
+// Hands holding something (0.63): a weapon, a shield (not a buckler, strapped to the forearm), a torch or wand.
+export function busyHands(c) {
+  const S = slotContents(c);
+  return ['right', 'left'].filter((k) => (S[k] || []).some(({ thing }) => !thing.natural && !/\bbuckler\b/i.test(thing.name || ''))).length;
+}
+// The natural attacks a full attack can make, each with how many strikes: a claw or slam only from a free hand.
+// A creature with more arms (an eidolon's extra limbs) has as many hands as it has claws and slams.
+export function naturalStrikes(c) {
+  const arms = Math.max(2, naturalFull(c).filter((w) => HAND_NATURAL.test(w.name || '')).reduce((t, w) => t + naturalCount(w), 0));
+  let free = Math.max(0, arms - busyHands(c));
   const out = [];
   for (const w of naturalFull(c)) {
     let n = naturalCount(w);
@@ -827,6 +833,7 @@ export function mixedNatural(c) {
   }
   return out;
 }
+export const mixedNatural = (c) => (heldWeapons(c).some((w) => !w.natural) ? naturalStrikes(c) : []);
 export const asSecondary = (c) => ({ ...c, attacks: (c.attacks || []).map((w) => (w.natural ? { ...w, sec: true, dmgMult: 0.5 } : w)) });
 export function builtinActions(c, D) {
   const A = [];
@@ -875,12 +882,11 @@ export function builtinActions(c, D) {
       ...mixed.map(({ w, n }) => { const s = S.find((x) => x.id === w.id); return s ? `${w.name.replace(/\s*×\s*\d+\s*$/, '')}${n > 1 ? ` ×${n}` : ''} ${signedStr(s.attacks[0])}` : ''; })].filter(Boolean).join(', '),
       { kind: 'attack', id: weapons[0].id, full: true, mixed: true });
   }
-  if (weapons.length && (nat.length > 1 || nat.some((w) => naturalCount(w) > 1))) {
-    add('fullNatural', 'full', 'Full attack: natural only', nat.map((w) => atk(w)).filter(Boolean).map((x) => `${x.name} ${signedStr(x.attacks[0])}`).join(', '),
-      { kind: 'attack', id: nat[0].id, full: true, natural: true });
-  } else if (!weapons.length && (nat.length > 1 || nat.some((w) => naturalCount(w) > 1))) {
-    add('fullAttack', 'full', 'Full attack', nat.map((w) => atk(w)).filter(Boolean).map((a) => `${a.name} ${signedStr(a.attacks[0])}`).join(', '),
-      { kind: 'attack', id: nat[0].id, full: true, natural: true });
+  // Natural attacks alone, at their own bonus: a claw still needs a hand that holds nothing.
+  const strikes = naturalStrikes(c), natSub = strikes.map(({ w, n }) => { const a = atk(w); return a ? `${w.name.replace(/\s*×\s*\d+\s*$/, '')}${n > 1 ? ` ×${n}` : ''} ${signedStr(a.attacks[0])}` : ''; }).filter(Boolean).join(', ');
+  if (strikes.reduce((t, x) => t + x.n, 0) > 1) {
+    if (weapons.length) add('fullNatural', 'full', 'Full attack: natural only', natSub, { kind: 'attack', id: strikes[0].w.id, full: true, natural: true });
+    else add('fullAttack', 'full', 'Full attack', natSub, { kind: 'attack', id: strikes[0].w.id, full: true, natural: true });
   }
   if (!A.some((x) => x.key === 'fullAttack') && held.length) {
     // A weapon in hand comes before a lone natural attack (a two-handed axe with claws: the claws have no hand free).

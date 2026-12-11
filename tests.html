@@ -684,6 +684,11 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('A two-handed weapon: no claws, the bite still strikes', strikes(), [['Bite', 1]]);
     const S = R.compute(R.asSecondary(h)).attacks.find((x) => x.id === bite.id), P = R.compute(h).attacks.find((x) => x.id === bite.id);
     eq('Beside a weapon a natural attack is secondary: 5 lower to hit, half Strength (+1 instead of +3 at Str 16)', [P.attacks[0] - S.attacks[0], P.dmg.total - S.dmg.total], [5, 2]);
+    sword.slot = 'right'; h.gear = [{ ...R.newGear({ name: 'Heavy steel shield', kind: 'shield' }), worn: true, slot: 'left' }];
+    eq('Shields (0.63): a sword and a heavy shield leave no hand for claws; a buckler does; natural only still can’t claw with the sword hand',
+      [strikes(), (h.gear[0].name = 'Buckler', strikes()), (h.gear = [], R.naturalStrikes({ ...h, attacks: [{ ...sword }, claw, bite] }).map(({ w, n }) => [w.name, n]))],
+      [[['Bite', 1]], [['Claw ×2', 1], ['Bite', 1]], [['Claw ×2', 1], ['Bite', 1]]]);
+    eq('Four arms with nothing in hand (an eidolon’s Claw ×4) keep all four claws', R.naturalStrikes({ ...h, attacks: [{ ...claw, name: 'Claw ×4', count: 4 }] }).map(({ n }) => n), [4]);
     h.attacks = [claw, bite, R.newAttack({ name: 'Greataxe', dice: '1d12', slot: 'both' })];
     eq('Holding a weapon, Full attack is with the weapon even when a claw is listed first', R.builtinActions(h, R.compute(h)).find((a) => a.key === 'fullAttack').sub.includes('Greataxe'), true); }
   // Vital Strike on Combat (0.60): an attack per weapon in hand, the weapon's dice rolled 2, 3 or 4 times in all

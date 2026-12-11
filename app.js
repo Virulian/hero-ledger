@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.62.0';
+const APP_VERSION = '0.63.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -2117,8 +2117,8 @@ function openAttackRoll(atk, full, yes = [], opts = {}) {
   if (full && opts.natural) {
     st.natural = true; st.rows = [];
     const all = attackWith(char(), yesBuffs(char(), yes)).attacks;
-    for (const w of R.naturalFull(char())) {
-      const a = all.find((x) => x.id === w.id), n = R.naturalCount(w); if (!a) continue;
+    for (const { w, n } of R.naturalStrikes(char())) {
+      const a = all.find((x) => x.id === w.id); if (!a) continue;
       const base = a.name.replace(/\s*×\s*\d+\s*$/, '');
       for (let k = 0; k < n; k++) st.rows.push({ atk: w.id, label: n > 1 ? `${base} ${k + 1}` : base, bonus: a.attacks[0] + st.hitAdd, ...blank });
     }
@@ -2177,6 +2177,9 @@ function attackRollDrawer() {
   const yes = yesBuffs(c, st.yes).map((b) => switchInfo(c, b).label);
   const chips = atkChips(at, st.full, mult).filter((x) => !x.needs || st.chips[x.needs]).map((x) => `<button class="chip" data-achip="${x.key}" aria-pressed="${!!st.chips[x.key]}">${st.chips[x.key] ? '✓ ' : ''}${esc(x.label)}<small> ${esc(x.small)}</small></button>`).join('');
   const chipRow = chips ? `<div class="roll-chips">${chips}</div>` : '';
+  const leftOut = (st.mixed || st.natural) && R.naturalStrikes(c).reduce((t, x) => t + x.n, 0) < R.naturalFull(c).reduce((t, w) => t + R.naturalCount(w), 0);
+  const natNote = [st.mixed ? `With a weapon, natural attacks are secondary: ${R.hasFeat(c, 'Multiattack') ? '−2 (Multiattack)' : '−5'} to hit and half your Strength on damage.` : '',
+    leftOut ? 'A claw or slam can’t strike with a hand that holds a weapon or shield, so those are left out.' : ''].filter(Boolean).join(' ');
   const ownDice = (r) => { const ra = atkOf(st, r); return dmgParts(ra, r.res === 'crit', critOf(ra.crit).mult, st.chips, st.full).map((p) => p.what).filter((w) => /d\d/.test(w)).join(' + '); };
   const lab = (r, i) => (r.label ? `${esc(r.label)} ` : st.full ? `${i + 1}. ` : '');
   const row = (r, i) => {
@@ -2201,7 +2204,7 @@ function attackRollDrawer() {
   const padFor = blank && (diceMode() === 'manual' || st.rows.some((r) => r.how === 'yours')) ? blank : null;
   return `<div class="grab"></div><h3>${esc(st.natural || st.mixed ? `Full attack: ${[...new Set(st.rows.map((r) => r.label.replace(/ \d+$/, '')))].join(', ')}` : st.full ? `Full attack: ${at.name}` : `${st.chips.vital && D.vital ? R.VITAL_NAMES[D.vital] : 'Attack'}: ${at.name}`)} <small class="muted">${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}${st.mixed ? '' : `<span class="nowrap">crit ${esc(at.crit)}</span>`}</small></h3>
     ${chipRow}
-    ${st.mixed ? `<p class="hint" style="margin:0 0 6px">With a weapon, natural attacks are secondary: ${R.hasFeat(c, 'Multiattack') ? '−2 (Multiattack)' : '−5'} to hit and half your Strength on damage.${R.mixedNatural(c).reduce((t, x) => t + x.n, 0) < R.naturalFull(c).reduce((t, w) => t + R.naturalCount(w), 0) ? ' A claw or slam can’t strike with a hand that holds a weapon, so those are left out.' : ''}</p>` : ''}
+    ${natNote ? `<p class="hint" style="margin:0 0 6px">${natNote}</p>` : ''}
     <div class="atk-rolls">${st.rows.map(row).join('')}</div>
     ${padFor ? `<p class="hint" style="margin:8px 0 0">${padFor.f === 'conf' ? `Confirm the crit${st.full ? ` on ${st.rows[padFor.i].label || `attack ${padFor.i + 1}`}` : ''}: which number did your d20 show?` : `${st.full ? `${st.rows[padFor.i].label || `Attack ${padFor.i + 1}`}: w` : 'W'}hich number did your d20 show?`}</p>
       <div class="roll-pad">${Array.from({ length: 20 }, (_, k) => `<button data-apad="${k + 1}">${k + 1}</button>`).join('')}</div>` : ''}
