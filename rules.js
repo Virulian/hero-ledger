@@ -2,6 +2,7 @@
 // Mechanics follow the open (OGL) first-edition rules. All text here is our own wording.
 import CLASS_LIST from './data/classes.js';
 import EIDOLON from './data/eidolon.js';
+import WEAPON_LIST from './data/weapons.js';
 
 export const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 export const ABILITY_NAMES = {
@@ -834,6 +835,26 @@ export function naturalStrikes(c) {
   return out;
 }
 export const mixedNatural = (c) => (heldWeapons(c).some((w) => !w.natural) ? naturalStrikes(c) : []);
+// Two-weapon fighting (0.66): a melee weapon in each hand. −6 main hand and −10 off hand; a light off-hand weapon makes it
+// −4/−8; the Two-Weapon Fighting feat takes off 2 and 6 more (−2/−2 with a light one). The off hand gets one attack, one more
+// at −5 with Improved and another at −10 with Greater, and adds half Strength to damage (all of it with Double Slice).
+const LIGHT_WEAPONS = new Set(WEAPON_LIST.filter((e) => e.c === 'light').map((e) => weaponKey(e.n)));
+export const isLightWeapon = (w) => !!w && (w.light === true || LIGHT_WEAPONS.has(weaponKey(w.base || w.name || '')) || /\b(unarmed strike|light shield)\b/i.test(w.name || ''));
+export function twoWeapons(c) {
+  const melee = (slot) => (c.attacks || []).find((w) => w.slot === slot && !w.natural && w.kind !== 'ranged' && !/\bbuckler\b/i.test(w.name || ''));
+  const main = melee('right'), off = melee('left');
+  if (!main || !off) return null;
+  const feat = hasFeat(c, 'Two-Weapon Fighting'), light = isLightWeapon(off);
+  return { main, off, light, feat, pen: [-6 + (feat ? 2 : 0) + (light ? 2 : 0), -10 + (feat ? 6 : 0) + (light ? 2 : 0)],
+    offCount: 1 + (hasFeat(c, 'Improved Two-Weapon Fighting') ? 1 : 0) + (hasFeat(c, 'Greater Two-Weapon Fighting') ? 1 : 0),
+    doubleSlice: hasFeat(c, 'Double Slice') };
+}
+export function asTwoWeapon(c) {
+  const T = twoWeapons(c);
+  if (!T) return c;
+  return { ...c, attacks: (c.attacks || []).map((w) => (w.id === T.main.id ? { ...w, twf: T.pen[0] }
+    : w.id === T.off.id ? { ...w, twf: T.pen[1], offHand: T.offCount, dmgMult: T.doubleSlice ? num(w.dmgMult ?? 1) || 1 : 0.5 } : w)) };
+}
 export const asSecondary = (c) => ({ ...c, attacks: (c.attacks || []).map((w) => (w.natural ? { ...w, sec: true, dmgMult: 0.5 } : w)) });
 export function builtinActions(c, D) {
   const A = [];
@@ -882,6 +903,15 @@ export function builtinActions(c, D) {
       ...mixed.map(({ w, n }) => { const s = S.find((x) => x.id === w.id); return s ? `${w.name.replace(/\s*×\s*\d+\s*$/, '')}${n > 1 ? ` ×${n}` : ''} ${signedStr(s.attacks[0])}` : ''; })].filter(Boolean).join(', '),
       { kind: 'attack', id: weapons[0].id, full: true, mixed: true });
   }
+  // Two weapons (0.66): the main hand's attacks, the off hand's, then any natural attacks as secondary (a bite, not a claw).
+  const T = twoWeapons(c);
+  if (T) {
+    const S2 = compute(asTwoWeapon(c)).attacks, S3 = mixed.length ? compute(asSecondary(asTwoWeapon(c))).attacks : [];
+    const m = S2.find((x) => x.id === T.main.id), o = S2.find((x) => x.id === T.off.id);
+    if (m && o) add('fullTwo', 'full', 'Full attack: two weapons', [`${m.attacks.map(signedStr).join('/')} with ${m.name}`, `${o.attacks.map(signedStr).join('/')} with ${o.name}`,
+      ...mixed.map(({ w, n }) => { const s = S3.find((x) => x.id === w.id); return s ? `${w.name.replace(/\s*×\s*\d+\s*$/, '')}${n > 1 ? ` ×${n}` : ''} ${signedStr(s.attacks[0])}` : ''; })].filter(Boolean).join(', '),
+      { kind: 'attack', id: T.main.id, full: true, two: true });
+  }
   // Natural attacks alone, at their own bonus: a claw still needs a hand that holds nothing.
   const strikes = naturalStrikes(c), natSub = strikes.map(({ w, n }) => { const a = atk(w); return a ? `${w.name.replace(/\s*×\s*\d+\s*$/, '')}${n > 1 ? ` ×${n}` : ''} ${signedStr(a.attacks[0])}` : ''; }).filter(Boolean).join(', ');
   if (strikes.reduce((t, x) => t + x.n, 0) > 1) {
@@ -910,7 +940,7 @@ const ACTION_RANK = {
   own: 0,
   attack: 1, vital: 1, totalDefense: 2, aid: 3, wand: 4, start: 5, cast: 6, maneuver: 7,          // standard
   move: 1, stand: 2, draw: 3, item: 4,                                                  // move
-  run: 1, fullAttack: 2, fullNatural: 2, withdraw: 3, charge: 4,                                        // full-round
+  run: 1, fullAttack: 2, fullTwo: 2, fullNatural: 2, withdraw: 3, charge: 4,                                        // full-round
   speak: 1, drop: 2, prone: 3, step: 4, end: 5,                                         // free
 };
 export const actionRank = (key) => ACTION_RANK[key.split(':')[0]] ?? 50;
@@ -2642,6 +2672,7 @@ export function compute(c) {
       { label: enh ? `Weapon +${enh}` : 'Masterwork', value: Math.max(enh, w.mw || mat.mw || props.length ? 1 : 0), type: 'enhancement' },
       fixed('Not proficient', w.proficient === false ? -4 : 0),
       fixed('Secondary natural attack', w.sec ? (hasFeat(c, 'Multiattack') ? -2 : -5) : 0),
+      fixed(w.offHand ? 'Two-weapon fighting (off hand)' : 'Two-weapon fighting', num(w.twf)),
       ...weaponFeatMods(c, w).filter((m) => m.hit).map((m) => fixed(m.label, m.hit)),
       { label: 'Weapon other', value: num(w.misc), type: 'untyped' },
       ...pick('attack', 'attack.' + kind),
@@ -2663,7 +2694,7 @@ export function compute(c) {
     const extra = props.filter((p) => p.dmg && !COND_PROPS[String(p.n || '').toLowerCase()]).map((p) => ' + ' + p.dmg).join('')
       + condProps(props).map((p) => ` (+${p.dice}${p.flat ? ' +' + p.flat : ''} ${p.vs})`).join('');
     return {
-      id: w.id, name: w.name || 'Weapon', kind, base: w.base || '', twoHand: w.slot === 'both', hit, dmg, attacks: w.natural ? [hit.total] : iter(hit.total), dice,
+      id: w.id, name: w.name || 'Weapon', kind, base: w.base || '', twoHand: w.slot === 'both', hit, dmg, attacks: w.natural ? [hit.total] : w.offHand ? [0, 5, 10].slice(0, w.offHand).map((k) => hit.total - k) : iter(hit.total), dice,
       extra: [...props.filter((p) => p.dmg && !COND_PROPS[String(p.n || '').toLowerCase()]).map((p) => String(p.dmg)), ...(w.riders?.dice || [])], props: props.map((p) => ({ n: p.n || '', dmg: p.dmg || '' })),
       damageText: (dice ? dice + (dmg.total ? ' ' + signed(dmg.total) : '') : signed(dmg.total)) + extra + (w.riders?.dice || []).map((x) => ` + ${x}`).join(''),
       // On-hit riders (0.64); a poison's save DC is 10 + half its Hit Dice + its Con modifier.

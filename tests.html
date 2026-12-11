@@ -671,6 +671,19 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       [R.naturalCount(h.attacks[0]), R.naturalCount({ name: 'Talon ×3' }), R.naturalCount({ name: 'Gore' }), R.naturalFull(h).map((w) => w.name)], [2, 3, 1, ['Claw ×2', 'Bite']]);
     eq('Its Full attack button rolls them all; the secondary bite is 5 lower', [fa?.do.natural, fa?.sub.includes('Rake'), claw - bite], [true, false, 5]);
     eq('The roll makes a row for each strike, each with its own weapon', [/for \(let k = 0; k < n; k\+\+\) st\.rows\.push\(\{ atk: w\.id, label:/.test(app), /const atkOf = \(st, r\)/.test(app)], [true, true]); }
+  // Two-weapon fighting (0.66)
+  { const mk = (offName, feats = []) => { const h = R.normalize({ ...R.newCharacter('Twin'), classes: [{ ...R.newClass('fighter'), level: 6 }] }); h.abilities.str.base = 16;
+      h.attacks = [R.newAttack({ name: 'Longsword', base: 'Longsword', dice: '1d8', slot: 'right' }), R.newAttack({ name: offName, base: offName, dice: '1d6', slot: 'left' })];
+      h.feats = feats.map((n) => R.newFeat({ name: n })); return h; };
+    eq('Penalties: −6/−10, a light off-hand weapon −4/−8, the feat −4/−4, both −2/−2', [mk('Longsword'), mk('Short sword'), mk('Longsword', ['Two-Weapon Fighting']), mk('Short sword', ['Two-Weapon Fighting'])].map((h) => R.twoWeapons(h).pen),
+      [[-6, -10], [-4, -8], [-4, -4], [-2, -2]]);
+    const h = mk('Short sword', ['Two-Weapon Fighting', 'Improved Two-Weapon Fighting']), S = R.compute(R.asTwoWeapon(h)).attacks;
+    eq('BAB 6, Str 16: the main hand +7/+2, the off hand +7/+2 with Improved, and half Str (+1) on the off hand', [S[0].attacks, S[1].attacks, S[1].dmg.total], [[7, 2], [7, 2], 1]);
+    h.attacks.push({ ...R.newAttack({ name: 'Bite', dice: '1d4' }), natural: true });
+    const fa = R.builtinActions(h, R.compute(h)).find((x) => x.key === 'fullTwo');
+    eq('A “Full attack: two weapons” action, with a bite as secondary (+4: BAB 6 + Str 3 − 5)', [fa?.sub, fa?.do.two], ['+7/+2 with Longsword, +7/+2 with Short sword, Bite +4', true]);
+    eq('A shield in the other hand isn’t a second weapon', R.twoWeapons({ ...h, attacks: [h.attacks[0]] }), null);
+    eq('The roll makes rows for each hand, then the natural attacks', [/put\(T\.off, `\$\{T\.off\.name \|\| 'Weapon'\} \(off hand\)`\)/.test(app)], [true]); }
   // On-hit riders (0.64): trip, grab, poison, bleed, energy dice
   { eq('A creature’s “plus …” text: trip, grab, acid dice that roll with the damage, bleed, poison',
       [R.parseRiders('trip'), R.parseRiders('1d2 acid plus grab'), R.parseRiders('1d4 bleed'), R.parseRiders('bleed and grab'), R.parseRiders('poison')].map((r) => Object.keys(r).filter((k) => r[k] === true || (k === 'bleed' && r[k])).concat(r.dice)),

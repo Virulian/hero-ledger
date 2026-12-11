@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.66.0', date: '2026-12-11', title: 'Two-weapon fighting', notes: [
+    'With a melee weapon in each hand, the Combat tab has “Full attack: two weapons”. It rolls every main-hand attack, the off hand’s, and any bite or other natural attack as secondary.',
+    'The penalties are worked out for you: −6/−10, or −4/−8 with a light off-hand weapon, and −4/−4 or −2/−2 with Two-Weapon Fighting. Improved and Greater Two-Weapon Fighting add off-hand attacks at −5 and −10.',
+    'The off hand adds half your Strength to damage (all of it with Double Slice), and Power Attack’s extra damage is halved there too.',
+  ] },
   { v: '0.65.0', date: '2026-12-11', title: 'What the poison does', notes: [
     'The poison reminder after a hit now says what the poison does, such as “1 Str damage, each round for 4 rounds; one save cures it”, so you can read it straight to your GM.',
     'It covers every poisonous animal companion (its stronger poison once it advances) and the eidolon’s Poison evolution, including the Con damage version.',

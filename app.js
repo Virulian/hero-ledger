@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.65.0';
+const APP_VERSION = '0.66.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1132,7 +1132,9 @@ function targetDrawer() {
   const c = char(), s = drawerState, a = allActions(c).find((x) => x.key === s.key);
   const id = s.atk ?? a?.do.id, full = s.full ?? a?.do.full, name = s.name ?? a?.name;
   const qs = s.qs.map((q) => c.buffs.find((b) => b.id === q)).filter(Boolean);
-  const hit = (on) => { const at = attackWith(c, on).attacks.find((x) => x.id === id); return at ? (full ? iters(at.attacks) : signed(at.attacks[0])) : ''; };
+  const two = !!a?.do.two;   // two weapons (0.66): the main hand at its two-weapon penalty
+  const hit = (on) => { const at = (two ? R.compute(R.asTwoWeapon({ ...c, buffs: c.buffs.map((b) => (on.some((x) => x.id === b.id) ? { ...b, active: true } : b)) })) : attackWith(c, on)).attacks.find((x) => x.id === id);
+    return at ? (full ? iters(at.attacks) : signed(at.attacks[0])) : ''; };
   const ask = (b) => { const { label, tip } = switchInfo(c, b); return `<b>${esc(label)}</b> (${esc(lowerFirst(b.name))}): does it apply to this target?<small>${esc(tip.split('\n').at(-1))}</small>`; };
   if (qs.length === 1) return `<div class="grab"></div><h3>${esc(name)}</h3>
     <p class="target-q">${ask(qs[0])}</p>
@@ -2094,9 +2096,10 @@ const atkNow = (st) => { const c = char(); return attackWith(c, yesBuffs(c, st.y
 const atkOf = (st, r) => {
   if (!r?.atk) return atkNow(st);
   const c = char(), on = yesBuffs(c, st.yes);
-  if (!r.sec2) return attackWith(c, on).attacks.find((x) => x.id === r.atk) || atkNow(st);
+  if (!r.sec2 && !r.tw) return attackWith(c, on).attacks.find((x) => x.id === r.atk) || atkNow(st);
   const cc = on.length ? { ...c, buffs: c.buffs.map((b) => (on.some((x) => x.id === b.id) ? { ...b, active: true } : b)) } : c;
-  return R.compute(R.asSecondary(cc)).attacks.find((x) => x.id === r.atk) || atkNow(st);
+  const tw = r.tw ? R.asTwoWeapon(cc) : cc;   // two-weapon fighting (0.66): each hand at its own penalty
+  return R.compute(r.sec2 ? R.asSecondary(tw) : tw).attacks.find((x) => x.id === r.atk) || atkNow(st);
 };
 function rollAttackFromSheet(id) {
   const c = char(), at = D.attacks.find((x) => x.id === id), qs = askSwitches(c);
@@ -2136,6 +2139,19 @@ function openAttackRoll(atk, full, yes = [], opts = {}) {
         for (let k = 0; k < n; k++) st.rows.push({ atk: w.id, sec2: true, label: n > 1 ? `${base} ${k + 1}` : base, bonus: s.attacks[0] + st.hitAdd, ...blank });
       }
     }
+  }
+  // Two weapons (0.66): the main hand's attacks, the off hand's, then natural attacks as secondary.
+  const T = full && opts.two ? R.twoWeapons(char()) : null;
+  if (T) {
+    st.two = true; st.mixed = false; st.rows = [];
+    const put = (w, label, sec2) => {
+      const s = atkOf(st, { atk: w.id, tw: true, sec2 }); if (!s) return;
+      const n = sec2 ? sec2 : s.attacks.length, list = sec2 ? Array(n).fill(s.attacks[0]) : s.attacks;
+      list.forEach((b, k) => st.rows.push({ atk: w.id, tw: true, ...(sec2 ? { sec2: true } : {}), label: n > 1 ? `${label} ${k + 1}` : label, bonus: b + st.hitAdd, ...blank }));
+    };
+    put(T.main, T.main.name || 'Weapon');
+    put(T.off, `${T.off.name || 'Weapon'} (off hand)`);
+    for (const { w, n } of R.mixedNatural(char())) put(w, w.name.replace(/\s*×\s*\d+\s*$/, ''), n);
   }
   if (diceMode() === 'auto') st.rows.forEach((r, i) => { r.die = rollDie(); afterDie(st, r, i); });
   openDrawer(st); render();
@@ -2200,8 +2216,10 @@ function attackRollDrawer() {
   const yes = yesBuffs(c, st.yes).map((b) => switchInfo(c, b).label);
   const chips = atkChips(at, st.full, mult).filter((x) => !x.needs || st.chips[x.needs]).map((x) => `<button class="chip" data-achip="${x.key}" aria-pressed="${!!st.chips[x.key]}">${st.chips[x.key] ? '✓ ' : ''}${esc(x.label)}<small> ${esc(x.small)}</small></button>`).join('');
   const chipRow = chips ? `<div class="roll-chips">${chips}</div>` : '';
-  const leftOut = (st.mixed || st.natural) && R.naturalStrikes(c).reduce((t, x) => t + x.n, 0) < R.naturalFull(c).reduce((t, w) => t + R.naturalCount(w), 0);
-  const natNote = [st.mixed ? `With a weapon, natural attacks are secondary: ${R.hasFeat(c, 'Multiattack') ? '−2 (Multiattack)' : '−5'} to hit and half your Strength on damage.` : '',
+  const leftOut = (st.mixed || st.natural || st.two) && R.naturalStrikes(c).reduce((t, x) => t + x.n, 0) < R.naturalFull(c).reduce((t, w) => t + R.naturalCount(w), 0);
+  const T2 = st.two && R.twoWeapons(c);
+  const natNote = [T2 ? `Two-weapon fighting: ${String(T2.pen[0]).replace('-', '−')} main hand, ${String(T2.pen[1]).replace('-', '−')} off hand${[T2.feat ? 'Two-Weapon Fighting' : '', T2.light ? 'a light off-hand weapon' : ''].filter(Boolean).length ? ` (with ${[T2.feat ? 'Two-Weapon Fighting' : '', T2.light ? 'a light off-hand weapon' : ''].filter(Boolean).join(' and ')})` : ''}. The off hand adds ${T2.doubleSlice ? 'all your Strength (Double Slice)' : 'half your Strength'} to damage.` : '',
+    (st.mixed || st.two) && st.rows.some((r) => r.sec2) ? `With a weapon, natural attacks are secondary: ${R.hasFeat(c, 'Multiattack') ? '−2 (Multiattack)' : '−5'} to hit and half your Strength on damage.` : '',
     leftOut ? 'A claw or slam can’t strike with a hand that holds a weapon or shield, so those are left out.' : ''].filter(Boolean).join(' ');
   const ownDice = (r) => { const ra = atkOf(st, r); return dmgParts(ra, r.res === 'crit', critOf(ra.crit).mult, st.chips, st.full).map((p) => p.what).filter((w) => /d\d/.test(w)).join(' + '); };
   const lab = (r, i) => (r.label ? `${esc(r.label)} ` : st.full ? `${i + 1}. ` : '');
@@ -2225,7 +2243,7 @@ function attackRollDrawer() {
       ${res}${dmg}${r.res === 'hit' || r.res === 'crit' ? riderHtml(c, st, r) : ''}</div>`;
   };
   const padFor = blank && (diceMode() === 'manual' || st.rows.some((r) => r.how === 'yours')) ? blank : null;
-  return `<div class="grab"></div><h3>${esc(st.natural || st.mixed ? `Full attack: ${[...new Set(st.rows.map((r) => r.label.replace(/ \d+$/, '')))].join(', ')}` : st.full ? `Full attack: ${at.name}` : `${st.chips.vital && D.vital ? R.VITAL_NAMES[D.vital] : 'Attack'}: ${at.name}`)} <small class="muted">${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}${st.mixed ? '' : `<span class="nowrap">crit ${esc(at.crit)}</span>`}</small></h3>
+  return `<div class="grab"></div><h3>${esc(st.natural || st.mixed || st.two ? `Full attack: ${[...new Set(st.rows.map((r) => r.label.replace(/ \d+$/, '')))].join(', ')}` : st.full ? `Full attack: ${at.name}` : `${st.chips.vital && D.vital ? R.VITAL_NAMES[D.vital] : 'Attack'}: ${at.name}`)} <small class="muted">${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}${st.mixed || st.two ? '' : `<span class="nowrap">crit ${esc(at.crit)}</span>`}</small></h3>
     ${chipRow}
     ${natNote ? `<p class="hint" style="margin:0 0 6px">${natNote}</p>` : ''}
     <div class="atk-rolls">${st.rows.map(row).join('')}</div>
@@ -3722,7 +3740,7 @@ async function doAction(key, asked = null) {
     const at = attackWith(c, yes).attacks.find((x) => x.id === d.id) || D.attacks.find((x) => x.id === d.id);
     const plus = yes.length ? ` (with ${yes.map((b) => switchInfo(c, b).label).join(', ')})` : '';
     const vd = d.vital ? ` + ${diceText(parseDice(at.dice).dice.map(([k, f]) => [k * D.vital, f]))} vital strike` : '';
-    msg = d.full ? `Full attack with ${at.name}${plus}: ${iters(at.attacks)}, ${at.damageText}` : d.vital ? `${R.VITAL_NAMES[D.vital]} with ${at.name}${plus}: ${signed(at.attacks[0])} to hit, ${at.damageText}${vd} damage (the extra dice aren’t multiplied on a crit)` : `${at.name}${plus}: ${signed(at.attacks[0])} to hit, ${at.damageText} damage (crit ${at.crit})`;
+    msg = d.two ? `${a.name}${plus}: ${a.sub}` : d.full ? `Full attack with ${at.name}${plus}: ${iters(at.attacks)}, ${at.damageText}` : d.vital ? `${R.VITAL_NAMES[D.vital]} with ${at.name}${plus}: ${signed(at.attacks[0])} to hit, ${at.damageText}${vd} damage (the extra dice aren’t multiplied on a crit)` : `${at.name}${plus}: ${signed(at.attacks[0])} to hit, ${at.damageText} damage (crit ${at.crit})`;
   } else if (d.kind === 'buff') {
     let b = d.id ? c.buffs.find((x) => x.id === d.id) : c.buffs.find((x) => x.preset === d.preset);
     if (!b) { b = R.buffFromPreset(d.preset); b.active = false; c.buffs.push(b); }
@@ -3755,7 +3773,7 @@ async function doAction(key, asked = null) {
   }
   const traded = R.spendAction(c, a.type, { key: a.key, name: a.name, undo: R.actionChanges(st, c) });
   touched(); render();
-  if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || [], { vital: !!d.vital, natural: !!d.natural, mixed: !!d.mixed });
+  if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || [], { vital: !!d.vital, natural: !!d.natural, mixed: !!d.mixed, two: !!d.two });
   if (key === 'maneuver' && diceMode() !== 'off') openRoll('cmb');
   if (d.kind === 'power') openPowerRoll(d.n, d.id);
   if (d.abil === 'smite' || d.kind === 'smite') msg = `${msg}. ${startSmite(true)}`;
