@@ -16,7 +16,7 @@ LONG = {b[2]: b[1] for b in BOOKS}
 in_book = {}  # (page type, name) -> [books]
 for f, short, _ in BOOKS:
     t = open(os.path.join(books, f'src_{f}.html'), encoding='utf-8').read()
-    for kind, name in re.findall(r'href="(Equipment(?:Armor|Misc)Display|PoisonDisplay)\.aspx\?ItemName=([^"]+)"', t):
+    for kind, name in re.findall(r'href="(Equipment(?:Armor|Misc)Display|PoisonDisplay|MagicCursedDisplay)\.aspx\?ItemName=([^"]+)"', t):
         in_book.setdefault((kind, html.unescape(name)), [])
         if short not in in_book[(kind, html.unescape(name))]: in_book[(kind, html.unescape(name))].append(short)
 def table(path):
@@ -265,6 +265,34 @@ for (kind, name), srcs in sorted(in_book.items()):
                 'pz': {k: v for k, v in pz.items() if v not in ('', None)}})
     rest = re.sub(r'^\s*<b>Source</b>.*?<br\s*/?>', '', body.split('</h1>', 1)[1], flags=re.S)
     textstore.add('items', 'poison:' + title, title, textstore.clean(rest), kind='poison')
+# Cursed items (0.71): one entry per page in <HL_DETAILS_DIR>/cursed our books link to. They can't be bought, so no price;
+# what each looks like, what the curse does and the numbers it changes while worn are ours (tools/cursed_summaries.tsv).
+cdir = os.path.join(os.environ.get('HL_DETAILS_DIR', ''), 'cursed')
+CURSED = {}
+for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cursed_summaries.tsv'), encoding='utf-8'):
+    if line.startswith('#') or not line.strip(): continue
+    n, looks, s, fx = (line.rstrip('\n').split('\t') + ['', '', ''])[:4]
+    CURSED[n.lower()] = (looks, s, [{'target': m.group(1), 'type': 'untyped', 'value': int(m.group(2).replace('−', '-'))}
+                                    for m in re.finditer(r'([a-z.]+)\s*([+−-]\d+)', fx)])
+SLOT_FIX = {'none': '', 'armor': 'armor', 'shield': 'held'}
+for (kind, name), srcs in sorted(in_book.items()):
+    if kind != 'MagicCursedDisplay': continue
+    f = os.path.join(cdir, ''.join(ch if ch.isalnum() else '_' for ch in name) + '.html')
+    if not os.path.exists(f): print('no cursed page', name); continue
+    t = fix(open(f, encoding='utf-8').read())
+    i = t.find('<h1 class="title">'); body = t[i:t.find('<div class="footer"', i)]
+    title = text(re.search(r'<h1 class="title">(.*?)</h1>', body, re.S).group(1))
+    own = CURSED.get(title.lower())
+    if not own: sys.exit('no summary for cursed item ' + title)
+    pages = [f'{LONG[b]} {pg}' for b, pg in re.findall(r'<i>([^<]+?) pg\. (\d+)</i>', body) if b in LONG]
+    slot = (re.search(r'<b>Slot</b>\s*([^;<]*)', body) or [None, ''])[1].strip().lower()
+    cl = re.search(r'<b>CL</b>\s*(\d+)', body); wt = re.search(r'<b>Weight</b>\s*([\d.]+)', body)
+    e = {'n': title, 'k': 'cursed', 'slot': SLOT_FIX.get(slot, slot), 'cl': int(cl.group(1)) if cl else '', 'wt': float(wt.group(1)) if wt else 0,
+         'src': pages or srcs, 'u': 'MagicCursedDisplay.aspx?ItemName=' + name, 'looks': own[0], 's': own[1]}
+    if own[2]: e['fx'] = own[2]
+    out.append(e)
+    rest = re.sub(r'^\s*<b>Source</b>.*?<br\s*/?>', '', body.split('</h1>', 1)[1], flags=re.S)
+    textstore.add('items', 'cursed:' + title, title, textstore.clean(rest), kind='cursed')
 # Link names: the page address for the Full rules link, kept only when it differs from the item name.
 import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from titlecase import title_case
 for x in out: x['n'] = title_case(x['n'])

@@ -695,6 +695,15 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('A thrown dagger in each hand pairs up (light, −4/−8); a bow and a dagger don’t', [R.twoWeapons(th)?.pen, R.twoWeapons({ ...th, attacks: [{ ...th.attacks[0], name: 'Longbow', base: 'Longbow' }, th.attacks[1]] })],
       [[-4, -8], null]);
     eq('The roll makes rows for each hand, then the natural attacks', [/put\(T\.off, T\.off\.double \? T\.off\.name : `\$\{T\.off\.name \|\| 'Weapon'\} \(off hand\)`\)/.test(app)], [true]); }
+  // Cursed items (0.71): the list, cursed gear, penalties that count, lifting the curse
+  { const IT = (await import('./data/items.js')).default, C = IT.filter((e) => e.k === 'cursed'), get = (n) => C.find((e) => e.n === n);
+    eq('65 cursed items, each saying what it looks like and what it does, none with a price', [C.length, C.filter((e) => !e.looks || !e.s || e.cost).map((e) => e.n)], [65, []]);
+    const h = R.normalize(R.newCharacter('Unlucky')); h.abilities.dex.base = 14;
+    const ring = R.gearFromEntry(get('Ring of Clumsiness')), fig = R.gearFromEntry(get('Unlucky Figurine'));
+    eq('A cursed ring is gear marked cursed, with what it looked like; its −4 Dex counts once worn', [ring.kind, ring.curse.looks, ring.fits, R.compute({ ...h, gear: [ring] }).abilities.dex.score, R.compute({ ...h, gear: [{ ...ring, slot: 'ring1' }] }).abilities.dex.score],
+      ['item', 'a ring of feather falling', ['ring'], 14, 10]);
+    eq('A cursed item with no slot counts while you carry it', [fig.on, R.compute({ ...h, gear: [fig] }).ac.total - R.compute(h).ac.total], [true, -2]);
+    eq('Lifting a curse takes its penalties off and keeps the item; any item can be marked cursed', [/case 'gear-curse-off'/.test(app), /filter\(\(x\) => R\.num\(x\.value\) > 0\); delete g\.curse/.test(app), /data-act="gear-curse-on"/.test(app)], [true, true, true]); }
   // Deities (0.70): the list, favored weapon, the one-step alignment check, domains
   { eq('20 core deities, each with an alignment, domains and a favored weapon', [R.DEITIES.length, R.DEITIES.filter((g) => !R.alignAxes(g.al) || g.dom.length < 5 || !g.fw).map((g) => g.n)], [20, []]);
     eq('The deity is found by name, with or without a title; a homebrew god is not', [R.deityOf({ deity: 'sarenrae' })?.fw, R.deityOf({ deity: 'Sarenrae, the Dawnflower' })?.al, R.deityOf({ deity: 'Cayden Cailean' })?.fw, R.deityOf({ deity: 'Bob' })], ['scimitar', 'NG', 'rapier', null]);

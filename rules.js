@@ -231,7 +231,7 @@ export function newGear(preset = {}) {
   return g;
 }
 // A gear item from a list entry (data/items.js): armor numbers, slot, weight, bonuses and summary come along.
-const ENTRY_KIND = { armor: 'armor', shield: 'shield', ammo: 'ammo', consumable: 'consumable', poison: 'consumable' };
+const ENTRY_KIND = { armor: 'armor', shield: 'shield', ammo: 'ammo', consumable: 'consumable', poison: 'consumable', cursed: 'item' };
 // Poisons (0.69): a list entry's pz {t type, sv save, dc, on onset, fr frequency, fx effect, fx2 secondary effect, cure}.
 const fxWord = (s) => String(s || '').replace(/^(\d+(?:d\d+)?)\s+(Str|Dex|Con|Int|Wis|Cha)$/i, '$1 $2 damage');
 export function poisonSay(pz) {
@@ -251,6 +251,8 @@ export function gearFromEntry(e) {
   const fits = e.k === 'armor' ? ['armor'] : e.k === 'shield' || e.k === 'rod' || e.k === 'staff' ? ['held'] : e.slot ? [e.slot === 'held' ? 'held' : e.slot] : null;
   const g = newGear({ name: e.n, kind, weight: num(e.wt), qty: num(e.qty) || 1, notes: e.s || (e.pz ? poisonLine(e.pz) : ''), base: e.n,
     ...(e.pz ? { poison: { n: e.n, ...e.pz } } : {}),
+    // A cursed item (0.71): what it looked like and what it does; with no slot, its penalties count while you carry it.
+    ...(e.k === 'cursed' ? { curse: { looks: e.looks || '', s: e.s || '' }, on: !e.slot } : {}),
     ...(kind === 'armor' || kind === 'shield' ? { cat: e.cat || '', ac: num(e.ac), maxDex: e.maxDex === '' || e.maxDex == null ? '' : num(e.maxDex), acp: num(e.acp), asf: num(e.asf) } : {}),
     ...(fits ? { fits } : {}), effects: (e.fx || []).map((x) => ({ ...x })),
     enh: num(e.enh), mw: !!e.mw, props: (e.props || []).map(newProp), material: MATERIALS[e.mat] ? e.mat : '' });

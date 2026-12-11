@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.70.0';
+const APP_VERSION = '0.71.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -489,6 +489,19 @@ function gearMeta(g) {
   if (fx) bits.push(R.itemActive(g) ? fx : `${fx} when ${g.fits.length ? 'worn' : 'on'}`);
   return bits.join(' · ');
 }
+// Cursed items (0.71): a tag on the row, and in the editor what it looked like, what it does and how to be rid of it.
+const cursedTag = (g) => (g.curse ? ' <span class="tag warn">▲ cursed</span>' : '');
+function curseBlock(g) {
+  if (!g.curse) return `<button class="link" data-act="gear-curse-on" data-id="${g.id}">Mark as cursed</button>`;
+  const fx = R.describeEffects(g.effects || []);
+  return `<div class="curse-box">
+    <p><b>▲ Cursed.</b> ${g.curse.looks ? `Looked like ${esc(g.curse.looks)}.` : ''}</p>
+    <label class="field"><span>What the curse does</span><textarea rows="2" data-path="gear.#${g.id}.curse.s" data-kind="text" placeholder="What your GM told you">${esc(g.curse.s || '')}</textarea></label>
+    ${fx ? `<p class="auto-note">✓ ${esc(fx)}, counted on the sheet ${g.fits.length ? 'while worn' : 'while you carry it'}.</p>` : ''}
+    <p class="hint">You usually can’t get rid of it until <i>remove curse</i> or <i>break enchantment</i> ends the curse; some need more. Ask your GM.</p>
+    <button class="btn small" data-act="gear-curse-off" data-id="${g.id}">Curse lifted</button>
+  </div>`;
+}
 function gearEditor(g) {
   const p = (f) => `gear.#${g.id}.${f}`;
   const armorFields = isArmor(g) ? `
@@ -500,6 +513,7 @@ function gearEditor(g) {
     ${magicBlock(g, g.kind)}` : '';
   return `<div class="sub-card gear-editor">
     <div class="grid">${textIn(p('name'), 'Name')}</div>
+    <div class="gap-top">${curseBlock(g)}</div>
     <div class="grid g3 gap-top">${selectIn(p('kind'), 'Kind', { list: R.GEAR_KINDS.map(([k, t]) => [k, t.replace(/ \(.*/, '')]) })}
       ${numIn(p('qty'), counted(g) ? 'How many' : 'Quantity', { min: 0 })}${numIn(p('weight'), R.sizeWeightMult(g, char().size) !== 1 ? 'Weight each (lb, Medium)' : 'Weight each (lb)', { min: 0 })}</div>
       ${sizeWeightNote(g)}
@@ -594,7 +608,7 @@ function slotDrawer() {
   const c = char(), k = drawerState.slot, hand = k === 'right' || k === 'left';
   const here = R.slotContents(c)[k];
   const cur = here.map(({ thing, kind }) => `<div class="slot-item">
-      <span class="grow"><b>${esc(thingName(thing))}</b><small>${esc(kind === 'weapon' ? weaponMeta(thing) : gearMeta(thing))}</small></span>
+      <span class="grow"><b>${esc(thingName(thing))}</b>${kind === 'weapon' ? '' : cursedTag(thing)}<small>${esc(kind === 'weapon' ? weaponMeta(thing) : gearMeta(thing))}</small></span>
       <span class="slot-btns">${hand ? `<button class="chip" data-slot-hands="${kind}:${thing.id}" aria-pressed="${thing.slot === 'both'}">${thing.slot === 'both' ? '✓ Both hands' : 'Both hands'}</button>` : ''}
       ${kind === 'gear' ? `<button class="chip" data-slot-edit="${thing.id}">Edit</button>` : ''}
       <button class="chip" data-slot-off="${kind}:${thing.id}">Take off</button></span></div>`).join('');
@@ -602,7 +616,7 @@ function slotDrawer() {
     ...c.gear.filter((g) => !g.slot && g.carried !== false).map((g) => ['gear', g])];
   const good = opts.filter(([, t]) => R.fitsSlot(t, k)), other = opts.filter(([, t]) => !R.fitsSlot(t, k));
   const opt = ([kind, t]) => `<button class="lib-item" data-slot-put="${kind}:${t.id}">
-      <span class="grow"><b>${esc(thingName(t))}</b><small>${esc(kind === 'weapon' ? weaponMeta(t) : gearMeta(t))}</small></span><span class="plus" aria-hidden="true">+</span></button>`;
+      <span class="grow"><b>${esc(thingName(t))}</b>${kind === 'weapon' ? '' : cursedTag(t)}<small>${esc(kind === 'weapon' ? weaponMeta(t) : gearMeta(t))}</small></span><span class="plus" aria-hidden="true">+</span></button>`;
   return `<div class="grab"></div><h3>${R.SLOT_NAMES[k]}</h3>
     ${cur || '<p class="hint">Nothing here.</p>'}
     <h3 class="lib-h">Fits here${here.length ? ': put on instead, or as well' : ''}</h3>
@@ -643,7 +657,7 @@ function viewGear() {
   const row = (g, also) => `
     <div class="gear-row ${g.carried === false ? 'away' : ''}">
       <button class="gear-main" data-act="gear-edit" data-id="${g.id}" aria-expanded="${ui.gearEdit === g.id}">
-        <span class="grow"><div>${icon(gearIcon(g))} ${esc(g.name || 'Item')}${offTag(listEntry('items', g.base || g.name))}</div><small>${esc([also, gearMeta(g)].filter(Boolean).join(' · '))}</small></span></button>
+        <span class="grow"><div>${icon(gearIcon(g))} ${esc(g.name || 'Item')}${offTag(listEntry('items', g.base || g.name))}${cursedTag(g)}</div><small>${esc([also, gearMeta(g)].filter(Boolean).join(' · '))}</small></span></button>
       ${isArmor(g) ? `<button class="chip" data-act="gear-wear" data-id="${g.id}">Wear</button>` : ''}
       ${R.num(g.qty) > 0 && !/^\s*wand/i.test(g.name) && itemSp(g.name) && diceMode() !== 'off' ? `<button class="chip" data-act="item-use" data-id="${g.id}">${/^potion|^oil/i.test(g.name) ? 'Drink' : 'Use'}</button>` : ''}
       ${counted(g) ? `<span class="stepper"><button data-act="gear-qty" data-id="${g.id}" data-d="-1" aria-label="One fewer">−</button>
@@ -3338,6 +3352,13 @@ view.addEventListener('click', (e) => {
     case 'fx-del': { const x = c.buffs.find((y) => y.id === b.dataset.id); ui.fxEdit = null; removeWithUndo(c.buffs, x, x.name || 'the effect'); return; }
     case 'gear-fx-list': { const g = c.gear.find((y) => y.id === b.dataset.id); g.effects = listMatch(g).fx.map((x) => ({ ...x })); break; }
     case 'gear-fx-add': c.gear.find((y) => y.id === b.dataset.id).effects.push({ target: 'ac', type: 'deflection', value: 1 }); break;
+    case 'gear-curse-on': c.gear.find((y) => y.id === b.dataset.id).curse = { looks: '', s: '' }; break;
+    case 'gear-curse-off': {   // the curse ends: its penalties go, and it becomes ordinary gear you can take off
+      const g = c.gear.find((y) => y.id === b.dataset.id), before = JSON.parse(JSON.stringify(c));
+      g.notes = [g.notes, 'curse lifted'].filter(Boolean).join('; ');
+      g.effects = (g.effects || []).filter((x) => R.num(x.value) > 0); delete g.curse;
+      touched(); render(); toast(`The curse on ${g.name} is lifted.`, 'Undo', () => restoreChar(before)); return;
+    }
     case 'prop-add': openPicker('arms', 'prop', '', { kind: b.dataset.kind, id: b.dataset.id }); return;
     case 'prop-del': {
       const x = (b.dataset.kind === 'attack' ? c.attacks : c.gear).find((y) => y.id === b.dataset.id);
@@ -4018,7 +4039,7 @@ const PICK_FILTERS = {
     ['fits', 'Fits the usual rules', (e) => !traitWouldFlag(e).length], ['counted', 'Counted for you', traitCounted]],
   racealt: [['counted', 'Counted for you', (e) => !!(e.fx || e.sw || e.uses || e.prof || e.ranks || e.feat)]],
   items: [['armor', 'Armor', itemKind('armor')], ['shield', 'Shields', itemKind('shield')], ['gear', 'Gear', itemKind('gear', 'consumable')],
-    ['ammo', 'Ammunition', itemKind('ammo')], ['poison', 'Poisons', itemKind('poison')], ['wondrous', 'Wondrous', itemKind('wondrous')], ['ring', 'Rings', itemKind('ring')],
+    ['ammo', 'Ammunition', itemKind('ammo')], ['poison', 'Poisons', itemKind('poison')], ['cursed', 'Cursed', itemKind('cursed')], ['wondrous', 'Wondrous', itemKind('wondrous')], ['ring', 'Rings', itemKind('ring')],
     ['rod', 'Rods & staves', itemKind('rod', 'staff')], ['magicarms', 'Magic armor', (e) => !!e.magic],
     ['bonus', 'Counted for you', (e) => !!(e.fx && e.fx.length)]],
   feats: [['Combat', 'Combat', featType('Combat')], ['General', 'General', featType('General')], ['Metamagic', 'Metamagic', featType('Metamagic')],
@@ -4626,7 +4647,7 @@ function listMatch(g) {
   const e = DB.items.find((x) => x.fx && key(x.n) === key(g.name));
   return e || null;
 }
-const ITEM_KIND_NAMES = { poison: 'Poison', armor: 'Armor', shield: 'Shield', gear: 'Gear', consumable: 'Used up', ammo: 'Ammunition', wondrous: 'Wondrous item',
+const ITEM_KIND_NAMES = { poison: 'Poison', cursed: 'Cursed', armor: 'Armor', shield: 'Shield', gear: 'Gear', consumable: 'Used up', ammo: 'Ammunition', wondrous: 'Wondrous item',
   ring: 'Ring', rod: 'Rod', staff: 'Staff' };
 const itemTag = (e) => (e.k === 'armor' ? 'armor' : e.k === 'ring' ? 'ring' : e.slot || '');
 const itemSlot = (e) => (e.k === 'ring' ? 'Ring' : e.slot ? R.TAG_NAMES[e.slot] || e.slot : e.k === 'rod' || e.k === 'staff' ? 'Held' : '');
@@ -4636,6 +4657,7 @@ function itemLine(e) {
     return [`+${e.ac} ${e.k === 'shield' ? 'shield' : 'AC'}`, e.maxDex !== undefined ? `max Dex +${e.maxDex}` : '', e.acp ? `check −${e.acp}` : '', e.wt ? `${e.wt} lb` : '', e.src[0]].filter(Boolean).join(' · ');
   }
   if (e.k === 'poison') return [R.poisonLine(e.pz || {}), e.cost].filter(Boolean).join(' · ');
+  if (e.k === 'cursed') return `Looks like ${e.looks} · ${e.s}`;
   if (e.k === 'gear' || e.k === 'consumable' || e.k === 'ammo') return [e.cat, e.cost, e.qty > 1 ? `${e.qty} × ${e.wt} lb` : e.wt ? `${e.wt} lb` : ''].filter(Boolean).join(' · ');
   return e.s || R.describeEffects(e.fx || []) || [ITEM_KIND_NAMES[e.k], e.cost].filter(Boolean).join(' · ');
 }
@@ -4956,7 +4978,7 @@ function pickMatches() {
   const words = st.q.toLowerCase().split(/\s+/).filter(Boolean);
   const fs = PICK_FILTERS[st.list].filter(([k]) => st.filters.includes(k));
   const text = (e) => (st.list === 'choices' ? `${e.n} ${e.s || ''} ${e.pre || ''} ${e.g || ''} ${(e.parent || []).join(' ')} ${R.choiceName(e.k)}`.toLowerCase() : st.list === 'feats' ? `${e.n} ${e.s || ''} ${e.t.join(' ')} ${e.pre || ''}`
-    : st.list === 'items' ? `${e.n} ${e.s || ''} ${e.cat || ''} ${e.slot || ''} ${ITEM_KIND_NAMES[e.k] || ''} ${e.base || ''} ${e.mat || ''}`
+    : st.list === 'items' ? `${e.n} ${e.s || ''} ${e.looks || ''} ${e.cat || ''} ${e.slot || ''} ${ITEM_KIND_NAMES[e.k] || ''} ${e.base || ''} ${e.mat || ''}`
     : st.list === 'arms' ? `${e.n} ${e.s || ''} ${e.dmg || ''}` : st.list === 'races' ? `${e.n} ${e.traits.map((t) => `${t.n} ${t.s || ''}`).join(' ')}`
     : st.list === 'racealt' ? `${e.n} ${e.s || ''} ${e.rep.join(' ')}`
     : st.list === 'animals' || st.list === 'familiars' ? `${e.n} ${e.sq || ''} ${e.sa || ''} ${e.bonus || ''} ${e.speed || ''} ${e.senses || ''}`

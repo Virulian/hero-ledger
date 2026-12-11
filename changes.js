@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.71.0', date: '2026-12-11', title: 'Cursed items', notes: [
+    'The item list has 65 cursed items under a new Cursed filter. Each says what it looks like until it’s identified (a bag of devouring looks like a bag of holding) and what the curse does.',
+    'A cursed item in your gear is tagged ▲ cursed. Tap it to see what it looked like and what the curse does, and to change that text to whatever your GM tells you.',
+    'Plain-number curses count on the sheet: a ring of clumsiness takes 4 off your Dex once worn, and an unlucky figurine gives −2 to AC, CMD, attacks, saves and skills just by being carried.',
+    '“Curse lifted” takes the penalties away and leaves an ordinary item. “Mark as cursed” on any item is for when your GM reveals your bracers were cursed all along.',
+  ] },
   { v: '0.70.0', date: '2026-12-11', title: 'Deities', notes: [
     'The Deity box on the Build tab now suggests the 20 core deities as you type, and a new Deities list in the compendium shows each one’s alignment, areas of concern, domains, subdomains and favored weapon. A god from elsewhere can still be typed in.',
     'Under the box: your deity’s domains and favored weapon. Clerics, inquisitors and warpriests now count as proficient with that weapon.',
