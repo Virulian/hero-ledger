@@ -1,6 +1,10 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.41.0', date: '2026-12-10', title: 'Switches named for their source', notes: [
+    'The switches under On your attacks are named for the racial trait, trait, class feature or feat they come from: Hatred, Defensive Training, Pride, Power Attack.',
+    'Hover over one, or press and hold it on a phone, to see where it comes from, when it applies and what it gives. A tap still switches it on or off.',
+  ] },
   { v: '0.40.0', date: '2026-12-10', title: 'The 5-foot step', notes: [
     'The 5-foot step now follows the rule: once a round, and only in a round when you don’t otherwise move. After you step, Move, Run, Charge and Withdraw show ⊘ with the reason; after you walk, run, charge or withdraw, the 5-foot step does.',
     'Your move action stays open after a step, for anything that doesn’t move you: drawing a weapon, standing up, getting an item out. Full attack plus a 5-foot step works as it should.',

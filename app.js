@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.40.0';
+const APP_VERSION = '0.41.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -2391,7 +2391,8 @@ async function activateBuff(c, b, rounds) {
   if (t && R.trackerLeft(t, c) > 0) t.used = R.num(t.used) + 1;
   touched(); render();
   const what = t ? `${t.name}: ${R.trackerLeft(t, c)} left` : rounds !== '' ? roundsText(rounds) : '';
-  toast(`${b.name || 'Effect'} on${what ? '. ' + what : ''}.`, 'Undo', () => restoreChar(before));
+  const nm = switchInfo(c, b).label;
+  toast(`${nm}${nm !== b.name && b.name ? ` (${lowerFirst(b.name)})` : ''} on${what ? '. ' + what : ''}.`, 'Undo', () => restoreChar(before));
 }
 function durDrawer() {
   const c = char(), b = c.buffs.find((x) => x.id === drawerState.buffId), dur = R.buffDuration(b);
@@ -2482,6 +2483,18 @@ function secStatus(c, type) {
   if (type === 'standard' && u.move) return '1 left, or a 2nd move';
   return type === 'full' ? 'uses standard and move' : '1 left';
 }
+// A switch is named for where it comes from (Hatred, Pride, Power Attack); its tip says when it applies and what it gives.
+const lowerFirst = (s) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+function switchInfo(c, b) {
+  const from = b.fromRace || b.fromClass || b.fromTrait || b.fromPet;
+  const src = from && /: /.test(b.notes || '') ? b.notes.slice(b.notes.indexOf(': ') + 2).replace(/\s*\((ex|su|sp)\)/i, '').trim() : '';
+  const kind = b.fromRace ? `${c.race || 'Racial'} racial trait` : b.fromClass ? `${b.notes.split(': ')[0]} class feature` : b.fromTrait ? 'Trait' : b.fromPet ? 'Companion'
+    : (c.feats || []).some((f) => f.name === b.name) ? 'Feat' : '';
+  const label = src || b.name || 'Effect';
+  const gives = R.describeEffects(b.effects || []) || R.PRESETS[b.preset]?.note || '';
+  const tip = [label + (kind ? ` · ${kind}` : ''), src && b.name ? `When: ${lowerFirst(b.name)}` : '', gives].filter(Boolean).join('\n');
+  return { label, tip };
+}
 function viewActions() {
   const c = char(), all = allActions(c), edit = ui.actList;
   const hidden = c.hiddenActions.filter((k) => all.some((a) => a.key === k));
@@ -2510,8 +2523,11 @@ function viewActions() {
     </section>`;
   }).join('');
   const orphan = c.actions.find((a) => a.id === ui.actEdit && !all.some((x) => x.own === a)) ;
-  return `${switches.length ? `<section class="card">${head('On your attacks', 'melee')}<div class="toolbar">${switches.map((b) =>
-      `<button class="chip" data-act="fx-toggle" data-id="${b.id}" aria-pressed="${!!b.active}">${esc(b.name)}</button>`).join('')}</div></section>` : ''}
+  const named = switches.map((b) => ({ b, ...switchInfo(c, b) }));
+  return `${switches.length ? `<section class="card">${head('On your attacks', 'melee')}<div class="toolbar">${named.map(({ b, label, tip }) => {
+      const twice = named.filter((x) => x.label === label).length > 1;
+      return `<button class="chip" data-act="fx-toggle" data-id="${b.id}" aria-pressed="${!!b.active}" title="${esc(tip)}" data-tip="${esc(tip)}">${esc(twice ? `${label}: ${lowerFirst(b.name)}` : label)}</button>`; }).join('')}</div>
+      <p class="hint" style="margin-bottom:0">Tap to switch on or off. ${matchMedia('(hover: hover)').matches ? 'Hover' : 'Press and hold'} for what it does.</p></section>` : ''}
     ${secs}
     ${orphan ? actionEditor(orphan) : ''}
     <section class="card">
@@ -3978,6 +3994,8 @@ receiveLink();
 refreshArchetypes();
 
 view.addEventListener('contextmenu', (e) => {
+  const tipped = e.target.closest('[data-tip]');
+  if (tipped) { e.preventDefault(); toast(tipped.dataset.tip.replace(/\n/g, '. ')); return; }
   const b = e.target.closest('[data-act="act-do"]');
   if (!b) return;
   e.preventDefault();
