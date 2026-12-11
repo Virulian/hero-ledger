@@ -668,6 +668,9 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Magus 4: Spell Combat is full-round, Arcane Pool and Spell Recall are swift', [acts(h)['Spell Combat'], acts(h)['Arcane Pool'], acts(h)['Spell Recall']], ['full', 'swift', 'swift']);
     h = mk('monk', 5); h.feats = [{ id: 'f1', name: 'Step Up' }];
     eq('Monk 5: Step Up is an immediate action', acts(h)['Step Up'], 'immediate');
+    h.feats.push({ id: 'f2', name: 'Improved Feint' }, { id: 'f3', name: 'Vital Strike' }, { id: 'f4', name: 'Whirlwind Attack' }, { id: 'f5', name: 'Rapid Shot' });
+    eq('Feats that are actions of their own (0.59): Improved Feint move, Vital Strike standard, Whirlwind Attack full-round; Rapid Shot only changes a full attack, so no button',
+      [acts(h)['Improved Feint'], acts(h)['Vital Strike'], acts(h)['Whirlwind Attack'], acts(h)['Rapid Shot']], ['move', 'standard', 'full', undefined]);
     const sf = { d: 'wis', classId: '' };
     eq('A DC of 10 + half level + Wis: monk 5 with Wis 16 is 15; a numbered DC stays as it is', [R.ruleDc(h, sf), R.ruleDc(h, { d: 18 })], [15, 18]);
     eq('A class power counts its own class level for the DC', (h.classes.push({ ...R.newClass('fighter'), level: 4 }), R.ruleDc(h, { d: 'wis', classId: h.classes[0].id })), 15); }

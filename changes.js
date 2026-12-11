@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.59.0', date: '2026-12-11', title: 'More feats on the Combat tab', notes: [
+    'Feats that are an action of their own now show in All actions too: Improved Feint (move), Vital Strike and its improved versions (standard), Whirlwind Attack and Ride-By Attack (full-round), Greater Grapple (move), and about a dozen more.',
+    'Feats that only change something else you do (Rapid Shot, Manyshot, Combat Expertise, Power Attack) stay switches instead of buttons.',
+    'Fixed: a few feats picked up the action of their Mythic version (Blind-Fight showed as a swift action). Feats now read only their own rules text.',
+  ] },
   { v: '0.58.0', date: '2026-12-11', title: 'Your abilities on the Combat tab', notes: [
     'Feats, class features, racial traits and powers whose rules text says what action they take now show in that section of All actions: Spell Combat as full-round, Arcane Pool as swift, Step Up as immediate, Wild Shape and Summon Monster as standard.',
     'Each shows how many uses are left and its save DC when it has one (“Fort DC 15”). Taking it spends the action and counts its daily counter down, with Undo.',

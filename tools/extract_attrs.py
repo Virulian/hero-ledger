@@ -26,7 +26,7 @@ def action(t):
         if re.search(r'\b(provok|rather than|instead of a|in place of|as part of|reduce|reduces)\b', s, re.I) and not re.search(r'\b(as an?|is an?|takes an?|requires an?|using an?) (standard|move|swift|immediate|free|full-round) action', s, re.I):
             continue
         m = ACT_RX.search(s)
-        if m and re.search(r'\b(as an?|is an?|takes? an?|requires? an?|using an?|spend an?|with an?)\s+' + re.escape(m.group(1)), s, re.I):
+        if m and re.search(r'\b(as an?|is an?|takes? an?|requires? an?|using an?|(?:you|he|she|they|wielder) (?:can|may) use an?|spend an?|with an?)\s+' + re.escape(m.group(1)), s, re.I):
             a = m.group(1).lower()
             return 'full' if a.startswith('full') else a
     return None
@@ -120,8 +120,16 @@ def misc(t):
     if bon: a['bon'] = bon
     return a
 
+def feat_only(t):
+    # Feat pages go on with the Mythic version and the Unchained combat trick (same cut as ship_rules.py): read only the feat.
+    m = re.search(r'\nSource [^\n]*?pg\. \d+', t)
+    if m:
+        t = t[:m.start()]
+        t = re.sub(r'\s*(?:Mythic [^.\n]*|[^.\n]*\(Mythic\)|Combat Trick \(from[^)]*\))\s*$', '', t)
+    return t
+
 def attrs(table, row):
-    t = row['text']
+    t = feat_only(row['text']) if table == 'feats' else row['text']
     a = {}
     if table != 'spells':
         act = action(t)

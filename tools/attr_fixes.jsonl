@@ -956,3 +956,24 @@
 {"t":"class_features","key":"Summoner|Maker’s Call (Su)","a":{"use":{"base":-0.5,"perLevel":0.25,"t":"once at 6th, +1 every 4 levels after"}}}
 {"t":"class_features","key":"Samurai|Resolve (Ex)","a":{"use":{"base":0.5,"perLevel":0.5,"t":"once at 1st, +1 every 2 levels after"}}}
 {"t":"class_features","key":"Bard|Lore Master (Ex)","a":{"use":{"base":0.1667,"perLevel":0.16667,"t":"once at 5th, +1 at 11th and 17th"}}}
+# 0.59: feats that are actions of their own on Combat (a feint as a move action, Vital Strike as the attack action); later lines win over the earlier act:null
+{"t":"feats","key":"Broken Wing Gambit","a":{"act":"free"}}
+{"t":"feats","key":"Deny the Reaper","a":{"act":"move"}}
+{"t":"feats","key":"Desperate Swing","a":{"act":"standard"}}
+{"t":"feats","key":"Expert Driver","a":{"act":"move"}}
+{"t":"feats","key":"Fast Drinker","a":{"act":"swift"}}
+{"t":"feats","key":"Fast Empathy","a":{"act":"standard"}}
+{"t":"feats","key":"Ferocious Beast","a":{"act":"move"}}
+{"t":"feats","key":"Ferocious Feint","a":{"act":"move"}}
+{"t":"feats","key":"Grabbing Drag","a":{"act":"move"}}
+{"t":"feats","key":"Greater Grapple","a":{"act":"move"}}
+{"t":"feats","key":"Greater Vital Strike","a":{"act":"standard"}}
+{"t":"feats","key":"Improved Feint","a":{"act":"move"}}
+{"t":"feats","key":"Improved Flexible Wizardry","a":{"act":"standard"}}
+{"t":"feats","key":"Improved Vital Strike","a":{"act":"standard"}}
+{"t":"feats","key":"Ride-By Attack","a":{"act":"full"}}
+{"t":"feats","key":"Vital Strike","a":{"act":"standard"}}
+{"t":"feats","key":"Whirlwind Attack","a":{"act":"full"}}
+{"t":"feats","key":"Wild Growth Channel","a":{"act":"immediate"}}
+{"t":"feats","key":"Winter's Strike","a":{"act":"free"}}
+{"t":"archetype_features","key":"inquisitor|Heretic|Judgment (Su)","a":{"act":"swift"}}
