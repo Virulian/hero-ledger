@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.45.0';
+const APP_VERSION = '0.46.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -28,13 +28,14 @@ function loadStore() {
       s.characters = s.characters.map(R.normalize);
       s.settings = { ...DEFAULT_SETTINGS(), ...(s.settings || {}) };
       s.homebrew = HB.cleanAll(s.homebrew);
+      s.rolls = s.rolls && typeof s.rolls === 'object' && !Array.isArray(s.rolls) ? s.rolls : {};
       if (!s.characters.some((c) => c.id === s.activeId)) s.activeId = s.characters[0].id;
       return s;
     }
   } catch (e) { console.warn('Load failed', e); }
   const c = freshHero();
   // A first visit: the welcome screen shows, and a sample picked there replaces this blank hero if it's still untouched.
-  return { schema: 1, activeId: c.id, characters: [c], homebrew: HB.emptyHomebrew(), settings: { ...DEFAULT_SETTINGS(), seenVersion: APP_VERSION,
+  return { schema: 1, activeId: c.id, characters: [c], homebrew: HB.emptyHomebrew(), rolls: {}, settings: { ...DEFAULT_SETTINGS(), seenVersion: APP_VERSION,
     welcomed: false, blank: { id: c.id, at: c.updated }, open: { identity: true, classes: true, abilities: true } } };
 }
 // A brand-new hero goes through normalize like a saved one, so every field the screens read is there
@@ -71,7 +72,7 @@ function recalc() {
   D.gear.loadName = LOAD_NAMES[D.gear.load];
 }
 recalc();
-const ui = { choiceOpen: null, fcOpen: null, classOpen: null, spellOpen: null, skillEdit: false, skillFilter: 'all', fxEdit: null, library: false, gearEdit: null, trkEdit: null, trkLib: false, cstEdit: null };
+const ui = { choiceOpen: null, fcOpen: null, classOpen: null, spellOpen: null, skillEdit: false, skillFilter: 'all', nextRoll: new Set(), fxEdit: null, library: false, gearEdit: null, trkEdit: null, trkLib: false, cstEdit: null };
 
 // Remove an item from a list now, with Undo on the toast instead of an "are you sure?" pop-up.
 function deleteCharacter(c) {
@@ -937,7 +938,8 @@ function viewSkills() {
   </div>
   <section class="card skills">${body || '<p class="hint">Nothing matches this filter.</p>'}</section>
   <p class="hint">Rank budget = (class ranks + Int modifier, at least 1) per level, plus extra ranks set on the Build tab.
-  A class skill with at least 1 rank gets +3. A line under a skill is a bonus that only counts sometimes; tap it to count it everywhere.
+  A class skill with at least 1 rank gets +3. A line under a skill is a bonus that only counts sometimes; tap it to ${diceMode() === 'off' ? 'count it everywhere' : 'add it to your next roll of that skill'}.
+  ${diceMode() === 'off' ? '' : 'Tap a skill to roll it.'}
   Table or rows: Menu → Look → Skills.</p>`;
 }
 
@@ -1051,6 +1053,12 @@ function sitLine(c, b, row) {
     if (won) why = ` · doesn’t stack with ${won.label.replace(/^\w+ \((.+)\)$/, '$1')}`;
   }
   const { label, tip } = switchInfo(c, b);
+  // With dice on, a line for something you roll (a skill, a save, initiative) means “count it on my next roll”, not “on everywhere”.
+  if ((skId || row === 'saves' || row === 'init') && diceMode() !== 'off' && !b.active) {
+    const next = ui.nextRoll.has(b.id);
+    return `<button class="sit" data-act="next-roll" data-id="${b.id}" aria-pressed="${next}" title="${esc(tip)}" data-tip="${esc(tip)}">
+    <b>${next ? '✓ ' : ''}${esc(v)}</b> ${esc(lowerFirst(b.name).replace(/^saves? (?=vs|against)/, ''))}<small>${esc(label)}${esc(why)}${next ? ' · on your next roll' : ''}</small></button>`;
+  }
   return `<button class="sit" data-act="fx-toggle" data-id="${b.id}" aria-pressed="${!!b.active}" title="${esc(tip)}" data-tip="${esc(tip)}">
     <b>${b.active ? '✓ ' : ''}${esc(v)}</b> ${esc(lowerFirst(b.name).replace(/^saves? (?=vs|against)/, ''))}<small>${esc(label)}${b.active ? ' · on' : ''}${esc(why)}</small></button>`;
 }
@@ -1074,7 +1082,7 @@ function viewCombat() {
     ${defRow('g3', tile('ac', 'AC', D.ac.total, 'mini') + tile('touch', 'Touch', D.touch.total, 'mini') + tile('flat', 'Flat', D.flat.total, 'mini'), 'ac')}
     ${defRow('g2', tile('cmd', 'CMD', D.cmd.total, 'mini') + tile('cmdFlat', 'CMD flat', D.cmdFlat.total, 'mini'), 'cmd')}
     ${defRow('g3', tile('saves.fort', 'Fort', signed(D.saves.fort.total), 'mini') + tile('saves.ref', 'Reflex', signed(D.saves.ref.total), 'mini') + tile('saves.will', 'Will', signed(D.saves.will.total), 'mini'), 'saves')}
-    ${rows.ac.length + rows.cmd.length + rows.saves.length ? `<p class="hint" style="margin-bottom:0">Beside each row: what it is when a bonus that only counts sometimes applies. Tap one to count it everywhere; ${tipHow().toLowerCase()} for where it comes from.</p>` : ''}
+    ${rows.ac.length + rows.cmd.length + rows.saves.length ? `<p class="hint" style="margin-bottom:0">Beside each row: what it is when a bonus that only counts sometimes applies. Tap one to count it everywhere${diceMode() === 'off' ? '' : ' (for saves: on your next save roll)'}; ${tipHow().toLowerCase()} for where it comes from.</p>` : ''}
   </section>`;
   const timeLeft = (a) => {
     if (a.kind === 'condition') { const n = c.condRounds[a.id]; return n ? `${n} rd left` : ''; }
@@ -1103,7 +1111,10 @@ function viewCombat() {
     ${asked.size ? `<p class="hint" style="margin-bottom:0">Asked about on each attack: ${esc([...asked].map((id) => switchInfo(c, c.buffs.find((x) => x.id === id)).label).join(', '))}.</p>` : ''}
   </section>`;
   const more = `<details class="sec more-acts" data-sec="moreActions" ${store.settings.open.moreActions ? 'open' : ''}><summary>All actions</summary><div class="body">${actionSections(c)}</div></details>`;
-  return `${hpCard.replace('</section>', `${initRow}</section>`)}${defense}${onYou}${turn}${more}`;
+  const log = diceMode() === 'off' ? [] : rollLog();
+  const rolls = log.length ? `<section class="card">${head('Rolls', 'd20')}<div class="roll-log">${log.slice(0, 5).map(rollRow).join('')}</div>
+    <div class="btn-row gap-top"><button class="btn small" data-act="rolls-open">All rolls (${log.length})</button></div></section>` : '';
+  return `${hpCard.replace('</section>', `${initRow}</section>`)}${defense}${onYou}${turn}${rolls}${more}`;
 }
 // Switches that depend on who you're attacking (Hatred vs orcs, favored enemy): asked about on every attack, not chips.
 const ATTACK_TARGETS = /^(attack|damage|melee|ranged)/;
@@ -1515,6 +1526,11 @@ function viewMenu() {
       ${[['boxes', 'Boxes'], ['list', 'List']].map(([k, t]) => `<button class="chip" data-act="feat-layout" data-v="${k}" aria-pressed="${(store.settings.featLayout || 'boxes') === k}">${t}</button>`).join('')}
     </div>
     <p class="hint" style="margin:6px 0 0">On Build: boxes grouped by what gives each slot, or one row per slot.</p>
+    <h3 class="lib-h">Dice</h3>
+    <div class="toolbar" style="margin:0">
+      ${DICE_MODES.map(([k, t]) => `<button class="chip" data-act="dice-mode" data-v="${k}" aria-pressed="${diceMode() === k}">${t}</button>`).join('')}
+    </div>
+    <p class="hint" style="margin:6px 0 0">Tap a skill, save, initiative or ability to roll it. Roll for me rolls a d20 at once; I roll my own asks which number your die showed and adds the rest. Either way the other is one tap away, and every roll goes in the log on the Combat tab. Off: tapping a number shows how it adds up.</p>
     <h3 class="lib-h">Skills</h3>
     <div class="toolbar" style="margin:0">
       ${[['rows', 'Rows'], ['table', 'Table']].map(([k, t]) => `<button class="chip" data-act="skill-layout" data-v="${k}" aria-pressed="${(store.settings.skillLayout || 'rows') === k}">${t}</button>`).join('')}
@@ -1860,6 +1876,8 @@ function renderDrawer() {
   if (drawerState.type === 'cdur') { dr.innerHTML = condDrawer(); return; }
   if (drawerState.type === 'conds') { dr.innerHTML = condsDrawer(); return; }
   if (drawerState.type === 'target') { dr.innerHTML = targetDrawer(); return; }
+  if (drawerState.type === 'roll') { dr.innerHTML = rollDrawer(); return; }
+  if (drawerState.type === 'rolls') { dr.innerHTML = rollsDrawer(); return; }
   if (drawerState.type === 'hp') {
     const hp = D.hp;
     dr.innerHTML = `<div class="grab"></div><h3>Hit points</h3>
@@ -1891,8 +1909,90 @@ function renderDrawer() {
     <div class="total">${isAbility ? `${s.score} <small class="muted">(${signed(s.mod)})</small>` : key.endsWith('.dmg') ? esc(getPath(D, key.replace(/\.dmg$/, '')).damageText) : key.endsWith('.hit') ? iters(getPath(D, key.replace(/\.hit$/, '')).attacks) : fmt(s.total)}</div>
     <ul class="parts">${parts || '<li><span>Nothing adds to this yet.</span></li>'}</ul>
     <p class="hint">${where}</p>
-    <div class="btn-row gap-top"><button class="btn ghost" data-act="close">Close</button></div>`;
+    <div class="btn-row gap-top">${rollable(key) ? `<button class="btn primary" data-roll-key="${esc(key)}">Roll it</button>` : ''}<button class="btn ghost" data-act="close">Close</button></div>`;
 }
+// ---------- Dice (0.46): tap a skill, save, initiative, ability or CMB to roll it ----------
+const DICE_MODES = [['auto', 'Roll for me'], ['manual', 'I roll my own'], ['off', 'Off']];
+const diceMode = () => store.settings.dice || 'auto';
+const rollable = (key) => diceMode() !== 'off' && /^(skills\.#[\w-]+|saves\.(fort|ref|will)|init|cmb|abilities\.(str|dex|con|int|wis|cha))$/.test(key);
+// A fair d20 from the browser's crypto source (the tiny modulo bias of 2^32 % 20 is far below anything a table would notice).
+const rollDie = (n = 20) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return (a[0] % n) + 1; };
+const D20_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z"/><path class="facet" d="M24 3 14 30h20ZM5 14l9 16M43 14l-9 16M14 30l10 15 10-15M5 34l9-4M43 34l-9-4"/></svg>';
+// Which switches could change this roll: the custom ones aimed at it (Stonecunning at Perception, Hardy at saves, Tunnel Fighter at initiative).
+function rollTargets(key) {
+  if (key.startsWith('skills.#')) { const s = D.skills.find((x) => x.id === key.slice(8)); return (t) => t === 'skill' || t === 'skill.' + s?.key || t === 'skill@' + s?.ability || t === 'skill#' + s?.id; }
+  if (key.startsWith('saves.')) { const k = key.slice(6); return (t) => t === 'save' || t === 'save.' + k || t === 'saves' || t === k; }
+  if (key.startsWith('abilities.')) { const a = key.slice(10); return (t) => t === a; }
+  return (t) => t === key;
+}
+const rollBonus = (c, key, add) => {
+  const X = add.length ? R.compute({ ...c, buffs: c.buffs.map((b) => (add.includes(b.id) ? { ...b, active: true } : b)) }) : D;
+  const s = getPath(X, key);
+  return key.startsWith('abilities.') ? s.mod : s.total;
+};
+function rollSwitches(c, key) {
+  const hit = rollTargets(key), base = rollBonus(c, key, []);
+  return switchList(c).filter((b) => b.preset === 'custom' && !b.active && (b.effects || []).some((e) => hit(e.target)))
+    .map((b) => ({ b, d: rollBonus(c, key, [b.id]) - base })).filter((x) => x.d);
+}
+const rollLog = () => (store.rolls[char().id] ||= []);
+function logRoll(st) {
+  const c = char(), bonus = rollBonus(c, st.key, st.add);
+  const e = { id: st.logId || R.uid(), t: Date.now(), name: titleFor(st.key), die: st.die, bonus, total: st.die + bonus, how: st.how,
+    adds: st.add.map((id) => switchInfo(c, c.buffs.find((b) => b.id === id)).label) };
+  const log = rollLog(), i = log.findIndex((x) => x.id === e.id);
+  if (i >= 0) log[i] = e; else log.unshift(e);
+  log.length = Math.min(log.length, 50);
+  st.logId = e.id; save();
+}
+function openRoll(key) {
+  const c = char();
+  const add = rollSwitches(c, key).map((x) => x.b.id).filter((id) => ui.nextRoll.has(id));
+  add.forEach((id) => ui.nextRoll.delete(id));
+  const st = { type: 'roll', key, add, die: null, how: 'app', logId: null, spin: 0 };
+  if (diceMode() === 'auto') { st.die = rollDie(); st.spin = 1; logRoll(st); }
+  openDrawer(st);
+  render();
+}
+const natBadge = (key, die) => (die === 20 ? `<span class="nat n20">★ Natural 20${key.startsWith('saves.') ? ': always succeeds' : ''}</span>`
+  : die === 1 ? `<span class="nat n1">✕ Natural 1${key.startsWith('saves.') ? ': always fails' : ''}</span>` : '');
+function rollDrawer() {
+  const c = char(), st = drawerState, bonus = rollBonus(c, st.key, st.add), sw = rollSwitches(c, st.key);
+  const skill = st.key.startsWith('skills.#'), pad = st.die == null || st.pad;
+  const spin = st.spin && motionOn(); st.spin = 0;   // the die spins once per roll, not on every redraw
+  const take = st.how === 'take10' ? 'Took 10' : st.how === 'take20' ? 'Took 20' : '';
+  const chips = [
+    ...sw.map(({ b, d }) => `<button class="chip" data-radd="${b.id}" aria-pressed="${st.add.includes(b.id)}">${st.add.includes(b.id) ? '✓ ' : ''}${esc(switchInfo(c, b).label)} ${signed(d)}<small> ${esc(lowerFirst(b.name))}</small></button>`),
+    ...(skill ? [10, 20].map((n) => `<button class="chip" data-rtake="${n}" aria-pressed="${st.how === 'take' + n}">Take ${n} · ${signed(n + bonus).replace('+', '')}</button>`) : []),
+  ].join('');
+  return `<div class="grab"></div><h3>${esc(titleFor(st.key))} <small class="muted">${signed(bonus)}</small></h3>
+    ${st.die == null ? '<p class="hint" style="margin:0">Which number did your d20 show?</p>' : `<div class="roll-res">
+      <div class="die ${spin ? 'spin' : ''} ${st.die === 20 ? 'n20' : st.die === 1 ? 'n1' : ''}">${D20_SVG}<span>${st.die}</span></div>
+      <div><div class="roll-tot">${st.die + bonus}</div><div class="roll-eq">${take || st.die} ${bonus < 0 ? '−' : '+'} ${Math.abs(bonus)}${st.how === 'yours' ? ' · your die' : ''} ${natBadge(st.key, take ? 0 : st.die)}</div></div></div>`}
+    ${pad ? `<div class="roll-pad">${Array.from({ length: 20 }, (_, i) => `<button data-rpad="${i + 1}" aria-pressed="${st.how === 'yours' && st.die === i + 1}">${i + 1}</button>`).join('')}</div>` : ''}
+    ${chips ? `<div class="roll-chips">${chips}</div>` : ''}
+    <div class="btn-row gap-top">
+      <button class="btn primary" data-ract="again">${st.die == null ? 'Roll for me' : 'Roll again'}</button>
+      ${pad ? '' : '<button class="btn" data-ract="mine">Enter my roll</button>'}
+      <button class="btn ghost" data-ract="how">How it adds up</button>
+    </div>
+    ${rollLog().length ? `<button class="link" data-act="rolls-open">Roll log (${rollLog().length})</button>` : ''}`;
+}
+function rollsDrawer() {
+  const log = rollLog();
+  return `<div class="grab"></div><h3>Roll log <small class="muted">${esc(char().name || '')}</small></h3>
+    ${log.length ? `<div class="roll-log">${log.map(rollRow).join('')}</div>` : '<p class="hint">No rolls yet. Tap a skill, save, initiative or ability to roll it.</p>'}
+    <p class="hint">Tap a roll to copy it for the GM. The last 50 rolls are kept, on this device only.</p>
+    <div class="btn-row gap-top">${log.length ? '<button class="btn" data-rlog="copy">Copy all</button><button class="btn ghost" data-rlog="clear">Clear</button>' : ''}<button class="btn ghost" data-act="close">Close</button></div>`;
+}
+const rollText = (e) => `${e.name}: ${e.total} (${e.how === 'take10' ? 'took 10' : e.how === 'take20' ? 'took 20' : `d20 ${e.die}`} ${e.bonus < 0 ? '−' : '+'} ${Math.abs(e.bonus)}${e.adds.length ? `, with ${e.adds.join(', ')}` : ''})`;
+const rollWhen = (t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const rollRow = (e) => `<button class="roll-row" data-act="roll-copy" data-id="${e.id}"><span class="nm">${esc(e.name)}<small>${rollWhen(e.t)} · ${e.how === 'yours' ? 'your die' : e.how.startsWith('take') ? e.how.replace('take', 'took ') : 'rolled'}${e.adds.length ? ' · ' + esc(e.adds.join(', ')) : ''}</small></span>
+  ${e.how.startsWith('take') ? '' : natBadge('', e.die)}<span class="eq">${e.how.startsWith('take') ? e.how.slice(4) : e.die} ${e.bonus < 0 ? '−' : '+'} ${Math.abs(e.bonus)}</span><b>${e.total}</b></button>`;
+function copyText(text, msg) {
+  (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => toast(msg), () => toast(text));
+}
+function copyRoll(id) { const e = rollLog().find((x) => x.id === id); if (e) copyText(rollText(e), 'Copied: ' + rollText(e)); }
 function addLevel(pick) {
   const c = char(), before = JSON.parse(JSON.stringify(c));
   const rolled = Math.max(1, Math.floor(R.num($('#lv-hp').value)));
@@ -1959,6 +2059,26 @@ $('#drawer').addEventListener('click', (e) => {
   if (drawerState?.type === 'hb' && homebrewClick(e)) return;
   const dw = e.target.closest('[data-draw]');
   if (dw && drawerState?.type === 'draw') { drawWeapon(dw.dataset.draw); return; }
+  const rk = e.target.closest('[data-roll-key]');
+  if (rk) { openRoll(rk.dataset.rollKey); return; }
+  const rl = e.target.closest('[data-rlog]');
+  if (rl) {
+    if (rl.dataset.rlog === 'copy') copyText(rollLog().map(rollText).join('\n'), `Copied ${rollLog().length} rolls.`);
+    else { const keep = rollLog().slice(); store.rolls[char().id] = []; save(); renderDrawer(); render();
+      toast('Roll log cleared.', 'Undo', () => { store.rolls[char().id] = keep; save(); render(); }); }
+    return;
+  }
+  const ro = e.target.closest('[data-radd], [data-rpad], [data-ract], [data-rtake]');
+  if (ro && drawerState?.type === 'roll') {
+    const st = drawerState; st.spin = 0;
+    if (ro.dataset.radd) { const id = ro.dataset.radd; st.add = st.add.includes(id) ? st.add.filter((x) => x !== id) : [...st.add, id]; if (st.die != null) logRoll(st); }
+    else if (ro.dataset.rpad) { st.die = +ro.dataset.rpad; st.how = 'yours'; st.pad = false; logRoll(st); }
+    else if (ro.dataset.rtake) { st.die = +ro.dataset.rtake; st.how = 'take' + ro.dataset.rtake; st.pad = false; logRoll(st); }
+    else if (ro.dataset.ract === 'again') { st.die = rollDie(); st.how = 'app'; st.pad = false; st.logId = null; st.spin = 1; logRoll(st); }
+    else if (ro.dataset.ract === 'mine') st.pad = true;   // the number typed in replaces the app's roll in the log
+    else if (ro.dataset.ract === 'how') { openDrawer({ type: 'stat', key: st.key }); return; }
+    renderDrawer(); render(); return;
+  }
   const tg = e.target.closest('[data-tans], [data-tq], [data-tgo]');
   if (tg && drawerState?.type === 'target') {
     const s = drawerState;
@@ -2145,7 +2265,7 @@ view.addEventListener('toggle', (e) => {
 
 view.addEventListener('click', (e) => {
   const show = e.target.closest('[data-show]');
-  if (show) { openDrawer({ type: 'stat', key: show.dataset.show }); return; }
+  if (show) { if (rollable(show.dataset.show)) openRoll(show.dataset.show); else openDrawer({ type: 'stat', key: show.dataset.show }); return; }
   const go = e.target.closest('[data-tab-go]');
   if (go) { goTab(go.dataset.tabGo, go.dataset.open); return; }
   const b = e.target.closest('[data-act]');
@@ -2156,6 +2276,10 @@ view.addEventListener('click', (e) => {
     case 'hp': openDrawer({ type: 'hp' }); return;
     case 'skill-filter': ui.skillFilter = b.dataset.f; render(); return;
     case 'skill-group': store.settings.skillGroup = !store.settings.skillGroup; save(); render(); return;
+    case 'dice-mode': store.settings.dice = b.dataset.v; save(); render(); return;
+    case 'next-roll': { const id = b.dataset.id; if (ui.nextRoll.has(id)) ui.nextRoll.delete(id); else ui.nextRoll.add(id); render(); return; }
+    case 'rolls-open': openDrawer({ type: 'rolls' }); return;
+    case 'roll-copy': copyRoll(b.dataset.id); return;
     case 'skill-layout': store.settings.skillLayout = b.dataset.v; save(); render(); return;
     case 'skill-edit': ui.skillEdit = !ui.skillEdit; render(); return;
     case 'rank': {

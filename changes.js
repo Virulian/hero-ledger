@@ -1,6 +1,14 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.46.0', date: '2026-12-10', title: 'Roll the dice', notes: [
+    'Tap a skill, save, initiative, CMB or ability score to roll it. The d20, your bonus and the total show at once, with a star for a natural 20 and a cross for a natural 1.',
+    'Rolling your own dice? Tap Enter my roll and pick the number your die showed; the sheet adds the rest. Or set Menu → Look → Dice to I roll my own, so that comes first. Off brings back the old tap, which shows how a number adds up.',
+    'Bonuses that only count sometimes are chips on the roll: tap Stonecunning and the total changes for this roll only. Tap one of their lines on the Skills tab first, and it waits for your next roll of that skill.',
+    'Skills offer Take 10 and Take 20 with their totals.',
+    'Every roll goes in a log on the Combat tab (the last 50 for each character). Tap one to copy it for the GM, or Copy all.',
+    'Attacks and damage come next.',
+  ] },
   { v: '0.45.0', date: '2026-12-10', title: 'Skills that show their working', notes: [
     'Each skill now spells out its total: “3 ranks · +3 class · +5 Str · −5 armor”. No more tapping to find out where a number comes from.',
     'Tags with icons show the ability a skill uses, class skills, armor check penalty (with the actual penalty from what you’re wearing) and trained-only skills.',

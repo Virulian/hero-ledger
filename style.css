@@ -825,3 +825,33 @@ body.welcoming #top, body.welcoming #tabs, body.welcoming #combat { display: non
 .sk-table .fx-mark { margin-right: 4px; }
 .sk-key .ico { width: 14px; height: 14px; vertical-align: -2px; }
 @media (max-width: 520px) { .sk-table { font-size: 13px; } .sk-table td, .sk-table th { padding-left: 2px; padding-right: 2px; } .sk-table td.nm > .ico:first-child { display: none; } }
+/* Dice (0.46) */
+.roll-res { display: flex; align-items: center; gap: 14px; margin: 6px 0 4px; }
+.die { width: 64px; height: 64px; flex: none; display: grid; place-items: center; position: relative; color: var(--text); }
+.die svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.die svg .facet { opacity: .35; }
+.die span { position: relative; font-weight: 800; font-size: 22px; }
+.die.n20 { color: var(--blue); }
+.die.n1 { color: var(--orange); }
+.die.n1 svg { stroke-dasharray: 4 3; }
+.roll-tot { font-size: 40px; font-weight: 800; line-height: 1; }
+.roll-eq { font-size: 13px; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nat { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.nat.n20 { border: 1.5px solid var(--blue); color: var(--blue); }
+.nat.n1 { border: 1.5px dashed var(--orange); color: var(--orange); }
+.roll-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 8px 0; }
+.roll-pad button { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 16px; padding: 9px 0; }
+.roll-pad button[aria-pressed="true"] { border: 2px solid var(--blue); background: var(--blue-soft); }
+.roll-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.roll-chips .chip small { color: var(--muted); font-weight: 500; }
+.roll-log { display: flex; flex-direction: column; }
+.roll-row { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; text-align: left; padding: 8px 0; }
+.roll-row:first-child { border-top: 0; }
+.roll-row .nm { flex: 1; min-width: 0; font-weight: 600; }
+.roll-row .nm small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.roll-row .eq { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.roll-row b { font-size: 20px; min-width: 36px; text-align: right; }
+@keyframes die-spin { 0% { transform: rotate(-200deg) scale(.6); opacity: .2; } 70% { transform: rotate(12deg) scale(1.06); opacity: 1; } 100% { transform: none; } }
+.die.spin { animation: die-spin .45s cubic-bezier(.2,.8,.3,1); }
+@media (prefers-reduced-motion: reduce) { .die.spin { animation: none; } }
+.roll-chips .chip[aria-pressed="true"] small { color: inherit; opacity: .8; }

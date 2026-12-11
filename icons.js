@@ -32,6 +32,7 @@ export const ICONS = {
   melee: 'M4 4h3.5l10 10-3.5 3.5L4 7.5ZM12.5 19.5l7-7M16.5 16.5l4 4',
   ranged: 'M4 4c9 0 16 7 16 16M4 4l16 16M5 19 18 6M18 6h-4M18 6v4',
   // Gear kinds and slots
+  d20: 'M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9ZM12 2.5 7.5 14.5h9ZM3.5 7.5l4 7M20.5 7.5l-4 7M7.5 14.5 12 21.5l4.5-7',
   // Skill tags (0.45): class skill = shield with a tick, armor penalty = breastplate with a down arrow, trained only = a scholar's cap
   classSkill: SHIELD + 'M8.5 12l2.5 2.5 4.5-5',
   acp: 'M8 3.5 4 5.5v6l2.5 1V20h11v-7.5l2.5-1v-6l-4-2c-.7 2-2.2 3-4 3s-3.3-1-4-3ZM12 11.5v5.5M9.5 14.5 12 17l2.5-2.5',

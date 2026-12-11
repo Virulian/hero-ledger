@@ -548,6 +548,14 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     ['Stonecunning', 'Greed'].map((n) => JSON.stringify(dw.traits.find((t) => t.n === n).sw[0].fx)), ['[["skill.perception",2,"racial"]]', '[["skill.appraise",2,"racial"]]']);
   eq('Woodcraft in a forest is +2 racial, replacing the +1 (racial bonuses don’t stack)', JSON.stringify(races.find((r) => r.n === 'Elf').alt.find((t) => t.n === 'Woodcraft').sw[0].fx), '[["skill.k_nature",2,"racial"],["skill.survival",2,"racial"]]');
   eq('Old sheets get new race switches when the app starts', [/async function refreshRaces\(\)/.test(app), /\nrefreshRaces\(\);/.test(app)], [true, true]);
+  // Dice (0.46)
+  eq('Dice: Roll for me (default) / I roll my own / Off, in Menu → Look', [/DICE_MODES = \[\['auto', 'Roll for me'\], \['manual', 'I roll my own'\], \['off', 'Off'\]\]/.test(app), /store\.settings\.dice \|\| 'auto'/.test(app)], [true, true]);
+  eq('Skills, saves, initiative, CMB and abilities roll when tapped; Off shows how they add up', [/if \(rollable\(show\.dataset\.show\)\) openRoll/.test(app), /diceMode\(\) !== 'off' && \/\^\(skills/.test(app)], [true, true]);
+  eq('The d20 comes from the crypto source, 1 to 20', /crypto\.getRandomValues\(a\); return \(a\[0\] % n\) \+ 1/.test(app), true);
+  { const a = new Uint32Array(4000); crypto.getRandomValues(a); const f = Array(20).fill(0); for (const x of a) f[x % 20]++;
+    eq('4,000 test rolls land on every face, none wildly over or under (150–250 each)', f.every((n) => n > 150 && n < 250), true); }
+  eq('A sometimes-line for something you roll waits for your next roll; your typed die replaces the app’s in the log', [/data-act="next-roll"/.test(app), /ract === 'mine'\) st\.pad = true;/.test(app)], [true, true]);
+  eq('The log keeps the last 50 rolls per character, outside the character (so shared links don’t carry it)', [/log\.length = Math\.min\(log\.length, 50\)/.test(app), /store\.rolls\[char\(\)\.id\]/.test(app)], [true, true]);
   eq('Swiping goes Sheet, Combat, Gear, Daily, Skills', /TAB_ORDER = \['sheet', 'combat', 'gear', 'daily', 'skills'\]/.test(app), true);
 }
 
