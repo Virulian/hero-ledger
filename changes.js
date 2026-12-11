@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.61.0', date: '2026-12-11', title: 'Companions and eidolons roll their full attack', notes: [
+    'A companion’s or eidolon’s Full attack now rolls every natural attack: an eidolon with Claw ×4 rolls four claws, a big cat rolls both claws and its bite. Before, only the first one rolled.',
+    'Each row is named (Claw 1, Claw 2, Bite…) and uses that attack’s own bonus and damage dice; secondary attacks are rolled at their lower bonus.',
+    'Rake, which only works against a foe the creature is grappling, is left out of the full attack.',
+    'With “Enter my rolls”, the app asks for each one by name.',
+  ] },
   { v: '0.60.0', date: '2026-12-11', title: 'Vital Strike rolls', notes: [
     'With Vital Strike, each weapon in your hands gets its own Vital Strike button in the Standard section of All actions (“Vital Strike: Greataxe · +13, 1d12 +10 +1d12”).',
     'Tapping it takes your standard action and opens the attack roll with the extra dice already ticked: once more for Vital Strike, twice for Improved, three times for Greater. The extra dice aren’t multiplied on a crit.',

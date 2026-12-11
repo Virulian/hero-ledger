@@ -808,6 +808,10 @@ export const heldWeapons = (c) => (c.attacks || []).filter((w) => HAND_SLOTS.inc
 const signedStr = (n) => (n >= 0 ? '+' : '') + n;
 // The actions every character has, worked out from the sheet. Each has a stable key so it can be hidden.
 // do: what tapping it does — attack, buff (a preset to switch on), cast, tracker, draw, cond (switch a condition), none.
+// How many times a natural attack row strikes in a full attack ("Claw ×4"), and the rows a full attack uses (0.61):
+// every natural attack, each as often as it has, but not one that only works against a grappled foe (rake).
+export const naturalCount = (w) => Math.max(1, num(w.count) || num(/×\s*(\d+)\s*$/.exec(w.name || '')?.[1]) || 1);
+export const naturalFull = (c) => (c.attacks || []).filter((w) => w.natural && !w.grappleOnly && !/only against a foe it grapples/.test(w.notes || ''));
 export function builtinActions(c, D) {
   const A = [];
   const add = (key, type, name, sub, act = { kind: 'none' }) => A.push({ key, type, name, sub, do: act, builtin: true });
@@ -847,9 +851,10 @@ export function builtinActions(c, D) {
   if (!c.pet) add('draw', 'move', 'Draw or swap a weapon', D.bab.total >= 1 ? 'Free as part of a move' : 'Or improvise one', { kind: 'draw' });
   if ((c.conditions || {}).prone) add('stand', 'move', 'Stand up', 'You’re prone', { kind: 'cond', k: 'prone', on: false });
   add('item', 'move', 'Get an item out', 'From your pack or a pouch');
-  if (natural.length > 1) {
-    add('fullAttack', 'full', 'Full attack', natural.map((w) => atk(w)).filter(Boolean).map((a) => `${a.name} ${signedStr(a.attacks[0])}`).join(', '),
-      { kind: 'attack', id: natural[0].id, full: true });
+  const nat = naturalFull(c);
+  if (nat.length > 1 || nat.some((w) => naturalCount(w) > 1)) {
+    add('fullAttack', 'full', 'Full attack', nat.map((w) => atk(w)).filter(Boolean).map((a) => `${a.name} ${signedStr(a.attacks[0])}`).join(', '),
+      { kind: 'attack', id: nat[0].id, full: true, natural: true });
   } else if (held.length) {
     const a = atk(held[0]);
     if (a) add('fullAttack', 'full', 'Full attack', `${a.attacks.map(signedStr).join('/')} with ${a.name}`, { kind: 'attack', id: held[0].id, full: true });
@@ -1997,7 +2002,7 @@ function naturalAttacks(p, list, ability) {
       dice: a.dice || '1', dmgAbility: 'str', dmgMult: a.mult || (total === 1 ? 1.5 : a.sec ? 0.5 : 1), sec: !!a.sec, natural: true,
       notes: [a.extra ? 'plus ' + a.extra : '', a.sec ? 'secondary' : '', a.count > 1 ? `${a.count} attacks` : '', a.reach ? `reach ${a.reach} ft` : '',
         a.grapple ? 'only against a foe it grapples' : ''].filter(Boolean).join(' · '),
-      proficient: true, crit: '20/×2', fromPet: key };
+      proficient: true, crit: '20/×2', fromPet: key, count: a.count || 1, grappleOnly: !!a.grapple };
   });
   p.attacks = [...rows, ...keep];
 }

@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.60.0';
+const APP_VERSION = '0.61.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -2082,13 +2082,15 @@ function rechip(st) {
     r.bonus += delta;
     if (!r.dmg) { if (delta && r.die != null) logAttack(st, r, i); continue; }
     if (r.dmg.mine != null) { r.dmg = null; logAttack(st, r, i); continue; }
-    const want = dmgParts(at, r.dmg.crit, mult, st.chips, st.full), had = new Map(r.dmg.parts.map((p) => [p.key, p]));
+    const ra = atkOf(st, r), want = dmgParts(ra, r.dmg.crit, critOf(ra.crit).mult, st.chips, st.full), had = new Map(r.dmg.parts.map((p) => [p.key, p]));
     r.dmg = dmgResult(want.map((p) => (had.has(p.key) ? had.get(p.key) : rollPart(p))), r.dmg.crit);
     logAttack(st, r, i);
   }
 }
 const yesBuffs = (c, ids) => (ids || []).map((id) => c.buffs.find((b) => b.id === id)).filter(Boolean);
 const atkNow = (st) => { const c = char(); return attackWith(c, yesBuffs(c, st.yes)).attacks.find((x) => x.id === st.atk); };
+// The weapon one row of the roll uses: its own (a creature's claw or bite in a full attack), else the roll's.
+const atkOf = (st, r) => { if (!r?.atk) return atkNow(st); const c = char(); return attackWith(c, yesBuffs(c, st.yes)).attacks.find((x) => x.id === r.atk) || atkNow(st); };
 function rollAttackFromSheet(id) {
   const c = char(), at = D.attacks.find((x) => x.id === id), qs = askSwitches(c);
   if (!at) return;
@@ -2102,26 +2104,38 @@ function openAttackRoll(atk, full, yes = [], opts = {}) {
   if (!atkChips(at, full, critOf(at.crit).mult).some((x) => x.key === 'sneak')) st.chips.sneak = false;
   // Chips on from the start that add to hit (a smite already running) count from the first roll.
   st.hitAdd = atkChips(at, full, critOf(at.crit).mult).filter((x) => st.chips[x.key] && x.hit).reduce((t, x) => t + x.hit, 0);
-  st.rows = (full ? at.attacks : [at.attacks[0]]).map((bonus) => ({ bonus: bonus + st.hitAdd, die: null, conf: null, res: null, dmg: null, how: 'app', logId: null, dlogId: null }));
+  const blank = { die: null, conf: null, res: null, dmg: null, how: 'app', logId: null, dlogId: null };
+  st.rows = (full ? at.attacks : [at.attacks[0]]).map((bonus) => ({ bonus: bonus + st.hitAdd, ...blank }));
+  // A creature's full attack (0.61): every natural attack, each as many times as it has (Claw ×4 is four rows), secondary ones at their lower bonus.
+  if (full && opts.natural) {
+    st.natural = true; st.rows = [];
+    const all = attackWith(char(), yesBuffs(char(), yes)).attacks;
+    for (const w of R.naturalFull(char())) {
+      const a = all.find((x) => x.id === w.id), n = R.naturalCount(w); if (!a) continue;
+      const base = a.name.replace(/\s*×\s*\d+\s*$/, '');
+      for (let k = 0; k < n; k++) st.rows.push({ atk: w.id, label: n > 1 ? `${base} ${k + 1}` : base, bonus: a.attacks[0] + st.hitAdd, ...blank });
+    }
+    if (!st.rows.length) return;
+  }
   if (diceMode() === 'auto') st.rows.forEach((r, i) => { r.die = rollDie(); afterDie(st, r, i); });
   openDrawer(st); render();
 }
-const isThreat = (st, r) => r.die != null && r.die !== 1 && r.die >= critOf(atkNow(st).crit).lo;
+const isThreat = (st, r) => r.die != null && r.die !== 1 && r.die >= critOf(atkOf(st, r).crit).lo;
 function afterDie(st, r, i) {
   if (isThreat(st, r) && diceMode() === 'auto' && r.how === 'app') r.conf = rollDie();
   if (r.die === 1) r.res = 'miss';
   logAttack(st, r, i);
 }
 function logAttack(st, r, i) {
-  const c = char(), at = atkNow(st), log = rollLog();
-  const e = { id: r.logId || R.uid(), t: Date.now(), name: `${at.name}${st.full ? ` attack ${i + 1}` : ' attack'}`, die: r.die, bonus: r.bonus, total: r.die + r.bonus,
+  const c = char(), at = atkOf(st, r), log = rollLog();
+  const e = { id: r.logId || R.uid(), t: Date.now(), name: r.label ? `${r.label} attack` : `${at.name}${st.full ? ` attack ${i + 1}` : ' attack'}`, die: r.die, bonus: r.bonus, total: r.die + r.bonus,
     how: r.how, adds: yesBuffs(c, st.yes).map((b) => switchInfo(c, b).label),
     note: [r.conf != null ? `confirm ${r.conf} ${plusMinus(r.bonus)} = ${r.conf + r.bonus}` : isThreat(st, r) ? 'threat' : '', r.res === 'miss' ? 'missed' : r.res === 'crit' ? 'crit' : r.res === 'hit' ? 'hit' : ''].filter(Boolean).join(', ') };
   const k = log.findIndex((x) => x.id === e.id);
   if (k >= 0) log[k] = e; else log.unshift(e);
   log.length = Math.min(log.length, 50); r.logId = e.id;
   if (r.dmg) {
-    const d = { id: r.dlogId || R.uid(), t: Date.now(), kind: 'dmg', name: `${at.name} damage${r.dmg.crit ? ' (crit)' : ''}`, total: r.dmg.total, detail: r.dmg.detail, how: r.how, adds: e.adds };
+    const d = { id: r.dlogId || R.uid(), t: Date.now(), kind: 'dmg', name: `${r.label || at.name} damage${r.dmg.crit ? ' (crit)' : ''}`, total: r.dmg.total, detail: r.dmg.detail, how: r.how, adds: e.adds };
     const j = log.findIndex((x) => x.id === d.id);
     if (j >= 0) log[j] = d; else log.unshift(d);
     r.dlogId = d.id;
@@ -2143,9 +2157,10 @@ function attackRollDrawer() {
   const yes = yesBuffs(c, st.yes).map((b) => switchInfo(c, b).label);
   const chips = atkChips(at, st.full, mult).filter((x) => !x.needs || st.chips[x.needs]).map((x) => `<button class="chip" data-achip="${x.key}" aria-pressed="${!!st.chips[x.key]}">${st.chips[x.key] ? '✓ ' : ''}${esc(x.label)}<small> ${esc(x.small)}</small></button>`).join('');
   const chipRow = chips ? `<div class="roll-chips">${chips}</div>` : '';
-  const ownDice = (r) => dmgParts(at, r.res === 'crit', mult, st.chips, st.full).map((p) => p.what).filter((w) => /d\d/.test(w)).join(' + ');
+  const ownDice = (r) => { const ra = atkOf(st, r); return dmgParts(ra, r.res === 'crit', critOf(ra.crit).mult, st.chips, st.full).map((p) => p.what).filter((w) => /d\d/.test(w)).join(' + '); };
+  const lab = (r, i) => (r.label ? `${esc(r.label)} ` : st.full ? `${i + 1}. ` : '');
   const row = (r, i) => {
-    if (r.die == null) return `<div class="atk-roll wait"><span class="ar-n">${st.full ? `${i + 1}. ` : ''}${signed(r.bonus)}</span><span class="muted">waiting for your d20</span></div>`;
+    if (r.die == null) return `<div class="atk-roll wait"><span class="ar-n">${lab(r, i)}${signed(r.bonus)}</span><span class="muted">waiting for your d20</span></div>`;
     const threat = isThreat(st, r), tot = r.die + r.bonus;
     const res = r.res ? `<div class="ar-res ${r.res}">${r.res === 'miss' ? (r.die === 1 ? 'Natural 1: a miss' : 'Missed') : r.res === 'crit' ? 'Critical hit' : 'Hit'}
         ${r.die === 1 ? '' : `<button class="link" data-ares="">change</button>`}</div>`
@@ -2153,21 +2168,21 @@ function attackRollDrawer() {
         <button class="btn small ${threat && r.conf != null ? '' : 'primary'}" data-ares="hit">${threat ? 'Just a hit' : 'Hit'}</button>
         ${r.die === 20 ? '' : '<button class="btn small" data-ares="miss">Missed</button>'}</div>`;
     const dmg = r.res === 'hit' || r.res === 'crit'
-      ? (r.dmg ? `<div class="ar-dmg"><span>Damage${r.dmg.crit ? ` (crit ×${mult})` : ''}</span><b>${r.dmg.total}</b><small>${esc(r.dmg.detail)}</small></div>`
+      ? (r.dmg ? `<div class="ar-dmg"><span>Damage${r.dmg.crit ? ` (crit ×${critOf(atkOf(st, r).crit).mult})` : ''}</span><b>${r.dmg.total}</b><small>${esc(r.dmg.detail)}</small></div>`
         : `<div class="ar-dmg ask"><span>Damage: roll ${esc(ownDice(r))}; your dice came to</span><input type="number" inputmode="numeric" min="0" class="tiny-num" data-rdmg-in="${i}">
             <button class="btn small" data-rdmg="${i}">Add it up</button><button class="btn small ghost" data-rdmg-roll="${i}">Roll for me</button></div>`) : '';
     return `<div class="atk-roll" data-i="${i}">
-      <div class="ar-top"><span class="ar-n">${st.full ? `${i + 1}. ` : ''}${signed(r.bonus)}</span>
+      <div class="ar-top"><span class="ar-n">${lab(r, i)}${signed(r.bonus)}</span>
         <span class="die mini ${spin ? 'spin' : ''} ${r.die === 20 ? 'n20' : r.die === 1 ? 'n1' : ''}">${D20_SVG}<span>${r.die}</span></span>
         <b class="ar-tot">${tot}</b>${natBadge('', r.die)}</div>
       ${threat ? `<div class="threat">Critical threat${r.conf != null ? ` · confirm: ${r.conf} ${plusMinus(r.bonus)} = <b>${r.conf + r.bonus}</b>${r.conf === 20 ? ' (natural 20)' : r.conf === 1 ? ' (natural 1)' : ''}` : ' · roll again to confirm'}</div>` : ''}
       ${res}${dmg}</div>`;
   };
   const padFor = blank && (diceMode() === 'manual' || st.rows.some((r) => r.how === 'yours')) ? blank : null;
-  return `<div class="grab"></div><h3>${esc(st.full ? `Full attack: ${at.name}` : `${st.chips.vital && D.vital ? R.VITAL_NAMES[D.vital] : 'Attack'}: ${at.name}`)} <small class="muted">${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}<span class="nowrap">crit ${esc(at.crit)}</span></small></h3>
+  return `<div class="grab"></div><h3>${esc(st.natural ? `Full attack: ${[...new Set(st.rows.map((r) => r.label.replace(/ \d+$/, '')))].join(', ')}` : st.full ? `Full attack: ${at.name}` : `${st.chips.vital && D.vital ? R.VITAL_NAMES[D.vital] : 'Attack'}: ${at.name}`)} <small class="muted">${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}<span class="nowrap">crit ${esc(at.crit)}</span></small></h3>
     ${chipRow}
     <div class="atk-rolls">${st.rows.map(row).join('')}</div>
-    ${padFor ? `<p class="hint" style="margin:8px 0 0">${padFor.f === 'conf' ? `Confirm the crit${st.full ? ` on attack ${padFor.i + 1}` : ''}: which number did your d20 show?` : `${st.full ? `Attack ${padFor.i + 1}: w` : 'W'}hich number did your d20 show?`}</p>
+    ${padFor ? `<p class="hint" style="margin:8px 0 0">${padFor.f === 'conf' ? `Confirm the crit${st.full ? ` on ${st.rows[padFor.i].label || `attack ${padFor.i + 1}`}` : ''}: which number did your d20 show?` : `${st.full ? `${st.rows[padFor.i].label || `Attack ${padFor.i + 1}`}: w` : 'W'}hich number did your d20 show?`}</p>
       <div class="roll-pad">${Array.from({ length: 20 }, (_, k) => `<button data-apad="${k + 1}">${k + 1}</button>`).join('')}</div>` : ''}
     <p class="hint" style="margin:6px 0 0">Only your GM knows the target’s AC: say whether each attack hit, and the damage rolls.</p>
     <div class="btn-row gap-top">
@@ -2739,8 +2754,8 @@ $('#drawer').addEventListener('click', (e) => {
     const st = drawerState, at = atkNow(st), { mult } = critOf(at?.crit);
     const rowOf = (el) => st.rows[+(el.closest('[data-i]')?.dataset.i ?? el.dataset.rdmg ?? el.dataset.rdmgRoll)];
     if (ao.dataset.ares !== undefined) {
-      const r = rowOf(ao); r.res = ao.dataset.ares || null; r.dmg = null;
-      if (r.res === 'hit' || r.res === 'crit') { if (r.how === 'app' && diceMode() === 'auto') r.dmg = rollDamage(at, r.res === 'crit', mult, null, st.chips, st.full); }
+      const r = rowOf(ao), ra = atkOf(st, r); r.res = ao.dataset.ares || null; r.dmg = null;
+      if (r.res === 'hit' || r.res === 'crit') { if (r.how === 'app' && diceMode() === 'auto') r.dmg = rollDamage(ra, r.res === 'crit', critOf(ra.crit).mult, null, st.chips, st.full); }
       else if (r.dlogId) { store.rolls[char().id] = rollLog().filter((x) => x.id !== r.dlogId); r.dlogId = null; }
       logAttack(st, r, st.rows.indexOf(r));
     } else if (ao.dataset.apad) {
@@ -2748,10 +2763,10 @@ $('#drawer').addEventListener('click', (e) => {
       if (b.f === 'die') { r.die = +ao.dataset.apad; r.how = 'yours'; if (r.die === 1) r.res = 'miss'; } else r.conf = +ao.dataset.apad;
       logAttack(st, r, b.i);
     } else if (ao.dataset.rdmg !== undefined) {
-      const r = rowOf(ao), v = R.num($(`[data-rdmg-in="${ao.dataset.rdmg}"]`)?.value);
-      r.dmg = rollDamage(at, r.res === 'crit', mult, v, st.chips, st.full); logAttack(st, r, st.rows.indexOf(r));
+      const r = rowOf(ao), ra = atkOf(st, r), v = R.num($(`[data-rdmg-in="${ao.dataset.rdmg}"]`)?.value);
+      r.dmg = rollDamage(ra, r.res === 'crit', critOf(ra.crit).mult, v, st.chips, st.full); logAttack(st, r, st.rows.indexOf(r));
     } else if (ao.dataset.rdmgRoll !== undefined) {
-      const r = rowOf(ao); r.dmg = rollDamage(at, r.res === 'crit', mult, null, st.chips, st.full); logAttack(st, r, st.rows.indexOf(r));
+      const r = rowOf(ao), ra = atkOf(st, r); r.dmg = rollDamage(ra, r.res === 'crit', critOf(ra.crit).mult, null, st.chips, st.full); logAttack(st, r, st.rows.indexOf(r));
     } else if (ao.dataset.aact === 'again') {
       st.rows.forEach((r, i) => { if (r.dlogId) store.rolls[char().id] = rollLog().filter((x) => x.id !== r.dlogId);
         Object.assign(r, { die: rollDie(), conf: null, res: null, dmg: null, how: 'app', logId: null, dlogId: null }); afterDie(st, r, i); });
@@ -3684,7 +3699,7 @@ async function doAction(key, asked = null) {
   }
   const traded = R.spendAction(c, a.type, { key: a.key, name: a.name, undo: R.actionChanges(st, c) });
   touched(); render();
-  if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || [], { vital: !!d.vital });
+  if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || [], { vital: !!d.vital, natural: !!d.natural });
   if (key === 'maneuver' && diceMode() !== 'off') openRoll('cmb');
   if (d.kind === 'power') openPowerRoll(d.n, d.id);
   if (d.abil === 'smite' || d.kind === 'smite') msg = `${msg}. ${startSmite(true)}`;
