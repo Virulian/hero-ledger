@@ -671,13 +671,28 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       [R.naturalCount(h.attacks[0]), R.naturalCount({ name: 'Talon ×3' }), R.naturalCount({ name: 'Gore' }), R.naturalFull(h).map((w) => w.name)], [2, 3, 1, ['Claw ×2', 'Bite']]);
     eq('Its Full attack button rolls them all; the secondary bite is 5 lower', [fa?.do.natural, fa?.sub.includes('Rake'), claw - bite], [true, false, 5]);
     eq('The roll makes a row for each strike, each with its own weapon', [/for \(let k = 0; k < n; k\+\+\) st\.rows\.push\(\{ atk: w\.id, label:/.test(app), /const atkOf = \(st, r\)/.test(app)], [true, true]); }
+  // Weapon and natural attacks in one full attack (0.62)
+  { const h = R.normalize({ ...R.newCharacter('Mix'), classes: [{ ...R.newClass('fighter'), level: 6 }] });
+    h.abilities.str.base = 16;
+    const sword = R.newAttack({ name: 'Longsword', dice: '1d8', slot: 'right' }), claw = R.newAttack({ name: 'Claw ×2', natural: true, dice: '1d4', count: 2 }), bite = R.newAttack({ name: 'Bite', natural: true, dice: '1d6' });
+    h.attacks = [sword, claw, bite];
+    const keys = () => Object.fromEntries(R.builtinActions(h, R.compute(h)).filter((a) => a.type === 'full' && /^full/.test(a.key)).map((a) => [a.key, a.do]));
+    const strikes = () => R.mixedNatural(h).map(({ w, n }) => [w.name, n]);
+    eq('A longsword in one hand: one claw is free, plus the bite; Full attack mixes them, and there is a natural-only one too',
+      [strikes(), keys().fullAttack?.mixed, keys().fullAttack?.id === sword.id, keys().fullNatural?.natural], [[['Claw ×2', 1], ['Bite', 1]], true, true, true]);
+    sword.slot = 'both';
+    eq('A two-handed weapon: no claws, the bite still strikes', strikes(), [['Bite', 1]]);
+    const S = R.compute(R.asSecondary(h)).attacks.find((x) => x.id === bite.id), P = R.compute(h).attacks.find((x) => x.id === bite.id);
+    eq('Beside a weapon a natural attack is secondary: 5 lower to hit, half Strength (+1 instead of +3 at Str 16)', [P.attacks[0] - S.attacks[0], P.dmg.total - S.dmg.total], [5, 2]);
+    h.attacks = [claw, bite, R.newAttack({ name: 'Greataxe', dice: '1d12', slot: 'both' })];
+    eq('Holding a weapon, Full attack is with the weapon even when a claw is listed first', R.builtinActions(h, R.compute(h)).find((a) => a.key === 'fullAttack').sub.includes('Greataxe'), true); }
   // Vital Strike on Combat (0.60): an attack per weapon in hand, the weapon's dice rolled 2, 3 or 4 times in all
   { const h = R.normalize({ ...R.newCharacter('VS'), classes: [{ ...R.newClass('fighter'), level: 11 }] });
     const sw = R.newAttack({ name: 'Greatsword', dice: '2d6', slot: 'both' }); h.attacks = [sw];
     const vs = (feats) => { h.feats = feats.map((name, i) => ({ id: 'v' + i, name })); return R.builtinActions(h, R.compute(h)).filter((a) => a.key.startsWith('vital:')).map((a) => [a.name, a.type, /\+\d+d6$/.exec(a.sub)?.[0], a.do.vital]); };
     eq('No Vital Strike feat: no button; Vital Strike rolls a greatsword’s 2d6 once more (+2d6); Improved twice more (+4d6)', [vs([]), vs(['Vital Strike']), vs(['Vital Strike', 'Improved Vital Strike'])],
       [[], [['Vital Strike: Greatsword', 'standard', '+2d6', true]], [['Improved Vital Strike: Greatsword', 'standard', '+4d6', true]]]);
-    eq('The button opens the attack roll with the Vital Strike dice ticked', /openAttackRoll\(d\.id, !!d\.full, asked \|\| \[\], \{ vital: !!d\.vital, natural: !!d\.natural \}\)/.test(app), true); }
+    eq('The button opens the attack roll with the Vital Strike dice ticked', /openAttackRoll\(d\.id, !!d\.full, asked \|\| \[\], \{ vital: !!d\.vital,/.test(app), true); }
   // Combat actions from the rules text (0.58)
   { const U = (await import('./data/text/uses.js')).default;
     const mk = (preset, level) => { const h = R.normalize(R.newCharacter('T')); h.classes = [{ ...R.newClass(preset), level }]; h.abilities.wis.base = 16; h.abilities.int.base = 16; return h; };

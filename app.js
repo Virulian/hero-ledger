@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.61.0';
+const APP_VERSION = '0.62.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -2090,7 +2090,14 @@ function rechip(st) {
 const yesBuffs = (c, ids) => (ids || []).map((id) => c.buffs.find((b) => b.id === id)).filter(Boolean);
 const atkNow = (st) => { const c = char(); return attackWith(c, yesBuffs(c, st.yes)).attacks.find((x) => x.id === st.atk); };
 // The weapon one row of the roll uses: its own (a creature's claw or bite in a full attack), else the roll's.
-const atkOf = (st, r) => { if (!r?.atk) return atkNow(st); const c = char(); return attackWith(c, yesBuffs(c, st.yes)).attacks.find((x) => x.id === r.atk) || atkNow(st); };
+// A natural attack beside a weapon (sec2) uses its numbers as a secondary attack.
+const atkOf = (st, r) => {
+  if (!r?.atk) return atkNow(st);
+  const c = char(), on = yesBuffs(c, st.yes);
+  if (!r.sec2) return attackWith(c, on).attacks.find((x) => x.id === r.atk) || atkNow(st);
+  const cc = on.length ? { ...c, buffs: c.buffs.map((b) => (on.some((x) => x.id === b.id) ? { ...b, active: true } : b)) } : c;
+  return R.compute(R.asSecondary(cc)).attacks.find((x) => x.id === r.atk) || atkNow(st);
+};
 function rollAttackFromSheet(id) {
   const c = char(), at = D.attacks.find((x) => x.id === id), qs = askSwitches(c);
   if (!at) return;
@@ -2116,6 +2123,19 @@ function openAttackRoll(atk, full, yes = [], opts = {}) {
       for (let k = 0; k < n; k++) st.rows.push({ atk: w.id, label: n > 1 ? `${base} ${k + 1}` : base, bonus: a.attacks[0] + st.hitAdd, ...blank });
     }
     if (!st.rows.length) return;
+  }
+  // A weapon and natural attacks in one full attack (0.62): the weapon's attacks, then each natural one as secondary.
+  if (full && opts.mixed) {
+    const mixed = R.mixedNatural(char());
+    if (mixed.length) {
+      st.mixed = true;
+      st.rows = at.attacks.map((b, k) => ({ label: at.attacks.length > 1 ? `${at.name} ${k + 1}` : at.name, bonus: b + st.hitAdd, ...blank }));
+      for (const { w, n } of mixed) {
+        const s = atkOf(st, { atk: w.id, sec2: true }); if (!s) continue;
+        const base = w.name.replace(/\s*×\s*\d+\s*$/, '');
+        for (let k = 0; k < n; k++) st.rows.push({ atk: w.id, sec2: true, label: n > 1 ? `${base} ${k + 1}` : base, bonus: s.attacks[0] + st.hitAdd, ...blank });
+      }
+    }
   }
   if (diceMode() === 'auto') st.rows.forEach((r, i) => { r.die = rollDie(); afterDie(st, r, i); });
   openDrawer(st); render();
@@ -2179,8 +2199,9 @@ function attackRollDrawer() {
       ${res}${dmg}</div>`;
   };
   const padFor = blank && (diceMode() === 'manual' || st.rows.some((r) => r.how === 'yours')) ? blank : null;
-  return `<div class="grab"></div><h3>${esc(st.natural ? `Full attack: ${[...new Set(st.rows.map((r) => r.label.replace(/ \d+$/, '')))].join(', ')}` : st.full ? `Full attack: ${at.name}` : `${st.chips.vital && D.vital ? R.VITAL_NAMES[D.vital] : 'Attack'}: ${at.name}`)} <small class="muted">${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}<span class="nowrap">crit ${esc(at.crit)}</span></small></h3>
+  return `<div class="grab"></div><h3>${esc(st.natural || st.mixed ? `Full attack: ${[...new Set(st.rows.map((r) => r.label.replace(/ \d+$/, '')))].join(', ')}` : st.full ? `Full attack: ${at.name}` : `${st.chips.vital && D.vital ? R.VITAL_NAMES[D.vital] : 'Attack'}: ${at.name}`)} <small class="muted">${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}${st.mixed ? '' : `<span class="nowrap">crit ${esc(at.crit)}</span>`}</small></h3>
     ${chipRow}
+    ${st.mixed ? `<p class="hint" style="margin:0 0 6px">With a weapon, natural attacks are secondary: ${R.hasFeat(c, 'Multiattack') ? '−2 (Multiattack)' : '−5'} to hit and half your Strength on damage.${R.mixedNatural(c).reduce((t, x) => t + x.n, 0) < R.naturalFull(c).reduce((t, w) => t + R.naturalCount(w), 0) ? ' A claw or slam can’t strike with a hand that holds a weapon, so those are left out.' : ''}</p>` : ''}
     <div class="atk-rolls">${st.rows.map(row).join('')}</div>
     ${padFor ? `<p class="hint" style="margin:8px 0 0">${padFor.f === 'conf' ? `Confirm the crit${st.full ? ` on ${st.rows[padFor.i].label || `attack ${padFor.i + 1}`}` : ''}: which number did your d20 show?` : `${st.full ? `${st.rows[padFor.i].label || `Attack ${padFor.i + 1}`}: w` : 'W'}hich number did your d20 show?`}</p>
       <div class="roll-pad">${Array.from({ length: 20 }, (_, k) => `<button data-apad="${k + 1}">${k + 1}</button>`).join('')}</div>` : ''}
@@ -3699,7 +3720,7 @@ async function doAction(key, asked = null) {
   }
   const traded = R.spendAction(c, a.type, { key: a.key, name: a.name, undo: R.actionChanges(st, c) });
   touched(); render();
-  if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || [], { vital: !!d.vital, natural: !!d.natural });
+  if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || [], { vital: !!d.vital, natural: !!d.natural, mixed: !!d.mixed });
   if (key === 'maneuver' && diceMode() !== 'off') openRoll('cmb');
   if (d.kind === 'power') openPowerRoll(d.n, d.id);
   if (d.abil === 'smite' || d.kind === 'smite') msg = `${msg}. ${startSmite(true)}`;

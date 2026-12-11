@@ -812,6 +812,22 @@ const signedStr = (n) => (n >= 0 ? '+' : '') + n;
 // every natural attack, each as often as it has, but not one that only works against a grappled foe (rake).
 export const naturalCount = (w) => Math.max(1, num(w.count) || num(/×\s*(\d+)\s*$/.exec(w.name || '')?.[1]) || 1);
 export const naturalFull = (c) => (c.attacks || []).filter((w) => w.natural && !w.grappleOnly && !/only against a foe it grapples/.test(w.notes || ''));
+// Weapons and natural attacks in one full attack (0.62): the natural ones all count as secondary (−5, or −2 with Multiattack,
+// and half Strength on damage), and a claw or slam needs a hand that isn't holding a weapon.
+const HAND_NATURAL = /^(claws?|slams?)\b/i;
+export function mixedNatural(c) {
+  const held = heldWeapons(c).filter((w) => !w.natural);
+  if (!held.length) return [];
+  let free = Math.max(0, 2 - held.reduce((t, w) => t + (w.slot === 'both' ? 2 : 1), 0));
+  const out = [];
+  for (const w of naturalFull(c)) {
+    let n = naturalCount(w);
+    if (HAND_NATURAL.test(w.name || '')) { n = Math.min(n, free); free -= n; }
+    if (n > 0) out.push({ w, n });
+  }
+  return out;
+}
+export const asSecondary = (c) => ({ ...c, attacks: (c.attacks || []).map((w) => (w.natural ? { ...w, sec: true, dmgMult: 0.5 } : w)) });
 export function builtinActions(c, D) {
   const A = [];
   const add = (key, type, name, sub, act = { kind: 'none' }) => A.push({ key, type, name, sub, do: act, builtin: true });
@@ -851,13 +867,25 @@ export function builtinActions(c, D) {
   if (!c.pet) add('draw', 'move', 'Draw or swap a weapon', D.bab.total >= 1 ? 'Free as part of a move' : 'Or improvise one', { kind: 'draw' });
   if ((c.conditions || {}).prone) add('stand', 'move', 'Stand up', 'You’re prone', { kind: 'cond', k: 'prone', on: false });
   add('item', 'move', 'Get an item out', 'From your pack or a pouch');
-  const nat = naturalFull(c);
-  if (nat.length > 1 || nat.some((w) => naturalCount(w) > 1)) {
+  const nat = naturalFull(c), weapons = heldWeapons(c).filter((w) => !w.natural), mixed = mixedNatural(c);
+  if (weapons.length && mixed.length) {
+    // Holding a weapon with natural attacks too: the weapon's attacks, then the natural ones as secondary.
+    const a = atk(weapons[0]), S = compute(asSecondary(c)).attacks;
+    if (a) add('fullAttack', 'full', 'Full attack', [`${a.attacks.map(signedStr).join('/')} with ${a.name}`,
+      ...mixed.map(({ w, n }) => { const s = S.find((x) => x.id === w.id); return s ? `${w.name.replace(/\s*×\s*\d+\s*$/, '')}${n > 1 ? ` ×${n}` : ''} ${signedStr(s.attacks[0])}` : ''; })].filter(Boolean).join(', '),
+      { kind: 'attack', id: weapons[0].id, full: true, mixed: true });
+  }
+  if (weapons.length && (nat.length > 1 || nat.some((w) => naturalCount(w) > 1))) {
+    add('fullNatural', 'full', 'Full attack: natural only', nat.map((w) => atk(w)).filter(Boolean).map((x) => `${x.name} ${signedStr(x.attacks[0])}`).join(', '),
+      { kind: 'attack', id: nat[0].id, full: true, natural: true });
+  } else if (!weapons.length && (nat.length > 1 || nat.some((w) => naturalCount(w) > 1))) {
     add('fullAttack', 'full', 'Full attack', nat.map((w) => atk(w)).filter(Boolean).map((a) => `${a.name} ${signedStr(a.attacks[0])}`).join(', '),
       { kind: 'attack', id: nat[0].id, full: true, natural: true });
-  } else if (held.length) {
-    const a = atk(held[0]);
-    if (a) add('fullAttack', 'full', 'Full attack', `${a.attacks.map(signedStr).join('/')} with ${a.name}`, { kind: 'attack', id: held[0].id, full: true });
+  }
+  if (!A.some((x) => x.key === 'fullAttack') && held.length) {
+    // A weapon in hand comes before a lone natural attack (a two-handed axe with claws: the claws have no hand free).
+    const w = weapons[0] || held[0], a = atk(w);
+    if (a) add('fullAttack', 'full', 'Full attack', `${a.attacks.map(signedStr).join('/')} with ${a.name}`, { kind: 'attack', id: w.id, full: true });
   }
   add('charge', 'full', 'Charge', '+2 to hit, −2 AC, up to double move', { kind: 'buff', preset: 'charge' });
   add('run', 'full', 'Run', `${D.speed.total * (D.run || 4)} ft (×${D.run || 4}), in a straight line`);
@@ -876,7 +904,7 @@ const ACTION_RANK = {
   own: 0,
   attack: 1, vital: 1, totalDefense: 2, aid: 3, wand: 4, start: 5, cast: 6, maneuver: 7,          // standard
   move: 1, stand: 2, draw: 3, item: 4,                                                  // move
-  run: 1, fullAttack: 2, withdraw: 3, charge: 4,                                        // full-round
+  run: 1, fullAttack: 2, fullNatural: 2, withdraw: 3, charge: 4,                                        // full-round
   speak: 1, drop: 2, prone: 3, step: 4, end: 5,                                         // free
 };
 export const actionRank = (key) => ACTION_RANK[key.split(':')[0]] ?? 50;

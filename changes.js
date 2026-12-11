@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.62.0', date: '2026-12-11', title: 'Weapons and natural attacks together', notes: [
+    'A character with a bite, claws or other natural attacks who holds a weapon now gets a Full attack that rolls both: the weapon’s attacks, then each natural attack as a secondary one (−5 to hit, or −2 with Multiattack, and half Strength on damage).',
+    'A claw or slam needs a free hand: with a sword in one hand you get one claw, with a two-handed weapon none. The roll says why any are left out.',
+    'A second button, “Full attack: natural only”, rolls the natural attacks alone at their full bonus.',
+    'Fixed: with a weapon in hand and a natural attack listed first, Full attack used the natural attack instead of the weapon.',
+  ] },
   { v: '0.61.0', date: '2026-12-11', title: 'Companions and eidolons roll their full attack', notes: [
     'A companion’s or eidolon’s Full attack now rolls every natural attack: an eidolon with Claw ×4 rolls four claws, a big cat rolls both claws and its bite. Before, only the first one rolled.',
     'Each row is named (Claw 1, Claw 2, Bite…) and uses that attack’s own bonus and damage dice; secondary attacks are rolled at their lower bonus.',
