@@ -535,6 +535,11 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   const hat = h.buffs.find((b) => b.fromRace && /Hatred/.test(b.notes));
   const on = R.compute({ ...h, buffs: h.buffs.map((b) => (b.id === hat.id ? { ...b, active: true } : b)) }), off = R.compute(h);
   eq('Answering yes counts the bonus for that attack only (Hatred +1)', [on.melee.total - off.melee.total, hat.active], [1, false]);
+  eq('Switches that change initiative sit beside Init, not in the attack chips (0.44)', [/if \(t\.includes\('init'\)\) return 'init'/.test(app), /initRow = rows\.init\.length/.test(app)], [true, true]);
+  const tf = { ...R.normalize(R.newCharacter('TF')), buffs: [
+    { id: 'tf', name: 'Underground', preset: 'custom', active: true, effects: [{ target: 'init', type: 'trait', value: 2 }] },
+    { id: 'rx', name: 'Reactionary', preset: 'custom', active: true, effects: [{ target: 'init', type: 'trait', value: 2 }] }] };
+  eq('Tunnel Fighter and Reactionary are both trait bonuses, so only one counts (the line says “doesn’t stack”)', [R.compute(tf).init.total, /doesn’t stack with/.test(app)], [2, true]);
   eq('Swiping goes Sheet, Combat, Gear, Daily, Skills', /TAB_ORDER = \['sheet', 'combat', 'gear', 'daily', 'skills'\]/.test(app), true);
 }
 

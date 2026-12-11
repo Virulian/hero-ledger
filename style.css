@@ -778,3 +778,6 @@ body.welcoming #top, body.welcoming #tabs, body.welcoming #combat { display: non
 .target-q.tq[aria-pressed="true"] { background: var(--blue-soft); border: 2px solid var(--blue); }
 /* In the narrow defense tiles beside a bonus, the ▲/▼ mark sits under the number instead of over it */
 .def-row.has-sit .stat > .fx-mark { position: static; align-self: center; order: 3; margin-top: 2px; font-size: 10px; }
+.cb-hp:has(.init-row) { flex-wrap: wrap; }
+.cb-hp .def-row { flex-basis: 100%; margin-top: 0; }
+.def-row.has-sit:has(.init-row) { grid-template-columns: 84px minmax(0, 1fr); }

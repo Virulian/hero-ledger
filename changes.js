@@ -1,6 +1,10 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.44.0', date: '2026-12-10', title: 'Initiative gets its sometimes-bonuses', notes: [
+    'Bonuses to initiative that only count somewhere (the Tunnel Fighter trait underground, a terrain druid’s home ground) now sit beside your initiative on the Combat tab, worked out like the defenses: “Init +5 underground · Tunnel Fighter”. They’re no longer mixed in with your attack switches.',
+    'When a sometimes-bonus would change nothing because a bonus of the same type already counts, the line says so: “No change · doesn’t stack with Reactionary” (two trait bonuses don’t add up).',
+  ] },
   { v: '0.43.0', date: '2026-12-10', title: 'Who are you attacking?', notes: [
     'Bonuses that depend on your target, like a dwarf’s Hatred against orcs and goblinoids, are now asked about on every attack: “Hatred (vs orcs or goblinoids): does it apply to this target?” The buttons show your to-hit both ways.',
     'Your answer counts for that one attack only, so nothing is left switched on for the next foe.',

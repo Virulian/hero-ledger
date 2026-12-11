@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.43.0';
+const APP_VERSION = '0.44.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -964,6 +964,7 @@ function switchRow(b) {
   if (t.some((x) => x === 'ac' || x.startsWith('ac.') || x === 'touch' || x === 'flat')) return 'ac';
   if (t.some((x) => x.startsWith('cmd'))) return 'cmd';
   if (t.some((x) => x.startsWith('save'))) return 'saves';
+  if (t.includes('init')) return 'init';
   return 'chip';
 }
 // "AC 28 · fighting giants": the number with the switch on, worked out like the sheet does.
@@ -973,17 +974,27 @@ function sitLine(c, b, row) {
   let v = '';
   if (row === 'ac') v = `AC ${A.ac.total}`;
   else if (row === 'cmd') v = `CMD ${A.cmd.total}`;
+  else if (row === 'init') v = `Init ${signed(A.init.total)}`;
   else {
     const d = ['fort', 'ref', 'will'].map((k) => [k, A.saves[k].total - B.saves[k].total]).filter(([, x]) => x);
     v = d.length === 3 && d.every(([, x]) => x === d[0][1]) ? `${signed(d[0][1])} saves` : d.map(([k, x]) => `${signed(x)} ${{ fort: 'Fort', ref: 'Ref', will: 'Will' }[k]}`).join(', ');
   }
+  // Nothing changes when a bigger bonus of the same type is already counted (two trait bonuses don't stack): say why.
+  const stat = { ac: 'ac', cmd: 'cmd', init: 'init' }[row], sum = (X) => (stat ? X[stat].total : X.saves.fort.total + X.saves.ref.total + X.saves.will.total);
+  let why = '';
+  if (sum(A) === sum(B)) {
+    const lost = (stat ? A[stat].parts : Object.values(A.saves).flatMap((x) => x.parts)).find((p) => !p.applied && p.label === b.name);
+    const won = lost && (stat ? A[stat].parts : Object.values(A.saves).flatMap((x) => x.parts)).find((p) => p.applied && p.type === lost.type);
+    v = 'No change';
+    if (won) why = ` · doesn’t stack with ${won.label.replace(/^\w+ \((.+)\)$/, '$1')}`;
+  }
   const { label, tip } = switchInfo(c, b);
   return `<button class="sit" data-act="fx-toggle" data-id="${b.id}" aria-pressed="${!!b.active}" title="${esc(tip)}" data-tip="${esc(tip)}">
-    <b>${b.active ? '✓ ' : ''}${esc(v)}</b> ${esc(lowerFirst(b.name).replace(/^saves? (?=vs|against)/, ''))}<small>${esc(label)}${b.active ? ' · on' : ''}</small></button>`;
+    <b>${b.active ? '✓ ' : ''}${esc(v)}</b> ${esc(lowerFirst(b.name).replace(/^saves? (?=vs|against)/, ''))}<small>${esc(label)}${b.active ? ' · on' : ''}${esc(why)}</small></button>`;
 }
 function viewCombat() {
   const c = char(), hp = D.hp, sw = switchList(c);
-  const rows = { ac: [], cmd: [], saves: [], chip: [] };
+  const rows = { init: [], ac: [], cmd: [], saves: [], chip: [] };
   const asked = new Set(askSwitches(c).map((b) => b.id));
   for (const b of sw) if (!asked.has(b.id)) rows[switchRow(b)].push(b);
   const defRow = (cls, tiles, row) => `<div class="def-row ${rows[row].length ? 'has-sit' : ''}"><div class="grid ${cls}">${tiles}</div>
@@ -992,8 +1003,10 @@ function viewCombat() {
   const hpCard = `<section class="card cb-hp">
     <button class="cb-hp-n ${low ? 'warn' : ''}" data-act="hp"><b>${hp.current}</b><small> / ${hp.max} HP${hp.temp ? ` · +${hp.temp} temp` : ''}${hp.nonlethal ? ` · ${hp.nonlethal} nonlethal` : ''}</small>
       ${low ? `<span class="hp-status warn">${STATUS_TEXT[hp.status]}</span>` : ''}</button>
-    <div class="cb-hp-side">${tile('init', 'Init', signed(D.init.total), 'mini')}<button class="btn primary" data-act="hp">Damage / heal</button></div>
+    <div class="cb-hp-side">${rows.init.length ? '' : tile('init', 'Init', signed(D.init.total), 'mini')}<button class="btn primary" data-act="hp">Damage / heal</button></div>
   </section>`;
+  // Initiative with its sometimes-bonuses (Tunnel Fighter underground, a druid's home terrain) beside it, like the defenses.
+  const initRow = rows.init.length ? defRow('g1 init-row', tile('init', 'Init', signed(D.init.total), 'mini'), 'init') : '';
   const defense = `<section class="card">
     ${head('Defenses', 'shield')}
     ${defRow('g3', tile('ac', 'AC', D.ac.total, 'mini') + tile('touch', 'Touch', D.touch.total, 'mini') + tile('flat', 'Flat', D.flat.total, 'mini'), 'ac')}
@@ -1028,7 +1041,7 @@ function viewCombat() {
     ${asked.size ? `<p class="hint" style="margin-bottom:0">Asked about on each attack: ${esc([...asked].map((id) => switchInfo(c, c.buffs.find((x) => x.id === id)).label).join(', '))}.</p>` : ''}
   </section>`;
   const more = `<details class="sec more-acts" data-sec="moreActions" ${store.settings.open.moreActions ? 'open' : ''}><summary>All actions</summary><div class="body">${actionSections(c)}</div></details>`;
-  return `${hpCard}${defense}${onYou}${turn}${more}`;
+  return `${hpCard.replace('</section>', `${initRow}</section>`)}${defense}${onYou}${turn}${more}`;
 }
 // Switches that depend on who you're attacking (Hatred vs orcs, favored enemy): asked about on every attack, not chips.
 const ATTACK_TARGETS = /^(attack|damage|melee|ranged)/;
