@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.53.0', date: '2026-12-11', title: 'Channel, lay on hands, bombs and smite roll', notes: [
+    'Channel Energy rolls its dice: heal the living (Heal me, and a button for each companion) or harm undead with its Will save DC. Neutral clerics pick positive or negative.',
+    'Lay on Hands: on yourself (swift) or someone else (standard). Mercies for conditions you have are ticked, and Heal me ends them. Paladins can channel instead (2 uses). Touch of Corruption and Fervor roll too.',
+    'Bombs: a ranged touch attack, damage, splash and its Reflex DC. Discoveries that change a bomb (Frost, Concussive, Explosive…) are chips, one per bomb.',
+    'Smite Evil: use it on the Combat tab and your attack rolls get a chip with its bonus to hit and damage until combat ends.',
+    'All of these are on the Combat tab and roll when you tap Use on the Daily tab.',
+  ] },
   { v: '0.52.0', date: '2026-12-10', title: 'Wands, scrolls and potions roll', notes: [
     'Use a wand charge (on the Combat or Daily tab) and the spell in it rolls, with Heal me for healing wands, attack rows for rays and the save DC.',
     'Potions and scrolls in your gear get a Drink or Use button: it takes one away (with Undo) and rolls the spell.',

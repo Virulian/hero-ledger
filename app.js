@@ -7,7 +7,7 @@ import * as HB from './homebrew.js';
 import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, crestLetters, markSvg } from './icons.js';
 import CHANGES from './changes.js';
 
-const APP_VERSION = '0.52.0';
+const APP_VERSION = '0.53.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -2035,6 +2035,8 @@ function atkChips(at, full, mult) {
     if (w.length) out.push({ key: 'vital', label: `${['', 'Vital Strike', 'Improved Vital Strike', 'Greater Vital Strike'][D.vital]} +${diceText(w)}`, small: 'one attack as your standard action', dice: w, what: `${diceText(w)} vital strike` });
   }
   R.condProps(at.props).forEach((p, k) => out.push({ key: 'cp' + k, label: `${p.n} +${p.dice}${p.flat ? ` +${p.flat}` : ''}`, small: p.hit ? `${p.vs} · +${p.hit} to hit too` : p.vs, dice: parseDice(p.dice).dice, flat: p.flat, hit: p.hit, what: `${p.dice}${p.flat ? ` +${p.flat}` : ''} ${p.n.toLowerCase()}` }));
+  const S = D.classRolls?.smite;
+  if (S) out.push({ key: 'smite', label: `${S.name} +${S.hit} hit, +${S.dmg} damage`, small: `${S.vs} foe · first hit ×2 vs ${S.double}`, flat: S.dmg, hit: S.hit, mult: true, what: `from ${S.name.toLowerCase()}` });
   for (const b of R.critDice(at.props, mult)) out.push({ key: 'burst', label: `${b.n} +${b.dice}`, small: 'on a crit', pre: true, crit: true, dice: parseDice(b.dice).dice, what: `${b.dice} (${b.n.toLowerCase()})` });
   return out;
 }
@@ -2045,20 +2047,22 @@ function dmgParts(at, crit, mult, chips, full = false) {
   const parts = [{ key: 'base', dice: base.dice.map(([n, f]) => [n * times, f]), flat: (at.dmg.total + base.flat) * times, what: diceText(base.dice.map(([n, f]) => [n * times, f])) }];
   (at.extra || []).forEach((x, k) => { const p = parseDice(x); parts.push({ key: 'x' + k, dice: p.dice, flat: p.flat, what: x.trim() }); });
   for (const ch of atkChips(at, full, mult)) {
-    if (!chips[ch.key] || !ch.dice || (ch.crit && !crit)) continue;
-    let dice = ch.dice;
+    if (!chips[ch.key] || (!ch.dice && !ch.flat) || (ch.crit && !crit)) continue;
+    let dice = ch.dice || [];
     if (ch.key === 'sneak' && chips.sneak8) dice = dice.map(([n]) => [n, 8]);
     // Chips that change their dice get a new key, so a re-tick rolls them afresh.
     // Bane's +2 is enhancement damage, multiplied on a crit like the weapon's own.
-    parts.push({ key: ch.key + ':' + diceText(dice), dice, flat: (ch.flat || 0) * (ch.hit ? times : 1), what: dice === ch.dice ? ch.what : `${diceText(dice)} sneak attack` });
+    parts.push({ key: ch.key + ':' + diceText(dice), dice, flat: (ch.flat || 0) * (ch.hit || ch.mult ? times : 1), what: !ch.dice || dice === ch.dice ? ch.what : `${diceText(dice)} sneak attack` });
   }
   return parts;
 }
 const rollPart = (p) => ({ ...p, faces: p.dice.flatMap(([n, f]) => Array.from({ length: n }, () => rollDie(f))) });
 function dmgResult(parts, crit, mine = null) {
   const flat = parts.reduce((t, p) => t + p.flat, 0), rolled = mine ?? parts.reduce((t, p) => t + (p.faces || []).reduce((a, b) => a + b, 0), 0);
-  const what = parts.map((p) => (mine == null && p.faces?.length ? `${p.what} [${p.faces.join(', ')}]` : p.what)).filter(Boolean).join(' + ');
-  return { parts, crit, mine, total: Math.max(1, rolled + flat), detail: `${what}${mine != null ? ` [your dice ${mine}]` : ''}${flat ? ` ${plusMinus(flat)}` : ''}` };
+  // Parts with no dice (a smite's damage) only add to the flat bonus; say what's in it.
+  const only = parts.filter((p) => !p.dice?.length && p.key !== 'base' && p.flat), what = parts.filter((p) => !only.includes(p))
+    .map((p) => (mine == null && p.faces?.length ? `${p.what} [${p.faces.join(', ')}]` : p.what)).filter(Boolean).join(' + ');
+  return { parts, crit, mine, total: Math.max(1, rolled + flat), detail: `${what}${mine != null ? ` [your dice ${mine}]` : ''}${flat ? ` ${plusMinus(flat)}` : ''}${only.map((p) => ` (${p.flat} ${p.what})`).join('')}` };
 }
 function rollDamage(at, crit, mult, mine = null, chips = {}, full = false) {
   const parts = dmgParts(at, crit, mult, chips, full);
@@ -2087,11 +2091,13 @@ function rollAttackFromSheet(id) {
   else openAttackRoll(id, false, []);
 }
 function openAttackRoll(atk, full, yes = []) {
-  const st = { type: 'atk', atk, full, yes, spin: 1, rows: [], chips: { burst: true, sneak: ui.nextRoll.has('sneak') }, hitAdd: 0 }, at = atkNow(st);
+  const st = { type: 'atk', atk, full, yes, spin: 1, rows: [], chips: { burst: true, sneak: ui.nextRoll.has('sneak'), smite: !!ui.smiteOn }, hitAdd: 0 }, at = atkNow(st);
   if (!at) return;
   ui.nextRoll.delete('sneak');
   if (!atkChips(at, full, critOf(at.crit).mult).some((x) => x.key === 'sneak')) st.chips.sneak = false;
-  st.rows = (full ? at.attacks : [at.attacks[0]]).map((bonus) => ({ bonus, die: null, conf: null, res: null, dmg: null, how: 'app', logId: null, dlogId: null }));
+  // Chips on from the start that add to hit (a smite already running) count from the first roll.
+  st.hitAdd = atkChips(at, full, critOf(at.crit).mult).filter((x) => st.chips[x.key] && x.hit).reduce((t, x) => t + x.hit, 0);
+  st.rows = (full ? at.attacks : [at.attacks[0]]).map((bonus) => ({ bonus: bonus + st.hitAdd, die: null, conf: null, res: null, dmg: null, how: 'app', logId: null, dlogId: null }));
   if (diceMode() === 'auto') st.rows.forEach((r, i) => { r.die = rollDie(); afterDie(st, r, i); });
   openDrawer(st); render();
 }
@@ -2198,6 +2204,7 @@ function spellParts(st) {
 // Healing spells only attack the unwilling, so they don't get rows.
 const spellAtk = (st) => (st.r.atk && st.r.k === 'dmg' ? st.r.atk : '');
 function spellAtkBonus(st) {
+  if (st.abil?.key === 'bomb') return D.classRolls.bomb.atk;
   const a = spellAtk(st), c = char();
   const wf = a === 'rt' && (c.feats || []).some((f) => /^weapon focus/i.test(f.name) && /ray/i.test(f.choice || f.name)) ? 1 : 0;
   return (a === 'rt' || a === 'r' ? D.ranged.total : D.melee.total) + wf;
@@ -2248,6 +2255,26 @@ function itemSp(name) {
   if (!/^\s*(wand|scroll|potion|oil)/i.test(name || '')) return null;
   if (!DB_BASE.spells) { if (!LOADING_IX.spells) { LOADING_IX.spells = true; loadDb('spells').then(() => render()).catch(() => {}); } return null; }
   return R.itemSpell(name, DB_BASE.spells);
+}
+// A daily counter was spent: roll what it's for (a wand's spell, channel, a touch, a bomb) or start a smite.
+function trackerRoll(t, d = {}) {
+  if (!t) return;
+  const X = D.classRolls || {}, n = t.name || '';
+  if (d.abil === 'smite' || (!d.abil && X.smite && X.smite.tracker.test(n))) { startSmite(); return; }
+  if (d.abil) { openAbilRoll(d.abil, d.i || 0); return; }
+  if (/^\s*(wand|scroll|potion|oil)/i.test(n)) { openItemRoll(n); return; }
+  const ci = (X.channel || []).findIndex((ch) => ch.cost === 1 && ch.tracker.test(n));
+  if (ci >= 0) openAbilRoll('channel', ci);
+  else if (X.touch?.tracker.test(n)) openAbilRoll('touch');
+  else if (X.bomb?.tracker.test(n)) openAbilRoll('bomb');
+}
+function startSmite(quiet = false) {
+  const S = D.classRolls?.smite;
+  if (!S) return '';
+  ui.smiteOn = true;
+  const msg = `+${S.hit} to hit and +${S.dmg} damage on your attack rolls until combat ends`;
+  if (!quiet) toast(`${S.name}: ${msg}.`);
+  return msg;
 }
 async function openItemRoll(name) {
   if (diceMode() === 'off') return;
@@ -2325,6 +2352,8 @@ function spellHitRows(st, sd, res, many, label, word) {
     ${hitN > 1 ? `<p class="small-note" style="margin:6px 0 0">${hitN === 2 ? 'Both hits' : `All ${hitN} hits`} at one target: <b>${res.sum}</b></p>` : ''}
     ${pad ? `<p class="hint" style="margin:8px 0 0">${blank.f === 'conf' ? 'Confirm the crit' : `${many ? `${label} ${blank.i + 1}: w` : 'W'}hich number did your d20 show?`}${blank.f === 'conf' ? ': which number did your d20 show?' : ''}</p>
       <div class="roll-pad">${Array.from({ length: 20 }, (_, k) => `<button data-spad="${k + 1}">${k + 1}</button>`).join('')}</div>` : ''}
+    ${st.splash ? `<p class="small-note" style="margin:6px 0 0">Splash: <b>${st.splash.n}</b> ${esc(st.splash.t)} to everyone within ${st.splash.ft} ft <span class="pill">Reflex · DC ${st.splash.dc} half</span></p>
+      <p class="hint" style="margin:4px 0 0">${st.hits.some((h) => h.res === 'miss') ? 'Missed: it lands 1d8 squares off and still splashes.' : 'A miss lands 1d8 squares off and still splashes.'}</p>` : ''}
     <p class="hint" style="margin:6px 0 0">Only your GM knows the target’s AC: say whether each one hit.</p>`;
 }
 function spellRollDrawer() {
@@ -2334,7 +2363,7 @@ function spellRollDrawer() {
   const heal = st.r.k === 'heal', temp = st.r.k === 'temp', half = /half/i.test(d.sv || ''), save = d.sv && R.spellHasSave(d.sv) && !/harmless/i.test(d.sv);
   const pill = save ? `<span class="pill">${esc(d.sv.replace(/\s*\(.*\)/, ''))} · <b>DC ${st.dc}</b></span>` : '';
   // A wand, scroll or potion's spell is set when it's made: your metamagic feats and Surprise Spells don't change it.
-  const mmChips = st.item ? [] : MM.filter(([key, feat]) => R.hasFeat(c, feat) && (key !== 'int' || sd.canIntensify)).map(([key, , label, what, up]) =>
+  const mmChips = st.abil ? abilChips(st) : st.item ? [] : MM.filter(([key, feat]) => R.hasFeat(c, feat) && (key !== 'int' || sd.canIntensify)).map(([key, , label, what, up]) =>
     `<button class="chip" data-schip="${key}" aria-pressed="${!!st.chips[key]}">${st.chips[key] ? '✓ ' : ''}${label}<small> ${what} · a ${lvlName(Math.min(9, st.L + up)).toLowerCase()} slot</small></button>`);
   if (!st.item && D.sneak && D.sneakInfo?.spells && sd.k === 'dmg') mmChips.push(`<button class="chip" data-schip="surp" aria-pressed="${!!st.chips.surp}">${st.chips.surp ? '✓ ' : ''}Surprise Spells +${D.sneak}d6<small> flat-footed targets</small></button>`);
   const chipRow = pill || mmChips.length ? `<div class="roll-chips">${pill}${mmChips.join('')}</div>` : '';
@@ -2352,7 +2381,7 @@ function spellRollDrawer() {
     body = `<div class="atk-roll">${rows}
       ${res.each.length > 1 ? `<p class="small-note" style="margin:6px 0 0">${res.each.length === 2 ? 'Both' : `All ${res.each.length}`} at one target: <b>${res.sum}</b></p>` : ''}
       ${!heal && !temp && half ? `<p class="small-note" style="margin:6px 0 0">Made the save: <b>${Math.floor(res.sum / 2)}</b></p>` : ''}
-      ${heal ? `<div class="btn-row gap-top"><button class="btn small primary" data-sact="heal" ${st.applied ? 'disabled' : ''}>${st.applied ? `Healed ✓` : `Heal me (+${res.sum} HP)`}</button></div>` : ''}
+      ${heal ? healButtons(st, res) : ''}
       ${temp ? `<div class="btn-row gap-top"><button class="btn small primary" data-sact="temp" ${st.applied ? 'disabled' : ''}>${st.applied ? `Added ✓` : `Give me ${res.sum} temp HP`}</button></div>` : ''}
     </div>`;
   }
@@ -2360,18 +2389,21 @@ function spellRollDrawer() {
   const notes = [
     st.r.atk && !st.hits && !drunk ? `Needs a ${{ rt: 'ranged touch', mt: 'melee touch', r: 'ranged', m: 'melee' }[st.r.atk]} attack${heal ? ' against an unwilling target' : ''}${many ? ' for each' : ''}.` : '',
     st.r.undead && !drunk ? (heal ? 'Undead take it as damage instead (Will half).' : 'Undead are healed by it instead.') : '',
-    st.item && !st.item.set ? `Caster level ${st.cl}, the lowest for a ${lvlName(st.L).toLowerCase()} spell; if yours is higher, add (CL ${st.cl + 2}) to its name.` : '',
+    st.item && !st.item.set && !st.abil ? `Caster level ${st.cl}, the lowest for a ${lvlName(st.L).toLowerCase()} spell; if yours is higher, add (CL ${st.cl + 2}) to its name.` : '',
     sd.parts.some((p) => p.capped) ? `At its most dice${!st.item && R.hasFeat(c, 'Intensified Spell') && sd.canIntensify && !st.chips.int ? ' (Intensified raises the cap)' : ''}.` : '',
     st.r.note ? st.r.note[0].toUpperCase() + st.r.note.slice(1) + '.' : '',
+    ...(st.notes || []),
   ].filter(Boolean);
+  const chI = channelInstead(st);
   const srOn = /^yes/i.test(d.sr || '') && !/harmless/i.test(d.sr || '');
   const sr = srOn ? `<div class="sr-line">${st.srRoll ? `Spell resistance check: <span class="die mini">${D20_SVG}<span>${st.srRoll.die}</span></span> ${st.srRoll.die} + ${st.cl} = <b>${st.srRoll.die + st.cl}</b>
       <button class="link" data-sact="sr">again</button>` : `Spell resistance: <button class="btn small" data-sact="sr">Roll d20 + ${st.cl}</button>`}</div>` : '';
-  return `<div class="grab"></div><h3>${esc(sp.name)} <small class="muted">${lvlName(st.L)}${st.item ? ' spell' : ''} · caster level ${st.cl}</small></h3>
+  return `<div class="grab"></div><h3>${esc(sp.name)} <small class="muted">${st.item?.sub ? esc(st.item.sub) : `${lvlName(st.L)}${st.item ? ' spell' : ''} · caster level ${st.cl}`}</small></h3>
     ${chipRow}${body}
     ${notes.length ? `<p class="hint" style="margin:6px 0 0">${esc(notes.join(' '))}</p>` : ''}
     ${sr}
     ${st.item ? '' : '<div class="sr-line"><button class="btn small ghost" data-sact="conc">Concentration check</button></div>'}
+    ${chI >= 0 ? `<div class="sr-line"><button class="btn small ghost" data-sact="channel" data-i="${chI}">Channel energy instead (uses ${D.classRolls.channel[chI].cost - 1} more)</button></div>` : ''}
     <div class="btn-row gap-top">
       ${res && !(st.hits && spellBlank(st) && st.how === 'yours') ? `<button class="btn primary" data-sact="roll">Roll again</button><button class="btn" data-sact="mine">Enter my ${st.hits ? 'rolls' : 'dice'}</button>` : ''}
       <button class="btn ghost" data-act="close">Close</button>
@@ -2421,6 +2453,86 @@ function logConc(st) {
   const log = rollLog(), i = log.findIndex((x) => x.id === e.id);
   if (i >= 0) log[i] = e; else log.unshift(e);
   log.length = Math.min(log.length, 50); st.logId = e.id; save();
+}
+// ---------- Class abilities that roll (0.53): they borrow the spell roll drawer (st.abil says which) ----------
+// Set up st.r (the dice), st.item (title, save) and st.notes from the ability and the chips picked in the drawer.
+function abilSetup(st) {
+  const A = st.abil, X = D.classRolls || {}, c = char(), cha = Math.max(0, D.abilities.cha.mod);
+  st.notes = [];
+  if (A.key === 'channel') {
+    const ch = X.channel[A.i], neg = (A.energy || ch.energy) === 'negative', harm = A.mode === 'harm';
+    st.dc = ch.dc;
+    st.item = { label: `Channel ${neg ? 'Negative' : 'Positive'} Energy`, sub: `${ch.from} ${ch.L} · ${ch.dice}d6 · 30 ft burst`, d: { sv: harm ? 'Will half' : '', sr: 'no' } };
+    st.r = { k: harm ? 'dmg' : 'heal', d: `${ch.dice}d6`, t: `${neg ? 'negative' : 'positive'} energy` };
+    st.notes.push(harm ? `Every ${neg ? 'living creature' : 'undead'} in 30 ft takes it (Will DC ${ch.dc} half).` : `Every ${neg ? 'undead creature' : 'living creature'} in 30 ft heals it, foes too.`);
+    if (R.hasFeat(c, 'Selective Channeling')) st.notes.push(`Selective Channeling: leave out up to ${cha}.`);
+    if (!harm && neg) st.notes.push('Negative energy heals only undead.');
+  } else if (A.key === 'touch') {
+    const T = X.touch;
+    st.item = { label: T.name, sub: `${T.from} ${T.L} · ${T.dice}d6${T.key === 'toc' ? '' : A.mode === 'other' ? ' · standard action' : ' · swift action on yourself'}`, d: { sv: '', sr: 'no' } };
+    if (T.key === 'toc') {
+      st.r = { k: 'dmg', d: `${T.dice}d6`, t: 'negative energy', atk: 'mt' };
+      if (T.cruelties.length) st.notes.push(`${T.cruelties.join(', ')}: Fortitude DC ${T.dc} negates.`);
+      st.notes.push('Heals undead instead.');
+    } else {
+      st.r = { k: 'heal', d: `${T.dice}d6`, t: 'healing' };
+      st.notes.push(`Undead take it as damage instead (melee touch${T.key === 'loh' ? ', no save' : ''}).`);
+    }
+  } else if (A.key === 'bomb') {
+    const B = X.bomb, m = B.mods.find((x) => x.n === A.mod), f = m?.f || 6, t = m?.t || 'fire';
+    st.dc = B.dc;
+    st.item = { label: m ? m.n : 'Bomb', sub: `${B.from} ${B.L} · ${B.dice}d${f} ${signed(B.flat)} ${t}`, d: { sv: '', sr: 'no' } };
+    st.r = { k: 'dmg', d: `${B.dice}d${f}`, plus: B.flat, t, atk: 'rt' };
+    st.splash = { n: B.dice + B.flat, t, ft: m?.splash || 5, dc: B.dc };
+    if (m?.note) st.notes.push(m.note[0].toUpperCase() + m.note.slice(1) + '.');
+    if (B.mods.length) st.notes.push('One discovery per bomb.');
+  }
+}
+function openAbilRoll(key, i = 0) {
+  const X = D.classRolls || {};
+  if (diceMode() === 'off' || !(key === 'channel' ? X.channel?.[i] : X[key])) return;
+  const c = char(), merc = {};
+  for (const m of X.touch?.mercies || []) if (m.cond && c.conditions?.[m.cond]) merc[m.n] = true;
+  const st = { type: 'spell', abil: { key, i, mode: key === 'channel' ? 'heal' : 'self', merc }, L: 0, cl: 1, chips: {}, rolls: null, mine: null, how: 'app', logId: null, applied: false, srRoll: null, hits: null, pets: {} };
+  abilSetup(st); abilStart(st);
+}
+function abilStart(st) {
+  st.rolls = null; st.mine = null; st.logId = null; st.applied = false; st.pets = {};
+  st.hits = spellAtk(st) ? [{ die: null, conf: null, res: null }] : null;
+  if (diceMode() === 'auto') { rollSpell(st); st.hits?.forEach((h, i) => { spellDie(st, h, rollDie()); logSpellAtk(st, i); }); logSpell(st); }
+  else st.how = 'yours';
+  openDrawer(st); render();
+}
+function abilChips(st) {
+  const A = st.abil, X = D.classRolls || {}, chip = (v, on, label, small = '') => `<button class="chip" data-bchip="${esc(v)}" aria-pressed="${on}">${on ? '✓ ' : ''}${esc(label)}${small ? `<small> ${esc(small)}</small>` : ''}</button>`;
+  if (A.key === 'channel') {
+    const ch = X.channel[A.i], neg = (A.energy || ch.energy) === 'negative';
+    return [chip('mode:heal', A.mode === 'heal', neg ? 'Heal undead' : 'Heal the living'), chip('mode:harm', A.mode === 'harm', neg ? 'Harm the living' : 'Harm undead'),
+      ...(ch.pick ? [chip('energy:positive', !neg, 'Positive'), chip('energy:negative', neg, 'Negative', 'your god’s choice')] : [])];
+  }
+  if (A.key === 'touch') {
+    const T = X.touch;
+    if (T.key === 'toc') return [];
+    return [chip('mode:self', A.mode === 'self', 'On yourself', 'swift'), chip('mode:other', A.mode === 'other', 'On someone else', 'standard'),
+      ...(T.mercies || []).map((m) => chip('merc:' + m.n, !!A.merc[m.n], m.n, m.cond ? (char().conditions?.[m.cond] ? 'ends it' : 'you’re not') : 'mercy'))];
+  }
+  if (A.key === 'bomb') return X.bomb.mods.map((m) => chip('mod:' + m.n, A.mod === m.n, m.n, m.t || (m.splash ? `${m.splash} ft splash` : '')));
+  return [];
+}
+// The heal buttons: you, and your companions when the healing reaches them.
+function healButtons(st, res) {
+  const A = st.abil, c = char(), X = D.classRolls || {};
+  const negCh = A?.key === 'channel' && (A.energy || X.channel[A.i].energy) === 'negative';
+  if (negCh) return '';
+  const me = !A || A.key === 'channel' || A.mode !== 'other', pets = A && (A.key === 'channel' || A.mode === 'other') ? (c.pets || []) : [];
+  const ends = A?.key === 'touch' && me ? (X.touch.mercies || []).filter((m) => A.merc[m.n] && m.cond && c.conditions?.[m.cond]).map((m) => m.n) : [];
+  return `<div class="btn-row gap-top">${me ? `<button class="btn small primary" data-sact="heal" ${st.applied ? 'disabled' : ''}>${st.applied ? 'Healed ✓' : `Heal me (+${res.sum} HP)${ends.length ? `, end ${ends.join(', ')}` : ''}`}</button>` : ''}
+    ${pets.map((p) => `<button class="btn small" data-sact="heal-pet" data-pid="${p.id}" ${st.pets[p.id] ? 'disabled' : ''}>${st.pets[p.id] ? `${esc(p.name || 'Companion')} healed ✓` : `Heal ${esc(p.name || 'companion')} (+${res.sum})`}</button>`).join('')}</div>`;
+}
+// Paladins and antipaladins channel with two uses of their touch; warpriests with two fervor.
+function channelInstead(st) {
+  const X = D.classRolls || {}, T = X.touch, i = (X.channel || []).findIndex((ch) => ch.cost > 1 && T && String(ch.tracker) === String(T.tracker));
+  return st.abil?.key === 'touch' && i >= 0 ? i : -1;
 }
 function copyText(text, msg) {
   (navigator.clipboard?.writeText(text) || Promise.reject()).then(() => toast(msg), () => toast(text));
@@ -2516,6 +2628,18 @@ $('#drawer').addEventListener('click', (e) => {
     }
     renderDrawer(); render(); return;
   }
+  const bc = e.target.closest('[data-bchip]');
+  if (bc && drawerState?.type === 'spell' && drawerState.abil) {
+    const st = drawerState, A = st.abil, [k, v] = [bc.dataset.bchip.slice(0, bc.dataset.bchip.indexOf(':')), bc.dataset.bchip.slice(bc.dataset.bchip.indexOf(':') + 1)];
+    if (k === 'merc') { A.merc[v] = !A.merc[v]; renderDrawer(); return; }
+    if (k === 'mode') { A.mode = v; abilSetup(st); if (st.rolls) logSpell(st); st.applied = false; st.pets = {}; renderDrawer(); return; }
+    if (k === 'energy') A.energy = v;
+    if (k === 'mod') A.mod = A.mod === v ? '' : v;
+    // New dice for the damage; the attack roll you already made stays.
+    abilSetup(st); st.mine = null; st.hits?.forEach((h) => { h.mine = null; });
+    if (st.rolls || diceMode() === 'auto') rollSpell(st);
+    logSpell(st); renderDrawer(); return;
+  }
   const sc = e.target.closest('[data-schip], [data-sact], [data-shit], [data-spad]');
   if (sc && drawerState?.type === 'spell') {
     const st = drawerState, c = char();
@@ -2524,6 +2648,20 @@ $('#drawer').addEventListener('click', (e) => {
     else if (sc.dataset.spad) { const b = spellBlank(st); if (b) { spellDie(st, st.hits[b.i], +sc.dataset.spad); logSpellAtk(st, b.i); } }
     else {
       const a = sc.dataset.sact;
+      if (a === 'channel') {
+        const ch = D.classRolls.channel[+sc.dataset.i], t = c.trackers.find((x) => ch.tracker.test(x.name || '') && !/wand/i.test(x.name)), more = ch.cost - 1;
+        if (t && R.trackerLeft(t, c) < more) { toast(`Not enough ${t.name} left.`); return; }
+        if (t) t.used = R.num(t.used) + more;
+        touched(); openAbilRoll('channel', +sc.dataset.i); return;
+      }
+      if (a === 'heal-pet') {
+        const res = spellResults(st), p = (c.pets || []).find((x) => x.id === sc.dataset.pid), before = JSON.parse(JSON.stringify(c));
+        if (!res || !p || st.pets[p.id]) return;
+        p.hp = p.hp || {}; p.hp.damage = Math.max(0, R.num(p.hp.damage) - res.sum); st.pets[p.id] = true;
+        touched(); renderDrawer(); render();
+        toast(`${p.name || 'Companion'} healed ${res.sum}.`, 'Undo', () => { st.pets[p.id] = false; restoreChar(before); });
+        return;
+      }
       if (a === 'conc') { openDrawer({ type: 'conc', kId: st.kId, L: st.L, why: '', amt: '', die: null, how: diceMode() === 'manual' ? 'yours' : 'app', back: st }); return; }
       if (a === 'roll') {
         rollSpell(st); st.logId = null;
@@ -2542,6 +2680,8 @@ $('#drawer').addEventListener('click', (e) => {
         const res = spellResults(st), before = JSON.parse(JSON.stringify(c)), hp = c.hp;
         if (!res || st.applied) return;
         if (a === 'heal') { hp.damage = Math.max(0, R.num(hp.damage) - res.sum); hp.nonlethal = Math.max(0, R.num(hp.nonlethal) - res.sum); }
+        // Mercies ticked in Lay on Hands end those conditions on you.
+        if (a === 'heal' && st.abil?.key === 'touch') for (const m of D.classRolls.touch?.mercies || []) if (st.abil.merc[m.n] && m.cond) { delete c.conditions[m.cond]; delete (c.condRounds || {})[m.cond]; }
         else hp.temp = Math.max(R.num(hp.temp), res.sum);
         st.applied = true; touched(); renderDrawer(); render();
         toast(a === 'heal' ? `Healed ${res.sum}: ${D.hp.current} of ${D.hp.max} HP.` : `${res.sum} temporary HP.`, 'Undo', () => { st.applied = false; restoreChar(before); });
@@ -2920,7 +3060,7 @@ view.addEventListener('click', (e) => {
       const t = c.trackers.find((x) => x.id === b.dataset.id);
       const was = R.num(t.used);
       t.used = Math.max(0, Math.min(R.trackerMax(t, c), R.num(t.used) + Number(b.dataset.d)));
-      if (t.used > was) { touched(); render(); openItemRoll(t.name); return; }
+      if (t.used > was) { touched(); render(); trackerRoll(t); return; }
       break;
     }
     case 'cst-add': { const k = R.newCaster(c, b.dataset.cls); c.casters.push(k); ui.cstEdit = k.id; break; }
@@ -3289,6 +3429,7 @@ async function combatAct(act) {
       keep = keep === 'keep';
     }
     const before = JSON.parse(JSON.stringify(c)), off = R.endCombat(c, keep);
+    ui.smiteOn = false;
     touched(); render();
     toast(`Fight over${off.length ? `. Switched off: ${off.join(', ')}` : ''}.`, 'Undo', () => restoreChar(before));
   }
@@ -3451,8 +3592,9 @@ async function doAction(key, asked = null) {
     else { const extra = switchBuffOn(c, b); msg = `${b.name} on${extra ? '. ' + extra : ''}`; }
   } else if (d.kind === 'tracker') {
     const t = c.trackers.find((x) => x.id === d.id);
-    if (R.trackerLeft(t, c) <= 0) { toast(`No ${t.name} left.`); return; }
-    t.used = R.num(t.used) + 1; msg = `${a.name}: ${R.trackerLeft(t, c)} left`;
+    const cost = d.cost || 1;
+    if (R.trackerLeft(t, c) < cost) { toast(`No ${t.name} left${cost > 1 ? ` (it takes ${cost})` : ''}.`); return; }
+    t.used = R.num(t.used) + cost; msg = `${a.name}: ${R.trackerLeft(t, c)} left`;
   } else if (d.kind === 'cond') {
     if (d.on) c.conditions[d.k] = true; else { delete c.conditions[d.k]; delete c.condRounds[d.k]; }
     msg = d.on ? `You’re ${R.CONDITIONS[d.k].name.toLowerCase()}` : `No longer ${R.CONDITIONS[d.k].name.toLowerCase()}`;
@@ -3469,7 +3611,8 @@ async function doAction(key, asked = null) {
   touched(); render();
   if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || []);
   if (key === 'maneuver' && diceMode() !== 'off') openRoll('cmb');
-  if (d.kind === 'tracker') openItemRoll(c.trackers.find((x) => x.id === d.id)?.name);
+  if (d.abil === 'smite' || d.kind === 'smite') msg = `${msg}. ${startSmite(true)}`;
+  else if (d.kind === 'tracker') trackerRoll(c.trackers.find((x) => x.id === d.id), d);
   if (timed) { openDrawer({ type: 'dur', buffId: timed.id, took: { id: c.combat.took?.at(-1)?.id, st } }); return; }
   toast(`${msg}${traded ? ` (${traded})` : ''}.`, 'Undo', () => restoreChar(before));
 }

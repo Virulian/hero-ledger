@@ -571,7 +571,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     [R.critDice([{ n: 'Flaming Burst', dmg: '1d6 fire' }], 2), R.critDice([{ n: 'Icy Burst', dmg: '1d6 cold' }], 3), R.critDice([{ n: 'Thundering' }], 4), R.critDice([{ n: 'Flaming', dmg: '1d6 fire' }], 3)].map((x) => x.map((d) => d.dice).join()),
     ['1d10 fire', '2d10 cold', '3d8 sonic', '']);
   eq('Damage chips: sneak attack, studied strike, precise strike, vital strike, holy/bane and burst; extra dice are never multiplied; burst only on a crit; a line waits for your next attack',
-    [/data-achip="\$\{x\.key\}"/.test(app), /data-id="sneak"/.test(app), /if \(!chips\[ch\.key\] \|\| !ch\.dice \|\| \(ch\.crit && !crit\)\) continue;/.test(app), /key: 'burst'[^\n]*pre: true, crit: true/.test(app), /key: 'vital'/.test(app) && /key: 'studied'/.test(app) && /key: 'precise'/.test(app)], [true, true, true, true, true]);
+    [/data-achip="\$\{x\.key\}"/.test(app), /data-id="sneak"/.test(app), /if \(!chips\[ch\.key\] \|\| \(!ch\.dice && !ch\.flat\) \|\| \(ch\.crit && !crit\)\) continue;/.test(app), /key: 'burst'[^\n]*pre: true, crit: true/.test(app), /key: 'vital'/.test(app) && /key: 'studied'/.test(app) && /key: 'precise'/.test(app)], [true, true, true, true, true]);
   { const AR2 = (await import('./data/archetypes.js')).default;
     const mk = (cls, feats = []) => R.normalize({ ...R.newCharacter('S'), classes: cls.map(([k, l]) => ({ ...R.newClass(k), level: l })), feats: feats.map((n) => ({ name: n })) });
     const arch = (cls, l, an) => { const c = mk([[cls, l]]); c.classes[0].arch = [R.archFromEntry(AR2.find((x) => x.k === `${cls}|${an}`))]; return R.normalize(c); };
@@ -618,8 +618,28 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       [it('Wand of Magic Missile (CL 1) charges'), it('Wand of Cure Light Wounds charges'), it('Potion of Cure Moderate Wounds'), it('Scroll of Fireball (caster level 7)'), it('Wands of Scorching Ray'), it('Wand of Mage Armor charges'), it('Cloak of Resistance +1')],
       [['Wand of Magic Missile', 1, 1, 11], ['Wand of Cure Light Wounds', 1, 1, 11], ['Potion of Cure Moderate Wounds', 2, 3, 13], ['Scroll of Fireball', 3, 7, 14], ['Wand of Scorching Ray', 2, 3, 13], null, null]);
     eq('Using a wand (Combat or Daily), drinking a potion or reading a scroll (Gear) rolls its spell; the first roll is logged; no metamagic or Surprise Spells on items',
-      [/if \(d\.kind === 'tracker'\) openItemRoll\(/.test(app), /if \(t\.used > was\) \{ touched\(\); render\(\); openItemRoll\(t\.name\); return; \}/.test(app), /data-act="item-use"/.test(app),
-        (app.match(/logSpellAtk\(st, i\); \}\); logSpell\(st\); \}/g) || []).length, /const mmChips = st\.item \? \[\]/.test(app)], [true, true, true, 2, true]); }
+      [/else if \(d\.kind === 'tracker'\) trackerRoll\(/.test(app) && /\(wand\|scroll\|potion\|oil\)\/i\.test\(n\)\) \{ openItemRoll\(n\)/.test(app), /if \(t\.used > was\) \{ touched\(\); render\(\); trackerRoll\(t\); return; \}/.test(app), /data-act="item-use"/.test(app),
+        (app.match(/logSpellAtk\(st, i\); \}\); logSpell\(st\); \}/g) || []).length, /const mmChips = st\.abil \? abilChips\(st\) : st\.item \? \[\]/.test(app)], [true, true, true, 3, true]); }
+  // Class abilities that roll (0.53)
+  { const rulesSrc = await (await fetch('./rules.js', { cache: 'reload' })).text();
+    const mk = (cls, lvl, ab, picks = [], al = '') => { const c = R.newCharacter('T'); c.alignment = al; c.classes = [{ ...R.newClass(cls), level: lvl, picks }]; for (const [k, v] of Object.entries(ab)) c.abilities[k].base = v; return R.normalize(c); };
+    const X = (c) => R.compute(c).classRolls;
+    const cle = X(mk('cleric', 8, { cha: 14 }, [], 'NG')), neu = X(mk('cleric', 5, { cha: 12 }, [], 'N')), evl = X(mk('cleric', 3, { cha: 10 }, [], 'NE'));
+    eq('Channel Energy: cleric 8 Cha 14 → 4d6, DC 16, positive; a neutral cleric picks; an evil one channels negative',
+      [cle.channel[0].dice, cle.channel[0].dc, cle.channel[0].energy, !!neu.channel[0].pick, evl.channel[0].energy], [4, 16, 'positive', true, 'negative']);
+    const pal = X(mk('paladin', 9, { cha: 16 }, [{ k: 'mercy', n: 'Fatigued' }, { k: 'mercy', n: 'Diseased' }], 'LG'));
+    eq('Paladin 9 Cha 16: Lay on Hands 4d6 with mercies (Fatigued ends a condition), channel 5d6 DC 17 for 2 uses, Smite Evil +3 hit +9 damage',
+      [pal.touch.key, pal.touch.dice, pal.touch.mercies.map((m) => m.cond), pal.channel[0].dice, pal.channel[0].dc, pal.channel[0].cost, pal.smite.hit, pal.smite.dmg], ['loh', 4, ['fatigued', ''], 5, 17, 2, 3, 9]);
+    const anti = X(mk('antipaladin', 6, { cha: 14 }, [], 'CE')), war = X(mk('warpriest', 8, { wis: 16 }, [], 'LG'));
+    eq('Antipaladin 6: Touch of Corruption 3d6, negative channel 3d6, Smite Good; warpriest 8: fervor 3d6, channel as a cleric 3 levels lower (3d6) for 2 fervor',
+      [anti.touch.key, anti.touch.dice, anti.channel[0].energy, anti.smite.name, war.touch.key, war.touch.dice, war.channel[0].dice, war.channel[0].cost], ['toc', 3, 'negative', 'Smite Good', 'fervor', 3, 3, 2]);
+    const alc = X(mk('alchemist', 7, { int: 18, dex: 14 }, [{ k: 'discovery', n: 'Frost Bomb' }, { k: 'discovery', n: 'Concussive Bomb' }, { k: 'discovery', n: 'Fast Bombs' }]));
+    eq('Alchemist 7 Int 18 Dex 14: bombs 4d6+4, splash 8, DC 17, +8 ranged touch (Throw Anything); only discoveries that change a bomb become chips (concussive d4s sonic)',
+      [alc.bomb.dice, alc.bomb.flat, alc.bomb.splash, alc.bomb.dc, alc.bomb.atk, alc.bomb.mods.map((m) => m.n), alc.bomb.mods[1].f, alc.bomb.mods[1].t], [4, 4, 8, 17, 8, ['Frost Bomb', 'Concussive Bomb'], 4, 'sonic']);
+    eq('Combat actions for channel, the touch, bombs and smite; channel from a paladin costs 2 lay on hands; Daily Use rolls them too; a smite adds a chip to attacks that multiplies on a crit',
+      [/add\('abil:channel' \+ i, 'standard'/.test(rulesSrc), /add\('abil:bomb', 'standard', 'Throw a bomb'/.test(rulesSrc), /t\.used = R\.num\(t\.used\) \+ cost;/.test(app), /function trackerRoll\(t, d = \{\}\)/.test(app),
+        /key: 'smite', label:[^\n]*mult: true/.test(app), /smite: !!ui\.smiteOn/.test(app)], [true, true, true, true, true, true]);
+    eq('Heal me ends the mercies you ticked; companions can be healed by channel or a touch on someone else', [/if \(a === 'heal' && st\.abil\?\.key === 'touch'\)/.test(app), /data-sact="heal-pet"/.test(app)], [true, true]); }
   eq('Swiping goes Sheet, Combat, Gear, Daily, Skills', /TAB_ORDER = \['sheet', 'combat', 'gear', 'daily', 'skills'\]/.test(app), true);
 }
 

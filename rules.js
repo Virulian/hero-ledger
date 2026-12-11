@@ -824,6 +824,13 @@ export function builtinActions(c, D) {
     add('cast', 'standard', 'Cast a spell', 'Most spells take a standard action', { kind: 'cast' });
   for (const t of c.trackers || []) if (/wand/i.test(t.name))
     add('wand:' + t.id, 'standard', `Use ${t.name.replace(/^Wand of /i, 'wand of ')}`, `${trackerLeft(t, c)} charges left`, { kind: 'tracker', id: t.id });
+  // Class abilities that roll (0.53): channel, the healing/harming touch, bombs, smite. Each spends its daily counter.
+  const X = D.classRolls || {}, trk = (re) => (c.trackers || []).find((t) => re.test(t.name || '') && !/wand/i.test(t.name));
+  (X.channel || []).forEach((ch, i) => { const t = trk(ch.tracker); if (t) add('abil:channel' + i, 'standard', `Channel ${ch.energy} energy`, `${ch.dice}d6, DC ${ch.dc} · ${trackerLeft(t, c)} left${ch.cost > 1 ? `, uses ${ch.cost}` : ''}`, { kind: 'tracker', id: t.id, cost: ch.cost, abil: 'channel', i }); });
+  if (X.touch) { const t = trk(X.touch.tracker); if (t) add('abil:touch', 'standard', X.touch.name, `${X.touch.dice}d6${X.touch.heal ? ' healing' : ''} · ${trackerLeft(t, c)} left`, { kind: 'tracker', id: t.id, abil: 'touch' }); }
+  if (X.bomb) { const t = trk(X.bomb.tracker); if (t) add('abil:bomb', 'standard', 'Throw a bomb', `${signedStr(X.bomb.atk)}, ${X.bomb.dice}d6 ${signedStr(X.bomb.flat)} · ${trackerLeft(t, c)} left`, { kind: 'tracker', id: t.id, abil: 'bomb' }); }
+  if (X.smite) { const t = trk(X.smite.tracker), sub = `+${X.smite.hit} to hit, +${X.smite.dmg} damage vs ${X.smite.vs}`;
+    add('abil:smite', 'swift', X.smite.name, t ? `${sub} · ${trackerLeft(t, c)} left` : sub, t ? { kind: 'tracker', id: t.id, abil: 'smite' } : { kind: 'smite' }); }
   for (const b of c.buffs || []) if (b.trackerId && !b.active)
     add('start:' + b.id, b.preset === 'rage' ? 'free' : 'standard', `Start ${b.name}`,
       (() => { const t = (c.trackers || []).find((x) => x.id === b.trackerId); return t ? `${trackerLeft(t, c)} rounds left today` : ''; })(), { kind: 'buff', id: b.id });
@@ -1289,6 +1296,65 @@ export function itemSpell(name, spells) {
   const L = Math.min(...Object.values(d.lv || { x: 1 }).map(Number).filter((x) => x >= 0));
   return { kind: m[1].toLowerCase(), d, L, cl: clm ? Math.max(1, +clm[1]) : Math.max(1, L * 2 - 1), set: !!clm,
     dc: 10 + L + Math.floor(L / 2), label: `${m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()} of ${d.n}` };
+}
+// Class abilities that roll (0.53): Channel Energy, the healing touches (Lay on Hands, Touch of Corruption, Fervor), bombs and smites.
+// Bomb discoveries that change a bomb: only one of them on each bomb (the rules mark them so).
+export const BOMB_MODS = {
+  'acid bomb': { t: 'acid', note: 'a direct hit takes 1d6 acid more next round' },
+  'concussive bomb': { t: 'sonic', f: 4, note: 'a direct hit is deafened (Fort negates)' },
+  'force bomb': { t: 'force', f: 4, note: 'a direct hit is knocked prone (Reflex negates)' },
+  'frost bomb': { t: 'cold', note: 'a direct hit is staggered a round (Fort negates)' },
+  'shock bomb': { t: 'electricity', note: 'a direct hit is dazzled 1d4 rounds' },
+  'thorny bomb': { t: 'piercing', note: 'counts as magic against damage reduction' },
+  'scrap bomb': { t: 'piercing', note: 'failed Reflex: 1 bleed per bomb die' },
+  'explosive bomb': { splash: 10, note: 'a direct hit catches fire (1d6 a round)' },
+  'sticky bomb': { note: 'a direct hit takes the splash again next round' },
+  'blinding bomb': { note: 'a direct hit is blinded 1 minute (Fort); the splash dazzles' },
+};
+// Mercies that end a condition, by condition key.
+const MERCY_COND = { fatigued: 'fatigued', shaken: 'shaken', sickened: 'sickened', dazed: 'dazed', exhausted: 'exhausted', frightened: 'frightened',
+  nauseated: 'nauseated', blinded: 'blinded', deafened: 'deafened', staggered: 'staggered', stunned: 'stunned', paralyzed: 'paralyzed' };
+export function classRolls(c, D) {
+  const cha = Math.max(0, D.abilities.cha.mod), out = { channel: [], touch: null, bomb: null, smite: null };
+  const evil = /evil|\bne\b|\bce\b|\ble\b/i.test(c.alignment || '');
+  for (const cl of c.classes || []) {
+    const fs = classFeatures(cl), has = (k) => fs.find((f) => featureKey(f.n) === k && (f.lv || [1])[0] <= num(cl.level));
+    const L = (k) => num(cl.level) + stackLevels(c, cl, k), name = classEntry(cl)?.n || cl.name || 'Class';
+    if (has('channel energy') && !isPrestige(cl)) {
+      const war = cl.preset === 'warpriest', lv = war ? L('channel energy') - 3 : L('channel energy');
+      if (lv > 0) out.channel.push({ from: name, L: lv, dice: Math.ceil(lv / 2), dc: 10 + Math.floor(lv / 2) + cha, energy: evil ? 'negative' : 'positive',
+        tracker: war ? /fervor/i : /channel/i, cost: war ? 2 : 1, pick: !war && !/good|\bng\b|\blg\b|\bcg\b|evil|\bne\b|\bce\b|\ble\b/i.test(c.alignment || '') });
+    }
+    if (has('channel positive energy')) { const lv = L('lay on hands'); out.channel.push({ from: name, L: lv, dice: Math.ceil(lv / 2), dc: 10 + Math.floor(lv / 2) + cha, energy: 'positive', tracker: /lay on hands/i, cost: 2 }); }
+    if (has('channel negative energy')) { const lv = L('touch of corruption'); out.channel.push({ from: name, L: lv, dice: Math.ceil(lv / 2), dc: 10 + Math.floor(lv / 2) + cha, energy: 'negative', tracker: /touch of corruption/i, cost: 2 }); }
+    if (has('lay on hands')) {
+      const lv = L('lay on hands'), mercies = (cl.picks || []).filter((p) => p.k === 'mercy').map((p) => p.n);
+      out.touch = { key: 'loh', name: 'Lay on Hands', from: name, L: lv, dice: Math.max(1, Math.floor(lv / 2)), heal: true, tracker: /lay on hands/i,
+        mercies: mercies.map((n) => ({ n, cond: MERCY_COND[n.toLowerCase()] || '' })) };
+    }
+    if (has('touch of corruption')) {
+      const lv = L('touch of corruption');
+      out.touch = { key: 'toc', name: 'Touch of Corruption', from: name, L: lv, dice: Math.max(1, Math.floor(lv / 2)), heal: false, tracker: /touch of corruption/i,
+        cruelties: (cl.picks || []).filter((p) => p.k === 'cruelty').map((p) => p.n), dc: 10 + Math.floor(lv / 2) + cha };
+    }
+    if (has('fervor')) {
+      const lv = L('fervor');
+      out.touch = out.touch || { key: 'fervor', name: 'Fervor', from: name, L: lv, dice: 1 + Math.floor(Math.max(0, lv - 2) / 3), heal: true, tracker: /fervor/i, both: true };
+    }
+    if (has('bomb')) {
+      const lv = L('bomb'), int = D.abilities.int.mod, dice = Math.ceil(lv / 2);
+      const mods = (cl.picks || []).filter((p) => BOMB_MODS[p.n.toLowerCase()]).map((p) => ({ n: p.n, ...BOMB_MODS[p.n.toLowerCase()] }));
+      const ta = hasFeat(c, 'Throw Anything') || fs.some((f) => featureKey(f.n) === 'throw anything');
+      out.bomb = { from: name, L: lv, dice, flat: int, splash: dice + int, dc: 10 + Math.floor(lv / 2) + int, atk: D.ranged.total + (ta ? 1 : 0), ta, mods,
+        precise: (cl.picks || []).some((p) => /^precise bombs$/i.test(p.n)), tracker: /\bbombs?\b/i };
+    }
+    for (const [k, vs] of [['smite evil', 'evil'], ['smite good', 'good']]) if (has(k)) {
+      const lv = L(k);
+      out.smite = { name: k === 'smite evil' ? 'Smite Evil' : 'Smite Good', vs, hit: cha, dmg: lv, tracker: /smite/i,
+        double: vs === 'evil' ? 'evil outsiders, evil dragons and undead' : 'good outsiders, good dragons and paladins' };
+    }
+  }
+  return out;
 }
 // Knife Master: d8s with these, d4s with anything else.
 export const KNIFE_BLADES = /dagger|kerambit|kukri|starknife/i;
@@ -2427,6 +2493,7 @@ export function compute(c) {
     fixed('Size', size.mod), ...pick('attack', 'attack.' + kind)]);
   D.melee = generic('melee');
   D.ranged = generic('ranged');
+  D.classRolls = classRolls(c, D);
   D.attacks = (c.attacks || []).map((w) => {
     const kind = w.kind === 'ranged' ? 'ranged' : 'melee';
     const ab = w.ability || (kind === 'melee' ? 'str' : 'dex');
