@@ -560,7 +560,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   { const w = { ...R.normalize(R.newCharacter('Axe')) }; w.attacks = [{ ...R.newAttack(), name: 'Flaming axe', dice: '1d12', crit: '20/×3', props: [{ n: 'Flaming', dmg: '1d6 fire' }] }];
     const at = R.compute(R.normalize(w)).attacks[0];
     eq('An attack carries its weapon dice and extra dice for rolling', [at.dice, at.extra], ['1d12', ['1d6 fire']]); }
-  eq('Taking an attack (or tapping a weapon on the Sheet) rolls it, after the target question', [/if \(d\.kind === 'attack' && diceMode\(\) !== 'off'\) openAttackRoll\(d\.id, !!d\.full, asked \|\| \[\]\)/.test(app), /if \(s\.roll\) openAttackRoll/.test(app)], [true, true]);
+  eq('Taking an attack (or tapping a weapon on the Sheet) rolls it, after the target question', [/if \(d\.kind === 'attack' && diceMode\(\) !== 'off'\) openAttackRoll\(d\.id, !!d\.full, asked \|\| \[\]/.test(app), /if \(s\.roll\) openAttackRoll/.test(app)], [true, true]);
   eq('A threat (natural roll in the crit range, never a 1) gets a confirmation roll; a natural 1 misses; a natural 20 has no Missed button', [/r\.die !== 1 && r\.die >= critOf\(atkNow\(st\)\.crit\)\.lo/.test(app), /if \(r\.die === 1\) r\.res = 'miss'/.test(app), /r\.die === 20 \? '' : '<button class="btn small" data-ares="miss">/.test(app)], [true, true, true]);
   eq('A crit rolls the weapon dice and flat bonus once per multiplier, extra dice (flaming) once', [/const times = crit \? mult : 1/.test(app), /\(at\.dmg\.total \+ base\.flat\) \* times/.test(app), /\(at\.extra \|\| \[\]\)\.forEach\(\(x, k\) => \{ const p = parseDice\(x\); parts\.push\(\{ key: 'x' \+ k, dice: p\.dice, flat: p\.flat/.test(app)], [true, true, true]);
   // Sneak attack and burst dice (0.48)
@@ -661,6 +661,13 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Smite Evil: once at 1st, twice at 4th, 7 times at 19th', [smite(1), smite(3), smite(4), smite(19)], [1, 1, 2, 7]);
     const ws = (L) => { const x = mk('druid', L); R.syncClasses(x); R.syncRuleUses(x, U); const t = x.trackers.find((q) => /wild shape/i.test(q.name)); return t ? R.trackerMax(t, x) : 0; };
     eq('Wild Shape: none before 4th, once at 4th, twice at 6th, 3 times at 8th', [ws(3), ws(4), ws(6), ws(8)], [0, 1, 2, 3]); }
+  // Vital Strike on Combat (0.60): an attack per weapon in hand, the weapon's dice rolled 2, 3 or 4 times in all
+  { const h = R.normalize({ ...R.newCharacter('VS'), classes: [{ ...R.newClass('fighter'), level: 11 }] });
+    const sw = R.newAttack({ name: 'Greatsword', dice: '2d6', slot: 'both' }); h.attacks = [sw];
+    const vs = (feats) => { h.feats = feats.map((name, i) => ({ id: 'v' + i, name })); return R.builtinActions(h, R.compute(h)).filter((a) => a.key.startsWith('vital:')).map((a) => [a.name, a.type, /\+\d+d6$/.exec(a.sub)?.[0], a.do.vital]); };
+    eq('No Vital Strike feat: no button; Vital Strike rolls a greatsword’s 2d6 once more (+2d6); Improved twice more (+4d6)', [vs([]), vs(['Vital Strike']), vs(['Vital Strike', 'Improved Vital Strike'])],
+      [[], [['Vital Strike: Greatsword', 'standard', '+2d6', true]], [['Improved Vital Strike: Greatsword', 'standard', '+4d6', true]]]);
+    eq('The button opens the attack roll with the Vital Strike dice ticked', /openAttackRoll\(d\.id, !!d\.full, asked \|\| \[\], \{ vital: !!d\.vital \}\)/.test(app), true); }
   // Combat actions from the rules text (0.58)
   { const U = (await import('./data/text/uses.js')).default;
     const mk = (preset, level) => { const h = R.normalize(R.newCharacter('T')); h.classes = [{ ...R.newClass(preset), level }]; h.abilities.wis.base = 16; h.abilities.int.base = 16; return h; };

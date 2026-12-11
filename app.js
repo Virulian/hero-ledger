@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.59.0';
+const APP_VERSION = '0.60.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -2095,8 +2095,8 @@ function rollAttackFromSheet(id) {
   if (qs.length) openDrawer({ type: 'target', roll: true, atk: id, full: false, name: `Attack: ${at.name}`, qs: qs.map((b) => b.id), yes: [] });
   else openAttackRoll(id, false, []);
 }
-function openAttackRoll(atk, full, yes = []) {
-  const st = { type: 'atk', atk, full, yes, spin: 1, rows: [], chips: { burst: true, sneak: ui.nextRoll.has('sneak'), smite: !!ui.smiteOn }, hitAdd: 0 }, at = atkNow(st);
+function openAttackRoll(atk, full, yes = [], opts = {}) {
+  const st = { type: 'atk', atk, full, yes, spin: 1, rows: [], chips: { burst: true, sneak: ui.nextRoll.has('sneak'), smite: !!ui.smiteOn, vital: !!opts.vital && !full }, hitAdd: 0 }, at = atkNow(st);
   if (!at) return;
   ui.nextRoll.delete('sneak');
   if (!atkChips(at, full, critOf(at.crit).mult).some((x) => x.key === 'sneak')) st.chips.sneak = false;
@@ -2164,7 +2164,7 @@ function attackRollDrawer() {
       ${res}${dmg}</div>`;
   };
   const padFor = blank && (diceMode() === 'manual' || st.rows.some((r) => r.how === 'yours')) ? blank : null;
-  return `<div class="grab"></div><h3>${esc(st.full ? `Full attack: ${at.name}` : `Attack: ${at.name}`)} <small class="muted">${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}<span class="nowrap">crit ${esc(at.crit)}</span></small></h3>
+  return `<div class="grab"></div><h3>${esc(st.full ? `Full attack: ${at.name}` : `${st.chips.vital && D.vital ? R.VITAL_NAMES[D.vital] : 'Attack'}: ${at.name}`)} <small class="muted">${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}<span class="nowrap">crit ${esc(at.crit)}</span></small></h3>
     ${chipRow}
     <div class="atk-rolls">${st.rows.map(row).join('')}</div>
     ${padFor ? `<p class="hint" style="margin:8px 0 0">${padFor.f === 'conf' ? `Confirm the crit${st.full ? ` on attack ${padFor.i + 1}` : ''}: which number did your d20 show?` : `${st.full ? `Attack ${padFor.i + 1}: w` : 'W'}hich number did your d20 show?`}</p>
@@ -3515,7 +3515,7 @@ function allActions(c) {
   const powers = choicePowers(c).map((x) => ({ key: 'power:' + x.n, type: typeOf(x.n) || 'standard', name: x.n, sub: powerSub(x), do: { kind: 'power', n: x.n, id: x.id }, builtin: true }));
   const builtin = R.builtinActions(c, D), before = [...own, ...builtin, ...powers];
   const spent = new Set(before.map((a) => a.do?.id).filter(Boolean)), named = before.map((a) => ACT_PLAIN(a.name));
-  const rules = things.filter((w) => !named.some((n) => n === ACT_PLAIN(w.n) || n.endsWith(' ' + ACT_PLAIN(w.n))) && !(ruleTracker(c, w) && spent.has(ruleTracker(c, w).id)))
+  const rules = things.filter((w) => !(D.vital && /^feat:(improved |greater )?vital strike$/.test(w.key)) && !named.some((n) => n === ACT_PLAIN(w.n) || n.endsWith(' ' + ACT_PLAIN(w.n))) && !(ruleTracker(c, w) && spent.has(ruleTracker(c, w).id)))
     .map((w) => { const t = ruleTracker(c, w); return { key: 'rule:' + w.key, type: w.a, name: w.n, sub: ruleSub(c, w, t), do: { kind: 'rule', trackerId: t?.id || '' }, builtin: true }; });
   return [...before, ...rules];
 }
@@ -3650,7 +3650,8 @@ async function doAction(key, asked = null) {
     const yes = (asked || []).map((id) => c.buffs.find((b) => b.id === id)).filter(Boolean);
     const at = attackWith(c, yes).attacks.find((x) => x.id === d.id) || D.attacks.find((x) => x.id === d.id);
     const plus = yes.length ? ` (with ${yes.map((b) => switchInfo(c, b).label).join(', ')})` : '';
-    msg = d.full ? `Full attack with ${at.name}${plus}: ${iters(at.attacks)}, ${at.damageText}` : `${at.name}${plus}: ${signed(at.attacks[0])} to hit, ${at.damageText} damage (crit ${at.crit})`;
+    const vd = d.vital ? ` + ${diceText(parseDice(at.dice).dice.map(([k, f]) => [k * D.vital, f]))} vital strike` : '';
+    msg = d.full ? `Full attack with ${at.name}${plus}: ${iters(at.attacks)}, ${at.damageText}` : d.vital ? `${R.VITAL_NAMES[D.vital]} with ${at.name}${plus}: ${signed(at.attacks[0])} to hit, ${at.damageText}${vd} damage (the extra dice aren’t multiplied on a crit)` : `${at.name}${plus}: ${signed(at.attacks[0])} to hit, ${at.damageText} damage (crit ${at.crit})`;
   } else if (d.kind === 'buff') {
     let b = d.id ? c.buffs.find((x) => x.id === d.id) : c.buffs.find((x) => x.preset === d.preset);
     if (!b) { b = R.buffFromPreset(d.preset); b.active = false; c.buffs.push(b); }
@@ -3683,7 +3684,7 @@ async function doAction(key, asked = null) {
   }
   const traded = R.spendAction(c, a.type, { key: a.key, name: a.name, undo: R.actionChanges(st, c) });
   touched(); render();
-  if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || []);
+  if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || [], { vital: !!d.vital });
   if (key === 'maneuver' && diceMode() !== 'off') openRoll('cmb');
   if (d.kind === 'power') openPowerRoll(d.n, d.id);
   if (d.abil === 'smite' || d.kind === 'smite') msg = `${msg}. ${startSmite(true)}`;

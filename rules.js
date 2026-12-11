@@ -818,6 +818,13 @@ export function builtinActions(c, D) {
     const a = atk(w); if (!a) continue;
     add('attack:' + w.id, 'standard', `Attack: ${a.name}`, `${signedStr(a.attacks[0])}, ${a.damageText}`, { kind: 'attack', id: w.id });
   }
+  // Vital Strike (0.60): one attack as the standard action, the weapon's dice rolled 2, 3 or 4 times (not multiplied on a crit).
+  const vital = vitalStrike(c);
+  if (vital) for (const w of held) {
+    const a = atk(w); if (!a) continue;
+    const more = String(a.dice || '').replace(/(\d+)d(\d+)/g, (m, k, f) => `${k * vital}d${f}`);
+    add('vital:' + w.id, 'standard', `${VITAL_NAMES[vital]}: ${a.name}`, `${signedStr(a.attacks[0])}, ${a.damageText} +${more}`, { kind: 'attack', id: w.id, vital: true });
+  }
   if (!held.length) add('attack:none', 'standard', 'Attack', 'Nothing in hand: draw a weapon first (Move)', { kind: 'draw' });
   add('maneuver', 'standard', 'Combat maneuver', `CMB ${signedStr(D.cmb.total)}: bull rush, trip, disarm…`);
   if ((c.casters || []).some((k) => (k.spells || []).length || (k.perDay || []).some((n) => num(n) > 0)))
@@ -862,7 +869,7 @@ export function builtinActions(c, D) {
 // A player's own actions ('own') come first, ahead of the built-in ones, in the order they were added.
 const ACTION_RANK = {
   own: 0,
-  attack: 1, totalDefense: 2, aid: 3, wand: 4, start: 5, cast: 6, maneuver: 7,          // standard
+  attack: 1, vital: 1, totalDefense: 2, aid: 3, wand: 4, start: 5, cast: 6, maneuver: 7,          // standard
   move: 1, stand: 2, draw: 3, item: 4,                                                  // move
   run: 1, fullAttack: 2, withdraw: 3, charge: 4,                                        // full-round
   speak: 1, drop: 2, prone: 3, step: 4, end: 5,                                         // free
@@ -1361,6 +1368,7 @@ export function classRolls(c, D) {
 export const KNIFE_BLADES = /dagger|kerambit|kukri|starknife/i;
 export const FIREARM = /pistol|musket|rifle|blunderbuss|pepperbox|shotgun|firearm/i;
 // Vital Strike feats: how many extra sets of weapon dice a single attack gets.
+export const VITAL_NAMES = ['', 'Vital Strike', 'Improved Vital Strike', 'Greater Vital Strike'];
 export const vitalStrike = (c) => (hasFeat(c, 'Greater Vital Strike') ? 3 : hasFeat(c, 'Improved Vital Strike') ? 2 : hasFeat(c, 'Vital Strike') ? 1 : 0);
 // Weapon properties whose extra damage only counts against some foes: a chip on the roll, not part of every hit.
 export const COND_PROPS = { holy: 'vs evil', unholy: 'vs good', axiomatic: 'vs chaotic', anarchic: 'vs lawful', bane: 'vs its chosen foe',

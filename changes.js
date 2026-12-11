@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.60.0', date: '2026-12-11', title: 'Vital Strike rolls', notes: [
+    'With Vital Strike, each weapon in your hands gets its own Vital Strike button in the Standard section of All actions (“Vital Strike: Greataxe · +13, 1d12 +10 +1d12”).',
+    'Tapping it takes your standard action and opens the attack roll with the extra dice already ticked: once more for Vital Strike, twice for Improved, three times for Greater. The extra dice aren’t multiplied on a crit.',
+    'It uses your standard action, not a full attack, so you can still move that round; after a full attack it isn’t available.',
+  ] },
   { v: '0.59.0', date: '2026-12-11', title: 'More feats on the Combat tab', notes: [
     'Feats that are an action of their own now show in All actions too: Improved Feint (move), Vital Strike and its improved versions (standard), Whirlwind Attack and Ride-By Attack (full-round), Greater Grapple (move), and about a dozen more.',
     'Feats that only change something else you do (Rapid Shot, Manyshot, Combat Expertise, Power Attack) stay switches instead of buttons.',
