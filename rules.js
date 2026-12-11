@@ -230,11 +230,26 @@ export function newGear(preset = {}) {
   return g;
 }
 // A gear item from a list entry (data/items.js): armor numbers, slot, weight, bonuses and summary come along.
-const ENTRY_KIND = { armor: 'armor', shield: 'shield', ammo: 'ammo', consumable: 'consumable' };
+const ENTRY_KIND = { armor: 'armor', shield: 'shield', ammo: 'ammo', consumable: 'consumable', poison: 'consumable' };
+// Poisons (0.69): a list entry's pz {t type, sv save, dc, on onset, fr frequency, fx effect, fx2 secondary effect, cure}.
+const fxWord = (s) => String(s || '').replace(/^(\d+(?:d\d+)?)\s+(Str|Dex|Con|Int|Wis|Cha)$/i, '$1 $2 damage');
+export function poisonSay(pz) {
+  if (!pz) return '';
+  const n = num(/^(\d+)/.exec(pz.cure || '')?.[1]);
+  return [[fxWord(pz.fx), pz.fx2 ? `then ${fxWord(pz.fx2)} on each later failed save` : ''].filter(Boolean).join(', '),
+    [pz.fr, pz.on ? `starting after ${pz.on}` : ''].filter(Boolean).join(', '),
+    n > 1 ? `${n} saves in a row cure it` : n ? 'one save cures it' : ''].filter(Boolean).join('; ');
+}
+export const poisonLine = (pz) => [pz.t, pz.dc ? `${pz.sv || 'Fort'} DC ${pz.dc}` : '', poisonSay(pz)].filter(Boolean).join(' · ');
+// Poison Use (alchemist, assassin, ninja and others): no chance of poisoning yourself.
+export const poisonUse = (c) => (c.classes || []).some((cl) => classFeatures(cl).some((f) => featureKey(f.n) === 'poison use'));
+// Poisons that can go on a weapon: injury and contact ones you carry, with a dose left.
+export const weaponPoisons = (c) => (c.gear || []).filter((g) => g.poison && ['injury', 'contact'].includes(g.poison.t) && num(g.qty) > 0 && g.carried !== false);
 export function gearFromEntry(e) {
   const kind = ENTRY_KIND[e.k] || 'item';
   const fits = e.k === 'armor' ? ['armor'] : e.k === 'shield' || e.k === 'rod' || e.k === 'staff' ? ['held'] : e.slot ? [e.slot === 'held' ? 'held' : e.slot] : null;
-  const g = newGear({ name: e.n, kind, weight: num(e.wt), qty: num(e.qty) || 1, notes: e.s || '', base: e.n,
+  const g = newGear({ name: e.n, kind, weight: num(e.wt), qty: num(e.qty) || 1, notes: e.s || (e.pz ? poisonLine(e.pz) : ''), base: e.n,
+    ...(e.pz ? { poison: { n: e.n, ...e.pz } } : {}),
     ...(kind === 'armor' || kind === 'shield' ? { cat: e.cat || '', ac: num(e.ac), maxDex: e.maxDex === '' || e.maxDex == null ? '' : num(e.maxDex), acp: num(e.acp), asf: num(e.asf) } : {}),
     ...(fits ? { fits } : {}), effects: (e.fx || []).map((x) => ({ ...x })),
     enh: num(e.enh), mw: !!e.mw, props: (e.props || []).map(newProp), material: MATERIALS[e.mat] ? e.mat : '' });
@@ -884,7 +899,7 @@ export function builtinActions(c, D) {
   const atk = (w) => (D.attacks || []).find((a) => a.id === w.id);
   for (const w of held) {
     const a = atk(w); if (!a) continue;
-    add('attack:' + w.id, 'standard', `Attack: ${a.name}`, `${signedStr(a.attacks[0])}, ${a.damageText}`, { kind: 'attack', id: w.id });
+    add('attack:' + w.id, 'standard', `Attack: ${a.name}`, `${signedStr(a.attacks[0])}, ${a.damageText}${w.coated ? ` · poisoned (${w.coated.n})` : ''}`, { kind: 'attack', id: w.id });
   }
   // Vital Strike (0.60): one attack as the standard action, the weapon's dice rolled 2, 3 or 4 times (not multiplied on a crit).
   const vital = vitalStrike(c);
@@ -913,6 +928,10 @@ export function builtinActions(c, D) {
   add('aid', 'standard', 'Aid another', '+2 to an ally’s attack or AC (hit AC 10)');
   add('move', 'move', 'Move', `${D.speed.total} ft`);
   if (!c.pet) add('draw', 'move', 'Draw or swap a weapon', D.bab.total >= 1 ? 'Free as part of a move' : 'Or improvise one', { kind: 'draw' });
+  // Apply poison (0.69): a standard action (a move action with Swift Poison), one dose onto a weapon in hand.
+  const pzs = weaponPoisons(c);
+  if (pzs.length && heldWeapons(c).some((w) => !w.natural))
+    add('poison', hasFeat(c, 'Swift Poison') ? 'move' : 'standard', 'Apply poison', pzs.map((g) => `${g.name} ×${num(g.qty)}`).join(', '), { kind: 'poison' });
   if ((c.conditions || {}).prone) add('stand', 'move', 'Stand up', 'You’re prone', { kind: 'cond', k: 'prone', on: false });
   add('item', 'move', 'Get an item out', 'From your pack or a pouch');
   const nat = naturalFull(c), weapons = heldWeapons(c).filter((w) => !w.natural), mixed = mixedNatural(c);
@@ -958,8 +977,8 @@ export function builtinActions(c, D) {
 // A player's own actions ('own') come first, ahead of the built-in ones, in the order they were added.
 const ACTION_RANK = {
   own: 0,
-  attack: 1, vital: 1, totalDefense: 2, aid: 3, wand: 4, start: 5, cast: 6, maneuver: 7,          // standard
-  move: 1, stand: 2, draw: 3, item: 4,                                                  // move
+  attack: 1, vital: 1, totalDefense: 2, aid: 3, wand: 4, start: 5, cast: 6, maneuver: 7, poison: 8,          // standard
+  move: 1, stand: 2, draw: 3, item: 4, poison: 5,                                                 // move
   run: 1, fullAttack: 2, fullTwo: 2, fullNatural: 2, withdraw: 3, charge: 4,                                        // full-round
   speak: 1, drop: 2, prone: 3, step: 4, end: 5,                                         // free
 };
@@ -2717,8 +2736,8 @@ export function compute(c) {
       id: w.id, name: w.name || 'Weapon', kind, base: w.base || '', twoHand: w.slot === 'both', hit, dmg, attacks: w.natural ? [hit.total] : w.offHand ? [0, 5, 10].slice(0, w.offHand).map((k) => hit.total - k) : iter(hit.total), dice,
       extra: [...props.filter((p) => p.dmg && !COND_PROPS[String(p.n || '').toLowerCase()]).map((p) => String(p.dmg)), ...(w.riders?.dice || [])], props: props.map((p) => ({ n: p.n || '', dmg: p.dmg || '' })),
       damageText: (dice ? dice + (dmg.total ? ' ' + signed(dmg.total) : '') : signed(dmg.total)) + extra + (w.riders?.dice || []).map((x) => ` + ${x}`).join(''),
-      // On-hit riders (0.64); a poison's save DC is 10 + half its Hit Dice + its Con modifier.
-      riders: w.riders || null, poisonText: w.poison || '', poisonDc: w.riders?.poison ? 10 + Math.floor(num(D.level) / 2) + M('con') : null,
+      // On-hit riders (0.64); a poison's save DC is 10 + half its Hit Dice + its Con modifier. poisoned: a poison put on the weapon (0.69).
+      riders: w.riders || null, poisonText: w.poison || '', poisoned: w.coated || null, poisonDc: w.riders?.poison ? 10 + Math.floor(num(D.level) / 2) + M('con') : null,
       crit: props.some((p) => p.keen) ? keenCrit(w.crit || '20/×2') : w.crit || '20/×2', notes: w.notes || '',
     };
   });

@@ -469,6 +469,7 @@ textarea { min-height: 90px; resize: vertical; }
 .act-sec.used .card-head + .act-list { margin-top: 8px; }
 .act-editor { flex-basis: 100%; }
 button.slot-item { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--text); text-align: left; font: inherit; }
+button.slot-item[aria-pressed="true"] { background: var(--blue-soft); box-shadow: inset 3px 0 0 var(--blue); padding-left: 8px; }
 .cast-lvl { margin: 8px 0; }
 .cast-lvl .toolbar { margin-top: 4px; }
 

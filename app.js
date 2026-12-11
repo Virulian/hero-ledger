@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.68.0';
+const APP_VERSION = '0.69.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1884,6 +1884,7 @@ function renderDrawer() {
   if (drawerState.type === 'draw') { dr.innerHTML = drawDrawer(); return; }
   if (drawerState.type === 'pick') { dr.innerHTML = pickDrawer(); return; }
   if (drawerState.type === 'cast') { dr.innerHTML = castDrawer(); return; }
+  if (drawerState.type === 'poison') { dr.innerHTML = poisonDrawer(); return; }
   if (drawerState.type === 'cdur') { dr.innerHTML = condDrawer(); return; }
   if (drawerState.type === 'conds') { dr.innerHTML = condsDrawer(); return; }
   if (drawerState.type === 'target') { dr.innerHTML = targetDrawer(); return; }
@@ -2165,8 +2166,8 @@ const RIDER_MOVES = {
   push: ['Push', 'Push for free: a combat maneuver to push the target 5 ft away.', 0],
 };
 function riderHtml(c, st, r) {
-  const ra = atkOf(st, r), X = ra?.riders;
-  if (!X) return '';
+  const ra = atkOf(st, r), X = ra?.riders || {}, pz = r.pz;
+  if (!ra?.riders && !pz) return '';
   const moves = Object.entries(RIDER_MOVES).filter(([k]) => X[k]).map(([k, [name, text, plus]]) => {
     const cmb = D.cmb.total + plus, got = r.rid?.[k];
     return `<div class="rider"><p>${esc(text)}</p><div class="btn-row">
@@ -2177,6 +2178,7 @@ function riderHtml(c, st, r) {
     X.poison ? `Tell your GM: the target makes a Fort save${ra.poisonDc ? ` (DC ${ra.poisonDc})` : ''} or is poisoned${ra.poisonText ? `: ${ra.poisonText}.` : '. What the poison does is in its notes.'}` : '',
     X.bleed ? `Tell your GM: the target takes ${X.bleed} bleed damage at the start of each of its turns until it’s healed.` : '',
     X.attach ? 'Tell your GM: it attaches, holding on to the target and moving with it, until it’s pulled off.' : '',
+    pz ? `Tell your GM: ${pzTell(pz)}. The poison on your weapon is used up.` : '',
   ].filter(Boolean).map((t) => `<p class="rider-note">${esc(t)}</p>`).join('');
   return moves + notes;
 }
@@ -2241,10 +2243,10 @@ function attackRollDrawer() {
         <span class="die mini ${spin ? 'spin' : ''} ${r.die === 20 ? 'n20' : r.die === 1 ? 'n1' : ''}">${D20_SVG}<span>${r.die}</span></span>
         <b class="ar-tot">${tot}</b>${natBadge('', r.die)}</div>
       ${threat ? `<div class="threat">Critical threat${r.conf != null ? ` · confirm: ${r.conf} ${plusMinus(r.bonus)} = <b>${r.conf + r.bonus}</b>${r.conf === 20 ? ' (natural 20)' : r.conf === 1 ? ' (natural 1)' : ''}` : ' · roll again to confirm'}</div>` : ''}
-      ${res}${dmg}${r.res === 'hit' || r.res === 'crit' ? riderHtml(c, st, r) : ''}</div>`;
+      ${res}${dmg}${r.res === 'hit' || r.res === 'crit' ? riderHtml(c, st, r) : ''}${r.die === 1 && atkOf(st, r)?.poisoned && !R.poisonUse(c) ? '<p class="rider-note">Natural 1 with a poisoned weapon: make a DC 15 Reflex save or poison yourself.</p>' : ''}</div>`;
   };
   const padFor = blank && (diceMode() === 'manual' || st.rows.some((r) => r.how === 'yours')) ? blank : null;
-  return `<div class="grab"></div><h3>${esc(st.natural || st.mixed || st.two ? `Full attack: ${[...new Set(st.rows.map((r) => r.label.replace(/ \d+$/, '')))].join(', ')}` : st.full ? `Full attack: ${at.name}` : `${st.chips.vital && D.vital ? R.VITAL_NAMES[D.vital] : 'Attack'}: ${at.name}`)} <small class="muted">${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}${st.mixed || st.two ? '' : `<span class="nowrap">crit ${esc(at.crit)}</span>`}</small></h3>
+  return `<div class="grab"></div><h3>${esc(st.natural || st.mixed || st.two ? `Full attack: ${[...new Set(st.rows.map((r) => r.label.replace(/ \d+$/, '')))].join(', ')}` : st.full ? `Full attack: ${at.name}` : `${st.chips.vital && D.vital ? R.VITAL_NAMES[D.vital] : 'Attack'}: ${at.name}`)} <small class="muted">${at.poisoned && !st.full ? `poisoned (${esc(at.poisoned.n)}) · ` : ''}${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}${st.mixed || st.two ? '' : `<span class="nowrap">crit ${esc(at.crit)}</span>`}</small></h3>
     ${chipRow}
     ${natNote ? `<p class="hint" style="margin:0 0 6px">${natNote}</p>` : ''}
     <div class="atk-rolls">${st.rows.map(row).join('')}</div>
@@ -2813,6 +2815,15 @@ $('#drawer').addEventListener('click', (e) => {
     }
     save(); renderDrawer(); render(); return;
   }
+  const pzb = e.target.closest('[data-pzw], [data-pzg], [data-pzgo], [data-pzwipe]');
+  if (pzb && drawerState?.type === 'poison') {
+    const s = drawerState;
+    if (pzb.dataset.pzw) s.wid = pzb.dataset.pzw;
+    else if (pzb.dataset.pzg) s.gid = pzb.dataset.pzg;
+    else if (pzb.dataset.pzgo !== undefined) { applyPoison(); return; }
+    else { const w = char().attacks.find((x) => x.id === s.wid); if (w) { delete w.coated; touched(); render(); } }
+    renderDrawer(); return;
+  }
   const rd = e.target.closest('[data-rider]');
   if (rd && drawerState?.type === 'atk') {
     const st = drawerState, i = +rd.closest('[data-i]').dataset.i, r = st.rows[i], k = rd.dataset.rider, [name, , plus] = RIDER_MOVES[k];
@@ -2829,7 +2840,7 @@ $('#drawer').addEventListener('click', (e) => {
     const st = drawerState, at = atkNow(st), { mult } = critOf(at?.crit);
     const rowOf = (el) => st.rows[+(el.closest('[data-i]')?.dataset.i ?? el.dataset.rdmg ?? el.dataset.rdmgRoll)];
     if (ao.dataset.ares !== undefined) {
-      const r = rowOf(ao), ra = atkOf(st, r); r.res = ao.dataset.ares || null; r.dmg = null;
+      const r = rowOf(ao), ra = atkOf(st, r); r.res = ao.dataset.ares || null; r.dmg = null; usePoison(st, r);
       if (r.res === 'hit' || r.res === 'crit') { if (r.how === 'app' && diceMode() === 'auto') r.dmg = rollDamage(ra, r.res === 'crit', critOf(ra.crit).mult, null, st.chips, st.full); }
       else if (r.dlogId) { store.rolls[char().id] = rollLog().filter((x) => x.id !== r.dlogId); r.dlogId = null; }
       logAttack(st, r, st.rows.indexOf(r));
@@ -2844,6 +2855,7 @@ $('#drawer').addEventListener('click', (e) => {
       const r = rowOf(ao), ra = atkOf(st, r); r.dmg = rollDamage(ra, r.res === 'crit', critOf(ra.crit).mult, null, st.chips, st.full); logAttack(st, r, st.rows.indexOf(r));
     } else if (ao.dataset.aact === 'again') {
       st.rows.forEach((r, i) => { if (r.dlogId) store.rolls[char().id] = rollLog().filter((x) => x.id !== r.dlogId);
+        r.res = null; usePoison(st, r);
         Object.assign(r, { die: rollDie(), conf: null, res: null, dmg: null, how: 'app', logId: null, dlogId: null, rid: null }); afterDie(st, r, i); });
       st.spin = 1;
     } else if (ao.dataset.aact === 'mine') {
@@ -3729,6 +3741,10 @@ async function doAction(key, asked = null) {
   const d = a.do;
   if (d.kind === 'draw') { openDrawer({ type: 'draw' }); return; }
   if (d.kind === 'cast') { openDrawer({ type: 'cast' }); return; }
+  if (d.kind === 'poison') {
+    const w = c.attacks.find((x) => R.HAND_SLOTS.includes(x.slot) && !x.natural), g = R.weaponPoisons(c)[0];
+    openDrawer({ type: 'poison', wid: w?.id, gid: g?.id, act: a.type }); return;
+  }
   // A bonus that depends on the target (Hatred vs orcs): ask before every attack.
   if (d.kind === 'attack' && !asked) {
     const qs = askSwitches(c);
@@ -3805,6 +3821,37 @@ function drawWeapon(id) {
   const traded = R.spendAction(c, 'move', { key: 'draw', name: `Draw ${w.name}`, undo: R.actionChanges(st, c) });
   closeDrawer(); touched(); render();
   toast(`${w.name} in hand (${R.SLOT_NAMES[w.slot].toLowerCase()})${traded ? ` (${traded})` : ''}.`, 'Undo', () => restoreChar(before));
+}
+// Apply poison (0.69): pick the weapon in hand and a poison you carry; one dose goes on, and stays until the weapon hits.
+function poisonDrawer() {
+  const c = char(), s = drawerState, ws = c.attacks.filter((x) => R.HAND_SLOTS.includes(x.slot) && !x.natural), ps = R.weaponPoisons(c);
+  const w = ws.find((x) => x.id === s.wid) || ws[0], use = R.poisonUse(c);
+  return `<div class="grab"></div><h3>Apply poison <small class="muted">${s.act === 'move' ? 'move action (Swift Poison)' : 'standard action'}</small></h3>
+    ${ws.length > 1 ? `<div class="roll-chips">${ws.map((x) => `<button class="chip" data-pzw="${x.id}" aria-pressed="${x.id === w?.id}">${x.id === w?.id ? '✓ ' : ''}${esc(x.name)}</button>`).join('')}</div>` : ''}
+    <p class="hint">To your ${esc(w?.name || 'weapon')}. It stays on until you hit.</p>
+    ${w?.coated ? `<p class="hint">It already has ${esc(w.coated.n)} on it; a new dose replaces it. <button class="link" data-pzwipe>Wipe it off</button></p>` : ''}
+    <div class="slot-list">${ps.map((g) => `<button class="slot-item" data-pzg="${g.id}" aria-pressed="${g.id === s.gid}"><span class="grow"><b>${g.id === s.gid ? '✓ ' : ''}${esc(g.name)}</b> · ${R.num(g.qty)} dose${R.num(g.qty) === 1 ? '' : 's'}
+      <small>${esc(R.poisonLine(g.poison))}</small></span></button>`).join('')}</div>
+    <p class="hint">${use ? 'Poison Use: no chance of poisoning yourself.' : 'There’s a 5% chance you poison yourself; the app rolls it.'}</p>
+    <div class="btn-row gap-top"><button class="btn primary" data-pzgo>Apply</button><button class="btn ghost" data-act="close">Cancel</button></div>`;
+}
+const pzTell = (pz, who = 'the target makes') => `${who} a ${pz.sv || 'Fort'} save${pz.dc ? ` (DC ${pz.dc})` : ''} or is poisoned by ${String(pz.n || 'the poison').toLowerCase()}: ${R.poisonSay(pz)}`;
+function applyPoison() {
+  const c = char(), s = drawerState, w = c.attacks.find((x) => x.id === s.wid), g = c.gear.find((x) => x.id === s.gid);
+  if (!w || !g?.poison || R.num(g.qty) < 1) { toast('Pick a weapon and a poison first.'); return; }
+  const before = JSON.parse(JSON.stringify(c)), st = R.actionState(c);
+  g.qty = R.num(g.qty) - 1; w.coated = { ...g.poison, n: g.name };
+  let self = '';
+  if (!R.poisonUse(c)) { const d = rollDie(100); self = d <= 5 ? ` You rolled ${d} on d100 and poisoned yourself: ${pzTell(w.coated, 'you make')}.` : ` Safe (${d} on d100).`; }
+  const traded = R.spendAction(c, s.act || 'standard', { key: 'poison', name: `Poison ${w.name}`, undo: R.actionChanges(st, c) });
+  closeDrawer(); touched(); render();
+  toast(`${g.name} on your ${w.name} (${R.num(g.qty)} left)${traded ? ` (${traded})` : ''}.${self}`, 'Undo', () => restoreChar(before));
+}
+// A hit uses the poison up; marking the row a miss again (or rolling again) puts it back.
+function usePoison(st, r) {
+  const c = char(), w = c.attacks.find((x) => x.id === String(r.atk || st.atk).split('|')[0]);
+  if ((r.res === 'hit' || r.res === 'crit') && w?.coated && !r.pz) { r.pz = w.coated; delete w.coated; touched(); }
+  else if (!(r.res === 'hit' || r.res === 'crit') && r.pz) { if (w) w.coated = r.pz; r.pz = null; touched(); }
 }
 function castDrawer() {
   const c = char();
@@ -3940,7 +3987,7 @@ const PICK_FILTERS = {
     ['fits', 'Fits the usual rules', (e) => !traitWouldFlag(e).length], ['counted', 'Counted for you', traitCounted]],
   racealt: [['counted', 'Counted for you', (e) => !!(e.fx || e.sw || e.uses || e.prof || e.ranks || e.feat)]],
   items: [['armor', 'Armor', itemKind('armor')], ['shield', 'Shields', itemKind('shield')], ['gear', 'Gear', itemKind('gear', 'consumable')],
-    ['ammo', 'Ammunition', itemKind('ammo')], ['wondrous', 'Wondrous', itemKind('wondrous')], ['ring', 'Rings', itemKind('ring')],
+    ['ammo', 'Ammunition', itemKind('ammo')], ['poison', 'Poisons', itemKind('poison')], ['wondrous', 'Wondrous', itemKind('wondrous')], ['ring', 'Rings', itemKind('ring')],
     ['rod', 'Rods & staves', itemKind('rod', 'staff')], ['magicarms', 'Magic armor', (e) => !!e.magic],
     ['bonus', 'Counted for you', (e) => !!(e.fx && e.fx.length)]],
   feats: [['Combat', 'Combat', featType('Combat')], ['General', 'General', featType('General')], ['Metamagic', 'Metamagic', featType('Metamagic')],
@@ -4543,7 +4590,7 @@ function listMatch(g) {
   const e = DB.items.find((x) => x.fx && key(x.n) === key(g.name));
   return e || null;
 }
-const ITEM_KIND_NAMES = { armor: 'Armor', shield: 'Shield', gear: 'Gear', consumable: 'Used up', ammo: 'Ammunition', wondrous: 'Wondrous item',
+const ITEM_KIND_NAMES = { poison: 'Poison', armor: 'Armor', shield: 'Shield', gear: 'Gear', consumable: 'Used up', ammo: 'Ammunition', wondrous: 'Wondrous item',
   ring: 'Ring', rod: 'Rod', staff: 'Staff' };
 const itemTag = (e) => (e.k === 'armor' ? 'armor' : e.k === 'ring' ? 'ring' : e.slot || '');
 const itemSlot = (e) => (e.k === 'ring' ? 'Ring' : e.slot ? R.TAG_NAMES[e.slot] || e.slot : e.k === 'rod' || e.k === 'staff' ? 'Held' : '');
@@ -4552,6 +4599,7 @@ function itemLine(e) {
   if (e.k === 'armor' || e.k === 'shield') {
     return [`+${e.ac} ${e.k === 'shield' ? 'shield' : 'AC'}`, e.maxDex !== undefined ? `max Dex +${e.maxDex}` : '', e.acp ? `check −${e.acp}` : '', e.wt ? `${e.wt} lb` : '', e.src[0]].filter(Boolean).join(' · ');
   }
+  if (e.k === 'poison') return [R.poisonLine(e.pz || {}), e.cost].filter(Boolean).join(' · ');
   if (e.k === 'gear' || e.k === 'consumable' || e.k === 'ammo') return [e.cat, e.cost, e.qty > 1 ? `${e.qty} × ${e.wt} lb` : e.wt ? `${e.wt} lb` : ''].filter(Boolean).join(' · ');
   return e.s || R.describeEffects(e.fx || []) || [ITEM_KIND_NAMES[e.k], e.cost].filter(Boolean).join(' · ');
 }

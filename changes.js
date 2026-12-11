@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.69.0', date: '2026-12-11', title: 'Poisons', notes: [
+    'The item list now has 53 poisons from the books, under a Poisons filter, each with its type, save DC, onset, how often it strikes, what it does and the cure. Buy one into your gear and its count is your doses.',
+    'Apply poison (a standard action, or a move action with Swift Poison) puts one dose of an injury or contact poison on the weapon in your hand. The app rolls the 5% chance of poisoning yourself, unless you have Poison Use.',
+    'A poisoned weapon says so on its attack button. When it hits, the roll tells you what to say to your GM (“Fort save DC 13 or poisoned by drow poison: …”) and the poison is used up. Marking the attack a miss puts it back. On a natural 1 you’re reminded of the DC 15 Reflex save.',
+  ] },
   { v: '0.68.0', date: '2026-12-11', title: 'Every full attack under Your turn', notes: [
     '“Full attack: two weapons” and “Full attack: natural only” now show under Your turn on the Combat tab, next to the plain Full attack. Before, you had to open All actions to find them.',
   ] },

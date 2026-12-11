@@ -16,7 +16,7 @@ LONG = {b[2]: b[1] for b in BOOKS}
 in_book = {}  # (page type, name) -> [books]
 for f, short, _ in BOOKS:
     t = open(os.path.join(books, f'src_{f}.html'), encoding='utf-8').read()
-    for kind, name in re.findall(r'href="(Equipment(?:Armor|Misc)Display)\.aspx\?ItemName=([^"]+)"', t):
+    for kind, name in re.findall(r'href="(Equipment(?:Armor|Misc)Display|PoisonDisplay)\.aspx\?ItemName=([^"]+)"', t):
         in_book.setdefault((kind, html.unescape(name)), [])
         if short not in in_book[(kind, html.unescape(name))]: in_book[(kind, html.unescape(name))].append(short)
 def table(path):
@@ -219,6 +219,52 @@ for e in out:
     lab = '+' + str(e['v']) if 'v' in e else ''
     fx = effects_for(title, lab, pages[(e['k'], title)][3])
     if fx: e['fx'] = fx
+# Poisons (0.69): one entry per poison page tools/fetch_details.py saved (<HL_DETAILS_DIR>/poison), only those our books link to.
+# pz = {t type, sv save, dc, on onset, fr frequency, fx effect, fx2 secondary effect, cure}: rule numbers, as the page gives them.
+pdir = os.path.join(os.environ.get('HL_DETAILS_DIR', ''), 'poison')
+seen = set()
+# Effects the page spells out at length, said short in our own words (the full text is in the rules-text store).
+POISON_FX = {
+    'Belladonna': '1d2 Str damage; can cure lycanthropy if taken within an hour of the bite',
+    'Blue Star': '1d2 Con damage, and −2 on saves against poison for a week',
+    'Cloudthorn Venom': '1d3 Str and Dex damage, and it feels no pain for an hour (immune to pain effects, may not notice wounds)',
+    "Crone's Curse": '1 Dex and Wis damage; while damaged, −4 on saves against heat and cold and +50% cold and fire damage',
+    'Draughtcap Fungus': '1d2 Str damage; while poisoned, it dehydrates however much it drinks and gets nothing from potions or extracts',
+    "Goblin's Eye": '1 Con damage and nauseated for 1 minute',
+    'Hemlock': '1d6 Dex damage; a creature brought to 0 Dex this way is paralyzed and suffocates',
+    'Jackalroot Essence': 'helpless laughter, as hideous laughter',
+    "Nymph's Lure": '1d2 Str and Wis damage; while poisoned, it is far easier to track by scent and draws more random encounters',
+    'Spellscorch': 'for a minute, casting needs a concentration check (DC 10 + spell level), and other concentration checks to cast take −5',
+    'Starving Nettle': '1d3 Dex and Con damage; each failed save leaves it unable to eat for a day',
+    'Styx Sap': '1d4 Wis damage, and it loses its memory of the last 10 minutes',
+    'Third Eye': '1d3 Wis damage; each time, a DC 17 Will save or confused that round',
+    "Witch-Hunter's Sword": '1 Int, Wis and Cha damage; while poisoned, −5 on concentration, and casting needs a concentration check (DC 20 + twice the spell level)',
+}
+SKIP_POISONS = {'Burnt Other Fumes'}  # a misspelled copy of Burnt Othur Fumes
+for (kind, name), srcs in sorted(in_book.items()):
+    if kind != 'PoisonDisplay': continue
+    f = os.path.join(pdir, ''.join(ch if ch.isalnum() else '_' for ch in name) + '.html')
+    if not os.path.exists(f): print('no poison page', name); continue
+    t = fix(open(f, encoding='utf-8').read())
+    i = t.find('<h1 class="title">'); body = t[i:t.find('<div class="footer"', i)]
+    title = text(re.search(r'<h1 class="title">(.*?)</h1>', body, re.S).group(1))
+    if title.lower() in seen or title.lower() in {x.lower() for x in SKIP_POISONS}: continue
+    seen.add(title.lower())
+    F = {}
+    for k, v in re.findall(r'<b>([^<]+)</b>\s*:?\s*(.*?)(?=<b>|<h\d|</span>|$)', body.split('</h1>', 1)[1], re.S):
+        F.setdefault(k.strip().rstrip(':'), text(v).strip().rstrip(';').strip())
+    sv = re.match(r'(Fortitude|Fort|Reflex|Will)\s*DC\s*(\d+)', F.get('Save', ''), re.I)
+    pz = {'t': F.get('Type', '').split(';')[0].strip().lower(), 'sv': ('Fort' if sv and sv.group(1).lower().startswith('fort') else sv.group(1).title()) if sv else '',
+          'dc': int(sv.group(2)) if sv else None, 'on': F.get('Onset', ''), 'fr': F.get('Frequency', ''),
+          'fx': F.get('Effect', '') or F.get('Initial Effect', ''), 'fx2': F.get('Secondary Effect', ''), 'cure': F.get('Cure', '')}
+    if pz['t'] not in ('injury', 'contact', 'ingested', 'inhaled'): continue   # green prismatic poison is part of a spell
+    own = {k.lower(): v for k, v in POISON_FX.items()}.get(title.lower())
+    if own: pz['fx'] = own
+    pz['fx'] = re.sub(r'\s*\(as per ([^)]*?)\s*\)', r' (as \1)', pz['fx'])
+    out.append({'n': title, 'k': 'poison', 'cost': F.get('Price', ''), 'src': srcs, 'u': 'PoisonDisplay.aspx?ItemName=' + name,
+                'pz': {k: v for k, v in pz.items() if v not in ('', None)}})
+    rest = re.sub(r'^\s*<b>Source</b>.*?<br\s*/?>', '', body.split('</h1>', 1)[1], flags=re.S)
+    textstore.add('items', 'poison:' + title, title, textstore.clean(rest), kind='poison')
 # Link names: the page address for the Full rules link, kept only when it differs from the item name.
 import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); from titlecase import title_case
 for x in out: x['n'] = title_case(x['n'])

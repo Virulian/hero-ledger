@@ -695,6 +695,25 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('A thrown dagger in each hand pairs up (light, −4/−8); a bow and a dagger don’t', [R.twoWeapons(th)?.pen, R.twoWeapons({ ...th, attacks: [{ ...th.attacks[0], name: 'Longbow', base: 'Longbow' }, th.attacks[1]] })],
       [[-4, -8], null]);
     eq('The roll makes rows for each hand, then the natural attacks', [/put\(T\.off, T\.off\.double \? T\.off\.name : `\$\{T\.off\.name \|\| 'Weapon'\} \(off hand\)`\)/.test(app)], [true]); }
+  // Poisons (0.69): the list, gear doses, Apply poison, the reminder on a hit
+  { const IT = (await import('./data/items.js')).default, P = IT.filter((e) => e.k === 'poison'), get = (n) => P.find((e) => e.n === n);
+    eq('53 poisons from the books, each with a type and a save DC', [P.length, P.filter((e) => !['injury', 'contact', 'ingested', 'inhaled'].includes(e.pz.t) || !e.pz.dc).map((e) => e.n)], [53, []]);
+    eq('What a poison does, in one line', [R.poisonSay(get('Drow Poison').pz), R.poisonSay(get('Black Adder Venom').pz), R.poisonSay(get('Arsenic').pz)],
+      ['unconscious 1 minute, then unconscious 2d4 hours on each later failed save; 1/minute for 2 minutes; one save cures it',
+       '1d2 Con damage; 1/round for 6 rounds; one save cures it', '1d2 Con damage; 1/minute for 4 minutes, starting after 10 minutes; one save cures it']);
+    const h = R.normalize({ ...R.newCharacter('Shiv'), classes: [{ ...R.newClass('rogue'), level: 3 }] });
+    h.attacks = [R.newAttack({ name: 'Short sword', base: 'Short sword', dice: '1d6', slot: 'right' })];
+    const dp = R.gearFromEntry(get('Drow Poison')); dp.qty = 2;
+    h.gear = [dp, R.gearFromEntry(get('Arsenic'))];
+    eq('A poison bought from the list is a dose you use up, and only injury and contact poisons go on a weapon', [dp.kind, dp.poison.n, dp.poison.dc, R.weaponPoisons(h).map((g) => g.name)], ['consumable', 'Drow Poison', 13, ['Drow Poison']]);
+    const act = (x) => R.builtinActions(x, R.compute(x)).find((y) => y.key === 'poison');
+    eq('Apply poison: a standard action with a weapon in hand, a move action with Swift Poison, none with nothing to apply',
+      [act(h)?.type, act({ ...h, feats: [R.newFeat({ name: 'Swift Poison' })] })?.type, act({ ...h, gear: [] })], ['standard', 'move', undefined]);
+    h.attacks[0].coated = { ...dp.poison };
+    eq('A poisoned weapon says so, and its roll knows the poison', [/poisoned \(Drow Poison\)/.test(R.builtinActions(h, R.compute(h)).find((y) => y.key === 'attack:' + h.attacks[0].id).sub), R.compute(h).attacks[0].poisoned?.dc], [true, 13]);
+    const al = R.normalize({ ...R.newCharacter('Brewer'), classes: [{ ...R.newClass('alchemist'), level: 2 }] });
+    eq('Poison Use (an alchemist from 2nd level) skips the chance of poisoning yourself; a rogue doesn’t have it', [R.poisonUse(al), R.poisonUse(h)], [true, false]);
+    eq('A hit uses the poison up, and a miss puts it back; a natural 1 warns you', [/r\.res = ao\.dataset\.ares \|\| null; r\.dmg = null; usePoison\(st, r\)/.test(app), /Natural 1 with a poisoned weapon/.test(app)], [true, true]); }
   // On-hit riders (0.64): trip, grab, poison, bleed, energy dice
   { eq('A creature’s “plus …” text: trip, grab, acid dice that roll with the damage, bleed, poison',
       [R.parseRiders('trip'), R.parseRiders('1d2 acid plus grab'), R.parseRiders('1d4 bleed'), R.parseRiders('bleed and grab'), R.parseRiders('poison')].map((r) => Object.keys(r).filter((k) => r[k] === true || (k === 'bleed' && r[k])).concat(r.dice)),
