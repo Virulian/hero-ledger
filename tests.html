@@ -661,6 +661,16 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Smite Evil: once at 1st, twice at 4th, 7 times at 19th', [smite(1), smite(3), smite(4), smite(19)], [1, 1, 2, 7]);
     const ws = (L) => { const x = mk('druid', L); R.syncClasses(x); R.syncRuleUses(x, U); const t = x.trackers.find((q) => /wild shape/i.test(q.name)); return t ? R.trackerMax(t, x) : 0; };
     eq('Wild Shape: none before 4th, once at 4th, twice at 6th, 3 times at 8th', [ws(3), ws(4), ws(6), ws(8)], [0, 1, 2, 3]); }
+  // Combat actions from the rules text (0.58)
+  { const U = (await import('./data/text/uses.js')).default;
+    const mk = (preset, level) => { const h = R.normalize(R.newCharacter('T')); h.classes = [{ ...R.newClass(preset), level }]; h.abilities.wis.base = 16; h.abilities.int.base = 16; return h; };
+    let h = mk('magus', 4); const acts = (x) => Object.fromEntries(R.ruleThingsFor(x, U).filter((w) => w.a).map((w) => [w.n, w.a]));
+    eq('Magus 4: Spell Combat is full-round, Arcane Pool and Spell Recall are swift', [acts(h)['Spell Combat'], acts(h)['Arcane Pool'], acts(h)['Spell Recall']], ['full', 'swift', 'swift']);
+    h = mk('monk', 5); h.feats = [{ id: 'f1', name: 'Step Up' }];
+    eq('Monk 5: Step Up is an immediate action', acts(h)['Step Up'], 'immediate');
+    const sf = { d: 'wis', classId: '' };
+    eq('A DC of 10 + half level + Wis: monk 5 with Wis 16 is 15; a numbered DC stays as it is', [R.ruleDc(h, sf), R.ruleDc(h, { d: 18 })], [15, 18]);
+    eq('A class power counts its own class level for the DC', (h.classes.push({ ...R.newClass('fighter'), level: 4 }), R.ruleDc(h, { d: 'wis', classId: h.classes[0].id })), 15); }
   // Rules text and attributes (0.56): every list's full text, keyed the way the app looks it up
   { const idx = (await import('./data/text/index.js')).default, T = {}, sw = await (await fetch('./sw.js', { cache: 'reload' })).text();
     for (const f of Object.keys(idx)) T[f] = (await import(`./data/text/${f}.js`)).default;
@@ -701,8 +711,8 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     const dd = (r, cl) => { const sd = R.spellDice(r, cl); return [sd.count, sd.parts[0].dice.map(([n, f]) => `${n}d${f}`).join('+'), sd.parts[0].flat]; };
     eq('Fire Bolt at cleric 5 is 1d6 + 2; Breath Weapon at sorcerer 9 is 9d6; a from of 0 counts (3d6 at 4th for 1d6 per 2 levels from 0)',
       [dd(fb, 5), dd(bw, 9), dd({ k: 'dmg', d: '1d6', per: 2, from: 0 }, 4)], [[1, '1d6', 2], [1, '9d6', 0], [1, '3d6', 0]]);
-    eq('Powers you have reached are standard actions on Combat; a counter named after one counts down; Daily Use on it rolls it',
-      [/key: 'power:' \+ x\.n, type: 'standard'/.test(app), /if \(d\.kind === 'power'\) openPowerRoll\(d\.n, d\.id\)/.test(app), /const pw = choicePowers\(char\(\)\)\.find/.test(app)], [true, true, true]); }
+    eq('Powers you have reached are actions on Combat (standard unless their text says otherwise); a counter named after one counts down; Daily Use on it rolls it',
+      [/key: 'power:' \+ x\.n, type: typeOf\(x\.n\) \|\| 'standard'/.test(app), /if \(d\.kind === 'power'\) openPowerRoll\(d\.n, d\.id\)/.test(app), /const pw = choicePowers\(char\(\)\)\.find/.test(app)], [true, true, true]); }
   eq('Swiping goes Sheet, Combat, Gear, Daily, Skills', /TAB_ORDER = \['sheet', 'combat', 'gear', 'daily', 'skills'\]/.test(app), true);
 }
 

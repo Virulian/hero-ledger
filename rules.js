@@ -1749,30 +1749,39 @@ export function syncTraits(c) {
 // once the class level reaches them) gets a counter marked fromRule. Hand-made counts come first: a class feature, trait
 // or racial trait that already has a counter (fromClass, fromTrait, fromRace) is skipped, and a counter the player made
 // with the same name is taken over (adopted) instead of doubled. Deleting one records it in c.usesOff, so it stays gone.
-export function ruleUsesFor(c, U) {
+export function ruleThingsFor(c, U) {
+  // Each: { key, n, u (uses a day), a (action), s (save), d (DC: ability key or number), kind (where from), classId }.
   const out = [], k = traitKey;
   if (!U) return out;
-  const add = (key, n, u, kind, classId = '') => out.push({ key, n: String(n).replace(/\s*\((ex|su|sp)(\s+or\s+(ex|su|sp))?\)/i, ''), u, kind, classId });
-  for (const f of c.feats || []) { const u = U.feat?.[k(f.name)]; if (u) add(`feat:${k(f.name)}`, f.name, u, 'Feat'); }
-  for (const t of c.traits || []) { const u = !t.uses && U.trait?.[k(t.n)]; if (u) add(`trait:${k(t.n)}`, t.n, u, 'Trait'); }
-  for (const t of raceTraits(c)) { const u = !t.uses && U.race?.[`${k(c.raceInfo?.n)}|${k(t.n)}`]; if (u) add(`race:${k(t.n)}`, t.n, u, `${c.raceInfo.n} racial trait`); }
+  const add = (key, n, x, kind, classId = '') => { if (x) out.push({ key, n: String(n).replace(/\s*\((ex|su|sp)(\s+or\s+(ex|su|sp))?\)/i, ''), u: x.u || null, a: x.a || '', s: x.s || '', d: x.d ?? '', kind, classId }); };
+  for (const f of c.feats || []) add(`feat:${k(f.name)}`, f.name, U.feat?.[k(f.name)], 'Feat');
+  for (const t of c.traits || []) add(`trait:${k(t.n)}`, t.n, U.trait?.[k(t.n)] && { ...U.trait[k(t.n)], u: t.uses ? null : U.trait[k(t.n)].u }, 'Trait');
+  for (const t of raceTraits(c)) { const x = U.race?.[`${k(c.raceInfo?.n)}|${k(t.n)}`]; add(`race:${k(t.n)}`, t.n, x && { ...x, u: t.uses ? null : x.u }, `${c.raceInfo.n} racial trait`); }
   for (const cl of c.classes || []) {
     const cname = classEntry(cl)?.n || cl.name || '', L = num(cl.level);
     for (const f of classFeatures(cl)) {
-      const u = !f.uses && (f.arch ? U.af?.[`${cl.preset}|${k(f.arch)}|${k(f.n)}`] : U.cf?.[`${k(cname)}|${k(f.n)}`]);
-      if (u) add(`cf:${cl.id}|${k(f.n)}`, f.n, u, `${cl.name || cname}${f.arch ? ` (${f.arch})` : ''} class feature`, cl.id);
+      const x = f.arch ? U.af?.[`${cl.preset}|${k(f.arch)}|${k(f.n)}`] : U.cf?.[`${k(cname)}|${k(f.n)}`];
+      add(`cf:${cl.id}|${k(f.n)}`, f.n, x && { ...x, u: f.uses ? null : x.u }, `${cl.name || cname}${f.arch ? ` (${f.arch})` : ''} class feature`, cl.id);
     }
     for (const p of cl.picks || []) {
       if (!p.k || !p.n) continue;
       // A domain, bloodline or school counts its powers one by one; its own line only stands in when it has none.
-      const pw = U.pw?.[`${p.k}|${k(p.n)}`], u = !pw && U.ch?.[`${p.k}|${k(p.n)}`];
-      if (u) add(`ch:${cl.id}|${p.k}|${k(p.n)}`, p.n, u, `${cl.name || cname} ${p.k}`, cl.id);
-      for (const [pn, [pu, lv, name]] of Object.entries(pw || {})) {
-        if (num(lv) <= L) add(`pw:${cl.id}|${p.k}|${k(p.n)}|${pn}`, name || pn, pu, `${p.n} ${p.k.replace(/^druid /, '')}`, cl.id);
+      const pw = U.pw?.[`${p.k}|${k(p.n)}`];
+      if (!pw) add(`ch:${cl.id}|${p.k}|${k(p.n)}`, p.n, U.ch?.[`${p.k}|${k(p.n)}`], `${cl.name || cname} ${p.k}`, cl.id);
+      for (const [pn, [x, lv, name]] of Object.entries(pw || {})) {
+        if (num(lv) <= L) add(`pw:${cl.id}|${p.k}|${k(p.n)}|${pn}`, name || pn, x, `${p.n} ${p.k.replace(/^druid /, '')}`, cl.id);
       }
     }
   }
   return out;
+}
+export const ruleUsesFor = (c, U) => ruleThingsFor(c, U).filter((w) => w.u);
+// The save DC of something from the rules text: a number, or 10 + half the level (its class's, or the character's) + an ability.
+export function ruleDc(c, w) {
+  if (typeof w.d === 'number') return w.d;
+  if (!ABILITIES.includes(w.d)) return null;
+  const cl = (c.classes || []).find((x) => x.id === w.classId), lvl = cl ? num(cl.level) : (c.classes || []).reduce((s, x) => s + num(x.level), 0);
+  return 10 + Math.floor(lvl / 2) + mod(steadyScore(c, w.d));
 }
 export function syncRuleUses(c, U) {
   if (!U) return;

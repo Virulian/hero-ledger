@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.57.0';
+const APP_VERSION = '0.58.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -3496,10 +3496,28 @@ function ownSub(c, a) {
   if (a.note) bits.push(a.note);
   return bits.join(' · ');
 }
+// Actions from the rules text (0.58): what the character has that its text says takes an action, in that section of
+// Combat, spending its counter. Left out when a built-in action already spends that counter (channel, smite, rage…) or
+// has its name, and powers that roll keep their roll (their action type comes from the text too).
+const ACT_PLAIN = (n) => String(n || '').toLowerCase().replace(/\s*\((ex|su|sp|rounds?|minutes?)\)/g, '').trim();
+function ruleTracker(c, w) {
+  return (c.trackers || []).find((t) => t.fromRule === w.key) || (c.trackers || []).find((t) => ACT_PLAIN(t.name) === ACT_PLAIN(w.n));
+}
+function ruleSub(c, w, t) {
+  const dc = w.s ? R.ruleDc(c, w) : null;
+  return [t ? `${R.trackerLeft(t, c)} of ${R.trackerMax(t, c)} left` : '', w.s ? `${{ fort: 'Fort', ref: 'Reflex', will: 'Will' }[w.s]}${dc ? ` DC ${dc}` : ''}` : '', w.kind].filter(Boolean).join(' · ');
+}
 function allActions(c) {
   const own = c.actions.map((a) => ({ key: 'own:' + a.id, type: a.type, name: a.name || 'New action', sub: ownSub(c, a), do: { kind: 'own', id: a.id }, own: a }));
-  const powers = choicePowers(c).map((x) => ({ key: 'power:' + x.n, type: 'standard', name: x.n, sub: powerSub(x), do: { kind: 'power', n: x.n, id: x.id }, builtin: true }));
-  return [...own, ...R.builtinActions(c, D), ...powers];
+  // An immediate action uses up the swift one (they share the "Swift or immediate" section).
+  const things = R.ruleThingsFor(c, USES).filter((w) => w.a).map((w) => (w.a === 'immediate' ? { ...w, a: 'swift' } : w));
+  const typeOf = (n) => things.find((w) => ACT_PLAIN(w.n) === ACT_PLAIN(n))?.a;
+  const powers = choicePowers(c).map((x) => ({ key: 'power:' + x.n, type: typeOf(x.n) || 'standard', name: x.n, sub: powerSub(x), do: { kind: 'power', n: x.n, id: x.id }, builtin: true }));
+  const builtin = R.builtinActions(c, D), before = [...own, ...builtin, ...powers];
+  const spent = new Set(before.map((a) => a.do?.id).filter(Boolean)), named = before.map((a) => ACT_PLAIN(a.name));
+  const rules = things.filter((w) => !named.some((n) => n === ACT_PLAIN(w.n) || n.endsWith(' ' + ACT_PLAIN(w.n))) && !(ruleTracker(c, w) && spent.has(ruleTracker(c, w).id)))
+    .map((w) => { const t = ruleTracker(c, w); return { key: 'rule:' + w.key, type: w.a, name: w.n, sub: ruleSub(c, w, t), do: { kind: 'rule', trackerId: t?.id || '' }, builtin: true }; });
+  return [...before, ...rules];
 }
 function secStatus(c, type) {
   if (type === 'free') return 'any number';
@@ -3647,6 +3665,9 @@ async function doAction(key, asked = null) {
   } else if (d.kind === 'power') {
     // A counter you made for the power (named after it) counts down too.
     const t = (c.trackers || []).find((x) => String(x.name || '').toLowerCase().includes(d.n.toLowerCase()));
+    if (t) { if (R.trackerLeft(t, c) <= 0) { toast(`No ${t.name} left.`); return; } t.used = R.num(t.used) + 1; msg = `${a.name}: ${R.trackerLeft(t, c)} left`; }
+  } else if (d.kind === 'rule') {
+    const t = d.trackerId && c.trackers.find((x) => x.id === d.trackerId);
     if (t) { if (R.trackerLeft(t, c) <= 0) { toast(`No ${t.name} left.`); return; } t.used = R.num(t.used) + 1; msg = `${a.name}: ${R.trackerLeft(t, c)} left`; }
   } else if (d.kind === 'cond') {
     if (d.on) c.conditions[d.k] = true; else { delete c.conditions[d.k]; delete c.condRounds[d.k]; }
