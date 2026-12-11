@@ -2369,7 +2369,7 @@ export function compute(c) {
     const dice = (w.dice || '').trim();
     const extra = props.filter((p) => p.dmg).map((p) => ' + ' + p.dmg).join('');
     return {
-      id: w.id, name: w.name || 'Weapon', kind, hit, dmg, attacks: w.natural ? [hit.total] : iter(hit.total),
+      id: w.id, name: w.name || 'Weapon', kind, hit, dmg, attacks: w.natural ? [hit.total] : iter(hit.total), dice, extra: props.filter((p) => p.dmg).map((p) => String(p.dmg)),
       damageText: (dice ? dice + (dmg.total ? ' ' + signed(dmg.total) : '') : signed(dmg.total)) + extra,
       crit: props.some((p) => p.keen) ? keenCrit(w.crit || '20/×2') : w.crit || '20/×2', notes: w.notes || '',
     };

@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.47.0', date: '2026-12-10', title: 'Attack rolls and damage', notes: [
+    'Taking an attack on the Combat tab now rolls it, after the target question (Hatred and the like). A full attack rolls every attack at once, one row each. Tapping a weapon’s to-hit on the Sheet rolls it too, without using an action.',
+    'A roll in the weapon’s crit range is a critical threat: the confirmation roll is made for you and shown beside it. A natural 1 misses; a natural 20 always hits.',
+    'Only your GM knows the target’s AC, so you say how each attack went: It hit · crit, Just a hit, or Missed. Then the damage rolls: “3d12 [5, 9, 2] + 30”. A crit multiplies the weapon dice and bonus; extra dice like flaming are added once.',
+    'Rolling your own? Enter my rolls asks for each d20 in turn (and the confirmation), and for damage you type what your dice came to; the sheet adds the bonuses.',
+    'Attacks, confirmations and damage all go in the roll log, ready to copy for the GM.',
+  ] },
   { v: '0.46.0', date: '2026-12-10', title: 'Roll the dice', notes: [
     'Tap a skill, save, initiative, CMB or ability score to roll it. The d20, your bonus and the total show at once, with a star for a natural 20 and a cross for a natural 1.',
     'Rolling your own dice? Tap Enter my roll and pick the number your die showed; the sheet adds the rest. Or set Menu → Look → Dice to I roll my own, so that comes first. Off brings back the old tap, which shows how a number adds up.',

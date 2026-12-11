@@ -855,3 +855,23 @@ body.welcoming #top, body.welcoming #tabs, body.welcoming #combat { display: non
 .die.spin { animation: die-spin .45s cubic-bezier(.2,.8,.3,1); }
 @media (prefers-reduced-motion: reduce) { .die.spin { animation: none; } }
 .roll-chips .chip[aria-pressed="true"] small { color: inherit; opacity: .8; }
+/* Attack rolls (0.47) */
+.atk-rolls { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.atk-roll { border: 1px solid var(--line); border-radius: var(--r-md); padding: 8px 10px; background: var(--surface-2); display: flex; flex-direction: column; gap: 6px; }
+.atk-roll.wait { flex-direction: row; align-items: center; gap: 10px; color: var(--muted); }
+.ar-top { display: flex; align-items: center; gap: 10px; }
+.ar-n { font-weight: 700; color: var(--muted); min-width: 46px; }
+.die.mini { width: 38px; height: 38px; }
+.die.mini span { font-size: 15px; }
+.ar-tot { font-size: 28px; font-weight: 800; }
+.threat { border: 1.5px dashed var(--orange); color: var(--orange); border-radius: var(--r-sm); padding: 5px 8px; font-size: 13px; font-weight: 600; }
+.ar-btns { margin: 0; }
+.ar-res { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+.ar-res.miss { color: var(--muted); }
+.ar-res.crit { color: var(--blue); }
+.ar-dmg { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; border-top: 1px solid var(--line); padding-top: 6px; }
+.ar-dmg b { font-size: 22px; font-weight: 800; }
+.ar-dmg small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+.ar-dmg.ask { align-items: center; }
+.ar-dmg.ask span { font-size: 13px; }
+.nowrap { white-space: nowrap; }

@@ -550,12 +550,19 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Old sheets get new race switches when the app starts', [/async function refreshRaces\(\)/.test(app), /\nrefreshRaces\(\);/.test(app)], [true, true]);
   // Dice (0.46)
   eq('Dice: Roll for me (default) / I roll my own / Off, in Menu → Look', [/DICE_MODES = \[\['auto', 'Roll for me'\], \['manual', 'I roll my own'\], \['off', 'Off'\]\]/.test(app), /store\.settings\.dice \|\| 'auto'/.test(app)], [true, true]);
-  eq('Skills, saves, initiative, CMB and abilities roll when tapped; Off shows how they add up', [/if \(rollable\(show\.dataset\.show\)\) openRoll/.test(app), /diceMode\(\) !== 'off' && \/\^\(skills/.test(app)], [true, true]);
+  eq('Skills, saves, initiative, CMB and abilities roll when tapped; Off shows how they add up', [/if \(rollable\(k\)\) openRoll\(k\); else openDrawer\(\{ type: 'stat'/.test(app), /diceMode\(\) !== 'off' && \/\^\(skills/.test(app)], [true, true]);
   eq('The d20 comes from the crypto source, 1 to 20', /crypto\.getRandomValues\(a\); return \(a\[0\] % n\) \+ 1/.test(app), true);
   { const a = new Uint32Array(4000); crypto.getRandomValues(a); const f = Array(20).fill(0); for (const x of a) f[x % 20]++;
     eq('4,000 test rolls land on every face, none wildly over or under (150–250 each)', f.every((n) => n > 150 && n < 250), true); }
   eq('A sometimes-line for something you roll waits for your next roll; your typed die replaces the app’s in the log', [/data-act="next-roll"/.test(app), /ract === 'mine'\) st\.pad = true;/.test(app)], [true, true]);
   eq('The log keeps the last 50 rolls per character, outside the character (so shared links don’t carry it)', [/log\.length = Math\.min\(log\.length, 50\)/.test(app), /store\.rolls\[char\(\)\.id\]/.test(app)], [true, true]);
+  // Attack rolls (0.47)
+  { const w = { ...R.normalize(R.newCharacter('Axe')) }; w.attacks = [{ ...R.newAttack(), name: 'Flaming axe', dice: '1d12', crit: '20/×3', props: [{ n: 'Flaming', dmg: '1d6 fire' }] }];
+    const at = R.compute(R.normalize(w)).attacks[0];
+    eq('An attack carries its weapon dice and extra dice for rolling', [at.dice, at.extra], ['1d12', ['1d6 fire']]); }
+  eq('Taking an attack (or tapping a weapon on the Sheet) rolls it, after the target question', [/if \(d\.kind === 'attack' && diceMode\(\) !== 'off'\) openAttackRoll\(d\.id, !!d\.full, asked \|\| \[\]\)/.test(app), /if \(s\.roll\) openAttackRoll/.test(app)], [true, true]);
+  eq('A threat (natural roll in the crit range, never a 1) gets a confirmation roll; a natural 1 misses; a natural 20 has no Missed button', [/r\.die !== 1 && r\.die >= critOf\(atkNow\(st\)\.crit\)\.lo/.test(app), /if \(r\.die === 1\) r\.res = 'miss'/.test(app), /r\.die === 20 \? '' : '<button class="btn small" data-ares="miss">/.test(app)], [true, true, true]);
+  eq('A crit rolls the weapon dice and flat bonus once per multiplier, extra dice (flaming) once', [/const times = crit \? mult : 1/.test(app), /\(at\.dmg\.total \+ base\.flat\) \* times/.test(app), /extras\.flatMap\(\(e\) => e\.p\.dice\)/.test(app)], [true, true, true]);
   eq('Swiping goes Sheet, Combat, Gear, Daily, Skills', /TAB_ORDER = \['sheet', 'combat', 'gear', 'daily', 'skills'\]/.test(app), true);
 }
 
