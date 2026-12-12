@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.79.0';
+const APP_VERSION = '0.80.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1147,7 +1147,7 @@ function viewCombat() {
   return `${hpCard.replace('</section>', `${initRow}</section>`)}${defense}${onYou}${turn}${rolls}${more}`;
 }
 // Switches that depend on who you're attacking (Hatred vs orcs, favored enemy): asked about on every attack, not chips.
-const ATTACK_TARGETS = /^(attack|damage|melee|ranged)/;
+const ATTACK_TARGETS = /^(attack|damage|melee|ranged|confirm)/;
 const askSwitches = (c) => switchList(c).filter((b) => b.preset === 'custom' && !b.active && (b.effects || []).some((e) => ATTACK_TARGETS.test(e.target)));
 // The sheet's numbers as if these switches were on, for this one attack.
 const attackWith = (c, on) => (on.length ? R.compute({ ...c, buffs: c.buffs.map((b) => (on.some((x) => x.id === b.id) ? { ...b, active: true } : b)) }) : D);
@@ -1157,7 +1157,8 @@ function targetDrawer() {
   const qs = s.qs.map((q) => c.buffs.find((b) => b.id === q)).filter(Boolean);
   const two = !!a?.do.two;   // two weapons (0.66): the main hand at its two-weapon penalty
   const hit = (on) => { const at = (two ? R.compute(R.asTwoWeapon({ ...c, buffs: c.buffs.map((b) => (on.some((x) => x.id === b.id) ? { ...b, active: true } : b)) })) : attackWith(c, on)).attacks.find((x) => x.id === id);
-    return at ? (full ? iters(at.attacks) : signed(at.attacks[0])) : ''; };
+    // A confirm bonus doesn't move the attack total, so say what the confirm roll gets.
+    return at ? `${full ? iters(at.attacks) : signed(at.attacks[0])}${at.confirm ? ` (${signed(at.attacks[0] + at.confirm)} to confirm)` : ''}` : ''; };
   const ask = (b) => { const { label, tip } = switchInfo(c, b); return `<b>${esc(label)}</b> (${esc(lowerFirst(b.name))}): does it apply to this target?<small>${esc(tip.split('\n').at(-1))}</small>`; };
   if (qs.length === 1) return `<div class="grab"></div><h3>${esc(name)}</h3>
     <p class="target-q">${ask(qs[0])}</p>
@@ -2206,6 +2207,9 @@ function riderHtml(c, st, r) {
   ].filter(Boolean).map((t) => `<p class="rider-note">${esc(t)}</p>`).join('');
   return moves + notes;
 }
+// What a crit's confirmation roll adds on top of the attack bonus: confirm bonuses (Critical Focus, switches said yes to), and
+// Improved Devastating Strike's +2 per Vital Strike step when the vital strike chip is on.
+const confOf = (st, r) => (atkOf(st, r)?.confirm || 0) + (st.chips?.vital && R.hasFeat(char(), 'Improved Devastating Strike') ? 2 * (D.vital || 0) : 0);
 const isThreat = (st, r) => r.die != null && r.die !== 1 && r.die >= critOf(atkOf(st, r).crit).lo;
 function afterDie(st, r, i) {
   if (isThreat(st, r) && diceMode() === 'auto' && r.how === 'app') r.conf = rollDie();
@@ -2216,7 +2220,7 @@ function logAttack(st, r, i) {
   const c = char(), at = atkOf(st, r), log = rollLog();
   const e = { id: r.logId || R.uid(), t: Date.now(), name: r.label ? `${r.label} attack` : `${at.name}${st.full ? ` attack ${i + 1}` : ' attack'}`, die: r.die, bonus: r.bonus, total: r.die + r.bonus,
     how: r.how, adds: yesBuffs(c, st.yes).map((b) => switchInfo(c, b).label),
-    note: [r.conf != null ? `confirm ${r.conf} ${plusMinus(r.bonus)} = ${r.conf + r.bonus}` : isThreat(st, r) ? 'threat' : '', r.res === 'miss' ? 'missed' : r.res === 'crit' ? 'crit' : r.res === 'hit' ? 'hit' : ''].filter(Boolean).join(', ') };
+    note: [r.conf != null ? `confirm ${r.conf} ${plusMinus(r.bonus + confOf(st, r))} = ${r.conf + r.bonus + confOf(st, r)}` : isThreat(st, r) ? 'threat' : '', r.res === 'miss' ? 'missed' : r.res === 'crit' ? 'crit' : r.res === 'hit' ? 'hit' : ''].filter(Boolean).join(', ') };
   const k = log.findIndex((x) => x.id === e.id);
   if (k >= 0) log[k] = e; else log.unshift(e);
   log.length = Math.min(log.length, 50); r.logId = e.id;
@@ -2266,7 +2270,7 @@ function attackRollDrawer() {
       <div class="ar-top"><span class="ar-n">${lab(r, i)}${signed(r.bonus)}</span>
         <span class="die mini ${spin ? 'spin' : ''} ${r.die === 20 ? 'n20' : r.die === 1 ? 'n1' : ''}">${D20_SVG}<span>${r.die}</span></span>
         <b class="ar-tot">${tot}</b>${natBadge('', r.die)}</div>
-      ${threat ? `<div class="threat">Critical threat${r.conf != null ? ` · confirm: ${r.conf} ${plusMinus(r.bonus)} = <b>${r.conf + r.bonus}</b>${r.conf === 20 ? ' (natural 20)' : r.conf === 1 ? ' (natural 1)' : ''}` : ' · roll again to confirm'}</div>` : ''}
+      ${threat ? `<div class="threat">Critical threat${r.conf != null ? ` · confirm: ${r.conf} ${plusMinus(r.bonus + confOf(st, r))} = <b>${r.conf + r.bonus + confOf(st, r)}</b>${r.conf === 20 ? ' (natural 20)' : r.conf === 1 ? ' (natural 1)' : ''}` : ' · roll again to confirm'}</div>` : ''}
       ${res}${dmg}${r.res === 'hit' || r.res === 'crit' ? riderHtml(c, st, r) : ''}${r.die === 1 && atkOf(st, r)?.poisoned && !R.poisonUse(c) ? '<p class="rider-note">Natural 1 with a poisoned weapon: make a DC 15 Reflex save or poison yourself.</p>' : ''}</div>`;
   };
   const padFor = blank && (diceMode() === 'manual' || st.rows.some((r) => r.how === 'yours')) ? blank : null;
@@ -2431,7 +2435,7 @@ function logSpellAtk(st, i) {
   const sp = spellOf(st), h = st.hits[i], bonus = spellAtkBonus(st);
   if (!sp || h.die == null) return;
   const e = { id: h.logId || R.uid(), t: Date.now(), name: `${sp.name}${st.hits.length > 1 ? ` ${i + 1}` : ''} attack`, die: h.die, bonus, total: h.die + bonus, how: st.how, adds: [],
-    note: [h.conf != null ? `confirm ${h.conf} ${plusMinus(bonus)} = ${h.conf + bonus}` : h.die === 20 ? 'threat' : '', h.res === 'miss' ? 'missed' : h.res || ''].filter(Boolean).join(', ') };
+    note: [h.conf != null ? `confirm ${h.conf} ${plusMinus(bonus + (D.confirm?.total || 0))} = ${h.conf + bonus + (D.confirm?.total || 0)}` : h.die === 20 ? 'threat' : '', h.res === 'miss' ? 'missed' : h.res || ''].filter(Boolean).join(', ') };
   const log = rollLog(), k = log.findIndex((x) => x.id === e.id);
   if (k >= 0) log[k] = e; else log.unshift(e);
   log.length = Math.min(log.length, 50); h.logId = e.id; save();
@@ -2455,7 +2459,7 @@ function spellHitRows(st, sd, res, many, label, word) {
           <input type="number" inputmode="numeric" min="0" class="tiny-num" data-shit-in="${i}"><button class="btn small" data-sact="hit-mine" data-i="${i}">Add it up</button><button class="btn small ghost" data-sact="hit-roll" data-i="${i}">Roll for me</button></div>`) : '';
     return `<div class="atk-roll"><div class="ar-top"><span class="ar-n">${n}${signed(bonus)}</span>
         <span class="die mini ${h.die === 20 ? 'n20' : h.die === 1 ? 'n1' : ''}">${D20_SVG}<span>${h.die}</span></span><b class="ar-tot">${tot}</b>${natBadge('', h.die)}</div>
-      ${threat ? `<div class="threat">Critical threat${h.conf != null ? ` · confirm: ${h.conf} ${plusMinus(bonus)} = <b>${h.conf + bonus}</b>` : ' · roll again to confirm'}</div>` : ''}
+      ${threat ? `<div class="threat">Critical threat${h.conf != null ? ` · confirm: ${h.conf} ${plusMinus(bonus + (D.confirm?.total || 0))} = <b>${h.conf + bonus + (D.confirm?.total || 0)}</b>` : ' · roll again to confirm'}</div>` : ''}
       ${resLine}${dmg}</div>`;
   }).join('');
   const blank = spellBlank(st), pad = blank && st.how === 'yours';

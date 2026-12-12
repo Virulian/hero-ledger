@@ -5,7 +5,7 @@ Alchemical Adept	+2 to Craft (alchemy) when making alchemical items; failing by 
 Alchemical Intuition	Once a day, add your Cha modifier (min 0) to a Craft (alchemy) check, even after rolling	uses 1
 Almost Human	+4 on Disguise to pass as human; Disguise is a class skill	cs skill.disguise
 Ambitious	+4 on Diplomacy against creatures with 5 or more HD above yours	
-Anatomist	+1 on rolls to confirm critical hits	
+Anatomist	+1 on rolls to confirm critical hits	confirm +1 trait
 Animal Friend	+1 on Will saves with an animal within 30 ft; Handle Animal is a class skill	sw(Animal within 30 ft) save.will +1 trait ; cs skill.handle
 Arcane Revitalization	Once a day, confirming a crit with a weapon restores 1 arcane pool point	uses 1
 Arcane Temper	+1 on concentration checks and initiative	init +1 trait
@@ -128,7 +128,7 @@ Magical Knack	Pick a class; its caster level gets +2, capped at your Hit Dice	pi
 Magical Lineage	Pick a spell; metamagic on it counts as 1 level lower for its adjusted spell level	pick text Which spell?
 Magical Talent	Choose a 0-level spell and cast it once daily as a spell-like ability (Charisma-based DC)	uses 1 ; pick text Which cantrip?
 Malleable Magic	Swift action, daily: trade a 1st-3rd level magus spell for 1 point back in your arcane pool	uses 1
-Martial Manuscript	+2 on rolls to confirm critical hits with unarmed strikes or monk weapons	
+Martial Manuscript	+2 on rolls to confirm critical hits with unarmed strikes or monk weapons	sw(Unarmed strike or monk weapon) confirm +2 trait
 Martial Performer	Swap a monk bonus feat for a performance feat whose prerequisites you meet	
 Mathematical Prodigy	+1 on Knowledge (arcana) and (engineering); pick one of the two as a class skill	skill.k_arcana +1 trait ; skill.k_engineering +1 trait ; pick skill.k_arcana, skill.k_engineering cs
 Mentored	Pick a Craft, Perform or Profession skill for +1, and +1 when you aid another's check	pick skill.craft, skill.perform, skill.profession +1 trait
@@ -177,7 +177,7 @@ Sacred Conduit	Your channeled energy gets a +1 higher save DC	channel +1 trait
 Sacred Touch	Stabilize a dying creature by touch as a standard action	
 Savage	+1 on Knowledge (nature) and +1 on Survival for living in the wild; Knowledge (nature) is a class skill	skill.k_nature +1 trait ; cs skill.k_nature
 Savanna Child	Pick Handle Animal, Knowledge (nature) or Ride: +1 on it and it is a class skill	pick skill.handle, skill.k_nature, skill.ride +1 trait cs
-Scarred Descendant	+1 to confirm crits vs your own favored enemy subtype and +1 Survival to track them	
+Scarred Descendant	+1 to confirm crits vs your own favored enemy subtype and +1 Survival to track them	sw(Vs favored enemies of your subtype) confirm +1 trait & skill.survival +1 trait
 Scholar of Ruins	+1 on Knowledge (geography) and (dungeoneering); pick one of them as a class skill	skill.k_geography +1 trait ; skill.k_dungeoneering +1 trait ; pick skill.k_geography, skill.k_dungeoneering cs
 Scholar of the Great Beyond	+1 on Knowledge (history) and (planes); pick one of them as a class skill	skill.k_history +1 trait ; skill.k_planes +1 trait ; pick skill.k_history, skill.k_planes cs
 Schooled Inquisitor	+2 on Knowledge (planes) and (religion) to identify creature abilities and weaknesses	sw(Identifying creature abilities) skill.k_planes +2 trait & skill.k_religion +2 trait

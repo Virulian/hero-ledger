@@ -683,6 +683,20 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('…but one whose numbers you changed is left alone', [t.base, R.trackerMax(t, h)], [3, 4]);
     eq('A step-up list typed as text counts too ("7, 15")', R.trackerMax({ base: 1, at: '7, 15', perLevel: 0 }, mk('fighter', 15)), 3);
     eq('The counter editor has the step-up field', /One more at levels/.test(app), true); }
+  // Bonuses on rolls to confirm crits (0.80)
+  { const TR = (await import('./data/traits.js')).default;
+    const mk = (feats, traits, cls = 'fighter', picks = [], level = 10) => { const h = R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass(cls), level, picks }] }); R.syncClasses(h);
+      h.attacks = [R.newAttack({ name: 'Longsword', base: 'Longsword' })];
+      for (const n of feats) R.addFeat(h, { name: n }); R.syncFeats(h); for (const n of traits) R.addTrait(h, TR.find((e) => e.n === n)); R.syncTraits(h); return h; };
+    const conf = (h) => R.compute(h).attacks[0].confirm;
+    eq('Confirm bonus: none by default, Critical Focus +4, with Anatomist +5', [conf(mk([], [])), conf(mk(['Critical Focus'], [])), conf(mk(['Critical Focus'], ['Anatomist']))], [0, 4, 5]);
+    const mm = mk([], ['Martial Manuscript']), sw = mm.buffs.find((b) => b.fromTrait && /monk weapon/.test(b.name));
+    eq('Martial Manuscript is a switch (asked on each attack) for +2 to confirm', [sw?.effects.map((e) => [e.target, e.value]), conf(mm)], [[['confirm', 2]], 0]);
+    sw.active = true;
+    eq('Turned on, the switch adds to the confirm roll only, not to the attack bonus', [conf(mm), R.compute(mm).attacks[0].attacks[0] === R.compute(mk([], [])).attacks[0].attacks[0]], [2, true]);
+    const kc = (L) => mk([], [], 'cavalier', [{ slot: '', k: 'order', n: 'Order of the Sword' }], L).buffs.find((b) => b.fromClass && /knight's challenge/.test(b.name))?.effects.map((e) => [e.target, e.value, e.type]);
+    eq('Order of the Sword: from 15th, +4 to confirm vs your knight’s challenge target, as a switch', [kc(10), kc(15)], [undefined, [['confirm', 4, 'circumstance']]]);
+    eq('Confirm is listed as an effect target', R.TARGETS.some(([k]) => k === 'confirm'), true); }
   // Greater, grand and true mutagens (0.79)
   { const mk = (L, picks) => { const h = R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass('alchemist'), level: L, picks: picks.map((n) => (typeof n === 'string' ? { slot: '', k: n === 'True Mutagen' ? 'grand discovery' : 'discovery', n } : n)) }] }); R.syncClasses(h); return h; };
     const fx = (h, n) => Object.fromEntries((h.buffs.find((b) => b.fromClass && b.name === n)?.effects || []).map((e) => [e.target, e.value]));
@@ -723,7 +737,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     const sw = (h, n) => h.buffs.find((b) => b.fromClass && b.name === n);
     const val = (b, t) => b?.effects.find((e) => e.target === t)?.value;
     const sk = (h, k) => R.compute(h).skills.find((s) => s.key === k).total;
-    eq('148 choices and powers have bonus codes', Object.keys(CF).length, 148);
+    eq('150 choices and powers have bonus codes', Object.keys(CF).length, 150);
     const ab = (L) => mk('sorcerer', L, [{ slot: '', k: 'bloodline', n: 'Abyssal' }]), s3 = ab(3), s9 = ab(9), s0 = mk('sorcerer', 9, []);
     eq('Abyssal sorcerer: +2 vs poison at 3rd (a switch), +4 at 9th with +2 Str from Strength of the Abyss',
       [val(sw(s3, 'Vs poison'), 'save'), R.compute(s3).abilities.str.score - R.compute(mk('sorcerer', 3, [])).abilities.str.score,
@@ -775,7 +789,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     const mk = (...feats) => { const h = R.normalize(R.newCharacter('T')); h.classes = [{ ...R.newClass('fighter'), level: 5 }]; R.syncClasses(h);
       for (const n of feats) R.addFeat(h, { name: n }); R.syncFeats(h); return h; };
     const sk = (h, k) => R.compute(h).skills.find((s) => s.key === k).total;
-    eq('172 feats have bonus codes, none of them a feat the app already counts by hand', [Object.keys(FX).length, Object.keys(FX).filter((k) => R.featRule(k)).length], [172, 0]);
+    eq('177 feats have bonus codes, none of them a feat the app already counts by hand', [Object.keys(FX).length, Object.keys(FX).filter((k) => R.featRule(k)).length], [177, 0]);
     const base = mk();
     eq('Always-on bonuses count: Sea Legs +2 Acrobatics, Climb and Swim; Warrior Priest +1 initiative',
       [sk(mk('Sea Legs'), 'acrobatics') - sk(base, 'acrobatics'), sk(mk('Sea Legs'), 'swim') - sk(base, 'swim'), R.compute(mk('Warrior Priest')).init.total - R.compute(base).init.total], [2, 2, 1]);

@@ -1093,7 +1093,7 @@ export const TARGETS = [
   ['save', 'all saves'], ['save.fort', 'Fortitude'], ['save.ref', 'Reflex'], ['save.will', 'Will'],
   ['skill', 'all skills'], ['skill@str', 'Str-based skills'], ['skill@dex', 'Dex-based skills'],
   ['init', 'initiative'], ['cmb', 'CMB'], ['cmd', 'CMD'], ['hp', 'max HP'], ['speed', 'speed'],
-  ['concentration', 'concentration'], ['channel', 'channel energy DC'],
+  ['concentration', 'concentration'], ['channel', 'channel energy DC'], ['confirm', 'rolls to confirm crits'],
   ['sizeStep', 'size (steps)'],
 ];
 const TARGET_LABEL = Object.fromEntries(TARGETS);
@@ -2876,6 +2876,7 @@ export function compute(c) {
   D.init = combine([fixed('Dex', M('dex')), ...pick('init')]);
   // Bonuses on every concentration check and on the save DC of channeled energy (feats, traits, effects).
   D.conc = combine(pick('concentration')); D.channelDc = combine(pick('channel'));
+  D.confirm = combine(pick('confirm'));   // on top of the attack bonus when confirming a crit (Critical Focus, Anatomist)
   D.sneakInfo = sneakInfo(c); D.sneak = D.sneakInfo.dice; D.vital = vitalStrike(c);
   if (!D.init.parts.length) D.init.parts.push({ label: 'Dex', value: 0, type: 'base', applied: true });
 
@@ -2945,6 +2946,7 @@ export function compute(c) {
       // On-hit riders (0.64); a poison's save DC is 10 + half its Hit Dice + its Con modifier. poisoned: a poison put on the weapon (0.69).
       riders: w.riders || null, poisonText: w.poison || '', poisoned: w.coated || null, poisonDc: w.riders?.poison ? 10 + Math.floor(num(D.level) / 2) + M('con') : null,
       crit: props.some((p) => p.keen) ? keenCrit(w.crit || '20/×2') : w.crit || '20/×2', notes: w.notes || '',
+      confirm: D.confirm.total,
     };
   });
 

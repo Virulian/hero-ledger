@@ -17,7 +17,7 @@ BOOKS = books.LONG
 KNOW = ['arcana', 'dungeoneering', 'engineering', 'geography', 'history', 'local', 'nature', 'nobility', 'planes', 'religion']
 ALT_FIX = {'rogue|Knife Master': ['Sneak Attack']}   # Sneak Stab supplements sneak attack
 SKILLS = 'acrobatics appraise bluff climb craft diplomacy disable disguise escape fly handle heal intimidate linguistics perception perform profession ride sense sleight spellcraft stealth survival swim umd'.split() + ['k_' + k for k in KNOW]
-TARGETS = set('str dex con int wis cha ac attack attack.melee attack.ranged damage damage.melee damage.ranged save save.fort save.ref save.will init cmb cmd hp speed skill concentration channel'.split()) | {'skill.' + k for k in SKILLS}
+TARGETS = set('str dex con int wis cha ac attack attack.melee attack.ranged damage damage.melee damage.ranged save save.fort save.ref save.will init cmb cmd hp speed skill concentration channel confirm'.split()) | {'skill.' + k for k in SKILLS}
 TYPES = set('racial dodge natural untyped luck morale competence insight sacred profane deflection enhancement armor shield alchemical circumstance cover size resistance naturalEnh'.split())
 CLS = {e['k']: e for e in (json.loads(l.rstrip().rstrip(',')) for l in open(classes_js, encoding='utf-8') if l.startswith('{'))}
 sums = {}

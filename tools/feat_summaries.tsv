@@ -164,7 +164,7 @@ Create Reliquary Arms and Shields	Make your weapon or shield into a holy symbol
 Create Sanguine Elixir	Brew an elixir that lends someone a bloodline power
 Criminal Reputation	Easier to sway criminals	sw(Dealing with criminals) skill.diplomacy +2 r10:+4 & skill.intimidate +2 r10:+4
 Crippling Critical	Crits halve the target's speed
-Critical Focus	+4 to confirm crits
+Critical Focus	+4 to confirm crits	confirm +4 circumstance
 Critical Mastery	Apply two critical feats to one crit
 Crossbow Mastery	Reload crossbows freely and full attack with them
 Crushing Blow	Stunning Fist lowers the target's AC instead
@@ -417,7 +417,7 @@ Grant Initiative	Give an ally part of your initiative bonus
 Grasping Strike	Vital Strike can entangle
 Great Cleave	Keep cleaving to each adjacent foe you hit
 Great Fortitude	+2 Fortitude
-Greater Beast Hunter	Act in a surprise round against animals in your terrain; easier crits on them
+Greater Beast Hunter	Act in a surprise round against animals in your terrain; easier crits on them	sw(Vs animals native to your terrain) confirm +4
 Greater Blighted Critical	Spell crits inflict a random major spellblight
 Greater Blind-Fight	Total concealment acts like normal concealment for you
 Greater Bull Rush	Foes you bull rush provoke from your allies	sw(Bull rush) cmb +2
@@ -439,7 +439,7 @@ Greater Rending Fury	Rending adds bleed
 Greater Reposition	Foes you reposition provoke from your allies	sw(Reposition) cmb +2
 Greater Shield Focus	Another +1 shield AC
 Greater Shield Specialization	+2 AC against crit confirmations; negate one crit a day
-Greater Snap Shot	Ranged damage and crit confirmation bonus with Snap Shot
+Greater Snap Shot	Ranged damage and crit confirmation bonus with Snap Shot	sw(Ranged attack of opportunity) damage +2 & confirm +2
 Greater Spell Focus	Another +1 DC for one school
 Greater Spell Penetration	Another +2 to beat spell resistance
 Greater Spell Specialization	Swap a spell for your specialized spell
@@ -674,7 +674,7 @@ Neckbreaker	Deal Str or Dex damage to a pinned foe
 Nemesis	Extra benefits when leveling in your favored class
 Nerve-Racking Negotiator	Intimidated target doesn't turn on you later
 Net Adept	Wield a net as a one-handed weapon
-Net and Trident	Wield a one-handed or light weapon with a net	sw(Vs an entangled foe) damage +2
+Net and Trident	Wield a one-handed or light weapon with a net	sw(Vs an entangled foe) damage +2 & confirm +2
 Net Maneuvering	Use a net to trip or disarm
 Net Trickery	Use a net to blind your foe
 Night Sky Hex	One hex's save DC +2 under the night sky
@@ -1158,7 +1158,7 @@ Deafening Explosion	Weaker bombs that deafen whoever they hit
 Defiant Luck	Once a day, redo a roll of natural 1
 Demoralizing Lash	Whip hits on demoralized foes extend how long they stay that way
 Dented Helm	+1 AC against crits in a helmet, which takes half the crit damage
-Desperate Swing	+4 to confirm crits while defending, 1/day attack while under Total Defense
+Desperate Swing	+4 to confirm crits while defending, 1/day attack while under Total Defense	sw(Fighting defensively) confirm +4
 Destroyer's Blessing	Sundering restores rage and heals you
 Discerning Eye	+2 vs. illusions, +2 Linguistics to spot forgeries	sw(Vs illusions) save +2 racial
 Diverse Palate	Blood-drinking benefits work on more creature types
@@ -1218,7 +1218,7 @@ Improved Channel Force	Channel Force hits a 60-ft line or 30-ft cone
 Improved Dark Sight	Perfect sight in darkness, with light blindness
 Improved Drow Nobility	Further expands your drow innate magic
 Improved Improvisation	Half the nonproficiency penalty, Improvisation gives +4
-Improved Low Blow	+2 to confirm crits on bigger foes, 1/day reroll one
+Improved Low Blow	+2 to confirm crits on bigger foes, 1/day reroll one	sw(Vs a larger foe) confirm +2
 Improved Surprise Follow-Through	Foes lose Dex bonus to AC from Great Cleave
 Improved Umbral Scion	Stronger drow-nobility spell-like abilities
 Improvisation	+2 on rankless skill checks, trained-only skills become usable untrained

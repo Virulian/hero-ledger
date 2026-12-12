@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.80.0', date: '2026-12-11', title: 'Crit confirmation bonuses', notes: [
+    'Bonuses on rolls to confirm a critical hit now count. When you roll a threat, the confirm line adds them to your attack bonus. Critical Focus (+4) and Anatomist (+1) always count.',
+    'The situational ones are asked about on each attack, like weapon switches: Martial Manuscript, Scarred Descendant, Desperate Swing, Improved Low Blow, Greater Snap Shot, Net and Trident, Greater Beast Hunter, an autumn rage and an Order of the Sword knight’s challenge. The Yes and No buttons show what your confirm roll would be.',
+    'Improved Devastating Strike adds to the confirm roll when you use Vital Strike. You can also pick “rolls to confirm crits” in your own effects.',
+  ] },
   { v: '0.79.0', date: '2026-12-11', title: 'Stronger mutagens count', notes: [
     'Greater, grand and true mutagen now change what your mutagen switches give. Greater: +6 to the score you drink for, +4 to a second, +4 natural armor. Grand: +8, +6 and +4, with +6 natural armor. True: +8 to all three, with +8 natural armor. The −2 on the matching mental scores comes along.',
     'Choose which score gets the next bonus on the greater mutagen card, under “Order for the other scores”. Grand mutagen uses the same order. The card shows what each switch now gives.',
