@@ -1,6 +1,10 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.80.1', date: '2026-12-11', title: 'Sometimes-bonuses under each defense row', notes: [
+    'On the Combat tab, the bonuses that only count sometimes now sit under their AC, CMD or saves row, two to a line, instead of in a narrow column beside it. Names fit on fewer lines and the card is about a third shorter on a phone.',
+    'A row with just one such bonus gives it the whole line. Initiative keeps its bonuses beside the Init tile.',
+  ] },
   { v: '0.80.0', date: '2026-12-11', title: 'Crit confirmation bonuses', notes: [
     'Bonuses on rolls to confirm a critical hit now count. When you roll a threat, the confirm line adds them to your attack bonus. Critical Focus (+4) and Anatomist (+1) always count.',
     'The situational ones are asked about on each attack, like weapon switches: Martial Manuscript, Scarred Descendant, Desperate Swing, Improved Low Blow, Greater Snap Shot, Net and Trident, Greater Beast Hunter, an autumn rage and an Order of the Sword knight’s challenge. The Yes and No buttons show what your confirm roll would be.',

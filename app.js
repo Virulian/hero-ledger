@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.80.0';
+const APP_VERSION = '0.80.1';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1110,7 +1110,7 @@ function viewCombat() {
     ${defRow('g3', tile('ac', 'AC', D.ac.total, 'mini') + tile('touch', 'Touch', D.touch.total, 'mini') + tile('flat', 'Flat', D.flat.total, 'mini'), 'ac')}
     ${defRow('g2', tile('cmd', 'CMD', D.cmd.total, 'mini') + tile('cmdFlat', 'CMD flat', D.cmdFlat.total, 'mini'), 'cmd')}
     ${defRow('g3', tile('saves.fort', 'Fort', signed(D.saves.fort.total), 'mini') + tile('saves.ref', 'Reflex', signed(D.saves.ref.total), 'mini') + tile('saves.will', 'Will', signed(D.saves.will.total), 'mini'), 'saves')}
-    ${rows.ac.length + rows.cmd.length + rows.saves.length ? `<p class="hint" style="margin-bottom:0">Beside each row: what it is when a bonus that only counts sometimes applies. Tap one to count it everywhere${diceMode() === 'off' ? '' : ' (for saves: on your next save roll)'}; ${tipHow().toLowerCase()} for where it comes from.</p>` : ''}
+    ${rows.ac.length + rows.cmd.length + rows.saves.length ? `<p class="hint" style="margin-bottom:0">Under each row: what it is when a bonus that only counts sometimes applies. Tap one to count it everywhere${diceMode() === 'off' ? '' : ' (for saves: on your next save roll)'}; ${tipHow().toLowerCase()} for where it comes from.</p>` : ''}
   </section>`;
   const timeLeft = (a) => {
     if (a.kind === 'condition') { const n = c.condRounds[a.id]; return n ? `${n} rd left` : ''; }
