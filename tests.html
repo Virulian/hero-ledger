@@ -701,7 +701,12 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Verdant Shifter 8: +4 Con always on', R.compute(vs).abilities.con.score - R.compute(vb).abilities.con.score, 4);
     const su = mk('summoner', 12), a = sw(su, 'Within eidolon reach');
     eq('Shield ally grows to +4 at 12th (greater shield ally) in the same switch', [a?.effects.map((e) => e.value), su.buffs.filter((b) => /eidolon reach/.test(b.name)).length], [[4, 4], 1]);
-    eq('New bonus types are listed: cover', R.BONUS_TYPES.includes('cover'), true); }
+    eq('New bonus types are listed: cover', R.BONUS_TYPES.includes('cover'), true);
+    const pa = AR.find((x) => x.k === 'rogue|Pirate');
+    eq('A feature an archetype’s own text says it replaces counts as replaced: Pirate loses trap sense (the list page names trapfinding twice)',
+      [pa.rep.map((r) => r.n), pr.buffs.some((b) => b.name === 'Vs traps')], [['Trapfinding', 'Rogue Talents', 'Trap Sense (Ex)'], false]);
+    eq('A replace that names one level’s pick (a rage power at 6th) is not read as the whole feature',
+      AR.find((x) => x.k === 'barbarian|Pack Hunter').rep.some((r) => r.n === 'Rage (Ex)'), false); }
   // Feat bonuses from the rules text (0.75)
   { const FX = (await import('./data/feat_fx.js')).default;
     const mk = (...feats) => { const h = R.normalize(R.newCharacter('T')); h.classes = [{ ...R.newClass('fighter'), level: 5 }]; R.syncClasses(h);

@@ -1,6 +1,10 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.76.1', date: '2026-12-11', title: 'Archetypes replace what they say', notes: [
+    'Some archetypes kept a class feature they replace, because the archetype list left it out. A pirate kept trap sense, and a bandit or hateful rager kept improved uncanny dodge. Now the app also reads each archetype feature’s own “replaces” line. That fixes 34 features across 27 archetypes, including the animal shamans’ wild shape and the synthesist’s bond senses and life bond.',
+    'Characters you already have update when the app opens.',
+  ] },
   { v: '0.76.0', date: '2026-12-11', title: 'Class feature bonuses count', notes: [
     'About 150 more class and archetype features now count on your sheet. Most are switches on the Combat tab, like a slayer’s studied target (+1, growing every 5 levels), a pirate’s Unflinching or a bard’s Well-Versed. Save and AC ones sit beside their rows.',
     'An alchemist gets a mutagen switch for each physical score. Each one adds the ability bonus, the −2 to the paired mental score and the natural armor.',

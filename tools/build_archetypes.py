@@ -130,7 +130,25 @@ def match_feature(name, cls):
     return (keys[words[0]], at) if len(words) == 1 else None
 ALIAS = {'poison immunity': 'poison resistance'}
 
-out, dump = [], []
+def named_replaced(v, cls):
+    # Class features a feature's own text says it replaces by exact name ("This ability replaces trap sense."). The list page
+    # sometimes leaves one out or names another twice (Pirate: "Trapfinding; ...; Trapfinding"), so these are added to rep.
+    # A part naming a level ("the rage power gained at 6th level") is one use of a feature, which the list page gives with
+    # its levels; those, and anything that only nearly matches a name, are left alone.
+    keys = {fkey(f['n']): f['n'] for f in CLS[cls]['features']}
+    out = []
+    for rest in re.findall(r'(?:This|It|These)(?: ability| class feature| abilities| performance)? replaces ([^.]*)', v):
+        rest = re.split(r'\b(?:alters|modifies|changes)\b', rest)[0]
+        for part in re.split(r'[,;()]|\band\b', rest):
+            if re.search(r'\d+(?:st|nd|rd|th)\b|\blevels?\b', part): continue
+            k = re.sub(r"^(?:the |her |his |its )", '', part.strip().lower().replace('’', "'"))
+            k = re.sub(r"^(?:" + re.escape(cls) + r"|class)'s? ", '', k)
+            k = fkey(re.sub(r' class features?$| ability$', '', k))
+            name = keys.get(k) or keys.get(k.rstrip('s')) or next((n for fk2, n in keys.items() if fk2.rstrip('s') == k.rstrip('s')), None)
+            if k and name: out.append(name)
+    return out
+
+out, dump, added = [], [], []
 import featgrants
 FG, FG_used = featgrants.load(), set()
 CG, CG_used = featgrants.load_choices(), set()
@@ -167,8 +185,9 @@ for fixed, where in sorted(lists.items()):
         if sk in sums: e['s'] = sums[sk][0]; e.update(effects(sums[sk][1], sk))
         dump.append(f'{sk} | {CLS[cls]["n"]} archetype; replaces: {rep} | {intro[:300]}')
         textstore.add('archetypes', sk, shown, intro, cls=CLS[cls]['n'], rep=rep)
-        fl, replaced, altered = [], set(), set()
+        fl, replaced, altered, named = [], set(), set(), []
         for nm, v in feats:
+            named += named_replaced(v, cls)
             # The level it arrives at is named in its first two sentences; a later "At 20th level" is an upgrade.
             lv = re.search(r'\b(?:At|Starting at|Beginning at|By) (\d+)(?:st|nd|rd|th) level', ' '.join(re.split(r'(?<=[a-z)])\. ', v)[:2]))
             fe = {'n': nm, 'lv': [int(lv.group(1))] if lv else []}
@@ -196,6 +215,10 @@ for fixed, where in sorted(lists.items()):
             fl.append(fe)
             dump.append(f'{fk} | level {fe["lv"][0]} | {v[:4000]}')
             textstore.add('archetype_features', fk, nm, v, cls=CLS[cls]['n'], arch=shown, lv=fe['lv'])
+        have = {r['n'] for r in e['rep']}
+        for n in dict.fromkeys(named):
+            if n not in have: e['rep'].append({'n': n}); have.add(n); added.append(f'{key}: {n}')
+        e['rep'] = [r for i, r in enumerate(e['rep']) if r not in e['rep'][:i]]   # the list page naming one twice
         featgrants.apply(fl, f'{cls}|{shown}|', FG, FG_used)
         featgrants.apply_choices(fl, f'{cls}|{shown}|', CG, CG_used)
         e['features'] = fl
@@ -232,3 +255,4 @@ if '--dump' in sys.argv:
     todo = [d for d in dump if d.split(' | ')[0] not in sums]
     for i in range(0, len(todo), 300):
         open(os.path.join(k, f'chunk_{i // 300:02d}.txt'), 'w', encoding='utf-8').write('\n'.join(todo[i:i + 300]) + '\n')
+print('replaced features added from the feature texts', len(added)); [print('  ', a) for a in added]
