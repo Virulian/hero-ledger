@@ -72,7 +72,9 @@ simple('traits', 'traits', load('traits'))
 simple('weapons', 'weapons', load('weapons'))
 simple('items', 'items', load('items'), lambda r: r['key'].split(':', 1)[1])
 simple('animals', 'companions', load('companions')['animals'])
-simple('evolutions', 'evolutions', load('eidolon')['evolutions'])
+# The unchained evolutions (0.86) are stored as "Name (Unchained)"; the app looks them up that way.
+_eid = load('eidolon')
+simple('evolutions', 'evolutions', _eid['evolutions'] + [{**e, 'n': e['n'] + ' (Unchained)'} for e in _eid.get('uc', {}).get('evolutions', [])])
 
 # Weapon and armor special abilities and specific magic arms: the text key's prefix says which.
 arms, a = load('arms'), attrs('arms')

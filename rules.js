@@ -2240,7 +2240,14 @@ export const PET_KINDS = { animal: 'Animal companion', familiar: 'Familiar', eid
 export const EIDOLON_TABLE = EIDOLON.table.map(([, hd, , , , , , armor, sd, pool, maxAtk]) => [hd, armor, sd, pool, maxAtk]);
 export const EIDOLON_FORMS = EIDOLON.forms;
 export const EVOLUTIONS = EIDOLON.evolutions;
-export const evolutionDef = (n) => EVOLUTIONS.find((x) => x.n === n);
+// The unchained eidolon (Pathfinder Unchained, 0.86): its own table, base forms, evolutions and subtypes.
+// Its base (P.base) names a subtype (sub) and a form; the subtype picks the free evolutions and adds more by level.
+const UC = EIDOLON.uc || { table: [], forms: [], evolutions: [], subtypes: [] };
+export const UC_EIDOLON_TABLE = UC.table.map(([, hd, , , , , , armor, sd, pool, maxAtk]) => [hd, armor, sd, pool, maxAtk]);
+export const UC_EVOLUTIONS = UC.evolutions;
+export const EIDOLON_SUBTYPES = UC.subtypes;
+export const isUcEidolon = (P) => !!P?.base?.sub;
+export const evolutionDef = (n, P) => (isUcEidolon(P) ? UC_EVOLUTIONS : EVOLUTIONS).find((x) => x.n === n);
 const EIDOLON_SPECIAL = [[1, 'Darkvision', 'Sees 60 ft in darkness.'],
   [1, 'Link', 'You and it can talk mind to mind at any distance on the same plane.'],
   [1, 'Share spells', 'Spells with a target of “you” can target it instead, as touch spells.'],
@@ -2270,6 +2277,43 @@ export function stepDice(d, n) {
   if (i < 0 || !n) return d;
   return DICE_STEPS[Math.max(0, Math.min(DICE_STEPS.length - 1, i + n))];
 }
+// An unchained base form: the subtype's free evolutions on the plain form, with the attacks they give.
+function ucForm(s, form, free) {
+  const b = UC.forms.find((f) => f.n === form), atk = [];
+  const ev = free.map(([n, choice]) => ({ n, ...(choice ? { choice } : {}) }));
+  for (const f of ev) {
+    const A = EVO_ATTACKS[f.n];
+    if (!A) continue;
+    const have = atk.find((a) => a.n === A[0]);
+    if (have) have.count += A[1]; else atk.push({ n: A[0], count: A[1], dice: A[2], ...(A[3] ? { sec: true } : {}) });
+  }
+  for (const f of ev) if (f.n === 'Improved Damage') { const a = atk.find((x) => x.n === f.choice); if (a) a.dice = stepDice(a.dice, 1); }
+  return { ...b, n: `${s.n} (${form.toLowerCase()})`, sub: s.n, form, src: s.src, align: s.align, atk, free: ev,
+    nat: num(b.nat) + 2 * ev.filter((f) => f.n === 'Improved Natural Armor').length };
+}
+export const UC_EIDOLON_FORMS = EIDOLON_SUBTYPES.flatMap((s) => Object.entries(s.forms).filter(([f]) => UC.forms.some((x) => x.n === f))
+  .map(([f, free]) => ucForm(s, f, free)));
+export const subtypeOf = (P) => EIDOLON_SUBTYPES.find((s) => s.n === P?.base?.sub) || null;
+// What the subtype adds by summoner level: free evolutions (some replace earlier ones), pool points, speed and notes.
+// '*ai' is the ability the player chose (P.subAi), '*grab' the protean's grab attack (P.subGrab); elemental steps follow P.elem.
+export function subtypeGains(P, L) {
+  const s = subtypeOf(P), out = { evo: [], pool: 0, speed: 0, notes: [] };
+  if (!s) return out;
+  for (const st of s.steps) {
+    if (st.lv > L || (st.elem && st.elem !== P.elem)) continue;
+    for (const [n, ch] of st.drop || []) { const i = out.evo.findIndex((x) => x.n === n && x.choice === (ch || '')); if (i >= 0) out.evo.splice(i, 1); }
+    (st.add || []).forEach(([n, ch], i) => out.evo.push({ id: `sub-${st.lv}-${st.elem || ''}-${i}`, n, extra: '', free: true, sub: st.lv,
+      choice: ch === '*ai' ? P.subAi || '' : ch === '*grab' ? P.subGrab || '' : ch || '' }));
+    out.pool += st.pool || 0; out.speed += st.speed || 0;
+    if (st.note) out.notes.push([st.lv, st.note]);
+  }
+  return out;
+}
+// An evolution's cost: an unchained Large or Huge eidolon pays 4 for Ability Increase on Strength or Constitution.
+export function evoCost(P, x, size) {
+  const d = evolutionDef(x.n, P);
+  return num(d?.cost) + num(x.extra) + (isUcEidolon(P) && x.n === 'Ability Increase' && ['str', 'con'].includes(x.choice) && ['L', 'H'].includes(size || eidolonSize(P)) ? 2 : 0);
+}
 export const newEvolution = (n, fields = {}) => ({ id: uid(), n, choice: '', extra: '', free: false, ...fields });
 // Its size: Small if chosen, Large or Huge from the Large evolution.
 function eidolonSize(P) {
@@ -2279,16 +2323,18 @@ function eidolonSize(P) {
 }
 // Everything the evolutions add up to. Free evolutions are part of the base form's numbers already.
 export function eidolonCalc(P, L) {
-  const e = P.base || {}, evo = P.evo || [], lv = Math.min(20, Math.max(1, L));
-  const [hd, armor, sd, pool, maxAtk] = EIDOLON_TABLE[lv - 1];
-  const paid = evo.filter((x) => !x.free), size = eidolonSize(P), biped = e.n === 'Biped';
+  const e = P.base || {}, evo = P.evo || [], lv = Math.min(20, Math.max(1, L)), uc = isUcEidolon(P);
+  const [hd, armor, sd, pool0, maxAtk] = (uc ? UC_EIDOLON_TABLE : EIDOLON_TABLE)[lv - 1];
+  const size = eidolonSize(P), biped = (e.form || e.n) === 'Biped', G = subtypeGains(P, lv), pool = pool0 + G.pool;
+  // paid: bought from the pool; fx: everything whose effect counts (bought plus the subtype's); all: also the form's free ones.
+  const paid = evo.filter((x) => !x.free), fx = [...paid, ...G.evo], all = [...evo, ...G.evo];
   const count = (n, ch) => evo.filter((x) => x.n === n && (ch == null || x.choice === ch)).length;
-  const spent = paid.reduce((t, x) => t + num(evolutionDef(x.n)?.cost) + num(x.extra), 0);
+  const spent = paid.reduce((t, x) => t + evoCost(P, x, size), 0);
   // Speeds
   const sp = { climb: 0, swim: 0, fly: 0, burrow: 0 };
   for (const [, k, v] of String(e.speed || '').matchAll(/(climb|swim|fly|burrow) (\d+)/g)) sp[k] = num(v);
-  const land = num(e.spd) + 10 * paid.filter((x) => x.n === 'Limbs' && x.choice === 'legs').length;
-  for (const x of paid) {
+  const land = num(e.spd) + 10 * paid.filter((x) => x.n === 'Limbs' && x.choice === 'legs').length + G.speed;
+  for (const x of fx) {
     if (x.n === 'Climb') sp.climb = sp.climb ? sp.climb + 20 : land;
     if (x.n === 'Swim') sp.swim = sp.swim ? sp.swim + 20 : land;
     if (x.n === 'Flight') sp.fly = sp.fly || land;
@@ -2297,9 +2343,9 @@ export function eidolonCalc(P, L) {
   const speed = [`${land} ft`, ...Object.entries(sp).filter(([, v]) => v).map(([k, v]) => `${k} ${v} ft`)].join(', ');
   // Natural attacks: the form's, then each attack evolution's.
   const atk = (e.atk || []).map((a) => ({ ...a }));
-  const slamSwap = paid.some((x) => x.n === 'Slam' && x.choice === 'replace');
+  const slamSwap = fx.some((x) => x.n === 'Slam' && x.choice === 'replace');
   if (slamSwap) for (let i = atk.length - 1; i >= 0; i--) if (atk[i].n === 'claw') atk.splice(i, 1);
-  for (const x of paid) {
+  for (const x of fx) {
     const A = EVO_ATTACKS[x.n];
     if (!A) continue;
     const have = atk.find((a) => a.n === A[0]);
@@ -2308,20 +2354,20 @@ export function eidolonCalc(P, L) {
     else atk.push({ n: A[0], count: A[1], dice: A[2], ...(A[3] ? { sec: true } : {}), ...(x.n === 'Rake' ? { extra: '', grapple: true } : {}) });
   }
   const step = { S: -1, M: 0, L: 1, H: 2 }[size];
-  const better = new Set(paid.filter((x) => x.n === 'Improved Damage').map((x) => x.choice));
-  const energy = paid.filter((x) => x.n === 'Energy Attacks' && x.choice).map((x) => `1d6 ${x.choice}`);
+  const better = new Set(fx.filter((x) => x.n === 'Improved Damage').map((x) => x.choice));
+  const energy = fx.filter((x) => x.n === 'Energy Attacks' && x.choice).map((x) => `1d6 ${x.choice}`);
   const baseReach = size === 'H' ? (biped ? 15 : 10) : size === 'L' && biped ? 10 : 5;
   for (const a of atk) {
     a.dice = stepDice(a.dice, step + (better.has(a.n) ? 1 : 0));
     if (energy.length) a.extra = energy.join(' and ');
     // Grab, pull, push and poison ride on the attack they were chosen for; trip on the bite.
-    const rides = paid.filter((x) => (['Grab', 'Pull', 'Push', 'Poison'].includes(x.n) && String(x.choice || '').toLowerCase().replace(/s$/, '') === a.n.replace(/s$/, ''))
+    const rides = (uc ? all : paid).filter((x) => (['Grab', 'Pull', 'Push', 'Poison'].includes(x.n) && String(x.choice || '').toLowerCase().replace(/s$/, '') === a.n.replace(/s$/, ''))
       || (x.n === 'Trip' && a.n === 'bite')).map((x) => x.n.toLowerCase());
     if (rides.length) a.extra = [a.extra, ...new Set(rides)].filter(Boolean).join(' plus ');
     // The Poison evolution: 1d4 Str a round for 4 rounds, or Con damage for 2 more points; once a round.
-    const pz = rides.includes('poison') && paid.find((x) => x.n === 'Poison' && String(x.choice || '').toLowerCase().replace(/s$/, '') === a.n.replace(/s$/, ''));
+    const pz = rides.includes('poison') && fx.find((x) => x.n === 'Poison' && String(x.choice || '').toLowerCase().replace(/s$/, '') === a.n.replace(/s$/, ''));
     if (pz) a.poison = `1d4 ${num(pz.extra) >= 2 ? 'Con' : 'Str'} damage, each round for 4 rounds; one save cures it; it can poison only once a round`;
-    const r = baseReach + 5 * paid.filter((x) => x.n === 'Reach' && x.choice === a.n).length + 5 * (e.free || []).filter((f) => f.n === 'Reach' && f.choice === a.n).length;
+    const r = baseReach + 5 * fx.filter((x) => x.n === 'Reach' && x.choice === a.n).length + 5 * (e.free || []).filter((f) => f.n === 'Reach' && f.choice === a.n).length;
     if (r !== 5) a.reach = r;
   }
   const natCount = atk.reduce((t, a) => t + (a.grapple ? 1 : a.count), 0);
@@ -2330,25 +2376,33 @@ export function eidolonCalc(P, L) {
   const ab = (a, v, label) => { if (v) mods.push({ target: a, type: 'untyped', value: v, label }); };
   for (const a of ['str', 'dex']) ab(a, sd, 'Eidolon level');
   for (const a of P.inc || []) if (ABILITIES.includes(a)) ab(a, 1, 'Ability score increase');
-  for (const x of paid) if (x.n === 'Ability Increase' && ABILITIES.includes(x.choice)) ab(x.choice, 2, 'Ability Increase evolution');
+  for (const x of fx) if (x.n === 'Ability Increase' && ABILITIES.includes(x.choice)) ab(x.choice, 2, 'Ability Increase evolution');
   if (size === 'S') { ab('dex', 2, 'Small'); ab('str', -4, 'Small'); ab('con', -2, 'Small'); }
-  if (size === 'L') { ab('str', 8, 'Large'); ab('con', 4, 'Large'); ab('dex', -2, 'Large'); }
-  if (size === 'H') { ab('str', 16, 'Huge'); ab('con', 8, 'Huge'); ab('dex', -4, 'Huge'); }
-  for (const x of paid) if (x.n === 'Skilled' && x.choice) mods.push({ target: 'skill.' + x.choice, type: 'racial', value: 8, label: 'Skilled evolution' });
+  // The unchained Large evolution gives half the original's Strength and Constitution.
+  const big = uc ? 1 : 2;
+  if (size === 'L') { ab('str', 4 * big, 'Large'); ab('con', 2 * big, 'Large'); ab('dex', -2, 'Large'); }
+  if (size === 'H') { ab('str', 8 * big, 'Huge'); ab('con', 4 * big, 'Huge'); ab('dex', -4, 'Huge'); }
+  for (const x of fx) if (x.n === 'Skilled' && x.choice) mods.push({ target: 'skill.' + x.choice, type: 'racial', value: 8, label: 'Skilled evolution' });
   const nat = num(e.nat) + armor + 2 * count('Improved Natural Armor') - 2 * (e.free || []).filter((f) => f.n === 'Improved Natural Armor').length
     + (size === 'L' ? 2 : size === 'H' ? 5 : 0);
-  return { hd, armor, sd, pool, maxAtk, spent, size, land, speed, sp, atk, natCount, nat, mods, reach: baseReach, feats: Math.floor((hd + 1) / 2) };
+  return { hd, armor, sd, pool, maxAtk, spent, sub: G, uc, size, land, speed, sp, atk, natCount, nat, mods, reach: baseReach, feats: Math.floor((hd + 1) / 2) };
 }
 // Why an evolution may not fit (each worth a ▲): level, base form, what it needs, how many times.
 export function evolutionFlags(P, x, L) {
-  const d = evolutionDef(x.n), out = [], evo = P.evo || [];
-  if (!d) return ['not in the evolutions list'];
+  const d = evolutionDef(x.n, P), out = [], uc = isUcEidolon(P), evo = [...(P.evo || []), ...(uc ? subtypeGains(P, L).evo : [])];
+  if (!d) return [uc ? 'not an unchained evolution' : 'not in the evolutions list'];
   if (x.free) return out;
   const n = (name, ch) => evo.filter((y) => y.n === name && (ch == null || y.choice === ch)).length;
   if (d.lv && L < d.lv) out.push(`needs summoner level ${d.lv}`);
   if (x.n === 'Large' && num(x.extra) >= 6 && L < 13) out.push('Huge needs summoner level 13');
-  if (d.forms && !d.forms.includes(P.base?.n)) out.push(`only for the ${d.forms.join(', ').toLowerCase()} form${d.forms.length > 1 ? 's' : ''}`);
-  for (const need of d.needs || []) {
+  const form = P.base?.form || P.base?.n;
+  if (d.forms && !d.forms.includes(form)) out.push(`only for the ${d.forms.join(', ').toLowerCase()} form${d.forms.length > 1 ? 's' : ''}`);
+  if (uc && d.subs && !d.subs.includes(P.base.sub)) out.push(`not for ${P.base.sub.toLowerCase()} eidolons`);
+  // Unchained needs are lists of alternatives: [['Bite', 'Sting']] = bite or sting.
+  const has = (need) => need === 'Flight (wings)' ? evo.some((y) => y.n === 'Flight' && y.choice !== 'magic' && num(y.extra) < 2)
+    : need === 'Grab (bite)' ? !!n('Grab', 'bite') : !!n(need);
+  if (uc) for (const alts of d.needs || []) if (!alts.some(has)) out.push(`needs ${alts.join(' or ').toLowerCase()}`);
+  for (const need of uc ? [] : d.needs || []) {
     const m = need.match(/^Limbs \((\w+)\)$/);
     if (m ? !n('Limbs', m[1].toLowerCase()) : need === 'Flight' ? !n('Flight') : !n(need)) out.push(`needs ${need.toLowerCase()}`);
   }
@@ -2380,7 +2434,7 @@ export function petLevel(m, p) {
   if (p.pet.lvl !== '' && p.pet.lvl != null) return Math.max(0, Math.min(20, num(p.pet.lvl)));
   const cls = (m.classes || []).filter((cl) => num(cl.level) > 0);
   if (p.pet.kind === 'familiar') return cls.filter((cl) => FAMILIAR_CLASSES.includes(cl.preset)).reduce((t, cl) => t + num(cl.level), 0);
-  if (p.pet.kind === 'eidolon') return Math.min(20, cls.filter((cl) => cl.preset === 'summoner').reduce((t, cl) => t + num(cl.level), 0));
+  if (p.pet.kind === 'eidolon') return Math.min(20, cls.filter((cl) => baseClass(cl.preset) === 'summoner').reduce((t, cl) => t + num(cl.level), 0));
   return Math.min(20, cls.reduce((t, cl) => {
     const r = COMPANION_CLASSES[cl.preset];
     return t + (r && num(cl.level) >= r[1] ? num(cl.level) + r[0] : 0);

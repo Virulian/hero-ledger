@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.85.0';
+const APP_VERSION = '0.86.0';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Menu → Report a problem.
@@ -301,7 +301,7 @@ function viewSheet() {
 }
 
 // ---------- Companions and familiars ----------
-const atkText = (list) => (list || []).map((a) => `${a.count > 1 ? a.count + ' ' : ''}${a.count > 1 ? (a.n === 'hoof' ? 'hooves' : /s$/.test(a.n) ? a.n : a.n + 's') : a.n} (${a.dice}${a.extra ? ' plus ' + a.extra : ''})${a.sec ? ', secondary' : ''}`).join(', ');
+const atkText = (list) => !(list || []).length ? 'no natural attacks' : (list || []).map((a) => `${a.count > 1 ? a.count + ' ' : ''}${a.count > 1 ? (a.n === 'hoof' ? 'hooves' : /s$/.test(a.n) ? a.n : a.n + 's') : a.n} (${a.dice}${a.extra ? ' plus ' + a.extra : ''})${a.sec ? ', secondary' : ''}`).join(', ');
 const abLine = (ab, delta = false) => ABILITIES.filter((a) => ab?.[a] !== undefined).map((a) => `${a.charAt(0).toUpperCase() + a.slice(1)} ${ab[a] == null ? '—' : delta ? signed(ab[a]) : ab[a]}`).join(', ');
 function advText(adv) {
   return [adv.size ? `grows to ${SIZE_NAME(adv.size)}` : '', adv.nat ? `+${adv.nat} natural armor` : '', adv.atk ? atkText(adv.atk) : '',
@@ -332,11 +332,12 @@ function petsSection(c) {
     <button class="x" data-act="pet-remove" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">×</button></div>`).join('');
   return rows + `<div class="btn-row gap-top"><button class="btn small primary" data-act="pick-open" data-list="animals" data-then="pet">+ Animal companion or mount</button>
     <button class="btn small primary" data-act="pick-open" data-list="familiars" data-then="pet">+ Familiar</button>
-    ${c.classes.some((cl) => cl.preset === 'summoner') ? '<button class="btn small primary" data-act="pick-open" data-list="eidolons" data-then="pet">+ Eidolon</button>' : ''}</div>
+    ${c.classes.some((cl) => cl.preset === 'summoner') ? '<button class="btn small primary" data-act="pick-open" data-list="eidolons" data-then="pet">+ Eidolon</button>' : ''}
+    ${c.classes.some((cl) => cl.preset === 'summoner (unchained)') ? `<button class="btn small primary" data-act="pick-open" data-list="ucforms" data-then="pet">+ Eidolon${c.classes.some((cl) => cl.preset === 'summoner') ? ' (unchained)' : ''}</button>` : ''}</div>
     <p class="hint">A companion gets its own sheet: tap the paw at the top to switch. Its level comes from your druid, hunter, ranger, cavalier, samurai or paladin levels (wizard, witch or sorcerer for a familiar, summoner for an eidolon); you can set it yourself on its Build tab.</p>`;
 }
 const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const evoName = (x) => `${x.n}${x.choice && x.choice !== 'replace' ? ` (${R.ABILITY_NAMES[x.choice] || R.SKILLS.find((s) => s.key === x.choice)?.name || x.choice})` : x.choice === 'replace' ? ' (in place of claws)' : ''}`;
+const evoName = (x) => `${x.n}${x.choice && x.choice !== 'replace' ? ` (${R.ABILITY_NAMES[x.choice] || R.SKILLS.find((s) => s.key === x.choice)?.name || x.choice})` : x.choice === 'replace' ? ' (in place of claws)' : x.sub && !x.choice && /^(Ability Increase|Grab)$/.test(x.n) ? ' (choose on the Build tab)' : ''}`;
 const EVO_SENSES = ['Low-Light Vision', 'Scent', 'Keen Scent', 'Blindsense', 'Blindsight', 'Tremorsense', 'See in Darkness', 'Lifesense'];
 function eidolonCard(c) {
   const P = c.pet, C = P.calc || {}, E = C.E || {}, m = master(), e = P.base || {};
@@ -349,7 +350,9 @@ function eidolonCard(c) {
     <p><b>Speed</b> ${esc(E.speed || '—')} · ${esc(senses)}</p>
     ${E.reach > 5 ? `<p><b>Reach</b> ${E.reach} ft</p>` : ''}
     <p><b>Evolutions</b> ${E.spent} of ${E.pool} points · ${E.natCount} of ${E.maxAtk} natural attacks</p>
-    <div class="gap-top">${evo.map((x) => `<p class="small-note"><b>${esc(evoName(x))}.</b> ${esc(R.evolutionDef(x.n)?.s || '')}${x.free ? ' <span class="muted">(base form)</span>' : ''}${C.evoFlags?.[x.id]?.length ? ' ▲' : ''}</p>`).join('')}</div>
+    <div class="gap-top">${evo.map((x) => `<p class="small-note"><b>${esc(evoName(x))}.</b> ${esc(R.evolutionDef(x.n, P)?.s || '')}${x.free ? ' <span class="muted">(base form)</span>' : ''}${C.evoFlags?.[x.id]?.length ? ' ▲' : ''}</p>`).join('')}
+      ${(E.sub?.evo || []).map((x) => `<p class="small-note"><b>${esc(evoName(x))}.</b> ${esc(R.evolutionDef(x.n, P)?.s || '')} <span class="muted">(${esc(e.sub)}, ${ordinal(x.sub)} level)</span></p>`).join('')}</div>
+    ${E.sub?.notes?.length ? `<div class="gap-top">${E.sub.notes.map(([lv, t]) => `<p class="small-note"><b>${esc(e.sub)}, ${ordinal(lv)}.</b> ${esc(t)}.</p>`).join('')}</div>` : ''}
     <div class="gap-top">${(C.special || []).map(([, n, t]) => `<p class="small-note"><b>${esc(n)}.</b> ${esc(t)}</p>`).join('')}</div>
   </section>`;
 }
@@ -371,10 +374,10 @@ function eidolonBuild(c) {
   const incN = Math.max(C.incAllowed || 0, (P.inc || []).length);
   const csList = [['', 'Choose…'], ...R.SKILLS.filter((s) => !R.EIDOLON_SKILLS.includes(s.key)).map((s) => [s.key, s.name])];
   const rows = (P.evo || []).map((x) => {
-    const d = R.evolutionDef(x.n) || {}, fl = C.evoFlags?.[x.id] || [];
+    const d = R.evolutionDef(x.n, P) || {}, fl = C.evoFlags?.[x.id] || [], cost = R.evoCost(P, x, E.size);
     const fields = x.free ? '' : [evoChoice(x, E), R.EVO_MORE.includes(x.n) ? numIn(`pet.evo.#${x.id}.extra`, x.n === 'Large' ? 'Extra points (6 = Huge)' : 'Extra points', { optional: true, min: 0, placeholder: '0' }) : ''].filter(Boolean);
     return `<div class="sub-card gap-top"><div class="head"><span class="grow"><b>${esc(x.free ? evoName(x) : x.n)}</b>
-      <small class="muted"> ${x.free ? 'free with the form' : `${d.cost + R.num(x.extra)} point${d.cost + R.num(x.extra) > 1 ? 's' : ''}`}</small>
+      <small class="muted"> ${x.free ? 'free with the form' : `${cost} point${cost > 1 ? 's' : ''}`}</small>
       ${R.EVO_COUNTED.has(x.n) && !x.free ? ' <span class="tag cls">✓ counted</span>' : ''}</span>
       ${x.free ? '' : `<button class="x" data-act="evo-remove" data-id="${x.id}" aria-label="Remove ${esc(x.n)}">×</button>`}</div>
       <p class="small-note">${esc(d.s || '')}</p>
@@ -382,10 +385,17 @@ function eidolonBuild(c) {
       ${fl.map((f) => `<p class="hint warn-note">▲ ${esc(cap1(f))}.</p>`).join('')}
       ${fields.length ? `<div class="grid g2">${fields.join('')}</div>` : ''}</div>`;
   }).join('');
-  const over = E.spent > E.pool, many = E.natCount > E.maxAtk;
+  const over = E.spent > E.pool, many = E.natCount > E.maxAtk, uc = !!e.sub, sub = R.subtypeOf(P);
+  // The unchained subtype's own picks: an elemental's element, the ability its ability increase goes to, the protean's grab.
+  const steps = sub?.steps || [], when = (k) => steps.find((s) => (s.add || []).some(([, ch]) => ch === k))?.lv;
+  const subPicks = !uc ? '' : [sub?.choose === 'element' ? selectIn('pet.elem', 'Element', { list: [['', 'Choose…'], ['air', 'Air'], ['earth', 'Earth'], ['fire', 'Fire'], ['water', 'Water']] }) : '',
+    when('*ai') ? selectIn('pet.subAi', `Ability increase at ${ordinal(when('*ai'))}`, { list: [['', 'Choose…'], ...AB_LIST] }) : '',
+    when('*grab') ? selectIn('pet.subGrab', 'Grab with', { list: [['', 'Choose…'], ...[...new Set((E.atk || []).map((a) => a.n))].map((a) => [a, cap(a)])] }) : ''].filter(Boolean);
+  const subRows = (E.sub?.evo || []).map((x) => `<p class="small-note"><b>${esc(evoName(x))}</b> <span class="muted">(${ordinal(x.sub)} level, free)</span> ${esc(R.evolutionDef(x.n, P)?.s || '')}${R.EVO_COUNTED.has(x.n) ? ' <span class="tag cls">✓ counted</span>' : ''}</p>`).join('');
   return `<div class="grid">${textIn('name', 'Name')}</div>
-    <div class="sub-card gap-top"><div class="head"><span class="grow"><b>${esc(e.n || '')} form</b> <small class="muted"> ${srcLine(e)}</small></span>
-      <button class="btn small" data-act="pick-open" data-list="eidolons" data-then="pet-swap">Change</button></div>
+    <div class="sub-card gap-top"><div class="head"><span class="grow"><b>${esc(e.n || '')}${uc ? '' : ' form'}</b> <small class="muted"> ${srcLine(e)}</small></span>
+      <button class="btn small" data-act="pick-open" data-list="${uc ? 'ucforms' : 'eidolons'}" data-then="pet-swap">Change</button></div>
+      ${uc ? `<p class="small-note">${esc(e.align || '')}. By the rules its subtype is set once chosen; Change is for fixing a mistake or picking another form.</p>` : ''}
       <p class="small-note">Starts: ${esc(e.speed || '')} · +${e.nat} natural armor · ${esc(savesLine(e))} · ${esc(atkText(e.atk))} · ${esc(abLine(e.ab))}</p>
       <div class="gap-top">${checkIn('pet.small', 'Small (+2 Dex, −4 Str, −2 Con; +1 AC and attack, +4 Stealth)')}</div></div>
     <div class="grid g2 gap-top">${numIn('pet.lvl', 'Summoner level', { optional: true, min: 0, placeholder: `${auto} from ${m.name || 'your classes'}` })}
@@ -397,9 +407,11 @@ function eidolonBuild(c) {
     <div class="grid g2">${[0, 1, 2, 3].map((i) => selectIn(`pet.cs.${i}`, `Class skill ${i + 1}`, { list: csList })).join('')}</div>
     <h3 class="gap-top">Evolutions</h3>
     <p class="${over || many ? 'warn-text' : ''}">${over ? '▲ ' : ''}<b>${E.spent}</b> of ${E.pool} points spent · ${many ? '▲ ' : ''}<b>${E.natCount}</b> of ${E.maxAtk} natural attacks</p>
+    ${uc ? `<h3 class="gap-top">From its subtype</h3>${subPicks.length ? `<div class="grid g2">${subPicks.join('')}</div>` : ''}
+      ${subRows || '<p class="hint">Nothing yet beyond its free evolutions.</p>'}${E.sub?.pool ? `<p class="small-note">+${E.sub.pool} evolution point${E.sub.pool > 1 ? 's' : ''} in its pool.</p>` : ''}` : ''}
     ${rows}
-    <div class="btn-row gap-top"><button class="btn small primary" data-act="pick-open" data-list="evolutions" data-then="evo">+ Evolution</button></div>
-    <p class="hint">The form’s free evolutions cost nothing. You can swap the others each time ${esc(m.name || 'the summoner')} gains a level.</p>`;
+    <div class="btn-row gap-top"><button class="btn small primary" data-act="pick-open" data-list="${uc ? 'ucevolutions' : 'evolutions'}" data-then="evo">+ Evolution</button></div>
+    <p class="hint">The form’s free evolutions cost nothing${uc ? ', and neither do the subtype’s' : ''}. You can swap the others each time ${esc(m.name || 'the summoner')} gains a level.</p>`;
 }
 function petBuild(c) {
   if (c.pet.kind === 'eidolon') return eidolonBuild(c);
@@ -4172,6 +4184,10 @@ const PICK_FILTERS = {
   eidolons: [],
   evolutions: [...[1, 2, 3, 4].map((n) => [`c${n}`, `${n} point${n > 1 ? 's' : ''}`, (e) => e.cost === n]),
     ['fits', 'Fits my eidolon now', (e) => evoFits(e)], ['counted', 'Counted for you', (e) => R.EVO_COUNTED.has(e.n)]],
+  ucforms: [['biped', 'Biped', (e) => e.form === 'Biped'], ['quadruped', 'Quadruped', (e) => e.form === 'Quadruped'], ['serpentine', 'Serpentine', (e) => e.form === 'Serpentine'],
+    ['good', 'Good', (e) => /good/i.test(e.align)], ['evil', 'Evil', (e) => /evil/i.test(e.align)]],
+  ucevolutions: [...[1, 2, 3, 4].map((n) => [`c${n}`, `${n} point${n > 1 ? 's' : ''}`, (e) => e.cost === n]),
+    ['fits', 'Fits my eidolon now', (e) => evoFits(e)], ['counted', 'Counted for you', (e) => R.EVO_COUNTED.has(e.n)]],
   arms: [['b1', '+1', (e) => e.b === 1], ['b2', '+2', (e) => e.b === 2], ['b3', '+3', (e) => e.b === 3], ['b4', '+4 or more', (e) => e.b >= 4],
     ['gp', 'Priced in gold', (e) => !e.b], ['auto', 'Counted for you', (e) => !!(e.dmg || e.keen || e.fx)]],
 };
@@ -4281,7 +4297,8 @@ const COMP_LISTS = [['feats', 'Feats', 'What they do and need; ✓ the ones the 
   ['races', 'Races', 'Ability scores, size, speed and racial traits'], ['archetypes', 'Archetypes', 'For every class, with what they replace'],
   ['choices', 'Class choices', 'Rage powers, talents, hexes, bloodlines, domains, mysteries…'],
   ['animals', 'Animal companions & mounts', 'Stats and their 4th- or 7th-level growth'], ['familiars', 'Familiars', 'What each one gives its master'],
-  ['deities', 'Deities', 'Alignment, domains and favored weapon'], ['eidolons', 'Eidolon base forms', 'Biped, quadruped, serpentine and aquatic'], ['evolutions', 'Eidolon evolutions', 'What each costs and needs; ✓ the ones the app counts']];
+  ['deities', 'Deities', 'Alignment, domains and favored weapon'], ['eidolons', 'Eidolon base forms', 'Biped, quadruped, serpentine and aquatic'], ['evolutions', 'Eidolon evolutions', 'What each costs and needs; ✓ the ones the app counts'],
+  ['ucforms', 'Eidolon subtypes (Unchained)', 'Angel, demon, protean… with the forms each allows'], ['ucevolutions', 'Eidolon evolutions (Unchained)', 'The unchained list, with the subtypes each needs']];
 // Sorting a list: [key, label, value (null = unknown, sorted last), what to show on each row].
 const PAGE = 60;
 const SIZE_ORDER = ['F', 'D', 'T', 'S', 'M', 'L', 'H', 'G', 'C'];
@@ -4305,6 +4322,7 @@ const PICK_SORTS = {
   animals: [sizeSort, ['speed', 'Speed', (e) => R.num(e.spd) || null]],
   familiars: [sizeSort],
   evolutions: [['cost', 'Points', (e) => e.cost], ['lv', 'Summoner level', (e) => e.lv || 1, (e) => (e.lv ? `level ${e.lv}` : '')], ['book', 'Book', bookOf, bookOf]],
+  ucevolutions: [['cost', 'Points', (e) => e.cost], ['lv', 'Summoner level', (e) => e.lv || 1, (e) => (e.lv ? `level ${e.lv}` : '')]],
 };
 for (const k of Object.keys(HB.HB_LISTS)) PICK_FILTERS[k].push(['hb', 'Homebrew', (e) => !!e.hb]);
 const sortsFor = (list) => (PICK_SORTS[list] ? [['name', 'Name', (e) => e.n], ...PICK_SORTS[list]] : []);
@@ -4324,6 +4342,7 @@ const withHomebrew = (name) => [...DB_BASE[name], ...(store.homebrew?.[name] || 
 async function loadDb(name) {
   if (DB[name]) return DB[name];
   if (name === 'eidolons' || name === 'evolutions') { DB_BASE[name] = name === 'eidolons' ? R.EIDOLON_FORMS : R.EVOLUTIONS; DB[name] = withHomebrew(name); return DB[name]; }
+  if (name === 'ucforms' || name === 'ucevolutions') { DB_BASE[name] = name === 'ucforms' ? R.UC_EIDOLON_FORMS : R.UC_EVOLUTIONS; DB[name] = DB_BASE[name]; return DB[name]; }
   if (name === 'animals' || name === 'familiars') {
     DB_BASE[name] = (await import('./data/companions.js')).default[name];
     DB[name] = withHomebrew(name); return DB[name];
@@ -4344,7 +4363,7 @@ async function loadDb(name) {
 // loaded the first time a list is opened, as {key: [text, attributes or 0, {part name: [text, attributes or 0]}]}.
 const RULES = {}, RULES_WAIT = {};
 const RULES_FILE = { feats: 'feats', spells: 'spells', traits: 'traits', weapons: 'weapons', items: 'items', arms: 'arms', choices: 'choices',
-  archetypes: 'archetypes', races: 'races', racealt: 'races', animals: 'animals', evolutions: 'evolutions' };
+  archetypes: 'archetypes', races: 'races', racealt: 'races', animals: 'animals', evolutions: 'evolutions', ucevolutions: 'evolutions' };
 function loadRulesFile(f) {
   if (!RULES_WAIT[f]) {
     RULES_WAIT[f] = import('./data/text/index.js').then((m) => import(`./data/text/${f}.js?h=${m.default[f] || ''}`))
@@ -4363,7 +4382,7 @@ function rulesFor(list, e) {
   if (!T) return null;
   let r;
   if (list === 'racealt') { const p = T[char().raceInfo?.n]?.[2] || {}; r = p[e.n] || p[Object.keys(p).find((k) => R.traitKey(k) === R.traitKey(e.n))]; return r ? { t: r[0], a: r[1] || null, parts: null } : null; }
-  const key = f === 'choices' || f === 'arms' ? `${e.k}|${e.n}` : f === 'archetypes' ? `${e.c}|${e.n}` : e.n;
+  const key = f === 'choices' || f === 'arms' ? `${e.k}|${e.n}` : f === 'archetypes' ? `${e.c}|${e.n}` : list === 'ucevolutions' ? `${e.n} (Unchained)` : e.n;
   r = T[key] || (f === 'items' ? T[stripVariant(key)] || T[stripVariant(stripVariant(key))] : null);
   return r ? { t: r[0], a: r[1] || null, parts: r[2] || null } : null;
 }
@@ -4847,7 +4866,7 @@ function ownedOffBook(c) {
   for (const k of c.casters || []) for (const sp of k.spells || []) add('Spell', sp.name, listEntry('spells', sp.name));
   for (const p of c.pets || []) {
     add(R.PET_KINDS[p.pet.kind], `${p.name} (${p.pet.base?.n || ''})`, p.pet.base);
-    for (const x of p.pet.evo || []) if (!x.free) add('Evolution', `${x.n} (${p.name})`, R.evolutionDef(x.n));
+    for (const x of p.pet.evo || []) if (!x.free) add('Evolution', `${x.n} (${p.name})`, R.evolutionDef(x.n, p.pet));
   }
   return out;
 }
@@ -5187,8 +5206,8 @@ function pickRow(e, st, c) {
     if (st.list === 'traits') return traitPickRow(e, i, open);
     if (st.list === 'deities') return deityPickRow(e, i, open);
     if (st.list === 'animals' || st.list === 'familiars') return petPickRow(e, i, open);
-    if (st.list === 'eidolons') return formPickRow(e, i, open);
-    if (st.list === 'evolutions') return evoPickRow(e, i, open);
+    if (st.list === 'eidolons' || st.list === 'ucforms') return formPickRow(e, i, open);
+    if (st.list === 'evolutions' || st.list === 'ucevolutions') return evoPickRow(e, i, open);
     const prof = R.isProficient(c, e);
     return `<div class="pick-row ${open ? 'open' : ''}">
       <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
@@ -5214,13 +5233,15 @@ function pickDrawer() {
     choices: [st.cslot ? `${esc(R.choiceName(st.cslot.kinds[0], true))}${st.cslot.label ? ` for ${esc(st.cslot.label)}` : ''}` : 'Class choices', 'Search names, what they do, prerequisites'],
     deities: ['Deities', 'Search names, domains, weapons, areas'], animals: ['Animal companions & mounts', 'Search names, speeds, abilities'], familiars: ['Familiars', 'Search names and what you gain'],
     eidolons: ['Eidolon base forms', 'Search forms'], evolutions: [char().pet?.kind === 'eidolon' ? `Evolutions for ${esc(char().name || 'your eidolon')}` : 'Evolutions', 'Search names and what they do'],
+    ucforms: ['Eidolon subtypes and forms (Unchained)', 'Search subtypes, alignments, forms'], ucevolutions: [char().pet?.kind === 'eidolon' ? `Unchained evolutions for ${esc(char().name || 'your eidolon')}` : 'Eidolon evolutions (Unchained)', 'Search names and what they do'],
     racealt: [st.target?.trait ? `Swap ${esc(st.target.name)} for…` : `Alternate traits for ${esc(char().raceInfo?.n || 'your race')}`, 'Search names, what they do, what they replace'], spells: [`Spells for ${esc(targetCaster(st.target)?.name || 'your list')}`, 'Search names, what they do, schools'], arms: [`Special abilities for ${esc(targetThing(st.target)?.name || 'this item')}`, 'Search names and what they do'],
     ...(st.then === 'comp' ? { archetypes: ['Archetypes', 'Search names, classes, what they replace'], spells: ['Spells', 'Search names, what they do, schools'],
-      arms: ['Weapon & armor special abilities', 'Search names and what they do'], evolutions: ['Eidolon evolutions', 'Search names and what they do'] } : {}) }[st.list];
+      arms: ['Weapon & armor special abilities', 'Search names and what they do'], evolutions: ['Eidolon evolutions', 'Search names and what they do'],
+      ucevolutions: ['Eidolon evolutions (Unchained)', 'Search names and what they do'] } : {}) }[st.list];
   const sorts = sortsFor(st.list);
   const comp = st.then === 'comp';
   return `<div class="grab"></div><h3>${comp ? 'Compendium: ' : ''}${L[0]}</h3>
-    ${comp && st.list !== 'evolutions' ? `<p class="hint" style="margin-top:0">Anything you add goes to <b>${esc(char().name || 'this character')}</b>.${st.list === 'arms' ? ' These go on a weapon or armor: open it on the Build or Gear tab and add them there.' : ''}</p>` : ''}
+    ${comp && st.list !== 'evolutions' && st.list !== 'ucevolutions' ? `<p class="hint" style="margin-top:0">Anything you add goes to <b>${esc(char().name || 'this character')}</b>.${st.list === 'arms' ? ' These go on a weapon or armor: open it on the Build or Gear tab and add them there.' : ''}</p>` : ''}
     <input id="pick-q" type="search" placeholder="${L[1]}" value="${esc(st.q)}" autocomplete="off" aria-label="Search ${L[0].toLowerCase()}">
     ${st.list === 'items' && st.filters.includes('artifact') ? '<p class="hint" style="margin:8px 0 0">The artifact weapons (Axe of the Dwarvish Lords, Fork of the Forgotten One and Hammer of Thunderbolts) are in the weapon list.</p>' : ''}
     ${st.slot ? `<div class="toolbar gap-top"><button class="chip" data-pick-slot aria-pressed="true">✓ ${esc(R.SLOT_NAMES[st.slot])} slot only ×</button></div>` : ''}
@@ -5241,7 +5262,7 @@ function pickDrawer() {
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
     <div id="pick-rules">${rulesChips()}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
-    <p class="hint">From the Core Rulebook, the Advanced Player’s, Advanced Class and Advanced Race Guides and the Ultimate books (Open Game Content)${HB.HB_LISTS[st.list] ? ', plus your homebrew' : ''}.${master().booksOff?.length ? ` Books switched off for ${esc(master().name || 'this character')} are left out (menu → Books).` : ''}</p>
+    <p class="hint">${st.list === 'ucforms' || st.list === 'ucevolutions' ? 'From Pathfinder Unchained (Open Game Content)' : 'From the Core Rulebook, the Advanced Player’s, Advanced Class and Advanced Race Guides and the Ultimate books (Open Game Content)'}${HB.HB_LISTS[st.list] ? ', plus your homebrew' : ''}.${master().booksOff?.length ? ` Books switched off for ${esc(master().name || 'this character')} are left out (menu → Books).` : ''}</p>
     <div class="btn-row gap-top">${HB.HB_LISTS[st.list] ? `<button class="btn small" data-hb-new>+ Make your own ${esc(HB.HB_LISTS[st.list].toLowerCase())}</button>` : ''}
       <button class="btn ghost" data-act="close">Close</button></div>`;
 }
@@ -5304,21 +5325,26 @@ const srcLine = (e) => (e.src || []).map((x) => { const [b, pg] = x.split(' '); 
 const savesLine = (e) => ['fort', 'ref', 'will'].map((k) => `${{ fort: 'Fort', ref: 'Ref', will: 'Will' }[k]} ${e.saves?.[k] === 'good' ? 'good' : 'poor'}`).join(', ');
 const freeLine = (e) => (e.free || []).map((f) => `${f.n.toLowerCase()}${f.choice ? ` (${f.choice})` : ''}`).join(', ');
 function formPickRow(e, i, open) {
-  const swap = drawerState.then === 'pet-swap';
+  const swap = drawerState.then === 'pet-swap', sub = e.sub ? R.EIDOLON_SUBTYPES.find((s) => s.n === e.sub) : null;
+  const evoTxt = ([n, ch]) => `${n.toLowerCase()}${ch && !ch.startsWith('*') ? ` (${ch})` : ''}`;
+  const gains = (sub?.steps || []).filter((s) => !s.elem).map((s) => `${ordinal(s.lv)}: ${[...(s.add || []).map(evoTxt).map((x, i) => (i === 0 && s.drop ? `${x} in place of ${s.drop.map(evoTxt).join(' and ')}` : x)),
+    s.pool ? `+${s.pool} evolution point` : '', s.note || ''].filter(Boolean).join('; ')}`);
   return `<div class="pick-row ${open ? 'open' : ''}">
     <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b><small>${esc([e.speed, atkText(e.atk)].join(' · '))}</small></span></button>
     ${open ? `<div class="pick-body">
       <p>${esc(SIZE_NAME(e.size))} · ${esc(e.speed)} · +${e.nat} natural armor · ${esc(savesLine(e))}</p>
       <p>Attacks: ${esc(atkText(e.atk))}</p><p>${esc(abLine(e.ab))}</p>
       <p>Free evolutions: ${esc(freeLine(e))}</p>
+      ${sub ? `<p>${esc(e.align)}.${sub.choose === 'element' ? ' Pick air, earth, fire or water on its Build tab.' : ''}</p><div class="small-note">${gains.map((g) => `<div>${esc(g)}</div>`).join('')}</div>` : ''}
       <p class="muted">${srcLine(e)}</p>
-      <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${swap ? 'Change to this' : 'Add as my eidolon'}</button>
-        <a class="btn small" href="https://aonprd.com/EidolonBaseForms.aspx" target="_blank" rel="noopener">Full rules ↗</a></div>
+      <div class="btn-row">${drawerState.then === 'comp' ? '' : `<button class="btn small primary" data-pick-add="${i}">${swap ? 'Change to this' : 'Add as my eidolon'}</button>`}
+        <a class="btn small" href="https://aonprd.com/${sub ? 'EidolonUCSubtypes.aspx' : 'EidolonBaseForms.aspx'}" target="_blank" rel="noopener">Full rules ↗</a></div>
     </div>` : ''}</div>`;
 }
 function evoPickRow(e, i, open) {
   const comp = drawerState.then === 'comp', flags = comp ? null : evoTry(e);
-  const need = [e.lv ? `summoner level ${e.lv}` : '', e.forms ? `${e.forms.join(' or ').toLowerCase()} form` : '', ...(e.needs || []).map((x) => x.toLowerCase())].filter(Boolean);
+  const need = [e.lv ? `summoner level ${e.lv}` : '', e.forms ? `${e.forms.join(' or ').toLowerCase()} form` : '', e.subs ? `${e.subs.join(', ').toLowerCase()} subtype` : '',
+    ...(e.needs || []).map((x) => (Array.isArray(x) ? x.join(' or ') : x).toLowerCase()), ...(e.also || []).map((x) => x.toLowerCase())].filter(Boolean);
   return `<div class="pick-row ${open ? 'open' : ''}">
     <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b><small>${e.cost} point${e.cost > 1 ? 's' : ''} · ${esc(e.s)}</small></span>
       ${R.EVO_COUNTED.has(e.n) ? '<span class="tag cls">✓ counted</span>' : ''}${flags?.length ? '<span class="tag warn">▲</span>' : ''}</button>
@@ -5329,7 +5355,7 @@ function evoPickRow(e, i, open) {
       ${flags?.length ? `<p class="warn-text">▲ ${esc(flags.join('; '))}.</p>` : ''}
       <p class="muted">${srcLine(e)}</p>
       <div class="btn-row">${comp ? '' : `<button class="btn small primary" data-pick-add="${i}">Add to ${esc(char().name || 'my eidolon')}</button>`}
-        <a class="btn small" href="https://aonprd.com/SummonerEvolutions.aspx" target="_blank" rel="noopener">Full rules ↗</a></div>
+        <a class="btn small" href="https://aonprd.com/${e.u || 'SummonerEvolutions.aspx'}" target="_blank" rel="noopener">Full rules ↗</a></div>
     </div>` : ''}</div>`;
 }
 function addFromList(entry, then) {
@@ -5339,15 +5365,15 @@ function addFromList(entry, then) {
     c.deity = entry.n; closeDrawer(); touched(); render();
     toast(`${entry.n} is your deity${R.deityClasses(c).length ? `: ${R.deityWeapon(c)} counts as proficient` : ''}.`, 'Undo', () => restoreChar(before)); return;
   }
-  if (drawerState?.list === 'evolutions') {
+  if (drawerState?.list === 'evolutions' || drawerState?.list === 'ucevolutions') {
     const m = master(), b4 = JSON.parse(JSON.stringify(m));
     if (c.pet?.kind !== 'eidolon') { closeDrawer(); return; }
     c.pet.evo = [...(c.pet.evo || []), R.newEvolution(entry.n)];
     closeDrawer(); touched(); render();
     toast(`${entry.n} added (${entry.cost} point${entry.cost > 1 ? 's' : ''}).`, 'Undo', () => restoreMaster(b4)); return;
   }
-  if (['animals', 'familiars', 'eidolons'].includes(drawerState?.list)) {
-    const kind = { familiars: 'familiar', eidolons: 'eidolon' }[drawerState.list] || 'animal', m = master(), b4 = JSON.parse(JSON.stringify(m));
+  if (['animals', 'familiars', 'eidolons', 'ucforms'].includes(drawerState?.list)) {
+    const kind = { familiars: 'familiar', eidolons: 'eidolon', ucforms: 'eidolon' }[drawerState.list] || 'animal', m = master(), b4 = JSON.parse(JSON.stringify(m));
     if (then === 'pet-swap' && c.pet) {
       const was = c.pet.base?.n || '';
       if (!c.name || c.name === was.split(',')[0].split(' (')[0]) c.name = entry.n.split(',')[0].split(' (')[0];

@@ -759,3 +759,18 @@ Monk (Unchained)|Knockback Kick	One of the style strikes; pick it in Class choic
 Monk (Unchained)|Leg Sweep	One of the style strikes; pick it in Class choices	opt
 Monk (Unchained)|Shattering Punch	One of the style strikes; pick it in Class choices	opt
 Monk (Unchained)|Spin Kick	One of the style strikes; pick it in Class choices	opt
+Summoner (Unchained)|Spells	Cast arcane spells spontaneously from the summoner list using Charisma	
+Summoner (Unchained)|Cantrips	Know a set of 0-level spells that can be cast repeatedly	
+Summoner (Unchained)|Eidolon	Summon and customize an eidolon, a bonded outsider that grows with level	
+Summoner (Unchained)|Life Link (Su)	Sacrifice your hp to keep the eidolon from being sent away when it takes lethal damage	
+Summoner (Unchained)|Bond Senses (Su)	Share the eidolon's senses as a standard action for rounds per day equal to level	uses 0 + 1/level rounds
+Summoner (Unchained)|Shield Ally (Ex)	+2 shield bonus to AC and +2 on saves while within the eidolon's reach	sw(Within eidolon reach) ac +2+2*floor(L/12) shield & save +2+2*floor(L/12) circumstance
+Summoner (Unchained)|Maker’s Call (Su)	Call the eidolon to your side as a standard action, like dimension door	
+Summoner (Unchained)|Transposition (Su)	Use maker's call to swap places with your eidolon	
+Summoner (Unchained)|Aspect (Su)	Divert up to 2 evolution points from the eidolon to yourself	
+Summoner (Unchained)|Greater Shield Ally (Su)	Any ally within the eidolon's reach gets +2 shield AC and +2 on saves
+Summoner (Unchained)|Life Bond (Su)	While the eidolon has hp, the summoner is shielded from damage that would drop him	
+Summoner (Unchained)|Merge Forms (Su)	Merge with the eidolon and gear for protection and its abilities	
+Summoner (Unchained)|Greater Aspect (Su)	Divert up to 6 evolution points to yourself with the aspect ability	
+Summoner (Unchained)|Twin Eidolon (Su)	Take on the eidolon's form, evolutions and abilities as a standard action	
+Summoner (Unchained)|Summon Monster I (Sp)	Summon monster 3 + Cha times a day while the eidolon is away; creatures stay 1 min/level; spell level rises every 2 levels	uses 3 + cha

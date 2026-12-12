@@ -145,8 +145,8 @@ def weapons_of(t):
 #   Prestige|Requirement label <TAB> checks, separated by " ; ":  bab N | ranks Skill name N | ranks2 knowledge N (any two) |
 #   feat Name [or Name] | cast arcane|divine|alchemist|any N (spell level) | prof martial | feature name | lang Name | race a, b
 #   (none = shown, not checked)
-# File names drop the brackets: class_Monk_Unchained_.html is Monk (Unchained). The unchained summoner waits for its eidolon (0.86).
-LATER = {'Summoner (Unchained)'}
+# File names drop the brackets: class_Monk_Unchained_.html is Monk (Unchained). (the unchained summoner since 0.86).
+LATER = set()
 pages = [(os.path.join(src_dir, f), re.sub(r' Unchained $', ' (Unchained)', f[6:-5].replace('_', ' ')), False) for f in sorted(os.listdir(src_dir)) if f.startswith('class_')]
 pages = [p_ for p_ in pages if p_[1] not in LATER]
 reqs = {}
@@ -265,7 +265,7 @@ for path, name, pr in pages:
         m = re.search(r'must have an? (\w+) score equal to at least 10', st)
         ab = ABS.get(m.group(1).lower()) if m else ''
         style = 'spontaneous' if re.search(r'without preparing|need not prepare|not prepare|spontaneous', st) else 'prepared'
-        m = re.search(r'Spells\.aspx\?Class=(\w+)', t[fs:fe])
+        m = re.search(r'Spells\.aspx\?Class=([\w ()]+?)"', t[fs:fe])
         e['cast'] = {'ab': ab or '', 'style': style, 'list': (m.group(1).lower() if m else key)}
     # Levels each feature shows up at, from the Special column
     lv_of = {}

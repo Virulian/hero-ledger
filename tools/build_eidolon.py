@@ -63,8 +63,60 @@ for m in re.finditer(r'<span id="MainContent_\w+_LabelName_\d+"><i>(?:<img[^>]*>
                  **({'needs': needs} if needs else {}),
                  **({'rep': True} if 'can be selected more than once' in t or n == 'Improved Natural Armor' else {}),
                  'u': 'SummonerEvolutions.aspx'})
+# Pathfinder Unchained (0.86): the unchained eidolon has its own table, base forms, evolutions and subtypes.
+SUMU = dict(l.rstrip('\n').split('\t')[:2] for l in open(os.path.join(here, 'evolution_summaries_uc.tsv'), encoding='utf-8') if '\t' in l)
+uc = None
+if os.path.exists(os.path.join(src, 'uc_evo.html')):
+    utable = []
+    for tb in re.findall(r'<table.*?</table>', read('uc_table.html'), re.S):
+        rows = [[cellt(c) for c in re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', r, re.S)] for r in re.findall(r'<tr.*?</tr>', tb, re.S)]
+        if rows and 'Evolution Pool' in rows[0]:
+            for r in rows[1:]:
+                utable.append([int(re.match(r'\d+', r[0]).group(0))] + [int(x.replace('+', '')) for x in r[1:11]])
+    assert len(utable) == 20, len(utable)
+    ft = flat(re.sub(r'<script.*?</script>|<style.*?</style>|<input type="hidden"[^>]*>', '', read('uc_forms.html'), flags=re.S))
+    uforms = []
+    for name, book, pg, body in re.findall(r'(\w+) Source ([^:]+?) pg\. (\d+) Starting Statistics : (.*?)(?= \w+ Source |Site Owner|$)', ft):
+        if book not in BOOKS: continue
+        g = lambda k: (re.search(k + r' ?: ?([^;]+)', body) or [None, ''])[1].strip()
+        speed = g('Speed').rstrip('.').replace('ft.', 'ft')
+        saves = {k.lower(): ('good' if re.search(k + r' \(good\)', body, re.I) else 'poor') for k in ['Fort', 'Ref', 'Will']}
+        ab = {k.lower(): int(v) for k, v in re.findall(r'(Str|Dex|Con|Int|Wis|Cha) (\d+)', g('Ability Scores'))}
+        uforms.append({'n': name, 'src': [f'{BOOKS[book]} {pg}'], 'size': 'M', 'spd': int(re.match(r'\d+', speed).group(0)), 'speed': speed,
+                       'nat': int(re.search(r'\+(\d+)', g('AC')).group(1)), 'saves': saves, 'ab': ab})
+    e = read('uc_evo.html')
+    heads = [(m.start(), int(m.group(1))) for m in re.finditer(r'(\d)-Point Evolutions', e)]
+    uevos = []
+    for m in re.finditer(r'<span id="MainContent_\w+_LabelName_\d+"><i>(?:<img[^>]*>)?\s*([^<]+?)\s*</i>\s*\(<a[^>]*><i>([^<]+?) pg\. (\d+)</i></a>\):\s*(.*?)<hr />', e, re.S):
+        cost = max([c for p, c in heads if p < m.start()], default=None)
+        if cost is None or m.group(2) not in BOOKS: continue
+        n = re.sub(r'\s*\((Ex|Su|Sp|Ex or Su)\)$', '', m.group(1)).strip()
+        t = flat(m.group(4))
+        req = (re.search(r'Requirements ?: (.*)$', t) or [None, ''])[1].rstrip('.')
+        body = re.sub(r'\s*Requirements ?:.*$', '', t)
+        x = {'n': n, 'cost': cost, 'src': [f'{BOOKS[m.group(2)]} {m.group(3)}'], 's': SUMU.get(n, '')}
+        if n not in SUMU: print('no unchained summary:', n)
+        for part in re.split(r';\s*|,\s*(?=[A-Z]|summoner|quadruped|serpentine|biped|claws|grab|bite|tail|climb|blindsense|damage)', req):
+            part = part.strip()
+            if not part: continue
+            if (mm := re.match(r'Summoner level (\d+)', part)): x['lv'] = int(mm.group(1))
+            elif 'damage reduction granted by' in part: x.setdefault('also', []).append('Damage reduction from its subtype')
+            elif part.endswith(' subtype'): x['subs'] = [s.strip().title() for s in re.split(r',\s*(?:or\s+)?|\s+or\s+', part[:-8]) if s.strip()]
+            elif part.endswith(' base form'): x['forms'] = [s.strip().title() for s in re.split(r'\s+or\s+|,\s*', part[:-10]) if s.strip()]
+            elif part.endswith(' evolution'):
+                x.setdefault('needs', []).append([s.strip().title().replace('(Wings)', '(wings)').replace('(Bite)', '(bite)') for s in re.split(r'\s+or\s+', part[:-10])])
+            else: x.setdefault('also', []).append(part[0].upper() + part[1:])
+        if 'can be selected more than once' in body or n == 'Improved Natural Armor': x['rep'] = True
+        textstore.add('evolutions', n + ' (Unchained)', n + ' (Unchained)', body, cost=cost)
+        uevos.append({**x, 'u': 'SummonerUCEvolutions.aspx'})
+    subs = json.load(open(os.path.join(here, 'eidolon_subtypes.json'), encoding='utf-8'))['subtypes']
+    for s in subs: s['src'] = [f'PU {s.pop("pg")}']
+    uc = {'table': utable, 'forms': uforms, 'evolutions': uevos, 'subtypes': subs}
+    print('unchained:', len(uforms), 'forms,', len(uevos), 'evolutions,', len(subs), 'subtypes')
+
 with open(dst, 'w', encoding='utf-8') as f:
     f.write('// Built by tools/build_eidolon.py: the summoner eidolon\'s base forms and evolutions from our books (Open Game Content).\n')
     f.write('// table: Eidolon Base Statistics by summoner level [level, HD, BAB, good save, poor save, skill ranks, feats, armor bonus, Str/Dex bonus, evolution pool, max attacks].\n')
-    f.write('export default ' + json.dumps({'forms': forms, 'evolutions': evos, 'table': table}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    f.write('// uc: the unchained eidolon (Pathfinder Unchained): its own table, base forms, evolutions (subs = subtypes allowed, needs = [one of] evolutions) and subtypes.\n')
+    f.write('export default ' + json.dumps({'forms': forms, 'evolutions': evos, 'table': table, **({'uc': uc} if uc else {})}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 print(len(forms), 'forms,', len(evos), 'evolutions')

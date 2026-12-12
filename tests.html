@@ -712,7 +712,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   { const CH = (await import('./data/choices.js')).default;
     const one = (preset, level, set) => { const h = R.normalize({ ...R.newCharacter('U'), classes: [{ ...R.newClass(preset), level }] }); if (set) set(h); R.syncClasses(h); return h; };
     const sw = (h, n) => h.buffs.find((b) => b.fromClass && b.name === n)?.effects.map((e) => [e.target, e.value]);
-    eq('Three unchained classes are in; the unchained summoner waits for its eidolon', ['barbarian (unchained)', 'monk (unchained)', 'rogue (unchained)', 'summoner (unchained)'].map((k) => !!R.CLASSES[k]), [true, true, true, false]);
+    eq('Three unchained classes are in (and the summoner since 0.86)', ['barbarian (unchained)', 'monk (unchained)', 'rogue (unchained)', 'summoner (unchained)'].map((k) => !!R.CLASSES[k]), [true, true, true, true]);
     eq('Hit die and saves: barbarian d12 good Fort; monk d10 full BAB, good Fort and Ref; rogue d8 good Ref', ['barbarian (unchained)', 'monk (unchained)', 'rogue (unchained)'].map((k) => { const x = R.CLASSES[k]; return [x.hd, x.bab, x.fort, x.ref, x.will].join(' '); }),
       ['12 full good poor poor', '10 full good good poor', '8 3/4 poor good poor']);
     const b11 = one('barbarian (unchained)', 11);
@@ -740,6 +740,50 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Danger sense counts as trap sense; the original classes are never flagged', [R.archMissing(r5.classes[0], { rep: [{ n: 'Trap Sense (Ex)' }] }), R.archMissing(one('monk', 6).classes[0], fake)], [[], []]);
     eq('The archetype list for an unchained class is its original class’s', /e\.c === R\.baseClass\(targetClass\(st\.target\)\?\.preset\)/.test(app), true);
     eq('Unchained classes get their original’s crest', I.crestLook({ classes: [{ preset: 'monk (unchained)', level: 3 }] }).family, 'ki'); }
+  // Pathfinder Unchained: the summoner and its eidolon (0.86)
+  { const usum = (lv) => { const m = R.newCharacter('U'); m.classes = [{ ...R.newClass('summoner (unchained)'), level: lv }]; R.syncClasses(m); return m; };
+    const uform = (n) => R.UC_EIDOLON_FORMS.find((e) => e.n === n);
+    const evo = (p, n, choice = '') => { const x = R.newEvolution(n, { choice }); p.pet.evo.push(x); return x; };
+    const line = (D) => `hp${D.hp.max} ac${D.ac.total} F${D.saves.fort.total} R${D.saves.ref.total} W${D.saves.will.total} bab${D.bab.total} | ` + D.attacks.map((a) => `${a.name} ${a.attacks.join('/')} ${a.damageText}`).join(', ');
+    const subEvo = (p) => p.pet.calc.E.sub.evo.map((x) => `${x.n}${x.choice ? ':' + x.choice : ''}`);
+    eq('The unchained summoner is in, with its own spell list', [!!R.CLASSES['summoner (unchained)'], R.CLASSES['summoner (unchained)'].list.cast.list, R.spellClass({ classId: 'a' }, { classes: [{ id: 'a', preset: 'summoner (unchained)' }] }, ['summoner', 'summoner (unchained)'])],
+      [true, 'summoner (unchained)', 'summoner (unchained)']);
+    eq('12 subtypes from Pathfinder Unchained, 22 subtype-and-form pairs, 49 unchained evolutions, each with a summary',
+      [R.EIDOLON_SUBTYPES.length, R.UC_EIDOLON_FORMS.length, R.UC_EVOLUTIONS.length, R.UC_EVOLUTIONS.filter((e) => !e.s).map((e) => e.n)], [12, 22, 49, []]);
+    eq('Its evolution pool is smaller (1 at 1st, 15 at 20th); the subtype makes up the rest', [R.UC_EIDOLON_TABLE[0][3], R.UC_EIDOLON_TABLE[19][3], R.EIDOLON_TABLE[0][3]], [1, 15, 3]);
+    let m = usum(1), p = R.addPet(m, 'eidolon', uform('Angel (biped)'));
+    eq('An angel at 1st: a slam (its only attack, 1½ Str), acid and cold resistance, 1 point to spend', [line(R.petCompute(m, p)), subEvo(p), p.pet.calc.E.pool, R.petFlags(m, p)],
+      ['hp6 ac13 F3 R1 W2 bab1 | Slam 4 1d8 +4', ['Resistance:acid', 'Resistance:cold'], 1, []]);
+    eq('An unchained summoner’s levels count for the eidolon', R.petLevel(m, p), 1);
+    m = usum(8); R.petCompute(m, p);
+    eq('At 8th the angel’s wings come free: fly speed and Fly as a class skill', [p.pet.calc.E.speed, p.classes[0].cs.includes('fly'), p.pet.calc.E.pool], ['30 ft, fly 30 ft', true, 6]);
+    m = usum(16); R.petCompute(m, p);
+    eq('At 16th its resistances become immunities', subEvo(p), ['Flight', 'Immunity:acid', 'Immunity:cold']);
+    const bite = evo(p, 'Bite'), wb = evo(p, 'Wing Buffet'); R.petCompute(m, p);
+    eq('Evolutions tied to subtypes get a ▲ (no bite for an angel); wing buffet uses the wings its subtype gave', [p.pet.calc.evoFlags[bite.id], p.pet.calc.evoFlags[wb.id]], [['not for angel eidolons'], []]);
+    m = usum(4); const ar = R.addPet(m, 'eidolon', uform('Archon (biped)')); R.petCompute(m, ar);
+    eq('An archon at 4th: Intimidate +8 from skilled, one extra point in its pool', [R.compute(ar).skills.find((s) => s.key === 'intimidate').total - R.compute(ar).abilities.cha.mod, ar.pet.calc.E.pool], [8, 4]);
+    m = usum(8); ar.pet.subAi = 'str'; R.petCompute(m, ar);
+    eq('At 8th its ability increase goes where the player chose (+2 Str)', ar.pet.calc.mods.filter((x) => x.target === 'str').map((x) => x.value), [3, 2]);
+    const lg = evo(ar, 'Large'), ai = evo(ar, 'Ability Increase', 'con'); R.petCompute(m, ar);
+    eq('Unchained Large: +4 Str, +2 Con (half the original); Ability Increase on Con costs 4 when Large', [ar.pet.calc.mods.filter((x) => x.label === 'Large').map((x) => `${x.target}${x.value}`), R.evoCost(ar.pet, ai), ar.pet.calc.E.spent],
+      [['str4', 'con2', 'dex-2'], 4, 8]);
+    m = usum(8); const wa = R.addPet(m, 'eidolon', uform('Elemental (quadruped)')); wa.pet.elem = 'water'; R.petCompute(m, wa);
+    eq('A water elemental at 8th: cold immunity, swim speed 20 ft past its land speed, gills, +1 point', [subEvo(wa), wa.pet.calc.E.speed, wa.pet.calc.E.pool], [['Immunity:cold', 'Swim', 'Swim', 'Gills'], '40 ft, swim 60 ft', 7]);
+    wa.pet.elem = 'fire'; R.petCompute(m, wa);
+    eq('A fire elemental at 8th runs 20 ft faster instead', [subEvo(wa), wa.pet.calc.E.speed], [['Immunity:fire'], '60 ft']);
+    const de = R.addPet(m, 'eidolon', uform('Demon (serpentine)')); R.petCompute(m, de);
+    eq('A demon serpent: bigger bite (improved damage), 10-ft reach; tentacles allowed for demons', [de.pet.calc.E.atk.map((a) => `${a.n} ${a.dice}${a.reach ? ' r' + a.reach : ''}`), R.evolutionFlags(de.pet, R.newEvolution('Tentacle'), 8)],
+      [['bite 1d8 r10', 'tail slap 1d6'], []]);
+    const ps = R.addPet(m, 'eidolon', uform('Psychopomp (serpentine)')); R.petCompute(m, ps);
+    eq('A psychopomp serpent pulls with its bite (free with the form)', ps.pet.calc.E.atk.find((a) => a.n === 'bite').extra, 'pull');
+    const pr = R.addPet(m, 'eidolon', uform('Protean (serpentine)')); pr.pet.subGrab = 'bite'; R.petCompute(m, pr);
+    eq('A protean grabs with its tail slap and the attack its summoner picks; constrict at 8th', [pr.pet.calc.E.atk.map((a) => `${a.n}:${a.extra || ''}`), subEvo(pr)],
+      [['bite:grab', 'tail slap:grab'], ['Resistance:acid', 'Grab:bite', 'Constrict']]);
+    const bi = R.addPet(m, 'eidolon', uform('Devil (biped)'));
+    eq('Constrict needs the serpentine form and grab', R.evolutionFlags(bi.pet, R.newEvolution('Constrict'), 8), ['only for the serpentine form', 'needs grab']);
+    eq('Original eidolons keep the original rules', [R.isUcEidolon(R.newPet('eidolon', R.EIDOLON_FORMS[0]).pet), R.evolutionDef('Large').s.includes('+8 Str')], [false, true]);
+    eq('An unchained summoner’s “+ Eidolon” opens the subtype list', /data-list="ucforms" data-then="pet"/.test(app), true); }
   // Party at the table (0.84.1)
   { const P = await import('./party.js');
     const one = (preset, level) => { const h = R.normalize({ ...R.newCharacter('A'), classes: [{ ...R.newClass(preset), level }] }); R.syncClasses(h); return h; };
@@ -1367,7 +1411,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
 
 // Classes: the class list, features, spells per day from the tables, favored class bonuses
 {
-  eq('Every class from the books is in the list (37 classes with three unchained, 18 prestige)', [Object.values(R.CLASSES).filter((x) => !x.list.pr).length, Object.values(R.CLASSES).filter((x) => x.list.pr).length], [37, 18]);
+  eq('Every class from the books is in the list (38 classes with four unchained, 18 prestige)', [Object.values(R.CLASSES).filter((x) => !x.list.pr).length, Object.values(R.CLASSES).filter((x) => x.list.pr).length], [38, 18]);
   eq('Skald from the list', ['hd', 'bab', 'fort', 'ref', 'will', 'ranks'].map((k) => R.CLASSES.skald[k]), [8, '3/4', 'good', 'poor', 'good', 4]);
   eq('Inquisitor class skills include Knowledge (arcana)', R.CLASSES.inquisitor.skills.includes('k_arcana'), true);
   const mk = (preset, level, extra = {}) => R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass(preset), level }], ...extra });

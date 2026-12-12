@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.86.0', date: '2026-12-12', title: 'The unchained summoner and its eidolon', notes: [
+    'The unchained summoner from Pathfinder Unchained is in the class list, with its own revised spell list.',
+    'Its eidolon starts with a subtype: agathion, angel, archon, azata, daemon, demon, devil, div, elemental, inevitable, protean or psychopomp. “+ Eidolon” lists each subtype with the forms it allows, and what it gains at each level.',
+    'The subtype’s evolutions arrive for free as the summoner levels: resistances that turn into immunities, an angel’s or azata’s wings at 8th, extra evolution points and more. Pick an elemental’s element, an ability increase or a protean’s grab on the eidolon’s Build tab.',
+    'The unchained evolution list is its own. Evolutions a subtype can’t take (a bite for an angel, say) get an orange ▲, and Large gives the smaller unchained bonus (+4 Str, +2 Con).',
+    'Original summoners and their eidolons work exactly as before.',
+  ] },
   { v: '0.85.0', date: '2026-12-12', title: 'Pathfinder Unchained classes', notes: [
     'Pathfinder Unchained joins the books. Its reworked barbarian, monk and rogue are in the class list next to the originals, marked “(Unchained)”; your GM decides which one your table uses.',
     'The unchained barbarian’s rage gives +2 on melee attacks, melee damage and Will saves (+3 at 11th, +4 at 20th) instead of Strength and Constitution. Its own rage powers, stances included, are in Class choices.',
