@@ -1637,7 +1637,7 @@ export function pickFeatures(cl) {
   return out;
 }
 // A feature's switches with their values now; a pick's switch that adds nothing yet (an oath's aura before its level) is left out.
-const featureSwitches = (c, cl, f) => (f.sw || []).map((w) => ({ w, effects: mutagenEffects(cl, w.n)
+const featureSwitches = (c, cl, f) => (f.sw || []).map((w) => ({ w, effects: mutagenEffects(cl, w.n, c)
     || w.fx.map(([target, v, type, ab]) => ({ target, value: fxValue(c, cl, v, ab, f), type })) }))
   .filter((x) => !x.w.fx.length || !x.effects.every((e) => !e.value) || !f.pick);
 // An alchemist's mutagen and cognatogen switches with the discoveries that make them stronger. Greater: +6 and +4 to two
@@ -1648,21 +1648,25 @@ export const MUTAGENS = {
   Cognatogen: { abs: ['int', 'wis', 'cha'], pair: { int: 'str', wis: 'dex', cha: 'con' }, tiers: ['Greater Cognatogen', 'Grand Cognatogen'] },
 };
 const INSPIRING = ['Greater Inspiring Cognatogen', 'Grand Inspiring Cognatogen'];
-const tierOf = (cl, tiers) => tiers.reduce((t, n, i) => ((cl.picks || []).some((p) => p.n === n) ? i + 1 : t), 0);
-export function mutagenOrder(cl, kind) {
-  const m = MUTAGENS[kind], set = String((cl.picks || []).find((p) => p.n === m.tiers[0])?.order || '').split(',').filter((a) => m.abs.includes(a));
+// A master chymist's Greater and Grand Mutagen advanced mutagens (0.83) count as the discoveries: the alchemist's mutagen
+// switches look at the picks of both classes.
+const mutagenPicks = (cl, c) => (c?.classes?.length ? c.classes.filter((x) => x.preset === 'alchemist' || x.preset === 'master chymist') : [cl])
+  .flatMap((x) => x.picks || []);
+const tierOf = (cl, tiers, c) => tiers.reduce((t, n, i) => (mutagenPicks(cl, c).some((p) => p.n === n) ? i + 1 : t), 0);
+export function mutagenOrder(cl, kind, c) {
+  const m = MUTAGENS[kind], set = String(mutagenPicks(cl, c).find((p) => p.n === m.tiers[0])?.order || '').split(',').filter((a) => m.abs.includes(a));
   return [...new Set([...set, ...m.abs])];
 }
-function mutagenEffects(cl, name) {
+function mutagenEffects(cl, name, c) {
   if (cl?.preset !== 'alchemist') return null;
   const e = (target, value, type = 'untyped') => ({ target, value, type });
   if (name === 'Inspiring cognatogen') {
-    const t = tierOf(cl, INSPIRING), v = [2, 2, 4][t], pen = [-2, -4, -6][t];
+    const t = tierOf(cl, INSPIRING, c), v = [2, 2, 4][t], pen = [-2, -4, -6][t];
     return [e('ac', v, 'dodge'), ...(t ? [e('save.ref', v)] : []), e('str', pen), e('con', pen)];
   }
   const [, kind, ab] = /^(Mutagen|Cognatogen): (\w+)$/.exec(name) || [], m = MUTAGENS[kind], main = ab?.toLowerCase();
   if (!m || !m.abs.includes(main)) return null;
-  const tier = tierOf(cl, m.tiers), rest = mutagenOrder(cl, kind).filter((a) => a !== main);
+  const tier = tierOf(cl, m.tiers, c), rest = mutagenOrder(cl, kind, c).filter((a) => a !== main);
   const ups = [[main, 4]], na = [2, 4, 6, 8][tier];
   if (tier === 1) ups.splice(0, 1, [main, 6], [rest[0], 4]);
   if (tier === 2) ups.splice(0, 1, [main, 8], [rest[0], 6], [rest[1], 4]);
@@ -1676,13 +1680,14 @@ export function choiceSays(c, cl, p) {
     return v > 0 ? `${signed(v)} attack and damage with ${p.n.toLowerCase()} weapons` : '';
   }
   const mk = Object.keys(MUTAGENS).find((k) => MUTAGENS[k].tiers.includes(p.n));
+  if (mk && cl?.preset === 'master chymist') cl = (c.classes || []).find((x) => x.preset === 'alchemist') || cl;   // its switches are the alchemist's
   if (mk && cl?.preset === 'alchemist') {
     const names = MUTAGENS[mk].abs.map((a) => `${mk}: ${a[0].toUpperCase()}${a.slice(1)}`);
     const has = (c.buffs || []).some((b) => b.fromClass && names.includes(b.name));
-    const Ab = (a) => a[0].toUpperCase() + a.slice(1), fx = (n) => mutagenEffects(cl, n);
+    const Ab = (a) => a[0].toUpperCase() + a.slice(1), fx = (n) => mutagenEffects(cl, n, c);
     return has ? `your ${mk.toLowerCase()} switches now give ${names.map((n) => `${n.split(': ')[1]} → ${fx(n).filter((x) => x.type === 'alchemical').map((x) => `${signed(x.value)} ${Ab(x.target)}`).join(', ')}`).join('; ')}; natural armor ${signed(fx(names[0]).at(-1).value)}` : '';
   }
-  if (INSPIRING.includes(p.n) && cl?.preset === 'alchemist') return `your inspiring cognatogen switch now gives ${describeEffects(mutagenEffects(cl, 'Inspiring cognatogen'))}`;
+  if (INSPIRING.includes(p.n) && cl?.preset === 'alchemist') return `your inspiring cognatogen switch now gives ${describeEffects(mutagenEffects(cl, 'Inspiring cognatogen', c))}`;
   const fs = pickFeatures(cl).filter((f) => f.pick === p);
   const fx = fs.flatMap((f) => (f.fx || []).map(([target, v, type, ab]) => ({ target, value: fxValue(c, cl, v, ab, f), type }))).filter((e) => e.value);
   const sw = fs.flatMap((f) => featureSwitches(c, cl, f));
@@ -1740,13 +1745,21 @@ export function syncClasses(c) {
       ? uses.find((x) => x.cl === cl && x.f.uses.rounds && /performance/i.test(x.f.n))?.key : '';
     return own ? c.trackers.find((t) => t.fromClass === own)?.id || '' : '';
   };
-  c.buffs = c.buffs.filter((b) => !b.fromClass || sw.some((x) => x.key === b.fromClass));
-  for (const { key, cl, f, w, effects } of sw) {
-    const b = c.buffs.find((x) => x.fromClass === key);
-    if (b) { b.effects = effects; continue; }
+  // Two features of one class with a switch of the same name (a master chymist's Brutality and Burly both say "Mutagenic
+  // form") make one switch with both their effects (0.83); it keeps the first one's key.
+  const what = (cl, f) => (f.pick ? `${f.n} (${choiceName(f.pick.k).toLowerCase()})` : f.n.replace(/\s*\((ex|su|sp)\)/i, ''));
+  const merged = [];
+  for (const x of sw) {
+    const same = merged.find((y) => y.cl === x.cl && y.w.n === x.w.n);
+    if (same) { same.effects = [...same.effects, ...x.effects]; same.from.push(what(x.cl, x.f)); } else merged.push({ ...x, from: [what(x.cl, x.f)] });
+  }
+  c.buffs = c.buffs.filter((b) => !b.fromClass || merged.some((x) => x.key === b.fromClass));
+  for (const { key, cl, f, w, effects, from } of merged) {
+    const b = c.buffs.find((x) => x.fromClass === key), notes = `${cl.name}: ${from.join(', ')}`;
+    if (b) { b.effects = effects; if (b.notes?.startsWith(`${cl.name}: `)) b.notes = notes; continue; }
     if (c.buffs.some((x) => !x.fromClass && [w.n, f.n].some((n) => plainName(x.name) === plainName(n)))) continue;
     c.buffs.push({ id: uid(), preset: 'custom', name: w.n, active: false, rounds: '', trackerId: roundsFor(cl, f), cl: '', durRounds: '', effects,
-      notes: `${cl.name}: ${f.pick ? `${f.n} (${choiceName(f.pick.k).toLowerCase()})` : f.n.replace(/\s*\((ex|su|sp)\)/i, '')}`, fromClass: key });
+      notes, fromClass: key });
   }
 }
 
@@ -1832,7 +1845,8 @@ export function stackLevels(c, cl, name) {
   })) ? num(pc.level) : 0), 0);
 }
 // The options a class chooses from (defensive powers, mutagen discoveries): opt features, kept out of the feature list.
-export const classOptions = (cl) => (classEntry(cl)?.features || []).filter((f) => f.opt);
+// A master chymist's advanced mutagens are picked like other class choices (0.83), so they aren't listed as options.
+export const classOptions = (cl) => (cl?.preset === 'master chymist' ? [] : (classEntry(cl)?.features || []).filter((f) => f.opt));
 // Each requirement with ok / no / ? (the app can't check it, or can't tell) and what's missing.
 export function prestigeReqs(c, D, cl) {
   const e = classEntry(cl);
@@ -2555,6 +2569,7 @@ export const CHOICE_NAMES = {
   'ninja trick': ['Trick', 'Ninja tricks'], 'master trick': ['Master trick', 'Master tricks'], 'mystery': ['Mystery', 'Mystery'], 'curse': ['Curse', 'Curse'],
   'revelation': ['Revelation', 'Revelations'], 'mercy': ['Mercy', 'Mercies'], 'favored enemy': ['Favored enemy', 'Favored enemies'],
   'favored terrain': ['Favored terrain', 'Favored terrains'], 'ranger trap': ['Trap', 'Ranger traps'], 'oath': ['Oath', 'Oath'],
+  'advanced mutagen': ['Advanced mutagen', 'Advanced mutagens'],
   'rogue talent': ['Talent', 'Rogue talents'], 'advanced rogue talent': ['Advanced talent', 'Advanced talents'], 'spirit': ['Spirit', 'Spirit'],
   'shaman hex': ['Hex', 'Hexes'], 'shifter aspect': ['Aspect', 'Aspects'], 'slayer talent': ['Talent', 'Slayer talents'],
   'advanced slayer talent': ['Advanced talent', 'Advanced talents'], 'social talent': ['Social talent', 'Social talents'],

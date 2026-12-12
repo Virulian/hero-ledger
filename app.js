@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.82.0';
+const APP_VERSION = '0.83.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -4987,7 +4987,7 @@ function choiceCard(c, x, slot) {
       { list: Array.from({ length: fb.have + 1 }, (_, n) => [n ? String(n) : '', `${R.signed(2 + 2 * n)}${n ? ` (${n} extra +2${n > 1 ? 's' : ''})` : ''}`]) })}</div>
     ${fb.placed !== fb.have ? `<p class="warn-note">▲ You’ve put ${fb.placed} of your ${fb.have} extra +2${fb.have > 1 ? 's' : ''} on your ${esc(R.choiceName(x.p.k, true).toLowerCase())}; you get one each time you pick another.</p>` : ''}` : '';
   // Greater mutagen or cognatogen: which other score gets the next bonus (grand mutagen uses the same order).
-  const mk = x.cl.preset === 'alchemist' && Object.keys(R.MUTAGENS).find((k) => R.MUTAGENS[k].tiers[0] === x.p.n);
+  const mk = /^(alchemist|master chymist)$/.test(x.cl.preset) && Object.keys(R.MUTAGENS).find((k) => R.MUTAGENS[k].tiers[0] === x.p.n);
   const perms = (xs) => (xs.length < 2 ? [xs] : xs.flatMap((a) => perms(xs.filter((b) => b !== a)).map((r) => [a, ...r])));
   const order = mk ? `<div class="grid gap-top">${selectIn(`classes.#${x.cl.id}.picks.${x.i}.order`, 'Order for the other scores',
     { list: perms(R.MUTAGENS[mk].abs).map((o, n) => [n ? o.join(',') : '', o.map((a) => a[0].toUpperCase() + a.slice(1)).join(', then ')]) })}</div>` : '';

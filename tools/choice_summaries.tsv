@@ -1473,3 +1473,18 @@ Siege Engines	weapon group	Covers every siege engine
 Spears	weapon group	Spears and lances, including javelin, longspear, trident and pilum
 Thrown	weapon group	Thrown weapons from dagger and javelin to bolas, nets, shuriken and slings
 Tribal	weapon group	Simple tribal gear: club, dagger, handaxe, spear, shields and unarmed strike
+Burly	advanced mutagen	In mutagenic form, half your chymist level on Strength and Constitution checks, Strength skills, CMB and CMD
+Disguise	advanced mutagen	Look like your normal self while keeping most of your mutagenic form's abilities (Will saves to hold it)
+Draconic Mutagen	advanced mutagen	Mutagenic form gains dragon features: resistance 20 to one energy and a breath weapon
+Dual Mind	advanced mutagen	In mutagenic form, +2 on Will saves and a second save against a failed enchantment
+Evasion	advanced mutagen	Mutagenic form gets evasion on Reflex saves
+Extended Mutagen	advanced mutagen	Your mutagen lasts twice as long
+Feral Mutagen	advanced mutagen	Counts as the feral mutagen discovery: claws, a bite and +2 on Intimidate
+Furious Mutagen	advanced mutagen	Feral mutagen claw and bite dice go up one step; needs effective alchemist level 11
+Grand Mutagen	advanced mutagen	Counts as the grand mutagen discovery; needs effective alchemist level 16 and feral or advanced mutagen
+Greater Mutagen	advanced mutagen	Counts as the greater mutagen discovery; needs effective alchemist level 12 and feral or advanced mutagen
+Growth Mutagen	advanced mutagen	Mutagenic form grows one size, like enlarge person; needs effective alchemist level 16 and a size extract
+Night Vision	advanced mutagen	Mutagenic form gains darkvision 60 ft. and low-light vision
+Nimble	advanced mutagen	In mutagenic form, half your chymist level on Dexterity checks, Dexterity skills and CMD, and as natural armor
+Restoring Change	advanced mutagen	Changing into or out of mutagenic form heals 1d8 + your character level
+Scent	advanced mutagen	Mutagenic form gains scent

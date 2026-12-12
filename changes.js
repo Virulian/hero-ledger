@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.83.0', date: '2026-12-11', title: 'Master chymist advanced mutagens', notes: [
+    'Master chymists now pick their advanced mutagens in Class choices, one box at 2nd, 4th, 6th, 8th and 10th level, from all 15 in the Advanced Player’s Guide.',
+    'Greater Mutagen and Grand Mutagen taken this way raise your alchemist mutagen switches, just like the discoveries: +6/+4 and natural armor +4, then +8/+6/+4 and natural armor +6.',
+    'Burly, Nimble, Dual Mind and Feral Mutagen add their bonuses to your Mutagenic form switch. Brutality and Burly share that one switch, since you’re either in the form or not.',
+  ] },
   { v: '0.82.0', date: '2026-12-11', title: 'Spiritual weapon attacks', notes: [
     'Spiritual Weapon and Spiritual Ally now roll their own attack: your base attack bonus + Wisdom modifier, not your melee bonus. Your feats don’t change it, as the spell says.',
     'Their damage adds +1 per three caster levels (up to +5): 1d8 for the weapon, 1d10 for the ally.',

@@ -683,6 +683,26 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('…but one whose numbers you changed is left alone', [t.base, R.trackerMax(t, h)], [3, 4]);
     eq('A step-up list typed as text counts too ("7, 15")', R.trackerMax({ base: 1, at: '7, 15', perLevel: 0 }, mk('fighter', 15)), 3);
     eq('The counter editor has the step-up field', /One more at levels/.test(app), true); }
+  // Master chymist advanced mutagens (0.83)
+  { const CH = (await import('./data/choices.js')).default, am = CH.filter((e) => e.k === 'advanced mutagen').map((e) => e.n);
+    eq('15 advanced mutagens to pick, Greater and Grand Mutagen among them', [am.length, am.includes('Greater Mutagen'), am.includes('Grand Mutagen')], [15, true, true]);
+    const mk = (picks) => { const h = R.normalize({ ...R.newCharacter('M'), classes: [{ ...R.newClass('alchemist'), level: 10 }, { ...R.newClass('master chymist'), level: 6, picks }] }); R.syncClasses(h); return h; };
+    const sw = (h, n) => h.buffs.find((b) => b.fromClass && b.name === n)?.effects.filter((e) => e.type === 'alchemical' || e.type === 'natural').map((e) => [e.target, e.value]);
+    eq('No advanced mutagens: the alchemist’s Mutagen: Str is +4 Str, natural armor +2', sw(mk([]), 'Mutagen: Str'), [['str', 4], ['ac', 2]]);
+    const g = mk([{ slot: '', k: 'advanced mutagen', n: 'Greater Mutagen', order: 'con,dex,str' }]);
+    eq('Greater Mutagen picked as a master chymist: +6 Str, +4 to the next in its order (Con), natural armor +4', sw(g, 'Mutagen: Str'), [['str', 6], ['con', 4], ['ac', 4]]);
+    const gg = mk([{ slot: '', k: 'advanced mutagen', n: 'Greater Mutagen' }, { slot: '', k: 'advanced mutagen', n: 'Grand Mutagen' }]);
+    eq('With Grand Mutagen too: +8, +6, +4, natural armor +6', sw(gg, 'Mutagen: Dex'), [['dex', 8], ['str', 6], ['con', 4], ['ac', 6]]);
+    eq('Its card says what the switches give now', /mutagen switches now give Str → \+8 Str/.test(R.choiceSays(gg, gg.classes[1], gg.classes[1].picks[1])), true);
+    const b = mk([{ slot: '', k: 'advanced mutagen', n: 'Burly' }]).buffs.find((x) => x.fromClass && x.name === 'Mutagenic form' && x.effects.some((e) => e.target === 'cmb'));
+    eq('Burly at master chymist 6: +3 CMB and CMD in mutagenic form', b?.effects.filter((e) => /^cm/.test(e.target)).map((e) => [e.target, e.value]), [['cmb', 3], ['cmd', 3]]);
+    eq('Advanced mutagens aren’t listed as plain options any more', R.classOptions(gg.classes[1]).length, 0);
+    const mf = mk([{ slot: '', k: 'advanced mutagen', n: 'Burly' }]).buffs.filter((x) => x.fromClass && x.name === 'Mutagenic form');
+    eq('Brutality and Burly share one Mutagenic form switch, with both their effects', [mf.length, mf[0]?.effects.map((e) => e.target).sort(), /Brutality, Burly/.test(mf[0]?.notes)],
+      [1, ['cmb', 'cmd', 'damage', 'skill.climb', 'skill.swim'], true]);
+    const later = mk([]); later.classes[1].picks.push({ slot: '', k: 'advanced mutagen', n: 'Burly' }); R.syncClasses(later);
+    const lf = later.buffs.filter((x) => x.fromClass && x.name === 'Mutagenic form');
+    eq('Burly taken later joins the switch Brutality already made, and its note says so', [lf.length, lf[0].effects.length, lf[0].notes], [1, 5, 'Master Chymist: Brutality, Burly (advanced mutagen)']); }
   // Spiritual weapon and spiritual ally attacks (0.82)
   { const SP = (await import('./data/spells.js')).default, r = (n) => SP.find((e) => e.n === n)?.r, fl = (n, cl) => R.spellDice(r(n), cl).parts[0].flat;
     eq('Spiritual weapon: 1d8 force +1 per three caster levels, up to +5', [r('Spiritual Weapon').d, fl('Spiritual Weapon', 2), fl('Spiritual Weapon', 9), fl('Spiritual Weapon', 20)], ['1d8', 0, 3, 5]);
@@ -766,7 +786,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     const sw = (h, n) => h.buffs.find((b) => b.fromClass && b.name === n);
     const val = (b, t) => b?.effects.find((e) => e.target === t)?.value;
     const sk = (h, k) => R.compute(h).skills.find((s) => s.key === k).total;
-    eq('150 choices and powers have bonus codes', Object.keys(CF).length, 150);
+    eq('154 choices and powers have bonus codes', Object.keys(CF).length, 154);
     const ab = (L) => mk('sorcerer', L, [{ slot: '', k: 'bloodline', n: 'Abyssal' }]), s3 = ab(3), s9 = ab(9), s0 = mk('sorcerer', 9, []);
     eq('Abyssal sorcerer: +2 vs poison at 3rd (a switch), +4 at 9th with +2 Str from Strength of the Abyss',
       [val(sw(s3, 'Vs poison'), 'save'), R.compute(s3).abilities.str.score - R.compute(mk('sorcerer', 3, [])).abilities.str.score,

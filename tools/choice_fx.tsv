@@ -152,3 +152,7 @@ discovery|Cognatogen	sw(Cognatogen: Int) int +4 alchemical & str -2 untyped & ac
 discovery|Inspiring Cognatogen	sw(Inspiring cognatogen) ac +2 dodge & str -2 untyped & con -2 untyped
 order|Order of the Sword|Knight's Challenge	sw(Vs your knight's challenge target) confirm +4 circumstance
 rage power|Autumn Rage	sw(Raging: autumn rage) confirm +2 untyped
+advanced mutagen|Feral Mutagen	sw(Feral mutagen) skill.intimidate +2 competence
+advanced mutagen|Burly	sw(Mutagenic form) cmb floor(L/2) alchemical & cmd floor(L/2) alchemical & skill.climb floor(L/2) alchemical & skill.swim floor(L/2) alchemical
+advanced mutagen|Nimble	sw(Mutagenic form) cmd floor(L/2) alchemical & ac floor(L/2) natural & skill.acrobatics floor(L/2) alchemical & skill.disable floor(L/2) alchemical & skill.escape floor(L/2) alchemical & skill.fly floor(L/2) alchemical & skill.ride floor(L/2) alchemical & skill.sleight floor(L/2) alchemical & skill.stealth floor(L/2) alchemical
+advanced mutagen|Dual Mind	sw(Mutagenic form) save.will +2 untyped

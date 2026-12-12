@@ -1,5 +1,9 @@
 // Bonuses from class choices and the powers they grant, from tools/choice_fx.tsv (our own codes; see tools/build_choice_fx.py).
 export default {
+"advanced mutagen|Burly": {"sw":[{"n":"Mutagenic form","fx":[["cmb",[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10],"alchemical"],["cmd",[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10],"alchemical"],["skill.climb",[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10],"alchemical"],["skill.swim",[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10],"alchemical"]]}]},
+"advanced mutagen|Dual Mind": {"sw":[{"n":"Mutagenic form","fx":[["save.will",2,"untyped"]]}]},
+"advanced mutagen|Feral Mutagen": {"sw":[{"n":"Feral mutagen","fx":[["skill.intimidate",2,"competence"]]}]},
+"advanced mutagen|Nimble": {"sw":[{"n":"Mutagenic form","fx":[["cmd",[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10],"alchemical"],["ac",[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10],"natural"],["skill.acrobatics",[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10],"alchemical"],["skill.disable",[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10],"alchemical"],["skill.escape",[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10],"alchemical"],["skill.fly",[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10],"alchemical"],["skill.ride",[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10],"alchemical"],["skill.sleight",[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10],"alchemical"],["skill.stealth",[0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10],"alchemical"]]}]},
 "animal focus|Ant": {"sw":[{"n":"Ant focus","fx":[["str",[2,2,2,2,2,2,2,4,4,4,4,4,4,4,6,6,6,6,6,6],"enhancement"]]}]},
 "animal focus|Bear": {"sw":[{"n":"Bear focus","fx":[["con",[2,2,2,2,2,2,2,4,4,4,4,4,4,4,6,6,6,6,6,6],"enhancement"]]}]},
 "animal focus|Beaver": {"sw":[{"n":"Beaver focus","fx":[["skill.craft",[4,4,4,4,4,4,4,6,6,6,6,6,6,6,8,8,8,8,8,8],"competence"]]}]},
