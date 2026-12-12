@@ -3,6 +3,7 @@
 import CLASS_LIST from './data/classes.js';
 import EIDOLON from './data/eidolon.js';
 import PET_TABLES from './data/pet_tables.js';
+import FEAT_FX from './data/feat_fx.js';
 import WEAPON_LIST from './data/weapons.js';
 import DEITY_LIST from './data/deities.js';
 
@@ -1272,6 +1273,28 @@ export const FEAT_RULES = {
   'extra bane': { tracker: ['bane', 3], says: '+3 bane uses a day' },
 };
 export const featRule = (name) => FEAT_RULES[featKey(name)] || null;
+// What the sheet counts for a feat from its bonus code (data/feat_fx.js, 0.75): fx always on, sw switches, ch a pick.
+// The hand-written FEAT_RULES above come first.
+export const featFx = (name) => (FEAT_RULES[featKey(name)] ? null : FEAT_FX[featKey(name)] || null);
+// A bonus's value now: [target, value, type, 'r10:4'] is +4 with 10 ranks in that skill, 'l10:4' from level 10.
+function featFxValue(c, [target, value, , scale], level) {
+  const m = /^([rl])10:(\d+)$/.exec(scale || '');
+  if (!m) return value;
+  const ok = m[1] === 'l' ? level >= 10 : Math.max(0, ...(c.skills || []).filter((s) => 'skill.' + s.key === target).map((s) => num(s.ranks))) >= 10;
+  return ok ? +m[2] : value;
+}
+const featOpt = (f, d) => (d?.ch?.k === 'opt' ? d.ch.opts.find((o) => o.n === f.opt) || null : null);
+// The feat's bonuses in words, for its card: "+2 Swim; switch: Bull rush (+2 CMB, +2 CMD)".
+export function featSays(c, f) {
+  const d = featFx(f.name);
+  if (!d) return '';
+  const lv = (c.classes || []).reduce((t, x) => t + num(x.level), 0), o = featOpt(f, d);
+  const fx = [...(d.fx || []), ...(o?.fx || [])].map((b) => ({ target: b[0], value: featFxValue(c, b, lv), type: b[2] }));
+  const sw = [...(d.sw || []), ...(o?.sw || [])];
+  const pick = d.ch?.k === 'skill' ? `${signed(d.ch.v)}${d.ch.y !== 'untyped' ? ' ' + d.ch.y : ''} on the skill you pick${d.ch.r10 ? ` (${signed(d.ch.r10)} with 10 ranks)` : ''}` : '';
+  return [fx.length ? describeEffects(fx) : '', pick, ...sw.map((w) => `switch on the Combat tab: ${lowerStart(w.n)}`)].filter(Boolean).join('; ');
+}
+const lowerStart = (s) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 
 // Which daily counter a tracker is, from its preset or its name (raging song counts as performance).
 const TRACKER_NAMES = [['performance', /performance|raging song/i], ['rage', /\brage\b/i], ['ki', /\bki\b/i], ['channel', /channel/i],
@@ -1291,6 +1314,12 @@ function featMods(c, level) {
   for (const f of c.feats || []) {
     const r = featRule(f.name);
     if (r?.fx) for (const e of r.fx({ level, ranks })) out.push({ target: e.target, type: e.type, value: e.value, label: f.name });
+    const d = featFx(f.name);
+    if (d) {
+      for (const b of [...(d.fx || []), ...(featOpt(f, d)?.fx || [])]) out.push({ target: b[0], type: b[2], value: featFxValue(c, b, level), label: f.name });
+      const s = d.ch?.k === 'skill' && f.choice ? skillByChoice(c, f.choice) : null;
+      if (s && (!d.ch.opts || d.ch.opts.includes(s.key))) out.push({ target: 'skill#' + s.id, type: d.ch.y, value: d.ch.r10 && num(s.ranks) >= 10 ? d.ch.r10 : d.ch.v, label: f.name });
+    }
     // A homebrew feat carries its own bonuses ({ target, type, value }).
     for (const e of Array.isArray(f.fx) ? f.fx : []) if (e && typeof e.target === 'string' && num(e.value)) out.push({ target: e.target, type: e.type || 'untyped', value: num(e.value), label: f.name });
     if (featKey(f.name) === 'skill focus' && f.choice) {
@@ -2561,6 +2590,18 @@ export function addFeat(c, fields) {
   const p = featRule(f.name)?.preset;
   if (p && !c.buffs.some((b) => b.preset === p)) c.buffs.push({ ...buffFromPreset(p), fromFeat: f.id });
   return f;
+}
+// Keep the feats' switches (Combat tab) in step with the feats taken; values that grow with ranks or level follow along.
+export function syncFeats(c) {
+  const lv = (c.classes || []).reduce((t, x) => t + num(x.level), 0);
+  const want = (c.feats || []).flatMap((f) => { const d = featFx(f.name); return [...(d?.sw || []), ...(featOpt(f, d)?.sw || [])].map((w) => ({ key: `${f.id}|${w.n}`, f, w })); });
+  c.buffs = c.buffs.filter((b) => !b.fromFeatSw || want.some((x) => x.key === b.fromFeatSw));
+  for (const { key, f, w } of want) {
+    const effects = w.fx.map((b) => ({ target: b[0], value: featFxValue(c, b, lv), type: b[2] }));
+    const had = c.buffs.find((b) => b.fromFeatSw === key);
+    if (had) { had.effects = effects; continue; }
+    c.buffs.push({ id: uid(), preset: 'custom', name: w.n, active: false, rounds: '', trackerId: '', cl: '', durRounds: '', effects, notes: `Feat: ${f.name}`, fromFeatSw: key });
+  }
 }
 export function removeFeat(c, id) {
   const f = c.feats.find((x) => x.id === id);

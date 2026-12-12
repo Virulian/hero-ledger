@@ -22,12 +22,12 @@ Amateur Swashbuckler	A little panache and one starting swashbuckler deed
 Ambush Awareness	Take total defense in a surprise round
 Animal Affinity	+2 on Handle Animal and Ride
 Animal Call	Mimic animal sounds convincingly with Bluff
-Animal Disguise	Disguise yourself as an animal with skins and parts
+Animal Disguise	Disguise yourself as an animal with skins and parts	sw(Disguised as an animal) skill.disguise +2
 Animal Ferocity	Keep full-attacking below 0 HP at −5
 Animal Soul	Spells that only affect animals can affect you, or not, as you choose
 Antagonize	Goad a creature into attacking you with Diplomacy or Intimidate
-Anticipate Dodge	Up to +2 to hit foes that have a dodge bonus
-Aquatic Combatant	+2 Swim and no usual melee penalties underwater
+Anticipate Dodge	Up to +2 to hit foes that have a dodge bonus	sw(Vs a foe with a dodge bonus) attack +2
+Aquatic Combatant	+2 Swim and no usual melee penalties underwater	skill.swim +2
 Aquatic Spell	A spell works normally underwater
 Arc Slinger	Range penalties for slings and thrown weapons drop by 2
 Arcane Armor Mastery	Arcane spell failure 20% lower
@@ -36,12 +36,12 @@ Arcane Blast	Burn a spell slot for a ray attack
 Arcane Shield	Burn a spell slot for a deflection bonus to AC
 Arcane Strike	Swift action: +1 damage (more at higher caster level), weapons count as magic
 Arcane Talent	Cast one cantrip 3 times a day as a spell-like ability
-Arctic Adaptation	Cold climates are one step milder for you; snow-blindness and snow-hiding bonuses
+Arctic Adaptation	Cold climates are one step milder for you; snow-blindness and snow-hiding bonuses	sw(Vs glare from ice or snow) save +4
 Arisen	You die at a lower negative HP total
 Armor Proficiency, Heavy	Wear heavy armor without the attack penalty
 Armor Proficiency, Light	Wear light armor without the attack penalty
 Armor Proficiency, Medium	Wear medium armor without the attack penalty
-Aspect of the Beast	Pick one of four animal traits
+Aspect of the Beast	Pick one of four animal traits	choose (Claws of the beast) / (Night senses) / (Predator's leap) / (Wild instinct) init +2 + skill.survival +2
 Athletic	+2 on Climb and Swim
 Augment Summoning	Your summoned creatures get +4 Str and Con
 Back to Back	+2 AC against flankers while next to an ally with this feat
@@ -49,8 +49,8 @@ Barroom Brawler	Once a day, borrow a combat feat for 1 minute
 Bashing Finish	Free shield bash after you confirm a crit
 Battle Cry	Shout to give allies +1 to hit and +4 against fear
 Battlefield Healer	Easier to keep casting healing spells while being hit
-Beast Hunter	Track better and gain AC and attack against big animals in your terrain
-Beastmaster Ire	Big attack and damage bonus after Beastmaster Style protects your companion
+Beast Hunter	Track better and gain AC and attack against big animals in your terrain	sw(Vs a bigger animal native to your terrain) ac +1 dodge & attack +1 insight
+Beastmaster Ire	Big attack and damage bonus after Beastmaster Style protects your companion	sw(Vs the creature that attacked your companion) attack.melee +2 morale & damage +4 morale
 Beastmaster Salvation	Your Handle Animal check replaces your adjacent companion's save
 Beastmaster Style	Handle Animal to try to stop a hit on your adjacent companion
 Befuddling Strike	Unarmed strike that can confuse
@@ -81,7 +81,7 @@ Boon Companion	Your companion or familiar counts as if you were 4 levels higher
 Bouncing Spell	A spell that fails on its target can jump to another
 Branch Pounce	Extra damage when you drop onto a foe from above
 Branded for Retribution	Allies' weapons gain bane against a foe you've branded
-Breadth of Experience	+2 on all Knowledge and Profession; use them untrained
+Breadth of Experience	+2 on all Knowledge and Profession; use them untrained	skill.k_arcana +2 ; skill.k_dungeoneering +2 ; skill.k_engineering +2 ; skill.k_geography +2 ; skill.k_history +2 ; skill.k_local +2 ; skill.k_nature +2 ; skill.k_nobility +2 ; skill.k_planes +2 ; skill.k_religion +2 ; skill.profession +2
 Break Guard	After a disarm attempt, attack with your other weapon
 Brew Potion	Make potions
 Brilliant Planner	Spend gold now on a plan you'll describe later
@@ -94,15 +94,15 @@ Burning Spell	Acid or fire spell keeps burning next round
 But a Scratch	Shrug off a big hit to demoralize foes
 Call Truce	Call for a truce in the middle of a fight
 Camouflaged Trap	Traps you build in the wild are 5 harder to spot
-Canny Tumble	Bonus to hit after tumbling past an enemy
-Careful Flyer	Fly slowly without checks or provoking
+Canny Tumble	Bonus to hit after tumbling past an enemy	sw(After tumbling past the foe) attack.melee +2 circumstance
+Careful Flyer	Fly slowly without checks or provoking	sw(Vs attacks of opportunity while moving slowly) ac +2
 Careful Sneak	Move slowly with Stealth, ignoring most armor penalties
 Cartogramancer	Knowledge checks help aim teleports
 Cartwheel Dodge	Move half your speed after a successful evasion
-Cat and Mouse	Hold a riposte for a better moment
+Cat and Mouse	Hold a riposte for a better moment	sw(After a parry with no riposte) ac +1 dodge & cmb +2
 Catch Off-Guard	No penalty with improvised melee weapons
 Cavalry Formation	Mounted allies can share space and charge through each other
-Champion	Extra attack and AC bonuses during a combat challenge
+Champion	Extra attack and AC bonuses during a combat challenge	sw(In single combat) attack +1 & ac +1 dodge
 Channel Smite	Put channel energy into a weapon hit
 Channeled Blessing	Channeling also gives an ally a blessing
 Channeled Revival	Spend channels to cast breath of life
@@ -111,10 +111,10 @@ Channeling Force	Spend channel energy for extra force damage on hits
 Channeling Scourge	Inquisitor levels count as cleric levels for channel damage
 Charge Through	Free overrun while charging
 Charging Hurler	Charge with a thrown weapon
-Childlike	+2 Disguise to pass as a human child; take 10 on Bluff
+Childlike	+2 Disguise to pass as a human child; take 10 on Bluff	sw(Posing as a human child) skill.disguise +2
 Chokehold	Pin a grappled foe one size larger
 Circuitous Shot	Bounce a ranged attack around total cover
-City Sprinter	Run fast and safely through city streets
+City Sprinter	Run fast and safely through city streets	sw(On rooftops or slick streets) skill.acrobatics +2
 Clambering Escape	After evading an area effect, shove a foe into it
 Cleave	If your attack hits, take a second swing at an adjacent foe (−2 AC)
 Cleaving Finish	Another attack when you drop a foe
@@ -141,9 +141,9 @@ Contingent Channeling	Store a channel in an ally to heal later
 Cooperative Crafting	+2 on Craft or Spellcraft while crafting with an ally
 Cooperative Disabling	An ally gets a second Disable Device try
 Coordinated Charge	Charge the same foe as an ally
-Coordinated Defense	+2 CMD next to an ally with this feat
-Coordinated Maneuvers	+2 on combat maneuvers next to an ally with this feat
-Coordinated Shot	+1 (or +2 flanking) on ranged attacks at foes your ally threatens
+Coordinated Defense	+2 CMD next to an ally with this feat	sw(Next to an ally with this feat) cmd +2 competence
+Coordinated Maneuvers	+2 on combat maneuvers next to an ally with this feat	sw(Next to an ally with this feat) cmb +2 competence
+Coordinated Shot	+1 (or +2 flanking) on ranged attacks at foes your ally threatens	sw(An ally with this feat threatens the target) attack.ranged +1
 Cosmopolitan	Two more languages and two skills become class skills
 Counter Reflexes	Foes with Mobility don't get its AC bonus against you
 Counterpunch	Unarmed: a foe who misses you with every melee attack provokes
@@ -155,14 +155,14 @@ Craft Staff	Make magic staves
 Craft Wand	Make magic wands
 Craft Wondrous Item	Make wondrous items
 Crane Riposte	Make an attack of opportunity after Crane Wing deflects
-Crane Style	Smaller penalty and more AC when fighting defensively
-Crane Wing	Deflect one melee attack a round while fighting defensively
+Crane Style	Smaller penalty and more AC when fighting defensively	sw(Fighting defensively in Crane Style) ac +1 dodge
+Crane Wing	Deflect one melee attack a round while fighting defensively	sw(Fighting defensively with a hand free, vs melee) ac +4 dodge
 Crashing Wave Buffet	Dragging or repositioning a foe can stagger it
 Crashing Wave Fist	Unarmed strike on a foe you drag or reposition
 Crashing Wave Style	Follow a foe 5 ft when you drag or reposition it
 Create Reliquary Arms and Shields	Make your weapon or shield into a holy symbol
 Create Sanguine Elixir	Brew an elixir that lends someone a bloodline power
-Criminal Reputation	Easier to sway criminals
+Criminal Reputation	Easier to sway criminals	sw(Dealing with criminals) skill.diplomacy +2 r10:+4 & skill.intimidate +2 r10:+4
 Crippling Critical	Crits halve the target's speed
 Critical Focus	+4 to confirm crits
 Critical Mastery	Apply two critical feats to one crit
@@ -185,7 +185,7 @@ Deadly Trap	A trap you build crits harder or confirms more easily
 Deafening Critical	Crits deafen the target
 Death from Above	+5 to hit when charging from above or while flying
 Death or Glory	Big bonuses against a Large or larger foe, but it gets a swing at you
-Deathless Initiate	Not staggered while using Diehard; +2 melee damage
+Deathless Initiate	Not staggered while using Diehard; +2 melee damage	sw(Using Diehard) attack.melee +2 & damage.melee +2
 Deathless Master	Don't lose HP for acting while using Diehard
 Deathless Zealot	Foes reroll crit confirmations against you
 Deceitful	+2 on Bluff and Disguise
@@ -202,8 +202,8 @@ Deft Hands	+2 on Disable Device and Sleight of Hand
 Deft Shootist	With 1 grit, firing and reloading guns don't provoke
 Delectable Feint	Distract hungry creatures by looking tasty
 Deny Death	Spend ki to avoid dying
-Deny the Reaper	+2 Heal; first aid as a move action
-Desert Dweller	Hot climates are one step milder; thirst and mirage resistance
+Deny the Reaper	+2 Heal; first aid as a move action	skill.heal +2 r10:+4
+Desert Dweller	Hot climates are one step milder; thirst and mirage resistance	sw(Vs glare or a desert mirage) save +4
 Destructive Dispel	A dispelled foe must save or be stunned
 Detect Expertise	Sense a creature's magical abilities
 Devastating Strike	More damage with Vital Strike
@@ -213,7 +213,7 @@ Diehard	Stabilize automatically and stay conscious below 0 HP
 Dimensional Agility	Keep acting after dimension door or abundant step
 Dimensional Assault	Teleport as part of a charge
 Dimensional Dervish	Teleport between attacks in a full attack
-Dimensional Maneuvers	+4 on combat maneuvers while using Dimensional Dervish
+Dimensional Maneuvers	+4 on combat maneuvers while using Dimensional Dervish	sw(Using Dimensional Dervish) cmb +4
 Dimensional Savant	Flank from every square you attack from with Dimensional Dervish
 Disable Dweomer	Disable Device can suppress magic items
 Disarming Strike	Disarm on a confirmed crit
@@ -223,7 +223,7 @@ Disengaging Feint	Feint, then move your speed without provoking
 Disengaging Flourish	After a feint, your starting square doesn't count as threatened
 Disengaging Shot	Make one attack while using Disengaging Flourish
 Disheartening Display	Dazzling Display can deepen fear
-Disorienting Maneuver	+2 to hit a foe after tumbling through its square
+Disorienting Maneuver	+2 to hit a foe after tumbling through its square	sw(After tumbling through the foe's space) attack +2 circumstance
 Dispel Synergy	A foe you dispel takes −2 on saves
 Dispelling Critical	Cast dispel magic after a crit
 Dispelling Fist	Swift-action dispel magic after an attack
@@ -234,12 +234,12 @@ Disruptive Companion	Your companion disrupts enemy casting
 Disruptive Recall	Spell recall after you disrupt a foe's spell
 Disruptive Spell	The target must concentrate to cast next round
 Distance Thrower	Range penalties for thrown weapons drop by 2
-Distracting Charge	+2 to hit a foe your ally with this feat charged
+Distracting Charge	+2 to hit a foe your ally with this feat charged	sw(An ally with this feat charged and hit your target) attack +2
 Divine Interference	Spend a spell to make a foe reroll a hit on your ally
 Divine Protection	Add your Cha bonus to saves
 Djinni Spin	Wrap yourself in electricity with Elemental Fist
 Djinni Spirit	Another Elemental Fist a day and electricity resistance
-Djinni Style	Another Elemental Fist a day; more electricity damage
+Djinni Style	Another Elemental Fist a day; more electricity damage	sw(Vs attacks of opportunity in Djinni Style) ac +2 dodge
 Dodge	+1 dodge AC
 Domain Strike	Deliver a domain power through an unarmed strike
 Double Bane	Bane a second weapon too
@@ -247,16 +247,16 @@ Double Slice	Full Str bonus on off-hand damage
 Drag Down	When tripped, try to trip that foe back
 Dragon Ferocity	Bigger unarmed damage; crits can shake foes
 Dragon Roar	Another Stunning Fist a day; a damaging roar
-Dragon Style	+2 vs sleep, paralysis and stun; move through difficult terrain on a charge
+Dragon Style	+2 vs sleep, paralysis and stun; move through difficult terrain on a charge	sw(In Dragon Style, vs sleep, paralysis or stun) save +2
 Dragonbane Aura	Aura of courage grows and protects against breath weapons
 Draining Strike	Unarmed strikes can fatigue
-Dramatic Display	+2 on Perform, attacks and maneuvers while you perform
+Dramatic Display	+2 on Perform, attacks and maneuvers while you perform	sw(After a dramatic display) attack +2 & cmb +2
 Dreadful Carnage	Demoralize nearby foes for free when you drop one
 Dual Enhancement	Divine bond or sacred weapon on two weapons
-Duck and Cover	Use an ally's Reflex save result
+Duck and Cover	Use an ally's Reflex save result	sw(Vs ranged attacks, an ally with a shield next to you) ac +2 cover
 Dueling Cape Deed	Use a cape like a snaring buckler
 Eagle Eyes	Ignore up to −5 from distance on sight-based Perception
-Eagle-Eyed	Distance hurts your Perception less
+Eagle-Eyed	Distance hurts your Perception less	sw(Targets more than 100 ft away) attack.ranged +2 circumstance
 Earth Child Binder	Trip giants of any size; follow with Stunning Fist
 Earth Child Style	Defensive training against giants rises to +6 AC
 Earth Child Topple	Trip a giant up to Huge
@@ -281,7 +281,7 @@ Empower Spell	Variable numbers ×1½ (two slots higher)
 Endurance	+4 against nonlethal damage from hardship; sleep in medium armor
 Energized Wild Shape	A wild shape natural attack adds 1d6 energy; resistance 10
 Energy Channel	Spend channel energy for extra energy damage on hits
-Enfilading Fire	+2 ranged against a foe an ally is flanking
+Enfilading Fire	+2 ranged against a foe an ally is flanking	sw(Foe flanked by an ally with this feat) attack.ranged +2
 Enforcer	Demoralize for free when you deal nonlethal damage
 Enhanced Gnome Magic	Another gnome spell-like ability
 Enlarge Spell	Double the spell's range (one slot higher)
@@ -295,17 +295,17 @@ Evolved Companion	Your companion gains a 1-point evolution
 Evolved Familiar	Your familiar gains an evolution
 Evolved Summoned Monster	Summoned monsters gain a 1-point evolution
 Exhausting Critical	Crits exhaust the target
-Exotic Heritage	+2 on one skill; eases Eldritch Heritage's requirements
+Exotic Heritage	+2 on one skill; eases Eldritch Heritage's requirements	pick skill +2 r10:+4
 Exotic Weapon Proficiency	No penalty with one exotic weapon
 Expanded Arcana	One or two more spells known
 Expanded Preparation	Extra prepared spell slots
-Expeditious Sleuth	Search faster; +2 when taking 20
+Expeditious Sleuth	Search faster; +2 when taking 20	sw(Taking 20 on Perception) skill.perception +2
 Experimental Spellcaster	Minor wordcasting
 Expert Cartographer	+4 Craft (maps); better results exploring
 Expert Driver	Steer a vehicle type as a move action and stop at once
 Expert Explorer	+2 on skills when using the discovery rules
 Expert Salvager	+4 Craft for foraging and salvage
-Exploit Lore	Use knowledge of a creature for attack and damage
+Exploit Lore	Use knowledge of a creature for attack and damage	sw(Vs a creature you fully identified) attack +2 & damage +2
 Exquisite Sneak	Stealth without most armor penalties
 Extend Spell	Double the duration (one slot higher)
 Extended Animal Focus	Animal focus lasts longer by your Wis bonus in minutes
@@ -361,14 +361,14 @@ Felling Smash	Trip a foe after a Power Attack hit
 Fencing Grace	Dex to damage with a rapier
 Feral Combat Training	Unarmed-strike feats work with one natural weapon
 Feral Grace	Damage bonus when fighting with finesse
-Feral Heart	Lean into savagery for combat bonuses
+Feral Heart	Lean into savagery for combat bonuses	sw(While a morale bonus to Str or attacks lasts) save.ref +1 & skill.acrobatics +2 & skill.climb +2 & skill.escape +2 & skill.fly +2 & skill.ride +2 & skill.sleight +2 & skill.stealth +2 & skill.swim +2
 Ferocious Beast	Bonuses on Intimidate
 Ferocious Feint	Better feints
-Fey Insight	+2 Bluff, Diplomacy and Sense Motive with fey
+Fey Insight	+2 Bluff, Diplomacy and Sense Motive with fey	sw(Dealing with fey) skill.bluff +2 r10:+4 & skill.diplomacy +2 r10:+4 & skill.sense +2 r10:+4
 Fey Performance	Nature boosts your bardic performances
 Fey Spell Lore	Fey-themed spells join your druid list
 Fey Spell Versatility	Enchantments, illusions or curses join your ranger list
-Fey-Guarded	+2 against fey enchantments and illusions
+Fey-Guarded	+2 against fey enchantments and illusions	sw(Vs fey enchantments and illusions) save +2 morale
 Field Repair	No penalty for repairs with improvised materials
 Fight On	Temporary HP when you drop to 0
 Final Embrace	Gain grab and constrict
@@ -387,11 +387,11 @@ Focused Inspiration	Inspiration dice rise to d8 on chosen skills
 Focused Shot	Int to damage with bows or crossbows
 Focused Spell	Raise the DC for one target of a multi-target spell
 Foebane Magic	Favored enemies take a penalty against your spells
-Foeslayer	Stronger in combat against your chosen enemy
+Foeslayer	Stronger in combat against your chosen enemy	sw(Vs the group you chose) ac +1 dodge
 Following Step	Move up to 10 ft as an immediate action
 Fool Magic	Disguise can fool magic items
 Force Dash	Burn a spell or slot for extra speed
-Forester	Ignore undergrowth and use trees for cover
+Forester	Ignore undergrowth and use trees for cover	sw(Next to a tree) ac +1 cover
 Forge Ring	Make magic rings
 Forgotten Past	Mind-affecting spells work less well on you
 Formula Recollection	Record a spell's formula after seeing it cast
@@ -420,23 +420,23 @@ Great Fortitude	+2 Fortitude
 Greater Beast Hunter	Act in a surprise round against animals in your terrain; easier crits on them
 Greater Blighted Critical	Spell crits inflict a random major spellblight
 Greater Blind-Fight	Total concealment acts like normal concealment for you
-Greater Bull Rush	Foes you bull rush provoke from your allies
+Greater Bull Rush	Foes you bull rush provoke from your allies	sw(Bull rush) cmb +2
 Greater Called Shot	More than one called shot a round
 Greater Channel Smite	Turn channel energy into a pool of damage dice
 Greater Dirge of Doom	Dirge lingers and can deepen fear up to panicked
-Greater Dirty Trick	Dirty trick lasts 1d4 rounds
-Greater Disarm	Disarmed weapons land 15 ft away
-Greater Drag	Foes you drag provoke from your allies
+Greater Dirty Trick	Dirty trick lasts 1d4 rounds	sw(Dirty trick) cmb +2
+Greater Disarm	Disarmed weapons land 15 ft away	sw(Disarm) cmb +2
+Greater Drag	Foes you drag provoke from your allies	sw(Drag) cmb +2
 Greater Eldritch Heritage	A higher-level bloodline power
 Greater Elemental Focus	Another +1 DC for one energy type
 Greater Feint	Feinted foes lose Dex to AC for a full round
 Greater Gathlain Magic	Even more gathlain spell-like abilities
-Greater Grapple	Keep a grapple going as a move action
+Greater Grapple	Keep a grapple going as a move action	sw(Grapple) cmb +2
 Greater Mercy	Lay on hands heals more when no mercy is needed
-Greater Overrun	Foes you overrun provoke from your allies
+Greater Overrun	Foes you overrun provoke from your allies	sw(Overrun) cmb +2
 Greater Penetrating Strike	Attacks with a focused weapon ignore 10 DR
 Greater Rending Fury	Rending adds bleed
-Greater Reposition	Foes you reposition provoke from your allies
+Greater Reposition	Foes you reposition provoke from your allies	sw(Reposition) cmb +2
 Greater Shield Focus	Another +1 shield AC
 Greater Shield Specialization	+2 AC against crit confirmations; negate one crit a day
 Greater Snap Shot	Ranged damage and crit confirmation bonus with Snap Shot
@@ -444,10 +444,10 @@ Greater Spell Focus	Another +1 DC for one school
 Greater Spell Penetration	Another +2 to beat spell resistance
 Greater Spell Specialization	Swap a spell for your specialized spell
 Greater Spring Attack	Hit up to three foes during Spring Attack
-Greater Steal	Foes don't notice the theft until after the fight
-Greater Sunder	Sunder damage carries over to the foe
+Greater Steal	Foes don't notice the theft until after the fight	sw(Steal) cmb +2
+Greater Sunder	Sunder damage carries over to the foe	sw(Sunder) cmb +2
 Greater Tenacious Hunter	Foes you pinpoint lose their Dex to AC
-Greater Trip	Foes you trip provoke from your allies
+Greater Trip	Foes you trip provoke from your allies	sw(Trip) cmb +2
 Greater Two-Weapon Fighting	A third off-hand attack
 Greater Vital Strike	Vital Strike rolls weapon dice four times
 Greater Weapon Focus	Another +1 to hit with one weapon
@@ -475,16 +475,16 @@ Heroic Recovery	Once a day, new Fort save against a harmful condition
 Hex Strike	Use a hex after a successful unarmed strike
 Hide Worker	+4 on Craft (armor) with hides; sometimes cheaper crafting
 Horse Master	Mount's abilities use your character level
-Ice Climber	Bonuses climbing and moving on ice, and spotting avalanches
+Ice Climber	Bonuses climbing and moving on ice, and spotting avalanches	sw(On a slippery surface) skill.climb +5 & skill.acrobatics +5
 Impact Critical Shot	Bull rush on a ranged critical hit
 Impaling Critical	Impale the target on a crit for extra damage
 Implant Bomb	Plant a bomb in a willing or helpless creature
 Improved Awesome Blow	+2 on awesome blow checks and CMD against it; allies' moves provoke
-Improved Back to Back	Adjacent ally gets +2 AC against flanking foes
-Improved Beast Hunter	Bonuses fighting larger animals in your chosen terrain
+Improved Back to Back	Adjacent ally gets +2 AC against flanking foes	sw(Back to back, vs flankers) ac +2
+Improved Beast Hunter	Bonuses fighting larger animals in your chosen terrain	sw(Vs a bigger animal native to your terrain) cmb +4 & cmd +4
 Improved Blind-Fight	Ignore miss chance from partial concealment
 Improved Bravery	Bravery covers all mind-affecting effects
-Improved Bull Rush	+2 on bull rush, no attack of opportunity
+Improved Bull Rush	+2 on bull rush, no attack of opportunity	sw(Bull rush) cmb +2 & cmd +2
 Improved Called Shot	Attack bonus when making called shots
 Improved Channel	+2 to channel energy DC
 Improved Charging Hurler	Charging hurl can target at any range
@@ -494,16 +494,16 @@ Improved Counterspell	Counter with a spell of the same school
 Improved Critical	Double one weapon's threat range
 Improved Devastating Strike	Bonus to confirm critical hits
 Improved Dirge of Doom	Dirge reaches 60 ft and can frighten
-Improved Dirty Trick	+2 on dirty trick, no attack of opportunity
-Improved Disarm	+2 on disarm, no attack of opportunity
-Improved Drag	+2 on drag, no attack of opportunity
+Improved Dirty Trick	+2 on dirty trick, no attack of opportunity	sw(Dirty trick) cmb +2 & cmd +2
+Improved Disarm	+2 on disarm, no attack of opportunity	sw(Disarm) cmb +2 & cmd +2
+Improved Drag	+2 on drag, no attack of opportunity	sw(Drag) cmb +2 & cmd +2
 Improved Duck and Cover	Ally with evasion absorbs some of the damage
 Improved Eldritch Heritage	One more bloodline power
 Improved Familiar	Gain a stronger familiar
 Improved Feint	Feint as a move action
 Improved Feint Partner	Attack of opportunity on foe when ally feints it
 Improved Flexible Wizardry	Flexibly prepare more spells
-Improved Grapple	+2 on grapple, no attack of opportunity
+Improved Grapple	+2 on grapple, no attack of opportunity	sw(Grapple) cmb +2 & cmd +2
 Improved Great Fortitude	Once a day, reroll a Fortitude save
 Improved Impaling Critical	Impaled foe needs a grapple check to pull your weapon out
 Improved Initiative	+4 on initiative checks
@@ -514,10 +514,10 @@ Improved Legendary Influence	Two different feats from each legend
 Improved Lightning Reflexes	Once a day, reroll a Reflex save
 Improved Monster Lore	Sacred bonus on monster lore checks
 Improved Natural Poison Harvester	1d4 extra doses when harvesting poison
-Improved Overrun	+2 on overrun, no attack of opportunity
+Improved Overrun	+2 on overrun, no attack of opportunity	sw(Overrun) cmb +2 & cmd +2
 Improved Precise Shot	Ranged attacks ignore cover and concealment chances
 Improved Rending Fury	Extra damage on a successful rend
-Improved Reposition	+2 on reposition, no attack of opportunity
+Improved Reposition	+2 on reposition, no attack of opportunity	sw(Reposition) cmb +2 & cmd +2
 Improved Sabotaging Sunder	Sabotage more objects without provoking
 Improved Second Chance	Take −5 on later attacks to reroll a miss
 Improved Share Spells	Spells affect both you and your bonded creature
@@ -527,12 +527,12 @@ Improved Snap Shot	Threaten 10 extra feet with Snap Shot
 Improved Spell Sharing	Split spell duration with your companion
 Improved Spring Attack	Spring Attack hits up to two targets
 Improved Stalwart	Double the DR from Stalwart
-Improved Steal	+2 on steal, no attack of opportunity
+Improved Steal	+2 on steal, no attack of opportunity	sw(Steal) cmb +2 & cmd +2
 Improved Stonecunning	+4 on Perception to notice odd stonework
 Improved Studied Combatant	Studied strike gives +4 on attack and damage
-Improved Sunder	+2 on sunder, no attack of opportunity
+Improved Sunder	+2 on sunder, no attack of opportunity	sw(Sunder) cmb +2 & cmd +2
 Improved Swap Places	Swap with any size ally, no attacks of opportunity
-Improved Trip	+2 on trip, no attack of opportunity
+Improved Trip	+2 on trip, no attack of opportunity	sw(Trip) cmb +2 & cmd +2
 Improved Two-Weapon Feint	Bluff check in place of your first attack
 Improved Two-Weapon Fighting	One more off-hand attack
 Improved Unarmed Strike	Unarmed strikes count as armed
@@ -544,9 +544,9 @@ Improvised Weapon Mastery	Make an improvised weapon deadly
 Incite Paranoia	Wreck foes' teamwork and sow doubt
 Indomitable Mountain Avalanche	Attack of opportunity to push back a foe whose maneuver fails
 Indomitable Mountain Peak	+2 CMD vs maneuvers and Acrobatics after an earlier success
-Indomitable Mountain Style	+4 morale to CMD and feint DC if you don't move
+Indomitable Mountain Style	+4 morale to CMD and feint DC if you don't move	sw(Not taking a move action) cmd +4 morale
 Inner Light (UW)	Daylight once a day
-Innocent Blood	Be far more intimidating
+Innocent Blood	Be far more intimidating	skill.intimidate +2 r10:+4 ; sw(After slaying an intelligent creature) attack +1
 Insightful Advice	Aid allies all day long
 Insightful Delivery	Higher DC for poison delivered by studied strike
 Insightful Gaze	Roll Sense Motive twice, take the higher
@@ -567,7 +567,7 @@ Intimidating Prowess	Add Str to Intimidate along with Cha
 Intoxicating Flattery	Flatter someone to weaken their Wisdom-based checks
 Iron Will	+2 on Will saves
 Ironclad Logic	+4 on Diplomacy; use Int in verbal duels
-Ironguts	+2 on saves vs nausea, sickening, and ingested poison
+Ironguts	+2 on saves vs nausea, sickening, and ingested poison	sw(Vs nausea, sickness or ingested poison) save +2 racial
 Ironhide	+1 natural armor bonus to AC
 Jabbing Dancer	Move 5 ft without provoking after an unarmed hit
 Jabbing Master	More damage from Jabbing Style
@@ -578,7 +578,7 @@ Janni Style	Only −1 AC when charging; flankers get just +1 against you
 Janni Tempest	+4 to bull rush or trip after a successful unarmed hit
 Jawbreaker	Stunning Fist can cripple the foe's mouth
 Judgment Surge	Stronger versions of your judgments
-Jungle Survivalist	Bonuses vs disease, poison, swarms, and in trees and vegetation
+Jungle Survivalist	Bonuses vs disease, poison, swarms, and in trees and vegetation	sw(Vs disease, poison or swarms) save +2
 Keen Scent	Gain the scent ability
 Ki Stand	Stand as a swift action; spend 1 ki to avoid provoking
 Ki Throw	Throw foe into an adjacent square with a trip
@@ -586,17 +586,17 @@ Kick Up	Pick up an unattended item as a swift action
 Killing Flourish	Demoralize nearby foes when you drop a foe below 0 hp
 Kirin Path	Take 10 to identify creatures with Knowledge
 Kirin Strike	+2 insight bonus to identify a creature
-Kirin Style	Swift Knowledge check on a foe for bonuses
+Kirin Style	Swift Knowledge check on a foe for bonuses	sw(Vs the creature you identified in Kirin Style) save +2 & ac +2 dodge
 Knockout Artist	+1 damage per sneak attack die on nonlethal sneak attacks
 Kudzu Grappler	Blind creatures you are grappling
 Landing Roll	When tripped, move 5 ft as an immediate action
 Lay of the Land	Lesser version of favored terrain
 Leadership	Gain a cohort and followers
 Leaf Singer	Better bardic performance in forests and against fey
-Leaping Shot	Move your speed and make firearm attacks
+Leaping Shot	Move your speed and make firearm attacks	sw(Jumping) skill.acrobatics +2
 Learn Ranger Trap	Learn to create a ranger trap
 Legendary Influence	One different feat from each legend
-Liberator	Inspire others to join your cause
+Liberator	Inspire others to join your cause	sw(Freeing prisoners or slaves) attack +1 & damage +1 & skill +1
 Life Lure	Channel positive energy to fascinate undead
 Light Bearer	Recruit a torchbearer to light the way
 Light Step	Normal speed through difficult terrain
@@ -607,8 +607,8 @@ Lingering Performance	Bardic performance lasts 2 rounds after you stop
 Lingering Spell	Instantaneous area spell lasts 1 round
 Live off the Land	Full speed and +4 Survival when foraging for food
 Lookout	Act in the surprise round if an ally can
-Lost Legacy	Bonuses to Charisma and Wisdom-based checks
-Low Profile	+1 dodge AC against ranged attacks
+Lost Legacy	Bonuses to Charisma and Wisdom-based checks	skill.bluff +1 ; skill.diplomacy +1 ; skill.disguise +1 ; skill.handle +1 ; skill.intimidate +1 ; skill.perform +1 ; skill.umd +1
+Low Profile	+1 dodge AC against ranged attacks	sw(Vs ranged attacks) ac +1 dodge
 Luck of Heroes	25% chance a Hero Point isn't spent
 Lucky Halfling	Once a day, roll a saving throw for an ally
 Lunge	Take −2 AC to attack with extra reach
@@ -627,14 +627,14 @@ Marid Spirit	+1 Elemental Fist use per day and cold resistance
 Marid Style	+1 Elemental Fist use per day and cold damage
 Martial Dominance	Intimidate through martial training and on crits
 Martial Weapon Proficiency	No attack penalty with one martial weapon
-Master Alchemist	+2 Craft (alchemy); make alchemical items and poisons faster
+Master Alchemist	+2 Craft (alchemy); make alchemical items and poisons faster	sw(Craft (alchemy)) skill.craft +2
 Master Combat Performer	Performance combat check as a free action
-Master Craftsman	Craft magic items without casting spells
+Master Craftsman	Craft magic items without casting spells	pick skill.craft, skill.profession +2
 Master Siege Engineer	Crew loads siege engine as a move action
 Masterful Display	Get the benefits of two performance feats
 Maximize Spell	Maximize all variable numbers in the spell
 Maximized Spellstrike	Maximize spellstrike for 3 arcana points
-Measure Foe	Size up a foe's combat skill for bonuses
+Measure Foe	Size up a foe's combat skill for bonuses	sw(Vs the foe you measured) attack +1 insight & ac +1 insight
 Menacing Bane	Imbue your weapon with menacing
 Merciful Bane	Switch damage to nonlethal as a swift action
 Merciful Spell	Spell deals nonlethal damage instead
@@ -645,19 +645,19 @@ Misdirection Attack	Misdirection Tactics: attacker provokes an attack of opportu
 Misdirection Redirection	Misdirection Tactics: redirect the attack to another creature
 Misdirection Tactics	Total defense plus Bluff to negate a hit
 Missile Shield	Deflect one ranged attack per round with your shield
-Mobility	+4 AC against attacks of opportunity from movement
+Mobility	+4 AC against attacks of opportunity from movement	sw(Vs attacks of opportunity from moving) ac +4 dodge
 Mocking Dance	Move 5 ft without provoking, or your speed while provoking
 Monastic Legacy	Half your non-monk levels count for unarmed damage
 Monkey Moves	Add Wis to Climb; climb and crawl at half speed
-Monkey Shine	After Stunning Fist hits, step into an adjacent square
+Monkey Shine	After Stunning Fist hits, step into an adjacent square	sw(In the foe's space) ac +4 dodge & attack.melee +4
 Monkey Style	Add Wis to Acrobatics; no penalty attacking while prone
-Monument Builder	Constructions worth more; bonus on Knowledge (engineering)
-Moonlight Stalker	+2 attack and damage when you have concealment vs a foe
+Monument Builder	Constructions worth more; bonus on Knowledge (engineering)	skill.k_engineering +2 r10:+4
+Moonlight Stalker	+2 attack and damage when you have concealment vs a foe	sw(With concealment from the foe) attack +2 & damage +2
 Moonlight Stalker Feint	Bluff to feint when you have concealment vs a foe
 Moonlight Stalker Master	While concealed, miss chance rises by 10%
 Moonlight Summons	Summons resist confusion and sleep; natural weapons count as silver
-Moontouched	+2 Fort and Reflex, −2 Will at night under a moon
-Mountaineer	+2 Climb, +4 vs altitude effects, faster acclimation
+Moontouched	+2 Fort and Reflex, −2 Will at night under a moon	sw(At night with the moon in sight) save.fort +2 & save.ref +2 & save.will -2
+Mountaineer	+2 Climb, +4 vs altitude effects, faster acclimation	sw(Climbing natural stone) skill.climb +2
 Mounted Archery	Halve the ranged-attack penalty while mounted
 Mounted Combat	Ride check to negate an attack on your mount
 Mounted Shield	Shield bonus also applies to your mount's AC
@@ -665,7 +665,7 @@ Mounted Skirmisher	Full attack if your mount moves its speed or less
 Mutated Shape	Extra limb for a natural attack in wild shape
 My Blade is Yours	Borrow a weapon quality from an adjacent ally's weapon
 Mystic Stride	Full speed through magically enhanced foliage
-Nation Builder	Skill bonuses in unclaimed wilderness or your own land
+Nation Builder	Skill bonuses in unclaimed wilderness or your own land	sw(In wilderness or your own land) skill.perception +2 r10:+4 & skill.stealth +2 r10:+4 & skill.survival +2 r10:+4
 Natural Poison Antitoxin	Antitoxins you make last 4 hours or more
 Natural Poison Harvester	+2 Craft (alchemy) with harvested poisons; their DC +2
 Natural Spell	Cast spells while in wild shape
@@ -674,24 +674,24 @@ Neckbreaker	Deal Str or Dex damage to a pinned foe
 Nemesis	Extra benefits when leveling in your favored class
 Nerve-Racking Negotiator	Intimidated target doesn't turn on you later
 Net Adept	Wield a net as a one-handed weapon
-Net and Trident	Wield a one-handed or light weapon with a net
+Net and Trident	Wield a one-handed or light weapon with a net	sw(Vs an entangled foe) damage +2
 Net Maneuvering	Use a net to trip or disarm
 Net Trickery	Use a net to blind your foe
 Night Sky Hex	One hex's save DC +2 under the night sky
-Nightmare Fist	+2 damage while fighting in magical darkness
+Nightmare Fist	+2 damage while fighting in magical darkness	sw(In magical darkness) skill.acrobatics +2 morale & skill.intimidate +2 morale
 Nightmare Striker	+2 Stunning Fist DC against foes under faerie fire
 Nightmare Weaver	Demoralize foes while casting darkness
 Nimble Moves	Ignore 5 ft of difficult terrain when you move
-No Name	+2 Bluff; spend grit for +10 on Disguise
+No Name	+2 Bluff; spend grit for +10 on Disguise	skill.bluff +2
 Notorious Vigilante	Dazzling Display as a standard action from reputation alone
 Omnipresent Mentor	Inspire competence on one ally for 24 hours
 One Eye Open	Perception DCs don't rise while you sleep
 One with the Land	Eat and drink half, heal faster, resist environment in favored terrain
-Opening Volley	Ranged hit gives +4 on your next melee attack
-Oracular Intuition	Bonuses on Sense Motive and Spellcraft to ID magic item properties
+Opening Volley	Ranged hit gives +4 on your next melee attack	sw(Next melee attack after a ranged hit) attack.melee +4 circumstance
+Oracular Intuition	Bonuses on Sense Motive and Spellcraft to ID magic item properties	skill.sense +2 r10:+4 ; skill.spellcraft +2 r10:+4
 Orator	Use Linguistics in place of Bluff, Diplomacy, or Intimidate sometimes
 Ostentatious Rager	Rage as a show for money or distraction
-Out of the Sun	Feint so an ally gets the benefit; better in bright light
+Out of the Sun	Feint so an ally gets the benefit; better in bright light	sw(In bright light) skill.bluff +2 circumstance
 Outflank	+4 on attack rolls when flanking
 Owl Dive	Fly with martial training; charge through any creature
 Owl Style	Stealth with martial training; charge with Stealth
@@ -700,14 +700,14 @@ Pack Attack	Ally's attack lets you take a 5-foot step
 Pack Flanking	You and your companion always flank
 Page	Recruit a page who announces you and eases diplomacy
 Painful Anchor	Damage an anchored evil outsider
-Paired Opportunists	+4 on attacks of opportunity
+Paired Opportunists	+4 on attacks of opportunity	sw(Attack of opportunity next to an ally with this feat) attack +4 circumstance
 Panther Claw	Retaliate as a free action
 Panther Parry	Retaliation resolves before the attack
 Panther Style	Retaliate when foes use attacks of opportunity on you
 Paralyzing Strike	Paralyze with unarmed strikes
 Parry Spell	Reflect a counterspelled spell at its caster
 Parting Shot	Ranged attack while withdrawing
-Pass For Human	+10 Disguise to look human
+Pass For Human	+10 Disguise to look human	sw(Disguised as a human) skill.disguise +10
 Passing Trick	Feint using a successful Acrobatics check
 Penetrating Strike	Ignore 5 points of damage reduction
 Perfect Strike	Roll twice on monk weapon attacks, take the better
@@ -715,9 +715,9 @@ Performance Weapon Mastery	All proficient weapons gain the performance quality
 Performing Combatant	Combat performance checks work in any combat
 Persistent Spell	Targets that saved must save again
 Persuasive	+2 on Diplomacy and Intimidate
-Persuasive Bribery	Bribe without giving offense
+Persuasive Bribery	Bribe without giving offense	sw(Bribing) skill.diplomacy +2
 Photosynthetic Healing	Heal yourself with sunlight
-Piercing Grapple	Impale a foe while grappling
+Piercing Grapple	Impale a foe while grappling	sw(Grappling the foe) skill.intimidate +2 circumstance
 Piercing Spell	Treat target SR as 5 lower for the spell
 Pin Down	Foes provoke from you on a 5-foot step or withdraw
 Pinning Knockout	Double nonlethal grapple damage on a pinned foe
@@ -747,7 +747,7 @@ Pummeling Bully	Free reposition or trip with Pummeling Style
 Pummeling Charge	Pummel after a charge
 Pummeling Style	Combine unarmed strikes
 Punishing Kick	Knock down or push back with unarmed strikes
-Pure Faith	+4 sacred bonus vs poison
+Pure Faith	+4 sacred bonus vs poison	sw(Vs poison) save +4 sacred
 Pushing Assault	Push a foe back with a two-handed weapon
 Quarterstaff Master	Wield a quarterstaff one-handed
 Quick Bull Rush	Bull rush instead of one melee attack
@@ -789,7 +789,7 @@ Read Spell Traces	Learn more from magic auras
 Ready for Anything	Always act in the surprise round
 Rebounding Leap	Remount as a swift action with Acrobatics
 Rebuffing Reduction	Bull rush foes that fail to pierce your DR
-Reckless Rage	Take attack penalty for more damage while raging
+Reckless Rage	Take attack penalty for more damage while raging	sw(Power Attack while raging) attack.melee -1 & cmb -1 & damage.melee +2
 Recovered Rage	Regain rage or song when you drop a foe
 Recruits	Gain a small group of loyal servants
 Redemption	Face fear to gain bonuses
@@ -801,7 +801,7 @@ Repositioning Strike	Reposition on a successful crit
 Resilient Armor	Gain DR against some attacks
 Resilient Eidolon	Eidolon stays when you are unconscious, asleep, or dead
 Revelation Strike	Deliver a revelation with a melee attack
-Reward of Grace	+1 sacred attack bonus per lay on hands use
+Reward of Grace	+1 sacred attack bonus per lay on hands use	sw(The round after lay on hands) attack +1 sacred
 Reward of Life	Gain hit points equal to Cha per lay on hands use
 Rhetorical Flourish	Misdirect verbally during Diplomacy
 Ricochet Shot Deed	Ricochet shots off solid terrain
@@ -809,10 +809,10 @@ Ricochet Splash Weapon	Attack the creature in the square a missed splash weapon 
 Ride-By Attack	Move before and after a mounted charge
 Righteous Healing	Heal more while a judgment is active
 Rime Spell	Cold spell also entangles damaged creatures
-River Raider	+2 Swim and Stealth in calm water; extra surprise actions
+River Raider	+2 Swim and Stealth in calm water; extra surprise actions	sw(Swimming in calm or rough water) skill.swim +2 & skill.stealth +2
 Riving Strike	Arcane Strike targets take a save penalty vs your spells
-Rubble Skirmisher	+2 CMB and CMD in natural difficult terrain
-Run	Run at 5× speed
+Rubble Skirmisher	+2 CMB and CMD in natural difficult terrain	sw(In natural difficult terrain) cmb +2 circumstance & cmd +2 circumstance
+Run	Run at 5× speed	sw(Jumping after a running start) skill.acrobatics +4
 Sabotage Magic Item	Sabotage an item to cause a mishap
 Sabotage Specialist	Sabotaged items fail at a chosen moment
 Sabotaging Sunder	Sunder objects by sabotage
@@ -822,13 +822,13 @@ Sap Master	Double sneak attack damage when dealing nonlethal
 Savage Display	+2 Perform and +1d6 damage
 Saving Shield	Give an adjacent ally your shield bonus
 School Strike	Add school effect as a swift action after a melee hit
-Scion of the Land	Allies leave no trail, or +2 on nature skills
+Scion of the Land	Allies leave no trail, or +2 on nature skills	sw(In the terrain with an ally who has this feat) skill.k_nature +1 & skill.perception +1 & skill.survival +1
 Scorpion Style	Reduce target's speed to 5 ft
 Scribe Scroll	Create scrolls
-Sea Legs	+2 on Acrobatics, Climb, and Swim
+Sea Legs	+2 on Acrobatics, Climb, and Swim	skill.acrobatics +2 ; skill.climb +2 ; skill.swim +2
 Seasoned Flier	Better flight maneuverability
 Second Chance	Trade later attacks to reroll a miss
-Secret Stash Deed	Spend 1 grit to recover powder or ammo
+Secret Stash Deed	Spend 1 grit to recover powder or ammo	sw(Gambling) skill.sleight +4
 Seething Hatred	Favored enemy boosts studied target benefits
 Seize Advantage	Add foe's Power Attack damage to your riposte
 Seize the Moment	Attack of opportunity when an ally threatens a crit
@@ -836,27 +836,27 @@ Selective Channeling	Choose who channel energy affects
 Selective Spell	Exclude targets from area spells (one slot higher)
 Self-Sufficient	+2 on Heal and Survival
 Sense Assumptions	Tell which lies would be unbelievable
-Sense Link	+4 Perception when sharing eidolon's senses
+Sense Link	+4 Perception when sharing eidolon's senses	sw(Sharing your eidolon's senses) skill.perception +4 competence
 Sense Relationships	Read a pair's relationship and exploit it
 Shadow Strike	Precision damage vs concealed targets
 Shadows of Fear	Flank a frightened creature once per round
 Shaitan Earthblast	20-foot column of acid
 Shaitan Skin	+1 Elemental Fist use per day and acid resistance
 Shaitan Style	+1 Elemental Fist use per day and acid damage
-Shake It Off	+1 on all saves per adjacent ally
-Shamed	Combat bonuses when others are watching
+Shake It Off	+1 on all saves per adjacent ally	sw(Next to an ally with this feat) save +1
+Shamed	Combat bonuses when others are watching	sw(In a conflict others are watching) attack +1 & skill +1
 Shapeshifter Foil	Your damage hinders the target's polymorphing
 Shapeshifting Hunter	Add druid and ranger levels for favored enemy
 Shaping Focus	Other class levels count as druid for wild shape
 Share Feature	Gain a class feature from your master
 Share Healing	Share healing with your companion
-Shared Insight	Allies get +2 on Perception
+Shared Insight	Allies get +2 on Perception	sw(Shared insight) skill.perception +2
 Shared Judgment	Share a judgment with an adjacent ally
-Sharp Senses	+4 on Perception
+Sharp Senses	+4 on Perception	skill.perception +4 racial
 Shatter Defenses	Hindered foes are flat-footed
 Shield Focus	+1 AC when using a shield
 Shield Master	No two-weapon penalties with a shield bash
-Shield of Swings	Trade two-hander damage for a +4 shield bonus
+Shield of Swings	Trade two-hander damage for a +4 shield bonus	sw(Full attack at half damage) ac +4 shield & cmd +4 shield
 Shield Proficiency	No attack penalty with shields
 Shield Slam	Free bull rush with a shield bash
 Shield Specialization	+2 AC vs crits with one shield type
@@ -885,15 +885,15 @@ Slow Faller	Gain or improve slow fall
 Smash	Ignore 5 hardness when breaking objects
 Smell Fear	+4 Perception vs frightened creatures
 Snake Fang	Immediate attack of opportunity when a foe misses you
-Snake Sidewind	Resist being knocked prone; Sense Motive confirms crits
-Snake Style	+2 Sense Motive; unarmed strikes deal piercing
+Snake Sidewind	Resist being knocked prone; Sense Motive confirms crits	sw(Vs trip or being knocked prone) cmd +4 & save +4
+Snake Style	+2 Sense Motive; unarmed strikes deal piercing	skill.sense +2
 Snap Shot	Threaten adjacent squares with a ranged weapon
 Snapping Turtle Clutch	Shield bonus applies to CMD and touch AC
 Snapping Turtle Shell	+2 more AC; foes get −4 to confirm crits
 Snapping Turtle Style	+1 shield bonus to AC with a hand free
 Snatch Arrows	Catch one ranged attack per round
 Sneaking Precision	Apply a crit feat on your second sneak attack
-Sociable	Allies get +2 on Diplomacy
+Sociable	Allies get +2 on Diplomacy	sw(Sociable) skill.diplomacy +2
 Social Bravery	Apply bravery to social threats
 Sorcerous Bloodstrike	Regain a bloodline power when you drop a foe
 Sorcerous Strike	Use a bloodline ability with a melee attack
@@ -930,25 +930,25 @@ Startling Getaway	Move away after a startling appearance
 Steadfast Personality	Use Cha on saves vs mind-affecting effects
 Stealth Synergy	Take the best Stealth roll among you and allies
 Stealthy	+2 on Escape Artist and Stealth
-Steel Soul	+4 on saves vs spells and spell-like abilities
+Steel Soul	+4 on saves vs spells and spell-like abilities	sw(Vs spells and spell-like abilities) save +4 racial
 Step Up	5-foot step as an immediate action
 Step Up and Strike	Follow a retreating foe and attack (immediate)
 Still Spell	Cast a spell with no somatic components
 Stone Sense	Tremorsense 10 ft.
 Stone Singer	Better bardic performance underground and vs earth creatures
 Stone-Faced	+4 on Bluff to lie or hide motives
-Storm Survivor	+2 on Perception, Survival and saves vs storms, during storms
+Storm Survivor	+2 on Perception, Survival and saves vs storms, during storms	sw(In a storm) skill.perception +2 circumstance r10:+4 & skill.survival +2 circumstance r10:+4 & save +2 circumstance
 Stouthearted	Raging song lets allies reroll failed fear saves
 Strangler (UC)	Sneak attack damage on grappled foes
 Street Carnage	Unarmed strike crits ×3
-Street Smarts	+2 on Knowledge (local) and Sense Motive
+Street Smarts	+2 on Knowledge (local) and Sense Motive	skill.k_local +2 r10:+4 ; skill.sense +2 r10:+4
 Street Style	Extra damage and bull rush in urban areas
 Street Sweep	Knock bull-rushed foes prone with a follow-up attack
 Strike Back	Attack foes who hit you while you use reach
-Strong Comeback	+2 on all rerolls
+Strong Comeback	+2 on all rerolls	sw(On a reroll) save +2 circumstance & skill +2 circumstance
 Stronghold	Boost troops under your command
 Structural Strike	Precise strike works on normally immune creatures
-Studied Combatant	Spend inspiration for a limited studied combat
+Studied Combatant	Spend inspiration for a limited studied combat	sw(Vs your studied target) attack.melee +2 insight & damage +2
 Studied Spell	Knowledge check lets spell bypass racial resistances
 Stunning Assault	Trade melee attack bonus to stun foes
 Stunning Critical	Crits stun the target
@@ -963,7 +963,7 @@ Superior Scryer	Improved effects from scrying spells
 Superior Summoning	Summon one extra creature when summoning several
 Sure Grasp	Roll twice on Climb, take the higher
 Surprise Maneuver	Bonus on combat maneuvers vs flanked or flat-footed foes
-Swamper	Bonuses in bogs, on slippery surfaces; see farther in fog
+Swamper	Bonuses in bogs, on slippery surfaces; see farther in fog	skill.climb +2 ; skill.swim +2
 Swap Places	Switch places with an adjacent ally
 Swift Aid	Aid another as a swift action
 Swipe and Stash	Plant objects on others
@@ -986,12 +986,12 @@ Thief of Legend	Master handling traps and locks
 Thoughtful Discernment	Spot lies in a statement you heard hours ago
 Threatening Negotiator	Intimidate lasts 2d6 hours
 Threnodic Spell	Mind-affecting spell hits undead, not living creatures
-Thrill of the Hunt	Mark a tracked creature as prey for bonuses against it
+Thrill of the Hunt	Mark a tracked creature as prey for bonuses against it	sw(Vs your prize) damage +2 morale
 Throw Anything	No penalty with improvised ranged weapons
 Thundering Spell	Spell damage deafens the target
 Tiger Claws	One attack with both hands, combine the results
 Tiger Pounce	Apply Power Attack penalty to AC instead
-Tiger Style	+2 CMD vs bull rush, overrun, trip; slashing damage
+Tiger Style	+2 CMD vs bull rush, overrun, trip; slashing damage	sw(In Tiger Style, vs bull rush, overrun or trip) cmd +2
 Timely Coordination	+1 on readied actions triggered by allies
 Tiring Critical	Crits fatigue the target
 Toppling Spell	Force spells knock targets prone
@@ -1002,7 +1002,7 @@ Totemic Master	Gain a greater rage power tied to your totem
 Touch of Serenity	Foes you hit unarmed can't attack or cast
 Toughness	+3 hit points, +1 per Hit Die beyond 3
 Tower Shield Proficiency	No attack penalty with tower shields
-Town Tamer	More intimidating in specific settlements
+Town Tamer	More intimidating in specific settlements	sw(Vs ruffians in your town) attack +1 & ac +1 dodge & cmb +2
 Trample	Overrun while mounted
 Tree Leaper	Running start for jumps made from a tree
 Tribal Hunter	Easier to flank Large creatures with an ally
@@ -1011,48 +1011,48 @@ Tripping Staff	Quarterstaff gains the trip property
 Tripping Strike	Trip attempt on a confirmed crit
 Tripping Twirl	Quarterstaff trips all adjacent enemies
 True Deception	Disguise fools divinations
-True Love	Better with emotion spells and Sense Motive
+True Love	Better with emotion spells and Sense Motive	skill.sense +2 r10:+4
 Turn Undead	Channel energy makes undead flee
 Twin Thunders	More off-hand damage against giants
-Twin Thunders Flurry	Trip a giant up to Huge; +2 damage vs giants
+Twin Thunders Flurry	Trip a giant up to Huge; +2 damage vs giants	sw(Vs giants) damage +2
 Twin Thunders Master	Foes hit by Twin Thunders are shaken
 Twinned Feint	Successful feint lets you feint a second target
 Twist Away	Use Reflex instead of Fortitude (immediate)
 Two-Handed Thrower	Str bonus when throwing a weapon with two hands
-Two-Weapon Defense	+1 shield bonus when fighting with two weapons
+Two-Weapon Defense	+1 shield bonus when fighting with two weapons	sw(Wielding two weapons) ac +1 shield
 Two-Weapon Feint	Skip first melee attack to feint
 Two-Weapon Fighting	Smaller two-weapon fighting penalties
 Two-Weapon Rend	Rend a foe hit by both weapons
 Ultimate Mercy	Spend 10 lay on hands uses to raise the dead
 Ultimate Resolve	Resolve aura grows and persists if you fall
-Uncanny Alertness	+1 Perception, Sense Motive; +2 vs sleep and charm
+Uncanny Alertness	+1 Perception, Sense Motive; +2 vs sleep and charm	skill.perception +1 ; skill.sense +1 ; sw(Vs sleep and charm) save +2
 Uncanny Concentration	No checks for violent movement; +2 other concentration
 Undead Master	Animate and command more undead
 Under and Over	Failed grapples against you knock attacker prone
-Underfoot	+4 Acrobatics to move past larger foes
+Underfoot	+4 Acrobatics to move past larger foes	sw(Vs attacks of opportunity from a larger foe as you move) ac +2 dodge
 Undersized Mount	Ride creatures your own size
 Unfettered Familiar	Deliver touch spells to familiar from afar
-Unforgotten	Less nonlethal damage; better saving throws
+Unforgotten	Less nonlethal damage; better saving throws	save.will +1
 Unimpeachable Honor	+4 to keep beliefs; −4 attack and damage vs allies
 Unsanctioned Detection	Detect evil boosts Perception and Sense Motive
 Unsanctioned Knowledge	Add spells to your paladin list
 Unseat	Knock foes off their mounts
-Vengeance	Bonus against one foe and its minions
+Vengeance	Bonus against one foe and its minions	sw(Vs your chosen foe) save +1 & attack +1 & damage +1
 Verdant Spell	Spells can affect plant creatures
 Vermin Heart	Target vermin with spells as if animals
 Versatile Channeler	Channel both positive and negative energy
 Vicious Stomp	Prone foes provoke an attack of opportunity from you
 Vigilant Charger	Ready an action to charge
-Vigilant Eidolon	+4 Perception when eidolon is near, awake and not helpless
+Vigilant Eidolon	+4 Perception when eidolon is near, awake and not helpless	sw(Your eidolon within reach) skill.perception +4 r10:+8
 Vile Leadership	Leadership for evil characters
 Vital Strike	Double weapon damage on a single attack
 Voice of Beasts	Speak with animals while in wild shape
-Voice of the Sibyl	Bonus on Bluff, Diplomacy and Perform (oratory)
+Voice of the Sibyl	Bonus on Bluff, Diplomacy and Perform (oratory)	skill.bluff +1 r10:+3 ; skill.diplomacy +1 r10:+3
 Walking Sleight	Sleight of Hand as a move action or while moving
 Wandering Mind	Reroll a failed Will save vs mind-affecting
 War Blessing	Lesser use of the blessings class feature
 War Singer	Better bardic performance on battlefields and vs orcs
-Warrior Priest	+1 initiative; +2 concentration when casting defensively
+Warrior Priest	+1 initiative; +2 concentration when casting defensively	init +1
 Waterway Caster	Auto-succeed concentration in rough water; +4 underwater
 Wave Strike	Feint with Bluff as a swift action
 Weapon Bearer	Attract a weapon bearer to aid you
@@ -1070,13 +1070,13 @@ Wild Speech	Speak while in wild shape
 Wild Vigor	Temp hit points equal to BAB on wild shape
 Wilding	Wild empathy; treated as an animal vs harmful mind effects
 Wilding Mind	Take 1d3 Int damage to reroll a fear or mind-affecting save
-Wilding Senses	+2 Perception (+4 to act in a surprise round)
+Wilding Senses	+2 Perception (+4 to act in a surprise round)	skill.perception +2 r10:+4
 Wilding Stride	+10 ft. base speed
 Wilding Strike	Unarmed strike damage becomes 1d6 (1d4 if Small)
 Willing Accomplice	Aid an ally's Disguise with Bluff
 Wind Stance	20% concealment if you move
 Witch Knife	Dagger works as focus for patron spells
-Witchbreaker	+2 saves vs hags and witches; crits may free allies
+Witchbreaker	+2 saves vs hags and witches; crits may free allies	sw(Vs hags and witches) save +2
 Wolf Rider	Wolf mount; Knowledge (nature) is a class skill
 Wolf Savage	Ability damage or fatigue on prone foe after 10+ damage
 Wolf Style	Slow foes after 10+ damage on an attack of opportunity
@@ -1117,9 +1117,9 @@ Trapper's Setup	Trigger your traps by hand for +2 to hit and DC
 Winter's Strike	Vital Strike can fatigue the target
 Adaptive Fortune	Adaptable Luck works on skill checks too and gains extra uses
 Agile Tongue	Your tongue can pick pockets and handle small items
-Airy Step	+2 vs. air and electricity effects, first 30 ft of a fall does no damage
+Airy Step	+2 vs. air and electricity effects, first 30 ft of a fall does no damage	sw(Vs air or electricity effects) save +2
 Angel Wings	Grow wings that give you a fly speed
-Angelic Blood	+2 vs. evil effects and to stabilize, evil creatures close by are hurt when you bleed
+Angelic Blood	+2 vs. evil effects and to stabilize, evil creatures close by are hurt when you bleed	sw(Vs evil effects) save +2
 Angelic Flesh	−2 Disguise and Stealth in return for a metallic skin benefit
 Aquatic Ancestry	Amphibious, plus a faster swim speed
 Armor of the Pit	+2 natural armor or resist 5 against two energy types
@@ -1128,20 +1128,20 @@ Beast Rider	A monstrous mount or companion joins you
 Bestow Luck	One extra Defiant Luck use, and Inexplicable Luck can help an ally
 Black Cat	Once a day, make a foe reroll a successful hit at a penalty
 Blazing Aura (ARG)	Heat aura around you after Scorching Weapons goes off
-Blistering Feint	+2 to feint with a fire weapon in hand
+Blistering Feint	+2 to feint with a fire weapon in hand	sw(Feinting with a fire weapon) skill.bluff +2
 Blood Beak	Beak attack does more damage and crits cause bleeding
 Blood Drinker	Drinking blood makes you stronger
-Blood Feaster	Large amounts of blood give you a bigger boost
+Blood Feaster	Large amounts of blood give you a bigger boost	sw(After draining 4 or more Con) damage +2
 Blood Salvage	Drink blood from corpses, not just living victims
 Blood Vengeance	Frenzy like a rager when an ally is gravely hurt or slain
 Blundering Defense	Allies get a luck bonus to AC and CMD while you play defense
 Born Alone	Kills and knockouts give you temporary hit points
-Brewmaster	+2 on alchemy and brewing skills, your poisons are +1 harder to save against
+Brewmaster	+2 on alchemy and brewing skills, your poisons are +1 harder to save against	sw(Craft (alchemy) or Profession (brewer)) skill.craft +2 & skill.profession +2
 Bullying Blow	Demoralize a creature as part of hitting it
 Burn! Burn! Burn!	Extra fire damage from mundane fire, +4 Reflex to avoid catching fire
 Burrowing Teeth	Gain a short-range burrow speed
-Carrion Feeder	+2 vs. disease and swallowed poison, +2 Survival to forage for yourself
-Casual Illusionist	Sleight of Hand, Bluff and Disguise boost while illusion spell-like uses remain
+Carrion Feeder	+2 vs. disease and swallowed poison, +2 Survival to forage for yourself	sw(Vs disease or ingested poison) save +2 racial
+Casual Illusionist	Sleight of Hand, Bluff and Disguise boost while illusion spell-like uses remain	sw(With a gnome magic use left) skill.bluff +2 racial l10:+4 & skill.disguise +2 racial l10:+4 & skill.sleight +2 racial l10:+4
 Catfolk Exemplar	A unique catlike manifestation of your heritage
 Cautious Fighter	Larger AC bonus from defensive fighting and total defense
 Celestial Servant	Your companion gains the Celestial template
@@ -1153,14 +1153,14 @@ Cloven Helm	+1 AC against crits while helmed, and the helm absorbs some crit dam
 Courageous Resolve	Better resistance against fear
 Critical Versatility	1/day, gain a Critical feat you don't have
 Dark Sight	Short-range sight inside magical darkness
-Dauntless Destiny	+1 vs. emotion spells, 1/day reroll a natural 1 and maybe get a free Intimidate
+Dauntless Destiny	+1 vs. emotion spells, 1/day reroll a natural 1 and maybe get a free Intimidate	sw(Vs emotion effects) save +1
 Deafening Explosion	Weaker bombs that deafen whoever they hit
 Defiant Luck	Once a day, redo a roll of natural 1
 Demoralizing Lash	Whip hits on demoralized foes extend how long they stay that way
 Dented Helm	+1 AC against crits in a helmet, which takes half the crit damage
 Desperate Swing	+4 to confirm crits while defending, 1/day attack while under Total Defense
 Destroyer's Blessing	Sundering restores rage and heals you
-Discerning Eye	+2 vs. illusions, +2 Linguistics to spot forgeries
+Discerning Eye	+2 vs. illusions, +2 Linguistics to spot forgeries	sw(Vs illusions) save +2 racial
 Diverse Palate	Blood-drinking benefits work on more creature types
 Draconic Aspect	Resist energy 5, or gain +1 natural armor if dragon-scaled
 Draconic Breath	Gain a breath attack and +2 vs. sleep and paralysis
@@ -1168,51 +1168,51 @@ Draconic Glide	+2 vs. sleep and paralysis, sprout wings for gliding
 Draconic Paragon	+2 vs. sleep and paralysis, stronger breath weapon
 Drow Nobility	Stronger drow spell-like abilities
 Dwarf Blooded	Gain Stonecunning and Slow and Steady from dwarves
-Echoes of Stone	+4 Perception below ground, +4 Survival against getting lost in caves and rock
+Echoes of Stone	+4 Perception below ground, +4 Survival against getting lost in caves and rock	sw(Underground) skill.perception +4 racial
 Elemental Jaunt	Cast Plane Shift once a day to reach your ancestral plane
-Elven Battle Training	Bonuses with elven weapons
+Elven Battle Training	Bonuses with elven weapons	sw(Vs disarm or sunder of an elven weapon) cmd +2
 Elven Spirit	Gain Elven Magic
 Exile's Path	Reroll Will saves vs. enchantments
 Expanded Fiendish Resistance	More fiendish resistances
-Expanded Resistance	Your illusion resistance also covers another school
+Expanded Resistance	Your illusion resistance also covers another school	sw(Vs the school you chose) save +2 racial
 Extra Elemental Assault	Elemental assault lasts 2 more rounds
 Fast Learner	Favored class levels give both +1 hit point and +1 skill rank
-Fearless Curiosity	+1 vs. emotion spells and extra saves to lessen fear
-Feline Grace	+2 CMD against five maneuvers, including trip and grapple
+Fearless Curiosity	+1 vs. emotion spells and extra saves to lessen fear	sw(Vs emotion effects) save +1
+Feline Grace	+2 CMD against five maneuvers, including trip and grapple	sw(Vs bull rush, grapple, overrun, reposition or trip) cmd +2
 Ferocious Action	Not staggered at negative hit points, but you lose them faster
-Ferocious Resolve	Gain Ferocity
+Ferocious Resolve	Gain Ferocity	sw(Using Ferocious Resolve) skill.intimidate +2
 Ferocious Summons	Summoned creatures gain Ferocity
 Ferocious Tenacity	Spend rage rounds to blunt damage that would kill you
 Fiend Sight	Low-light vision and darkvision out to 120 ft
 Fire Hand	Torches work as weapons, +1 melee attack with fire
-Fire Tamer	+2 vs. fire, +2 Diplomacy and Intimidate with goblins
+Fire Tamer	+2 vs. fire, +2 Diplomacy and Intimidate with goblins	sw(Vs fire spells) save +2
 Firesight	No penalty seeing through fire and smoke
 Flame Heart	Fire resistance 5, +1 level for fire spells and bombs
 Focusing Blow	Hitting an ally frees them from a mind-affecting effect
 Foment the Blood	Your channel gives orcs weapon damage and crit confirmation bonuses
 Fortunate One	+1 use of Adaptable Luck
-Giant Killer	Cleave can hit more larger foes, +2 to hit them
+Giant Killer	Cleave can hit more larger foes, +2 to hit them	sw(Cleaving giants) attack +2 circumstance
 Giant Steps	Faster speed when you grow larger
 Gloom Sight	Darkvision 90 ft, but you become sensitive to light
-Gloom Strike	+1 attack in dim light or darkness
+Gloom Strike	+1 attack in dim light or darkness	sw(You and the foe in dim light or darkness) attack +1
 Gnome Weapon Focus	+1 attack with gnome weapons
-Goblin Cleaver	Cleave can hit more smaller foes, +2 to hit them
+Goblin Cleaver	Cleave can hit more smaller foes, +2 to hit them	sw(Cleaving goblinoids) attack +2 circumstance
 Goblin Gunslinger	No penalty for Medium firearms
 Gore Fiend	Crits dealt or taken restore rage
 Grasping Tail	Swift action to snatch small stowed items with your tail
-Great Hatred	Extra +1 attack vs. targets of your hatred
+Great Hatred	Extra +1 attack vs. targets of your hatred	sw(Vs your hatred foes) attack.melee +1
 Greater Channel Force	Channel Force hits every creature within 30 ft
 Greater Drow Nobility	Constant Detect Magic plus more spell-like abilities
-Grudge Fighter	+1 attack and damage vs. creatures that hit you
-Guardian of the Wild	+2 dodge AC in one chosen terrain
+Grudge Fighter	+1 attack and damage vs. creatures that hit you	sw(Vs a foe that attacked you this fight) attack +1 morale & damage +1 morale
+Guardian of the Wild	+2 dodge AC in one chosen terrain	sw(In your attuned terrain) ac +2 dodge
 Half-Drow Paragon	Counts as a drow for race effects
-Hard-Headed	+1 attack, CMB and CMD with a helmet, +2 vs. staggering and stun
+Hard-Headed	+1 attack, CMB and CMD with a helmet, +2 vs. staggering and stun	sw(Vs stagger or stun) save +2
 Heavenly Radiance	Extra Daylight use, which can be spent on other spells
 Heroic Will	1/day, make a new Will save against a harmful effect
-Hobgoblin Discipline	+1 on saves near other hobgoblins
-Horde Charge	+2 attack and damage when charging alongside others
+Hobgoblin Discipline	+1 on saves near other hobgoblins	sw(Within 30 ft of two other hobgoblins) save +1 morale
+Horde Charge	+2 attack and damage when charging alongside others	sw(Charging with an ally who has this feat) attack +2 & damage +2
 Human Spirit	An extra skill rank for every Hit Die, max 4
-Huntmaster	Bond with one animal type: +2 on two skills, better companion abilities
+Huntmaster	Bond with one animal type: +2 on two skills, better companion abilities	sw(With your chosen kind of animal) skill.handle +2 & skill.k_nature +2
 Hydraulic Maneuver	Hydraulic Push works with more maneuvers
 Improved Channel Force	Channel Force hits a 60-ft line or 30-ft cone
 Improved Dark Sight	Perfect sight in darkness, with light blindness
@@ -1226,16 +1226,16 @@ Incremental Elemental Assault	Use elemental assault one round at a time
 Inexplicable Luck	Once a day, +8 to a roll made in advance or +4 afterward
 Inner Breath	Breathing is unnecessary for you
 Inner Flame	+4 vs. fire and light spells, Scorching Weapons deals more damage
-Intimidating Confidence	+1 vs. emotion spells, free Intimidate on critical confirmations
+Intimidating Confidence	+1 vs. emotion spells, free Intimidate on critical confirmations	sw(Vs emotion effects) save +1
 Kobold Ambusher	Sneak at full speed unpenalized, reduced penalty when running or charging
 Kobold Sniper	Sniping Stealth penalty is halved
-Ledge Walker	Faster movement on narrow surfaces
+Ledge Walker	Faster movement on narrow surfaces	sw(Vs being knocked prone) save +4
 Life's Blood	Spend your own health to restore another creature
 Lingering Invisibility	Stay translucent after invisibility ends
-Long-Nose Form	Take the shape of a human with a long nose
+Long-Nose Form	Take the shape of a human with a long nose	sw(In long-nose form) str +2
 Lucky Healer	Spend Adaptive Luck to reroll healing
 Lucky Strike	Adaptive Luck can reroll weapon damage
-Mage of the Wild	Casting bonus in one chosen terrain
+Mage of the Wild	Casting bonus in one chosen terrain	sw(In your attuned terrain) skill.k_arcana +2 & skill.spellcraft +2
 Magical Tail	Extra tail boosts your spell-like abilities
 Martial Mastery	Combat feats apply to every weapon in a group
 Martial Versatility	One combat feat covers a whole weapon group
@@ -1247,7 +1247,7 @@ Natural Charmer	Can take 20 on Charisma checks aimed at friendly humanoids
 Neither Elf nor Human	Harmful effects aimed at humans or elves skip you
 Nimble Striker	No −2 AC penalty from cleaving, lunging or charging
 Noble Spell Resistance	Higher Spell Resistance
-Orc Hewer	+2 to hit when you cleave into orcs
+Orc Hewer	+2 to hit when you cleave into orcs	sw(Cleaving orcs) attack +2 circumstance
 Orc Weapon Expertise	Special tricks with orc weapons
 Oread Burrower	Dig through earth with a burrow speed
 Oread Earth Glider	Gain Earth Glide
@@ -1255,11 +1255,11 @@ Realistic Likeness	Human form can copy specific individuals
 Resilient Brute	Half of a critical hit's damage becomes nonlethal
 Resolute Rager	Resist fear while raging
 Reverse-Feint	Bait a foe into hitting you, then counter fast
-Risky Striker	−1 AC for +2 damage vs. larger foes, grows with BAB
-Scavenger's Eye	Spot a hoard's priciest item fast, +2 Appraise
-Scorching Weapons	+2 vs. fire and light spells, wielded weapons deal fire damage
+Risky Striker	−1 AC for +2 damage vs. larger foes, grows with BAB	sw(Risky strike vs a foe 2 sizes larger) ac -1 & damage.melee +2
+Scavenger's Eye	Spot a hoard's priciest item fast, +2 Appraise	skill.appraise +2
+Scorching Weapons	+2 vs. fire and light spells, wielded weapons deal fire damage	sw(Vs fire or light spells) save +2
 Sea Hunter	Trip swimming foes to throw them off balance
-Seen and Unseen	+2 vs. scrying and divination, +2 Stealth, −4 to track you
+Seen and Unseen	+2 vs. scrying and divination, +2 Stealth, −4 to track you	skill.stealth +2 ; sw(Vs scrying or divination) save +2
 Shadow Caster	Shadow and darkness spells at +2 caster level
 Shadow Ghost	One more Shadow Walk use per day
 Shadow Walker	Dimension Door replaces Shadow Walk in dim light or darkness
@@ -1268,7 +1268,7 @@ Shared Manipulation	Nearby allies get +2 Bluff or Intimidate
 Sharpclaw	Two claws become natural attacks
 Shatterspell	Sunder lasting spell effects
 Sleep Venom	Your poison can put victims to sleep
-Spider Climber	Innate Spider Climb and +4 on saves vs. webs
+Spider Climber	Innate Spider Climb and +4 on saves vs. webs	sw(Vs webs) save +4
 Spider Summoner	Your magic summons mighty spiders
 Spirit of the Wild	Sharper perception in one chosen terrain
 Spit Venom	Spit poison 10 ft to blind an enemy
@@ -1276,7 +1276,7 @@ Steam Caster	Underwater fire spells work as scalding steam
 Stoic Pose	Hide as a small heap of rocks
 Stony Step	Earth and stone rough ground doesn't slow you
 Stretched Wings	Faster Strix flight, no wing-clipped penalty for flying upward
-Sure and Fleet	+2 to both Acrobatics and Climb
+Sure and Fleet	+2 to both Acrobatics and Climb	skill.acrobatics +2 racial ; skill.climb +2 racial
 Surge of Success	+2 on one roll after a confirmed crit or natural 20 save
 Surprise Follow-Through	Cleave attacks deny foes their Dex bonus
 Surprise Strike	1/day, drop the penalty for defensive fighting or Desperate Swing
@@ -1285,13 +1285,13 @@ Tail Terror	Tail works as a weapon and holds attachments
 Tangle Feet	Trip bigger foes while tumbling through their space
 Taskmaster	Push an ally to hit harder but defend worse
 Tenacious Survivor	Hang on after death so healing can still reach you
-Tengu Raven Form	Turn into a big black raven 1/day
+Tengu Raven Form	Turn into a big black raven 1/day	sw(Raven form) str +4 size & dex -2 & ac +4 natural
 Tengu Wings	Sprout wings once a day
 Terrorizing Display	Dazzling Display also triggers Taskmaster on allies
 Thrill of the Kill	Killing or knocking out foes restores rage
 Toxic Recovery	Recover ability damage faster
 Trap Wrecker	Destroy traps outright instead of disarming
-Tree Hanger	Tail guards against trips and lets you hang from things
+Tree Hanger	Tail guards against trips and lets you hang from things	sw(Vs trip) cmd +2
 Triton Portal	Call allies with your innate magic
 Tunnel Rat	Counts as smaller when squeezing
 Umbral Scion	Gain spell-like abilities of drow nobility

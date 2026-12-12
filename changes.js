@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.75.0', date: '2026-12-11', title: 'Feat bonuses count', notes: [
+    '170 more feats now count on your sheet. Bonuses that always apply are added for you: Sea Legs gives +2 Acrobatics, Climb and Swim; Street Smarts +2 Knowledge (local) and Sense Motive, +4 with 10 ranks.',
+    'Bonuses that only count sometimes become switches on the Combat tab. A save or AC bonus (Steel Soul’s +4 against spells) shows beside its row, like a racial trait’s. Tap it to count it.',
+    'Feats where you pick a skill (Exotic Heritage) or an option (Aspect of the Beast) ask on the feat card.',
+    'Bonuses for allies, companions, crafting or concentration are left to the feat’s text.',
+  ] },
   { v: '0.74.0', date: '2026-12-11', title: 'Daily uses that step up', notes: [
     'About 160 abilities whose uses a day go up at set levels now count exactly. Some had too many: a Law cleric’s Staff of Order gave 4 uses at 12th instead of 2. Others never went up: Surprising Charge now gets more at 7th and 15th, and draconic breath at 17th and 20th.',
     'Counters the app made for you update themselves. If you changed one’s numbers by hand, it’s left alone.',

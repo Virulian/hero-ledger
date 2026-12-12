@@ -683,6 +683,36 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('…but one whose numbers you changed is left alone', [t.base, R.trackerMax(t, h)], [3, 4]);
     eq('A step-up list typed as text counts too ("7, 15")', R.trackerMax({ base: 1, at: '7, 15', perLevel: 0 }, mk('fighter', 15)), 3);
     eq('The counter editor has the step-up field', /One more at levels/.test(app), true); }
+  // Feat bonuses from the rules text (0.75)
+  { const FX = (await import('./data/feat_fx.js')).default;
+    const mk = (...feats) => { const h = R.normalize(R.newCharacter('T')); h.classes = [{ ...R.newClass('fighter'), level: 5 }]; R.syncClasses(h);
+      for (const n of feats) R.addFeat(h, { name: n }); R.syncFeats(h); return h; };
+    const sk = (h, k) => R.compute(h).skills.find((s) => s.key === k).total;
+    eq('170 feats have bonus codes, none of them a feat the app already counts by hand', [Object.keys(FX).length, Object.keys(FX).filter((k) => R.featRule(k)).length], [170, 0]);
+    const base = mk();
+    eq('Always-on bonuses count: Sea Legs +2 Acrobatics, Climb and Swim; Warrior Priest +1 initiative',
+      [sk(mk('Sea Legs'), 'acrobatics') - sk(base, 'acrobatics'), sk(mk('Sea Legs'), 'swim') - sk(base, 'swim'), R.compute(mk('Warrior Priest')).init.total - R.compute(base).init.total], [2, 2, 1]);
+    const ss = mk('Street Smarts'); ss.skills.find((s) => s.key === 'sense').ranks = 5;
+    const ss10 = mk('Street Smarts'); ss10.skills.find((s) => s.key === 'sense').ranks = 10; const b10 = mk(); b10.skills.find((s) => s.key === 'sense').ranks = 10;
+    eq('Street Smarts: +2 Sense Motive, +4 with 10 ranks', [sk(ss, 'sense') - sk(base, 'sense') - 5, sk(ss10, 'sense') - sk(b10, 'sense')], [2, 4]);
+    const g = mk('Improved Grapple'), sw = g.buffs.find((b) => b.fromFeatSw);
+    eq('Improved Grapple adds a Grapple switch, off to start: CMB and CMD only change when it is on',
+      [sw?.name, R.compute(g).cmb.total - R.compute(base).cmb.total, (sw.active = true, R.compute(g).cmb.total - R.compute(base).cmb.total), R.compute(g).cmd.total - R.compute(base).cmd.total], ['Grapple', 0, 2, 2]);
+    R.removeFeat(g, g.feats[0].id); R.syncFeats(g);
+    eq('Taking the feat away takes its switch away', g.buffs.some((b) => b.fromFeatSw), false);
+    const ab = mk('Steel Soul');
+    eq('A save bonus against some things is a switch too (it sits beside the saves on the Combat tab)', ab.buffs.filter((b) => b.fromFeatSw).map((b) => [b.name, b.effects]), [['Vs spells and spell-like abilities', [{ target: 'save', value: 4, type: 'racial' }]]]);
+    const eh = mk('Exotic Heritage'), eb = mk();
+    eq('Exotic Heritage counts once a skill is picked', [sk(eh, 'bluff') - sk(eb, 'bluff'), (eh.feats[0].choice = 'bluff', sk(eh, 'bluff') - sk(eb, 'bluff'))], [0, 2]);
+    const asp = mk('Aspect of the Beast');
+    eq('Aspect of the Beast: Wild instinct gives +2 initiative and Survival', [R.compute(asp).init.total - R.compute(base).init.total,
+      (asp.feats[0].opt = 'Wild instinct', R.compute(asp).init.total - R.compute(base).init.total), sk(asp, 'survival') - sk(base, 'survival')], [0, 2, 2]);
+    const ci = mk('Casual Illusionist'); R.syncFeats(ci); const ci10 = mk('Casual Illusionist'); ci10.classes[0].level = 10; R.syncFeats(ci10);
+    eq('A switch that grows with level follows it (Casual Illusionist +2, +4 from 10th)', [ci.buffs.find((b) => b.fromFeatSw).effects[0].value, ci10.buffs.find((b) => b.fromFeatSw).effects[0].value], [2, 4]);
+    eq('The feat card says what is counted', [R.featSays(g, { name: 'Improved Grapple' }), R.featSays(base, { name: 'Sea Legs' })],
+      ['switch on the Combat tab: grapple', '+2 on Acrobatics, Climb, Swim']);
+    eq('The app shows it on the feat card and the list, offers the pick, and names the switch for its feat',
+      [/R\.featSays\(c, f\)/.test(app), /fd\?\.ch\?\.k === 'opt'/.test(app), /b\.fromFeatSw \? 'Feat'/.test(app), /R\.syncFeats\(c\)/.test(app)], [true, true, true, true]); }
   // A creature's full attack rolls every natural attack (0.61)
   { const h = R.normalize({ ...R.newCharacter('Cat'), classes: [{ ...R.newClass('fighter'), level: 4 }] });
     h.attacks = [R.newAttack({ name: 'Claw ×2', natural: true, dice: '1d4', count: 2 }), R.newAttack({ name: 'Bite', natural: true, dice: '1d6', sec: true }),

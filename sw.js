@@ -1,9 +1,9 @@
 // Service worker: keeps the app working offline. Bump VERSION on every release
 // (bump.py does it) so phones notice there's something new.
-const VERSION = '0.74.0';
+const VERSION = '0.75.0';
 const CACHE = 'hero-ledger-' + VERSION;
 const ASSETS = [
-  './', './index.html', './style.css', './app.js', './rules.js', './share.js', './qr.js', './samples.js', './report.js', './homebrew.js', './icons.js', './changes.js', './data/companions.js', './data/eidolon.js', './data/pet_tables.js', './data/weapons.js', './data/feats.js', './data/items.js', './data/arms.js', './data/spells.js', './data/races.js', './data/classes.js', './data/archetypes.js', './data/choices.js', './data/traits.js', './data/deities.js', './data/text/index.js', './data/text/uses.js', './manifest.webmanifest', './OGL.txt',
+  './', './index.html', './style.css', './app.js', './rules.js', './share.js', './qr.js', './samples.js', './report.js', './homebrew.js', './icons.js', './changes.js', './data/companions.js', './data/eidolon.js', './data/pet_tables.js', './data/feat_fx.js', './data/weapons.js', './data/feats.js', './data/items.js', './data/arms.js', './data/spells.js', './data/races.js', './data/classes.js', './data/archetypes.js', './data/choices.js', './data/traits.js', './data/deities.js', './data/text/index.js', './data/text/uses.js', './manifest.webmanifest', './OGL.txt',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png',
   './fonts/cinzel.woff2', './fonts/alegreya.woff2', './fonts/fell.woff2', './fonts/marcellus.woff2', './fonts/cormorant.woff2', './fonts/uncial.woff2',

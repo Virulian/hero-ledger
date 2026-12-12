@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.74.0';
+const APP_VERSION = '0.75.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -67,6 +67,7 @@ function recalc() {
   if (featsReady) R.placeFeats(c, featEntry);
   R.placePicks(c);
   R.syncRuleUses(c, USES);
+  R.syncFeats(c);
   R.syncPets(m);
   if (c !== m) R.syncPet(m, c, R.compute(m));   // a companion's numbers follow its master
   D = R.compute(c); DL = R.effectDeltas(c, D);
@@ -3671,9 +3672,9 @@ function secStatus(c, type) {
 // A switch is named for where it comes from (Hatred, Pride, Power Attack); its tip says when it applies and what it gives.
 const lowerFirst = (s) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 function switchInfo(c, b) {
-  const from = b.fromRace || b.fromClass || b.fromTrait || b.fromPet;
+  const from = b.fromRace || b.fromClass || b.fromTrait || b.fromPet || b.fromFeatSw;
   const src = from && /: /.test(b.notes || '') ? b.notes.slice(b.notes.indexOf(': ') + 2).replace(/\s*\((ex|su|sp)\)/i, '').trim() : '';
-  const kind = b.fromRace ? `${c.race || 'Racial'} racial trait` : b.fromClass ? `${b.notes.split(': ')[0]} class feature` : b.fromTrait ? 'Trait' : b.fromPet ? 'Companion'
+  const kind = b.fromRace ? `${c.race || 'Racial'} racial trait` : b.fromClass ? `${b.notes.split(': ')[0]} class feature` : b.fromTrait ? 'Trait' : b.fromPet ? 'Companion' : b.fromFeatSw ? 'Feat'
     : (c.feats || []).some((f) => f.name === b.name) ? 'Feat' : '';
   const label = src || b.name || 'Effect';
   const gives = R.describeEffects(b.effects || []) || R.PRESETS[b.preset]?.note || '';
@@ -4050,7 +4051,7 @@ const PICK_FILTERS = {
     ['rod', 'Rods & staves', itemKind('rod', 'staff')], ['magicarms', 'Magic armor', (e) => !!e.magic],
     ['bonus', 'Counted for you', (e) => !!(e.fx && e.fx.length)]],
   feats: [['Combat', 'Combat', featType('Combat')], ['General', 'General', featType('General')], ['Metamagic', 'Metamagic', featType('Metamagic')],
-    ['Teamwork', 'Teamwork', featType('Teamwork')], ['Style', 'Style', featType('Style')], ['auto', 'Counted for you', (e) => !!R.featRule(e.n)],
+    ['Teamwork', 'Teamwork', featType('Teamwork')], ['Style', 'Style', featType('Style')], ['auto', 'Counted for you', (e) => !!(R.featRule(e.n) || e.fx || e.sw || e.ch)],
     ['race', 'My race', (e) => !!e.q?.race && R.raceCountsAs(char()).some((r) => e.q.race.includes(r))],
     ['mine', 'I qualify', (e) => waived(drawerState?.fslot, e) || !R.featUnmet(char(), D, e).length]],
   weapons: [['simple', 'Simple', (e) => e.p === 'simple'], ['martial', 'Martial', (e) => e.p === 'martial'], ['exotic', 'Exotic', (e) => e.p === 'exotic'],
@@ -4768,6 +4769,7 @@ function featPickRow(e, i, open) {
       ${e.pre ? `<p>Prerequisites: ${esc(e.pre)}${waived(drawerState.fslot, e) ? ` (not needed: ${esc(drawerState.fslot.label)} waives them)` : ''}</p>` : '<p>No prerequisites.</p>'}
       ${unmet.length ? `<p class="warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
       ${rule ? `<p class="auto-note">✓ ${esc(rule.says)}</p>` : ''}
+      ${!rule && R.featSays(c, { name: e.n }) ? `<p class="auto-note">✓ ${esc(cap1(R.featSays(c, { name: e.n })))}</p>` : ''}
       <div class="btn-row"><button class="btn small primary" data-pick-add="${i}">${drawerState.target?.replace ? 'Change to this' : drawerState.fslot ? `Put in ${esc(drawerState.fslot.label)}` : have ? 'Add it again' : 'Add to my feats'}</button>${featLink(e.n)}</div>
     </div>` : ''}</div>`;
 }
@@ -4789,13 +4791,18 @@ function featCard(c, f, slot, slots) {
         ${f.slot === 'extra' ? '' : '<option value="extra">Extra feat (not in a slot)</option>'}</select></label>
       ${slot && featEntry(f.name) ? `<button class="btn small" data-act="slot-change" data-id="${f.id}">Change</button>` : ''}</div>`;
   const e = featEntry(f.name), wrongKind = slot && e && !slotFits(slot, e);
-  const rule = R.featRule(f.name), unmet = e && !waived(slot, e) ? R.featUnmet(c, D, e) : [];
+  const rule = R.featRule(f.name), unmet = e && !waived(slot, e) ? R.featUnmet(c, D, e) : [], fd = R.featFx(f.name);
   const p = (k) => `feats.#${f.id}.${k}`;
   const choice = rule?.choice === 'skill'
     ? `<div class="grid gap-top">${selectIn(p('choice'), 'Which skill?', { list: [['', 'Pick a skill'], ...skillList] })}</div>`
     : rule?.choice === 'weapon'
       ? `<label class="field gap-top"><span>Which weapon?</span><input type="text" data-path="${p('choice')}" data-kind="text" value="${esc(f.choice)}" list="feat-weapons" placeholder="e.g. longsword" autocomplete="off"></label>`
-      : '';
+      : fd?.ch?.k === 'skill'
+        ? `<div class="grid gap-top">${selectIn(p('choice'), 'Which skill?', { list: [['', 'Pick a skill'], ...skillList.filter(([v]) => !fd.ch.opts || fd.ch.opts.includes(v.split(':')[0]))] })}</div>`
+        : fd?.ch?.k === 'opt'
+          ? `<div class="grid gap-top">${selectIn(p('opt'), 'Which one?', { list: [['', 'Pick one'], ...fd.ch.opts.map((o) => [o.n, o.n])] })}</div>`
+          : '';
+  const says = R.featSays(c, f), unpicked = fd?.ch && !(fd.ch.k === 'skill' ? f.choice : f.opt);
   const choiceWarn = rule?.choice === 'weapon' && f.choice && !c.attacks.some((w) => R.weaponFeatMods({ feats: [f] }, w).length)
     ? '<p class="hint warn-note">▲ None of your weapons has that name yet.</p>' : '';
   return `<div class="sub-card feat-card slot-open">
@@ -4806,6 +4813,7 @@ function featCard(c, f, slot, slots) {
     ${e || f.s ? `<p class="feat-sum">${esc(e?.s || f.s || '')}</p>` : ''}
     ${offNote(e)}
     ${rule ? `<p class="auto-note">✓ ${esc(rule.says)}</p>` : ''}
+    ${says ? `<p class="auto-note">✓ ${esc(cap1(says))}${unpicked ? ' (counted once you pick)' : ''}</p>` : ''}
     ${f.fx?.length && R.describeEffects(f.fx) ? `<p class="auto-note">✓ ${esc(R.describeEffects(f.fx))}</p>` : ''}
     ${choice}${choiceWarn}
     ${unmet.length ? `<p class="hint warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}

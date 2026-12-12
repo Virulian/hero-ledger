@@ -1,15 +1,16 @@
 # Usage: python tools/build_feats.py <download folder> data/feats.js tools/feat_summaries.tsv
 # Builds the feat list for the ten books: name, types, prerequisites (text and the parts the app can check), books.
-# Summaries come from our own tab-separated file (name<TAB>summary), written in our words, not copied from the site.
+# Summaries come from our own tab-separated file (name<TAB>summary[<TAB>bonus code]), written in our words, not copied from the site.
+# The bonus code (tools/fxcode.py) says what the sheet counts; those also go to data/feat_fx.js, which rules.js loads up front.
 import sys, os, re, html, json
 d, outp = sys.argv[1], sys.argv[2]
-sums = {}
+sums, codes = {}, {}
 if len(sys.argv) > 3 and os.path.exists(sys.argv[3]):
     for line in open(sys.argv[3], encoding='utf-8'):
         if '\t' in line:
-            n, s = line.rstrip('\n').split('\t', 1); sums[n.strip()] = s.strip()
+            p = line.rstrip('\n').split('\t'); sums[p[0].strip()] = p[1].strip(); codes[p[0].strip()] = p[2].strip() if len(p) > 2 else ''
 def text(s): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore, fxcode  # tools/books.json: the one book list; textstore: the rules-text store
 BOOKS = [(books.stem(b['aon']), b['short']) for b in books.BOOKS]
 src = {}
 for f, short in BOOKS:
@@ -70,6 +71,7 @@ for n in sorted(src, key=str.lower):
     s = sums.get(n)
     if s: e['s'] = s
     else: missing.append(n)
+    e.update(fxcode.effects(codes.get(n, ''), n))
     out.append({k: v for k, v in e.items() if v not in ('', None)})
     textstore.add('feats', n, n, textstore.detail('feat', n), t=e['t'], pre=e['pre'])
 with open(outp, 'w', encoding='utf-8') as f:
@@ -77,7 +79,14 @@ with open(outp, 'w', encoding='utf-8') as f:
     f.write('// Open Game Content; see OGL.txt. Names, types, prerequisites and books from the Archives of Nethys lists; s is our own summary.\n')
     f.write('// n name, t types, pre prerequisites, q the checkable parts, src books, s summary.\n')
     f.write('export default [\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in out) + '\n];\n')
-print('feats', len(out), 'without a summary yet', len(missing))
+fxp = os.path.join(os.path.dirname(outp), 'feat_fx.js')
+with open(fxp, 'w', encoding='utf-8', newline='\n') as f:
+    f.write('// Built by tools/build_feats.py from the bonus codes in tools/feat_summaries.tsv (tools/fxcode.py): what the sheet counts for each\n')
+    f.write('// feat, by lower-case name. fx always-on [target, value, type, scale?], sw switches {n, fx}, ch a pick {k: skill|opt, …}.\n')
+    f.write('export default ' + json.dumps({x['n'].lower(): {k: x[k] for k in ('fx', 'sw', 'ch') if k in x} for x in out if any(k in x for k in ('fx', 'sw', 'ch'))},
+                                         ensure_ascii=False, separators=(',', ':')) + ';\n')
+if fxcode.bad: sys.exit('bad bonus codes:\n' + '\n'.join(fxcode.bad))
+print('feats', len(out), 'without a summary yet', len(missing), 'with bonuses', sum(1 for x in out if any(k in x for k in ('fx', 'sw', 'ch'))))
 if '--dump' in sys.argv:
     # For writing summaries: name, prerequisites and the site's one-line description, in chunks.
     k = sys.argv[sys.argv.index('--dump') + 1]
