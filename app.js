@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.80.1';
+const APP_VERSION = '0.81.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -723,6 +723,8 @@ function viewGear() {
 // ---------- Daily tab ----------
 const LEVEL_WORD = ['Cantrips', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
 const lvlName = (L) => (L === 0 ? 'Level 0' : `${LEVEL_WORD[L]} level`);
+// "3rd", for "a 3rd-level spell"; 0 and anything past 9th (an over-high metamagic slot) as plain numbers.
+const ordN = (L) => (L > 0 && LEVEL_WORD[L] ? LEVEL_WORD[L] : L > 9 ? `${L}th` : String(L));
 const classOpts = (c, none) => [['', none], ...c.classes.map((x) => [x.id, x.name])];
 function pips(left, total) {
   if (total > 12) return '';
@@ -747,14 +749,25 @@ function trackerEditor(t) {
   </div>`;
 }
 function casterEditor(k, K) {
-  const c = char(), p = (f) => `casters.#${k.id}.${f}`, prep = k.style === 'prepared';
+  const c = char(), p = (f) => `casters.#${k.id}.${f}`, prep = k.style === 'prepared', mmf = prep ? R.metamagicFeats(c) : [];
+  // Metamagic (0.81): tick the feats on a prepared spell and it moves to the slot it uses; Heighten picks the spell's new level.
+  const mmRow = (sp) => {
+    if (!mmf.length) return '';
+    const s = R.spellSlot(c, sp), chips = mmf.map((n) => { const on = s.mm.includes(n);
+      return `<button class="chip" data-act="spell-mm" data-k="${k.id}" data-id="${sp.id}" data-f="${esc(n)}" aria-pressed="${on}">${on ? '✓ ' : ''}${esc(n.replace(/ spell$/i, ''))}${/^heighten/i.test(n) ? '' : ` +${R.mmAdj(n)}`}</button>`; }).join('');
+    const hi = s.mm.some((n) => /^heighten/i.test(n)) && s.own < 9 ? `<div class="grid g2 gap-top">${selectIn(`${p('spells')}.#${sp.id}.heighten`, 'Heighten to',
+      { list: R.SPELL_LEVELS.filter((L) => L > s.own).map((L) => [L, lvlName(L)]), kind: 'num' })}</div>` : '';
+    const note = !s.mm.length ? '' : s.slot > 9 ? `<span class="tag warn">▲ That needs a ${ordN(s.slot)}-level slot; the highest is 9th</span>`
+      : `<span class="muted sm-text">Uses a <b>${ordN(s.slot)}-level slot</b> · DC ${K.levels[s.real]?.dc ?? '–'}, as a ${ordN(s.real)}-level spell${s.lineage ? ' · a level less from Magical Lineage' : ''}</span>`;
+    return `<div class="spell-mm"><span class="muted sm-text">Metamagic:</span>${chips}${hi}${note ? `<div>${note}</div>` : ''}</div>`;
+  };
   const spells = [...k.spells].sort((a, b) => R.num(a.level) - R.num(b.level)).map((sp) => `
     <div class="spell-edit ${prep ? '' : 'spont'}">
       ${selectIn(`${p('spells')}.#${sp.id}.level`, 'Level', { list: R.SPELL_LEVELS.map((L) => [L, String(L)]), kind: 'num' })}
       ${textIn(`${p('spells')}.#${sp.id}.name`, 'Spell')}
       ${prep ? numIn(`${p('spells')}.#${sp.id}.prepared`, 'Prepared', { min: 0 }) : ''}
       <button class="x" data-act="spell-del" data-k="${k.id}" data-id="${sp.id}" aria-label="Remove spell">×</button>
-    </div>`).join('');
+    </div>${prep ? mmRow(sp) : ''}`).join('');
   return `<div class="sub-card gap-top">
     <div class="grid g2">${textIn(p('name'), 'Name')}${selectIn(p('classId'), 'Class', { list: classOpts(c, 'None') })}</div>
     <div class="grid g3 gap-top">${selectIn(p('ability'), 'Casting ability', { list: AB_LIST })}
@@ -788,7 +801,7 @@ function casterCard(k) {
     if (k.style === 'prepared') {
       body = l.spells.map((sp) => {
         const n = R.num(sp.prepared), used = Math.min(n, R.num(sp.cast)), left = n - used;
-        return `<div class="spell-row ${L > 0 && !left ? 'spent' : ''}"><span class="grow">${spellName(k, sp)}${L > 0 && n > 1 ? ` <span class="muted">×${n}</span>` : ''}</span>
+        return `<div class="spell-row ${L > 0 && !left ? 'spent' : ''}"><span class="grow">${spellName(k, sp)}${L > 0 && n > 1 ? ` <span class="muted">×${n}</span>` : ''}${mmLine(k, sp, K)}</span>
           ${L > 0 ? `${pips(left, n)}<button class="btn small cast-btn" data-act="spell-cast" data-k="${k.id}" data-id="${sp.id}" ${left ? '' : 'disabled'}>Cast</button>` : ''}</div>
           ${ui.spellOpen === sp.id ? spellDetail(k, sp, K) : ''}`;
       }).join('') || '<p class="hint" style="margin:0 0 6px">Nothing prepared. Tap Edit to add spells.</p>';
@@ -2296,14 +2309,17 @@ function spellR(sp) {
   return n ? DB_BASE.spells.find((e) => e.n.toLowerCase() === n)?.r || null : null;
 }
 const MM = [['emp', 'Empower Spell', 'Empower', '×1½', 2], ['max', 'Maximize Spell', 'Maximize', 'highest rolls', 3], ['int', 'Intensified Spell', 'Intensified', '+5 levels to the cap', 1]];
-async function openSpellRoll(kId, spId) {
+// opts.mm: metamagic picked when casting (a spontaneous caster); a prepared spell brings its own. Its DC is from its real level.
+async function openSpellRoll(kId, spId, opts = {}) {
   const c = char(), k = c.casters.find((x) => x.id === kId), sp = k?.spells.find((x) => x.id === spId);
   if (!sp) return;
   if (!spellR(sp) && !DB_BASE.spells) await loadDb('spells').catch(() => {});
   const r = spellR(sp);
   if (!r) { toast(`${sp.name || 'That spell'} has no damage or healing dice to roll.`); return; }
-  const K = R.casterStats(k, c, D), L = R.num(sp.level);
-  const st = { type: 'spell', kId, spId, L, r, cl: K.cl, dc: K.levels[L]?.dc, conc: K.concentration, chips: { surp: ui.nextRoll.has('sneak') && !!D.sneakInfo?.spells }, rolls: null, mine: null, how: 'app', logId: null, applied: false, srRoll: null, hits: null };
+  const s = R.spellSlot(c, k.style === 'prepared' ? sp : { ...sp, mm: opts.mm || [], heighten: opts.hi ?? '' });
+  const K = R.casterStats(k, c, D), L = s.real;
+  const st = { type: 'spell', kId, spId, L, r, cl: K.cl, dc: K.levels[L]?.dc, conc: K.concentration, chips: { surp: ui.nextRoll.has('sneak') && !!D.sneakInfo?.spells,
+    ...Object.fromEntries(MM.filter(([, feat]) => s.mm.includes(feat)).map(([key]) => [key, true])) }, rolls: null, mine: null, how: 'app', logId: null, applied: false, srRoll: null, hits: null };
   if (st.chips.surp) ui.nextRoll.delete('sneak');
   // Rays and touch spells (0.51): an attack roll for each, like a weapon's; only hits deal damage, a confirmed 20 doubles it.
   if (spellAtk(st)) st.hits = Array.from({ length: R.spellDice(r, st.cl).count }, () => ({ die: null, conf: null, res: null }));
@@ -2919,7 +2935,19 @@ $('#drawer').addEventListener('click', (e) => {
     c.conditions[k] = true; closeDrawer(); touched(); render(); toast(`You’re ${R.CONDITIONS[k].name.toLowerCase()}.`); return;
   }
   const cs = e.target.closest('[data-cast]');
-  if (cs && drawerState?.type === 'cast') { castFromDrawer(cs.dataset); return; }
+  if (cs && drawerState?.type === 'cast') {
+    const k = char().casters.find((x) => x.id === cs.dataset.k);
+    // A spontaneous caster with metamagic feats gets a step to add them (0.81).
+    if (!cs.dataset.go && k?.style !== 'prepared' && Number(cs.dataset.l) > 0 && R.metamagicFeats(char()).length) {
+      drawerState.pick = { k: cs.dataset.k, id: cs.dataset.id, mm: [], hi: '' }; renderDrawer(); return;
+    }
+    castFromDrawer(cs.dataset); return;
+  }
+  const cmm = e.target.closest('[data-cmm]');
+  if (cmm && drawerState?.pick) { const pk = drawerState.pick, f = cmm.dataset.cmm; pk.mm = pk.mm.includes(f) ? pk.mm.filter((x) => x !== f) : [...pk.mm, f]; renderDrawer(); return; }
+  const chi = e.target.closest('[data-chi]');
+  if (chi && drawerState?.pick) { drawerState.pick.hi = Number(chi.dataset.chi); renderDrawer(); return; }
+  if (e.target.closest('[data-cback]') && drawerState?.pick) { delete drawerState.pick; renderDrawer(); return; }
   const co = e.target.closest('[data-conc-open]');
   if (co && drawerState?.type === 'cast') { openConc(co.dataset.concOpen, 1); return; }
   const du = e.target.closest('[data-dur]');
@@ -3252,6 +3280,11 @@ view.addEventListener('click', (e) => {
       touched(); render();
       [...document.querySelectorAll(`input[data-path^="casters.#${k.id}.spells."][data-path$=".name"]`)].find((el) => el.value === '')?.focus();
       return;
+    }
+    case 'spell-mm': {
+      const sp = c.casters.find((x) => x.id === b.dataset.k)?.spells.find((x) => x.id === b.dataset.id), f = b.dataset.f;
+      if (!sp) return;
+      sp.mm = (sp.mm || []).includes(f) ? sp.mm.filter((x) => x !== f) : [...(sp.mm || []), f]; break;
     }
     case 'spell-del': { const k = c.casters.find((x) => x.id === b.dataset.k); k.spells = k.spells.filter((x) => x.id !== b.dataset.id); break; }
     case 'spell-cast': {
@@ -3890,15 +3923,39 @@ function usePoison(st, r) {
   if ((r.res === 'hit' || r.res === 'crit') && w?.coated && !r.pz) { r.pz = w.coated; delete w.coated; touched(); }
   else if (!(r.res === 'hit' || r.res === 'crit') && r.pz) { if (w) w.coated = r.pz; r.pz = null; touched(); }
 }
+// A spontaneous caster with metamagic feats picks them as they cast (0.81): the slot moves up and it takes a full-round
+// action (Quicken: swift). The spell's own level is the drawer's pick.l; pick.mm the feats, pick.hi a Heighten level.
+function castPickDrawer() {
+  const c = char(), pk = drawerState.pick, k = c.casters.find((x) => x.id === pk.k), sp = k?.spells.find((x) => x.id === pk.id);
+  if (!sp) return '<p class="hint">That spell is gone.</p>';
+  const s = R.spellSlot(c, { ...sp, mm: pk.mm, heighten: pk.hi }), K = R.casterStats(k, c, D), lv = K.levels[s.slot];
+  const chips = R.metamagicFeats(c).map((n) => { const on = pk.mm.includes(n);
+    return `<button class="chip" data-cmm="${esc(n)}" aria-pressed="${on}">${on ? '✓ ' : ''}${esc(n.replace(/ spell$/i, ''))}${/^heighten/i.test(n) ? '' : ` +${R.mmAdj(n)}`}</button>`; }).join('');
+  const hi = s.mm.some((n) => /^heighten/i.test(n)) ? `<div class="small-note gap-top">Heighten to</div><div class="toolbar">${R.SPELL_LEVELS.filter((L) => L > s.own).map((L) =>
+    `<button class="chip" data-chi="${L}" aria-pressed="${s.real === L}">${s.real === L ? '✓ ' : ''}${lvlName(L)}</button>`).join('')}</div>` : '';
+  const act = s.quick ? 'swift action' : s.mm.length ? 'full-round action' : 'standard action';
+  const left = lv?.has ? lv.left : 0;
+  const note = s.slot > 9 ? `<span class="tag warn">▲ That needs a ${ordN(s.slot)}-level slot; the highest is 9th</span>`
+    : !lv?.has ? `<span class="tag warn">▲ You can’t cast ${ordN(s.slot)}-level spells yet</span>`
+    : !left ? `<span class="tag warn">▲ No ${ordN(s.slot)}-level slots left</span>`
+    : `Uses a <b>${ordN(s.slot)}-level slot</b> (${left} left) · ${act} · DC ${K.levels[s.real]?.dc ?? '–'}`;
+  const name = [s.mm.map(R.mmWord).join(' '), sp.name || 'the spell'].filter(Boolean).join(' ');
+  return `<div class="grab"></div><h3>Cast ${esc(name)}</h3>
+    <div class="small-note">Add metamagic?</div><div class="toolbar">${chips}</div>${hi}
+    <p class="small-note gap-top">${note}</p>
+    <div class="btn-row gap-top"><button class="btn primary" data-cast data-go="1" data-k="${k.id}" data-id="${sp.id}" data-l="${s.slot}" ${s.slot <= 9 && left ? '' : 'disabled'}>Cast</button>
+      <button class="btn ghost" data-cback>Back</button></div>`;
+}
 function castDrawer() {
   const c = char();
+  if (drawerState.pick) return castPickDrawer();
   const body = c.casters.map((k) => {
     const K = R.casterStats(k, c, D);
     const rows = K.levels.filter((l) => l.spells.length).map((l) => {
       const L = l.level;
       const btns = l.spells.map((sp) => {
         const left = L === 0 ? 1 : k.style === 'prepared' ? R.num(sp.prepared) - Math.min(R.num(sp.prepared), R.num(sp.cast)) : l.left;
-        return `<button class="chip" data-cast data-k="${k.id}" data-l="${L}" data-id="${sp.id}" ${left > 0 ? '' : 'disabled'}>${esc(sp.name || 'Unnamed spell')}</button>`;
+        return `<button class="chip" data-cast data-k="${k.id}" data-l="${L}" data-id="${sp.id}" ${left > 0 ? '' : 'disabled'}>${esc([mmWords(k, sp), sp.name || 'Unnamed spell'].filter(Boolean).join(' '))}</button>`;
       }).join('');
       return `<div class="cast-lvl"><div class="small-note">${lvlName(L)} · DC ${l.dc}${L ? ` · ${l.left} left` : ''}</div><div class="toolbar">${btns}</div></div>`;
     }).join('');
@@ -3912,12 +3969,15 @@ function castDrawer() {
 function castFromDrawer(ds) {
   const c = char(), before = JSON.parse(JSON.stringify(c)), st = R.actionState(c);
   const k = c.casters.find((x) => x.id === ds.k), sp = k.spells.find((x) => x.id === ds.id), L = Number(ds.l);
+  const pk = ds.go ? drawerState.pick : null, s = R.spellSlot(c, pk ? { ...sp, mm: pk.mm, heighten: pk.hi } : sp);
   if (L > 0) { if (k.style === 'prepared') sp.cast = R.num(sp.cast) + 1; else k.used[L] = R.num(k.used[L]) + 1; }
-  const traded = R.spendAction(c, 'standard', { key: 'cast', name: `Cast ${sp.name || 'a spell'}`, undo: R.actionChanges(st, c) });
+  // Metamagic (0.81): Quicken makes it swift; a spontaneous caster's other metamagic makes it full-round.
+  const type = s.quick ? 'swift' : pk && s.mm.length ? 'full' : 'standard', mmName = [s.mm.map(R.mmWord).join(' '), sp.name || 'a spell'].filter(Boolean).join(' ');
+  const traded = R.spendAction(c, type, { key: 'cast', name: `Cast ${mmName}`, undo: R.actionChanges(st, c) });
   const buff = c.buffs.find((b) => !b.active && b.name && sp.name && b.name.toLowerCase() === sp.name.toLowerCase());
   closeDrawer(); touched(); render();
-  toast(`Cast ${sp.name || 'a spell'}${L ? '' : ' (at will)'}${traded ? ` (${traded})` : ''}.${buff ? ' Switch its buff on from the Combat tab (Add effect).' : ''}`, 'Undo', () => restoreChar(before));
-  if (diceMode() !== 'off' && spellR(sp)) openSpellRoll(k.id, sp.id);
+  toast(`Cast ${mmName}${L ? '' : ' (at will)'}${traded ? ` (${traded})` : ''}.${buff ? ' Switch its buff on from the Combat tab (Add effect).' : ''}`, 'Undo', () => restoreChar(before));
+  if (diceMode() !== 'off' && spellR(sp)) openSpellRoll(k.id, sp.id, pk ? { mm: pk.mm, hi: pk.hi } : {});
 }
 
 // ---------- Rules lists (weapons and feats now; gear and magic items later) ----------
@@ -4589,7 +4649,16 @@ function spellDetail(k, sp, K) {
     ${d.u ? `<a class="link" href="https://aonprd.com/${encodeURI(d.u)}" target="_blank" rel="noopener">Full rules ↗</a>` : ''}
   </div>`;
 }
-const spellName = (k, sp) => `<button class="spell-name" data-act="spell-open" data-id="${sp.id}" aria-expanded="${ui.spellOpen === sp.id}">${esc(sp.name || 'Unnamed spell')}</button>${offTag(listEntry('spells', sp.name))}`;
+// A prepared spell with metamagic on it (0.81): "Empowered Fireball", and a line saying its own level and DC.
+const mmWords = (k, sp) => (k.style === 'prepared' ? R.spellSlot(char(), sp).mm.map(R.mmWord).join(' ') : '');
+function mmLine(k, sp, K) {
+  const s = R.spellSlot(char(), sp);
+  if (!s.mm.length) return '';
+  const own = `${ordN(s.own)}-level spell${s.real > s.own ? ` heightened to ${ordN(s.real)}` : ''}`;
+  const rest = s.mm.filter((n) => !/^heighten/i.test(n)).map((n) => n.replace(/ spell$/i, ''));
+  return `<small class="mm-line">${own[0].toUpperCase() + own.slice(1)}${rest.length ? ` + ${rest.join(', ')}` : ''}${s.lineage ? ' (a level less: Magical Lineage)' : ''} · DC ${K.levels[s.real]?.dc ?? '–'}</small>`;
+}
+const spellName = (k, sp) => `<button class="spell-name" data-act="spell-open" data-id="${sp.id}" aria-expanded="${ui.spellOpen === sp.id}">${esc([mmWords(k, sp), sp.name || 'Unnamed spell'].filter(Boolean).join(' '))}</button>${offTag(listEntry('spells', sp.name))}`;
 // Spells typed in before the list existed get their details when the name matches exactly.
 function fillSpellDetails(c) {
   const todo = (c.casters || []).flatMap((k) => k.spells.filter((sp) => !sp.d && sp.name));

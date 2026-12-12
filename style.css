@@ -361,6 +361,10 @@ textarea { min-height: 90px; resize: vertical; }
 .g5 input { padding-left: 4px; padding-right: 4px; text-align: center; }
 .spell-edit { display: grid; grid-template-columns: 60px minmax(0, 1fr) 72px 42px; gap: 6px; align-items: end; margin-bottom: 6px; }
 .spell-edit.spont { grid-template-columns: 60px minmax(0, 1fr) 42px; }
+/* Metamagic on a prepared spell (0.81) */
+.spell-mm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 10px; }
+.spell-mm > div { flex-basis: 100%; }
+.mm-line { display: block; font-size: 12px; color: var(--muted); }
 .btn-row select { flex: 0 0 auto; min-height: 34px; border-radius: var(--r-md); }
 
 /* Polish: menu dot, dimming, text size, swipe, level up */

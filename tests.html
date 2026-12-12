@@ -600,7 +600,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Roll data: 280+ spells, every one with a kind and dice; cure spells flip on undead', [SP.filter((e) => e.r).length >= 280, SP.filter((e) => e.r).every((e) => /^(dmg|heal|temp)$/.test(e.r.k) && /^\d+d\d+$/.test(e.r.d)), r('Cure Light Wounds').undead], [true, true, true]);
     eq('Arcane Trickster 10 gets Surprise Spells', R.sneakInfo(R.normalize({ ...R.newCharacter('A'), classes: [{ ...R.newClass('rogue'), level: 3 }, { ...R.newClass('arcane trickster'), level: 10 }] })).spells, true);
     eq('Casting opens the roll; spell details have a Roll button; heal me changes HP with undo; Combat maneuver rolls CMB',
-      [/if \(diceMode\(\) !== 'off' && spellR\(sp\)\) openSpellRoll\(k\.id, sp\.id\);/.test(app), /data-act="spell-roll"/.test(app), /hp\.damage = Math\.max\(0, R\.num\(hp\.damage\) - res\.sum\)/.test(app), /if \(key === 'maneuver' && diceMode\(\) !== 'off'\) openRoll\('cmb'\);/.test(app)], [true, true, true, true]); }
+      [/if \(diceMode\(\) !== 'off' && spellR\(sp\)\) openSpellRoll\(k\.id, sp\.id, pk \? \{ mm: pk\.mm, hi: pk\.hi \} : \{\}\);/.test(app), /data-act="spell-roll"/.test(app), /hp\.damage = Math\.max\(0, R\.num\(hp\.damage\) - res\.sum\)/.test(app), /if \(key === 'maneuver' && diceMode\(\) !== 'off'\) openRoll\('cmb'\);/.test(app)], [true, true, true, true]); }
   // Spell attacks and concentration (0.51)
   { const SP = (await import('./data/spells.js')).default, r = (n) => SP.find((e) => e.n === n)?.r;
     eq('Rays and touch spells know their attack: scorching ray ranged touch, shocking grasp melee touch, cure light wounds heals (no attack row)',
@@ -683,6 +683,29 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('…but one whose numbers you changed is left alone', [t.base, R.trackerMax(t, h)], [3, 4]);
     eq('A step-up list typed as text counts too ("7, 15")', R.trackerMax({ base: 1, at: '7, 15', perLevel: 0 }, mk('fighter', 15)), 3);
     eq('The counter editor has the step-up field', /One more at levels/.test(app), true); }
+  // Metamagic moves a prepared spell to a higher slot (0.81)
+  { const TR = (await import('./data/traits.js')).default, FE = (await import('./data/feats.js')).default;
+    const wiz = R.normalize({ ...R.newCharacter('W'), classes: [{ ...R.newClass('wizard'), level: 12 }] }); R.syncClasses(wiz);
+    wiz.abilities.int.base = 18;
+    for (const n of ['Empower Spell', 'Heighten Spell', 'Silent Spell', 'Quicken Spell']) R.addFeat(wiz, { name: n }); R.syncFeats(wiz);
+    const k = R.newCaster(wiz, wiz.classes[0].id); wiz.casters = [k];
+    const fb = { ...R.newSpell(3, 'Fireball'), mm: ['Empower Spell'] }, ms = { ...R.newSpell(1, 'Magic Missile'), mm: ['Heighten Spell', 'Silent Spell'], heighten: 4 };
+    const mx = { ...R.newSpell(2, 'Scorching Ray'), mm: ['Maximize Spell'] };
+    k.spells = [fb, ms, mx, R.newSpell(5, 'Cone of Cold')];
+    eq('Empowered Fireball: its own level 3, uses a 5th-level slot', [R.spellSlot(wiz, fb).own, R.spellSlot(wiz, fb).real, R.spellSlot(wiz, fb).slot], [3, 3, 5]);
+    eq('Heighten to 4th + Silent: real level 4 (DC goes up), slot 5', [R.spellSlot(wiz, ms).real, R.spellSlot(wiz, ms).slot], [4, 5]);
+    eq('A metamagic feat you don’t have doesn’t count', [R.spellSlot(wiz, mx).slot, R.spellSlot(wiz, mx).mm], [2, []]);
+    eq('Quicken is a swift action', R.spellSlot(wiz, { ...R.newSpell(1, 'Shield'), mm: ['Quicken Spell'] }).quick, true);
+    const K = R.casterStats(k, wiz, R.compute(wiz));
+    eq('The Daily list puts them with the slot they use', [K.levels[5].spells.map((s) => s.name), K.levels[3].spells.length, K.levels[2].spells.map((s) => s.name)],
+      [['Fireball', 'Magic Missile', 'Cone of Cold'], 0, ['Scorching Ray']]);
+    eq('DCs: as a 3rd-level spell (17) and as a 4th (18), not the 5th slot (19)', [K.levels[3].dc, K.levels[4].dc, K.levels[5].dc], [17, 18, 19]);
+    R.addTrait(wiz, { ...TR.find((e) => e.n === 'Magical Lineage'), pick: 'fireball' }); R.syncTraits(wiz);
+    eq('Magical Lineage on Fireball: Empower costs a level less', [R.spellSlot(wiz, fb).slot, R.spellSlot(wiz, fb).lineage, R.spellSlot(wiz, ms).slot], [4, true, 5]);
+    eq('Kept when the character is saved and loaded', R.normalize(JSON.parse(JSON.stringify(wiz))).casters[0].spells.find((s) => s.name === 'Magic Missile').mm, ['Heighten Spell', 'Silent Spell']);
+    const mmFeats = FE.filter((e) => (e.t || []).includes('Metamagic')).map((e) => e.n);
+    eq('Every metamagic feat in the list has a slot cost', [mmFeats.length, mmFeats.filter((n) => !R.isMetamagic(n))], [38, []]);
+    eq('Spell names with metamagic', ['Empower Spell', 'Maximize Spell', 'Silent Spell', 'Quicken Spell', 'Enlarge Spell'].map(R.mmWord), ['Empowered', 'Maximized', 'Silent', 'Quickened', 'Enlarged']); }
   // Bonuses on rolls to confirm crits (0.80)
   { const TR = (await import('./data/traits.js')).default;
     const mk = (feats, traits, cls = 'fighter', picks = [], level = 10) => { const h = R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass(cls), level, picks }] }); R.syncClasses(h);

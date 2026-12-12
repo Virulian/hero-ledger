@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.81.0', date: '2026-12-11', title: 'Metamagic uses its higher slot', notes: [
+    'Prepared casters: in Edit spells, tick the metamagic feats you have under a spell. It moves to the slot it really uses (Empowered Fireball goes to your 5th-level slots), and keeps its own level for its DC. Its roll starts with that metamagic on.',
+    'Heighten Spell lets you pick the level, and the DC goes up with it. Magical Lineage makes metamagic on its spell cost a level less.',
+    'Spontaneous casters: cast a spell from Combat and you can add metamagic first. The slot moves up and it takes a full-round action, or a swift one with Quicken.',
+    'All 38 metamagic feats count with their usual extra levels. A spell that would need a slot above 9th gets a ▲.',
+  ] },
   { v: '0.80.1', date: '2026-12-11', title: 'Sometimes-bonuses under each defense row', notes: [
     'On the Combat tab, the bonuses that only count sometimes now sit under their AC, CMD or saves row, two to a line, instead of in a narrow column beside it. Names fit on fewer lines and the card is about a third shorter on a phone.',
     'A row with just one such bonus gives it the whole line. Initiative keeps its bonuses beside the Init tile.',

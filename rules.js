@@ -570,6 +570,32 @@ function classTable(cls, key, L, c) {
 }
 export const tableSpells = (cls, L, c) => classTable(cls, 'spd', L, c);
 export const tableKnown = (cls, L, c) => classTable(cls, 'known', L, c);
+// ---------- Metamagic (0.81) ----------
+// How many levels higher a slot each metamagic feat uses. Heighten Spell is its own: you pick the level, and that is
+// the spell's real level (its DC goes up). Fleeting and Merciful cost nothing; Reach Spell is +1 per range step (one counted).
+export const METAMAGIC = { Aquatic: 1, Bouncing: 1, Burning: 2, Concussive: 2, Dazing: 3, Disruptive: 1, Echoing: 3, Ectoplasmic: 1,
+  Elemental: 1, Empower: 2, Enlarge: 1, Extend: 1, Flaring: 1, Fleeting: 0, Focused: 1, Heighten: 0, Intensified: 1, Lingering: 1,
+  Maximize: 3, Merciful: 0, Persistent: 2, Piercing: 1, Quicken: 4, Reach: 1, Rime: 1, Selective: 1, Sickening: 2, Silent: 1, Still: 1,
+  Studied: 2, Stylized: 1, Tenacious: 1, Thanatopic: 2, Threnodic: 2, Thundering: 2, Toppling: 1, Verdant: 2, Widen: 3 };
+const mmKey = (n) => String(n || '').replace(/\s+spell$/i, '').trim().replace(/^\w/, (x) => x.toUpperCase());
+export const isMetamagic = (n) => mmKey(n) in METAMAGIC;
+export const mmAdj = (n) => METAMAGIC[mmKey(n)] ?? 0;
+// "Empower Spell" → "Empowered" (Fireball becomes Empowered Fireball); adjectives like Silent stay as they are.
+export const mmWord = (n) => { const w = mmKey(n); return /^(Empower|Enlarge|Extend|Heighten|Maximize|Quicken|Widen)$/.test(w) ? w + (w.endsWith('e') ? 'd' : 'ed') : w; };
+export const metamagicFeats = (c) => [...new Set((c.feats || []).map((f) => f.name).filter(isMetamagic))];
+// Magical Lineage: metamagic on the spell it names costs a level less.
+export const lineageSpell = (c) => String((c.traits || []).find((t) => /^magical lineage$/i.test(t.n || t.name || ''))?.pick || '').trim().toLowerCase();
+// A spell with metamagic on it: its own level, its real level (Heighten raises it) and the slot it uses.
+// Feats the character no longer has stop counting.
+export function spellSlot(c, sp) {
+  const own = num(sp.level), mm = (sp.mm || []).filter((n) => hasFeat(c, n));
+  const hi = mm.some((n) => mmKey(n) === 'Heighten');
+  const real = hi ? Math.min(9, Math.max(own + 1, num(sp.heighten) || own + 1)) : own;
+  let adj = mm.reduce((t, n) => t + mmAdj(n), 0);
+  const lineage = adj > 0 && !!sp.name && lineageSpell(c) === String(sp.name).trim().toLowerCase();
+  if (lineage) adj -= 1;
+  return { own, real, slot: real + adj, mm, lineage, quick: mm.some((n) => mmKey(n) === 'Quicken') };
+}
 // Everything the spell list needs for one caster: caster level, DCs and slots per spell level.
 // Spells per day come from the class table unless the player typed a number for that level.
 export function casterStats(k, c, D) {
@@ -580,7 +606,8 @@ export function casterStats(k, c, D) {
   const levels = SPELL_LEVELS.map((L) => {
     const typed = k.perDay[L] !== '' && k.perDay[L] != null, table = tableSpells(cls, L, c);
     const has = typed || table !== null;
-    const spells = (k.spells || []).filter((sp) => num(sp.level) === L);
+    // Prepared spells with metamagic sit with the slot they use (0.81); a spontaneous caster's known spells stay at their own level.
+    const spells = (k.spells || []).filter((sp) => (k.style === 'prepared' ? spellSlot(c, sp).slot : num(sp.level)) === L);
     const bonus = has ? bonusSpells(ab.mod, L) : 0;
     const base = typed ? num(k.perDay[L]) : table ?? 0;
     const perDay = has ? base + bonus : 0;
@@ -3117,6 +3144,7 @@ export function normalize(c) {
   out.casters = Array.isArray(c.casters) ? c.casters.map((k) => ({ ...newCaster(), ...k, id: k.id || uid(),
     perDay: pad10(k.perDay, ''), used: pad10(k.used, 0),
     spells: Array.isArray(k.spells) ? k.spells.map((sp) => ({ ...newSpell(), ...sp, id: sp.id || uid(), notes: typeof sp.notes === 'string' ? sp.notes : '',
+      mm: Array.isArray(sp.mm) ? sp.mm.map(String) : [], heighten: sp.heighten ?? '',
       ...(sp.d && typeof sp.d === 'object' ? { d: spellDetails(sp.d) } : {}) })) : [] })) : [];
   out.trackers = Array.isArray(c.trackers) ? c.trackers.map((t) => ({ ...newTracker(), ...t, id: t.id || uid() })) : [];
   out.feats = Array.isArray(c.feats) ? c.feats.filter((f) => f && typeof f.name === 'string').map((f) => ({ ...newFeat(), ...f, id: f.id || uid() })) : [];
