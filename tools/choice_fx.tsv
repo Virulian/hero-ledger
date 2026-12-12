@@ -1,0 +1,150 @@
+# Bonuses from class choices and their powers, in our own words as codes (tools/build_choice_fx.py writes data/choice_fx.js).
+# key <TAB> code. key: kind|name for a choice, kind|parent|power for a power it grants (counted from the power's level).
+# code: items separated by " ; ", as in tools/class_summaries.tsv: "target VALUE type" or "sw(Label) bonus & bonus". VALUE may use
+# L, the level of the class that took the pick (floor, min, max, and (L>=8) for 0 or 1). A switch is left out while it adds nothing.
+animal focus|Ant	sw(Ant focus) str +2+2*(L>=8)+2*(L>=15) enhancement
+animal focus|Bear	sw(Bear focus) con +2+2*(L>=8)+2*(L>=15) enhancement
+animal focus|Bull	sw(Bull focus) str +2+2*(L>=8)+2*(L>=15) enhancement
+animal focus|Tiger	sw(Tiger focus) dex +2+2*(L>=8)+2*(L>=15) enhancement
+animal focus|Eagle	sw(Eagle focus) cha +2+2*(L>=8)+2*(L>=15) enhancement
+animal focus|Bee	sw(Bee focus) skill.fly +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Spore	sw(Spore focus) skill.fly +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Beetle	sw(Beetle focus) ac +2+2*(L>=8)+2*(L>=15) naturalEnh
+animal focus|Scarab Beetle	sw(Scarab Beetle focus) ac +1+(L>=8)+(L>=15) naturalEnh
+animal focus|Cat	sw(Cat focus) skill.acrobatics +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Centipede	sw(Centipede focus) skill.climb +2+2*(L>=8)+2*(L>=15) competence
+animal focus|Monkey	sw(Monkey focus) skill.climb +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Creeping Vine	sw(Creeping Vine focus) skill.climb +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Chameleon	sw(Chameleon focus) skill.disguise +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Cow	sw(Cow focus) save.fort +1+(L>=8)+(L>=15) resistance
+animal focus|Crab	sw(Crab focus) skill.swim +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Crocodile	sw(Crocodile focus) skill.swim +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Frog	sw(Frog focus) skill.swim +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Water Lily	sw(Water Lily focus) skill.swim +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Falcon	sw(Falcon focus) skill.perception +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Wasp	sw(Wasp focus) skill.perception +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Fly	sw(Fly focus) skill.perception +2+2*(L>=8)+2*(L>=15) untyped
+animal focus|Fox	sw(Fox focus) skill.bluff +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Frilled Lizard	sw(Frilled Lizard focus) skill.intimidate +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Lion	sw(Lion focus) skill.intimidate +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Giant Flytrap	sw(Giant Flytrap focus) skill.stealth +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Owl	sw(Owl focus) skill.stealth +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Spider	sw(Spider focus) skill.stealth +2+2*(L>=8)+2*(L>=15) competence
+animal focus|Jackal	sw(Jackal focus) skill.survival +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Leopard	sw(Leopard focus) skill.escape +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Octopus	sw(Octopus focus) skill.escape +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Oak	sw(Oak focus) cmd +2+2*(L>=8)+2*(L>=15) enhancement
+animal focus|Raccoon	sw(Raccoon focus) skill.sleight +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Songbird	sw(Songbird focus) skill.perform +4+2*(L>=8)+2*(L>=15) competence
+animal focus|Beaver	sw(Beaver focus) skill.craft +4+2*(L>=8)+2*(L>=15) competence
+shifter aspect|Bear	sw(Bear minor form) con +2+2*(L>=8)+2*(L>=15) enhancement
+shifter aspect|Bull	sw(Bull minor form) str +2+2*(L>=8)+2*(L>=15) enhancement
+shifter aspect|Tiger	sw(Tiger minor form) dex +2+2*(L>=8)+2*(L>=15) enhancement
+shifter aspect|Deinonychus	sw(Deinonychus minor form) init +2+2*(L>=8)+2*(L>=15) untyped
+shifter aspect|Falcon	sw(Falcon minor form) skill.perception +4+2*(L>=8)+2*(L>=15) competence
+shifter aspect|Frog	sw(Frog minor form) skill.swim +4+2*(L>=8)+2*(L>=15) competence
+shifter aspect|Lizard	sw(Lizard minor form) skill.acrobatics +4+2*(L>=8)+2*(L>=15) competence
+shifter aspect|Monkey	sw(Monkey minor form) skill.climb +4+2*(L>=8)+2*(L>=15) competence
+shifter aspect|Owl	sw(Owl minor form) skill.stealth +4+2*(L>=8)+2*(L>=15) competence
+shifter aspect|Stag	sw(Stag minor form) speed +5+5*(L>=8)+10*(L>=15) enhancement
+bloodline|Envenomed	skill.acrobatics +2 untyped ; skill.climb +2 untyped ; skill.stealth +2 untyped
+bloodline|Empyreal	skill.heal +2 untyped ; skill.k_religion +2 untyped
+bloodline|Sage	skill.k_arcana +2 untyped ; skill.spellcraft +2 untyped
+bloodline|Abyssal|Demon Resistances	sw(Vs poison) save +2+2*(L>=9) untyped
+bloodline|Brutal|Demon Resistances	sw(Vs poison) save +2+2*(L>=9) untyped
+bloodline|Abyssal|Strength of the Abyss	str +2+2*(L>=13)+2*(L>=17) inherent
+bloodline|Pit-Touched|Tough as Hell	con +2+2*(L>=13)+2*(L>=17) inherent
+bloodline|Accursed|Wretched Endurance	sw(Vs charm, cold, fear, fire and sleep) save +2+2*(L>=9) untyped
+bloodline|Celestial|Ascension	sw(Vs poison) save +4 racial
+bloodline|Empyreal|Ascension	sw(Vs poison) save +4 racial
+bloodline|Destined|Fated	sw(Surprise round or unaware) save +1+floor((L-3)/4) luck & ac +1+floor((L-3)/4) luck
+bloodline|Karmic|Fated	sw(Surprise round or unaware) save +1+floor((L-3)/4) luck & ac +1+floor((L-3)/4) luck
+bloodline|Dreamspun|Combat Precognition	init +1+floor((L-3)/4) insight
+bloodline|Visionary|Combat Precognition	init +1+floor((L-3)/4) insight
+bloodline|Envenomed|Snakeskin	ac +1+(L>=13)+(L>=17) naturalEnh ; skill.escape +2+(L>=13)+(L>=17) untyped ; sw(Vs poison) save +2+(L>=13)+(L>=17) racial
+bloodline|Serpentine|Snakeskin	ac +1+(L>=13)+(L>=17) naturalEnh ; skill.escape +2+(L>=13)+(L>=17) untyped ; sw(Vs poison) save +2+(L>=13)+(L>=17) racial
+bloodline|Groveborn|Rooting	sw(Rooted) ac +4 naturalEnh
+bloodline|Verdant|Rooting	sw(Rooted) ac +4 naturalEnh
+bloodline|Infernal|Infernal Resistances	sw(Vs poison) save +2+2*(L>=9) untyped
+bloodline|Pit-Touched|Infernal Resistances	sw(Vs poison) save +2+2*(L>=9) untyped
+bloodline|Kobold Sorcerer|Nimble Walker	save.ref +5 racial
+bloodline|Kobold Sorcerer|Trap Sense	sw(Vs traps) save.ref +1+floor((L-3)/4) untyped & ac +1+floor((L-3)/4) dodge
+bloodline|Protean|Protean Resistances	sw(Vs polymorph, petrification and transmutation) save +2+2*(L>=9) untyped
+bloodline|Sanguine|One of Us	sw(Vs spells of the undead) save +4 morale
+bloodline|Undead|One of Us	sw(Vs spells of the undead) save +4 morale
+bloodline|Verdant|Photosynthesis	sw(Vs poison and sleep) save +2+2*(L>=9) racial
+bloodrager bloodline|Celestial|Angelic Protection	sw(Bloodraging, vs evil) ac +4 deflection & save +4 resistance
+bloodrager bloodline|Celestial|Ascension	sw(Vs poison) save +4 racial
+bloodrager bloodline|Destined|Fated Bloodrager	sw(Bloodraging: fated) ac +floor(L/4) luck & save +floor(L/4) luck
+bloodrager bloodline|Infernal|Diabolical Arrogance	sw(Bloodraging, vs enchantment and fear) save +4 untyped
+bloodrager bloodline|Infernal|Infernal Resistance	sw(Bloodraging, vs poison) save +2+2*(L>=8) untyped
+bloodrager bloodline|Undead|One Foot in the Grave	sw(Bloodraging, vs spells of the undead) save +4 morale
+bloodrager bloodline|Verdant|Oaken Skin	sw(Bloodraging: oaken skin) ac +1+floor(L/4) naturalEnh
+blessing|Protection	sw(Increased defense) save +1+(L>=10)+(L>=20) sacred & ac +1+(L>=10)+(L>=20) sacred
+domain|Protection|Resistant Touch	save +1+floor(L/5) resistance
+domain|Protection|Aura of Protection	sw(Aura of protection) ac +1+floor((L-8)/4) deflection
+subdomain|Defense|Aura of Protection	sw(Aura of protection) ac +1+floor((L-8)/4) deflection
+subdomain|Defense|Deflection Aura	sw(Deflection aura) ac +2 deflection & cmd +2 deflection
+subdomain|Agathion|Protective Aura	sw(Protective aura) ac +2 deflection & save +2 resistance
+subdomain|Feather|Eyes of the Hawk	skill.perception +max(1,floor(L/2)) racial
+inquisition|Zeal|Scourge of the Enemy	sw(Vs the faith you named) attack +2+2*(L>=13)+2*(L>=18) untyped & damage +2+2*(L>=13)+2*(L>=18) untyped
+order|Order of the Blue Rose	sw(Challenge, after offering surrender) attack +1+floor(L/4) morale
+order|Order of the Blue Rose|Flat of the Blade	sw(Dealing nonlethal damage) damage +2 untyped
+order|Order of the Cockatrice	sw(Challenge, only one threatening) damage.melee +1+floor(L/4) morale
+order|Order of the Cockatrice|Braggart	sw(Vs a demoralized foe) attack.melee +2 morale
+order|Order of the Green	sw(Challenge target) attack +1+floor(L/4) morale
+order|Order of the Lion	sw(Challenge target attacking you) ac +1+floor(L/4) dodge
+order|Order of the Shield	sw(Challenge target attacked someone else) attack +1+floor(L/4) morale
+order|Order of the Star	sw(Threatening your challenge target) save +1+floor(L/4) morale
+order|Order of the Sword	sw(Challenge, mounted) attack +1+floor(L/4) morale
+order|Order of the Tome	sw(Vs spells of your challenge target) save +2 untyped
+curse|Wasting	skill.bluff -4 untyped ; skill.diplomacy -4 untyped ; skill.disguise -4 untyped ; skill.handle -4 untyped ; skill.perform -4 untyped ; skill.umd -4 untyped ; sw(Vs disease) save +4 competence
+discovery|Chameleon	sw(Chameleon) skill.stealth +4+4*(L>=10) enhancement
+discovery|Feral Mutagen	sw(Feral mutagen) skill.intimidate +2 competence
+discovery|Pheromones	skill.bluff +3 competence ; skill.diplomacy +3 competence ; skill.intimidate +3 competence
+hex|Flight	skill.swim +4 racial
+masterpiece|The Dance of 23 Steps	sw(Dance of 23 Steps) ac +2 dodge & attack.melee -2 untyped
+oath|Oath Against Corruption	sw(Vs aberrations) save +4*(L>=3) sacred
+oath|Oath Against Undeath	sw(Vs negative levels) save +4*(L>=8) morale
+oath|Oath of Chastity	sw(Vs charm and figments) save +4*(L>=2) sacred
+revelation|Blood of Heroes	sw(Blood of heroes) attack +1+(L>=7)+(L>=14) morale & damage +1+(L>=7)+(L>=14) morale
+revelation|Cloak of Darkness	sw(Cloak of darkness) ac +4+2*max(0,floor((L-3)/4)) armor & skill.stealth +2+2*max(0,floor((L-3)/4)) circumstance
+revelation|Armor of Bones	sw(Armor of bones) ac +4+2*max(0,floor((L-3)/4)) armor
+revelation|Wood Armor	sw(Wood armor) ac +4+2*max(0,floor((L-3)/4)) armor
+revelation|Ice Armor	sw(Ice armor) ac +4+2*max(0,floor((L-3)/4)) armor
+revelation|Healing Hands	skill.heal +4 untyped
+revelation|Iron Constitution	save.fort +1+(L>=7)+(L>=14) untyped
+revelation|Near Death	sw(Vs disease, mind-affecting and poison) save +2+2*(L>=11) insight
+revelation|Spirit of the Warrior	sw(Spirit of the warrior) str +4 enhancement & dex +4 enhancement & con +4 enhancement & ac +4 natural
+revelation|Wood Bond	sw(Wielding a wooden weapon) attack +1+floor(L/5) competence
+rage power|Chaos Totem	sw(Raging: chaos totem) skill.escape +4 untyped
+rage power|Fierce Fortitude	sw(Raging, vs disease and poison) save +4 untyped
+rage power|Guarded Stance	sw(Guarded stance, vs melee) ac +1+floor(L/6) dodge
+rage power|Rolling Dodge	sw(Rolling dodge, vs ranged) ac +1+floor(L/6) dodge
+rage power|Infernal Blood	sw(Raging, vs poison) save +2 untyped
+rage power|Reckless Abandon	sw(Reckless abandon) attack +1+floor(L/4) untyped & ac -1-floor(L/4) untyped
+rage power|Superstition	sw(Raging, vs spells and supernatural) save +2+floor(L/4) morale
+rage power|Witch Hunter	sw(Raging, vs spellcasters) damage +1+floor(L/4) untyped
+rogue talent|Camouflage	sw(In matching terrain) skill.stealth +4 untyped
+rogue talent|Iron Guts	sw(Vs nausea and sickness) save +4 untyped
+rogue talent|Nimble Climber	skill.climb +4 untyped
+school|Abjuration|Protective Ward	sw(Protective ward) ac +1+floor(L/5) deflection
+school|Banishment|Protective Ward	sw(Protective ward) ac +1+floor(L/5) deflection
+school|Counterspell|Protective Ward	sw(Protective ward) ac +1+floor(L/5) deflection
+school|Air|Air Supremacy	skill.fly +2+floor(L/5) enhancement
+school|Water|Water Supremacy	skill.swim +2+floor(L/5) enhancement
+school|Enchantment|Enchanting Smile	skill.bluff +min(6,2+floor(L/5)) enhancement ; skill.diplomacy +min(6,2+floor(L/5)) enhancement ; skill.intimidate +min(6,2+floor(L/5)) enhancement
+school|Manipulator|Enchanting Smile	skill.bluff +min(6,2+floor(L/5)) enhancement ; skill.diplomacy +min(6,2+floor(L/5)) enhancement ; skill.intimidate +min(6,2+floor(L/5)) enhancement
+school|Manipulator|Shape Emotions	sw(Shape emotions ward, vs mind-affecting) save +4 morale
+school|Metal|Iron Skin	sw(Iron skin) ac +min(6,2+floor(L/5)) armor
+school|Foresight|Foretell	sw(Foretell: aid) attack +2 luck & save +2 luck & skill +2 luck
+shaman hex|Deathly Being	sw(Vs death effects and energy drain) save +4*(L>=8) untyped
+slayer talent|Foil Scrutiny	skill.bluff +2 untyped ; skill.disguise +2 untyped
+spirit|Battle|Battle Spirit	sw(Battle spirit) attack +1+(L>=8)+(L>=16) morale & damage +1+(L>=8)+(L>=16) morale
+spirit|Life|Healer's Touch	skill.heal +4 untyped
+spirit|Lore|Perfect Knowledge	skill.knowledge +10 competence ; skill.linguistics +10 competence ; skill.spellcraft +10 competence
+vigilante talent|Surprise Strike	sw(Vs a foe denied Dex) attack +1+(L>=8)+(L>=16) untyped
+school|Enhancement|Physical Enhancement	sw(Physical enhancement: Str) str +min(5,1+floor(L/5)) enhancement ; sw(Physical enhancement: Dex) dex +min(5,1+floor(L/5)) enhancement ; sw(Physical enhancement: Con) con +min(5,1+floor(L/5)) enhancement
+school|Transmutation|Physical Enhancement	sw(Physical enhancement: Str) str +min(5,1+floor(L/5)) enhancement ; sw(Physical enhancement: Dex) dex +min(5,1+floor(L/5)) enhancement ; sw(Physical enhancement: Con) con +min(5,1+floor(L/5)) enhancement
+school|Shapechange|Physical Enhancement	sw(Physical enhancement: Str) str +min(5,1+floor(L/5)) enhancement ; sw(Physical enhancement: Dex) dex +min(5,1+floor(L/5)) enhancement ; sw(Physical enhancement: Con) con +min(5,1+floor(L/5)) enhancement
+school|Wood|Flexible Enhancement	sw(Flexible enhancement: Dex) dex +min(5,1+floor(L/5)) enhancement ; sw(Flexible enhancement: Con) con +min(5,1+floor(L/5)) enhancement ; sw(Flexible enhancement: Wis) wis +min(5,1+floor(L/5)) enhancement

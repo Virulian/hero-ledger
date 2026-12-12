@@ -4,6 +4,7 @@ import CLASS_LIST from './data/classes.js';
 import EIDOLON from './data/eidolon.js';
 import PET_TABLES from './data/pet_tables.js';
 import FEAT_FX from './data/feat_fx.js';
+import CHOICE_FX from './data/choice_fx.js';
 import WEAPON_LIST from './data/weapons.js';
 import DEITY_LIST from './data/deities.js';
 
@@ -1110,7 +1111,10 @@ export function describeEffects(effects) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(targetLabel(e.target));
   }
-  const parts = [...groups.entries()].map(([k, ts]) => (k.startsWith('size:') ? ts[0] : `${k} on ${ts.join(', ')}`));
+  // Every Knowledge skill (favored enemy, well-versed) reads as one.
+  const know = SKILLS.filter((s) => s.key.startsWith('k_')).map((s) => targetLabel('skill.' + s.key));
+  const short = (ts) => (know.every((k) => ts.includes(k)) ? [...ts.filter((t) => !know.includes(t)), 'all Knowledge skills'] : ts);
+  const parts = [...groups.entries()].map(([k, ts]) => (k.startsWith('size:') ? ts[0] : `${k} on ${short(ts).join(', ')}`));
   for (const e of effects) {
     if (e.target === 'flag.loseDex') parts.push('loses Dex bonus to AC');
     if (e.target === 'flag.halfSpeed') parts.push('half speed');
@@ -1341,6 +1345,12 @@ export function weaponFeatMods(c, w) {
     const k = featKey(f.name);
     out.push({ hit: k.endsWith('weapon focus') ? 1 : 0, dmg: k.endsWith('weapon specialization') ? 2 : 0, label: f.name });
   }
+  // Fighter weapon training, for a weapon in one of the groups picked.
+  const gs = weaponGroups(WEAPON_LIST.find((x) => keys.includes(weaponKey(x.n)))?.g);
+  for (const cl of (c.classes || []).filter((x) => x.preset === 'fighter')) for (const p of (cl.picks || []).filter((x) => x.k === 'weapon group')) {
+    const v = weaponTrainingValue(cl, p);
+    if (v > 0 && gs.includes(weaponGroups(p.n)[0])) out.push({ hit: v, dmg: v, label: `Weapon training (${p.n.toLowerCase()})` });
+  }
   return out;
 }
 // Caster level for feat checks and Arcane Strike: the highest of your spell lists.
@@ -1566,9 +1576,61 @@ export function critDice(props, mult) {
 }
 // A feature's key for switches and counters: archetype features carry the archetype's name, so they never meet the class's.
 const featureId = (f) => (f.arch ? f.arch.toLowerCase() + ':' : '') + featureKey(f.n);
+// ---------- Bonuses from class choices (data/choice_fx.js) ----------
+// A pick's bonuses (rage powers, revelations, animal focuses ...) and those of the powers it grants by the class's level count
+// as features of its class, so they reach the sheet and the switches the same way. Favored enemies and terrains (rangers)
+// get a switch each: +2, and +2 more for every boost the player put on that one (p.boost; one boost per pick after the first).
+const CHOICE_POWERS = {};
+for (const k of Object.keys(CHOICE_FX)) { const p = k.split('|'); if (p.length === 3) (CHOICE_POWERS[`${p[0]}|${p[1]}`] ||= []).push(k); }
+const FAVORED = {
+  'favored enemy': { label: (n) => `Vs ${n.toLowerCase()}`,
+    targets: ['attack', 'damage', 'skill.bluff', ...SKILLS.filter((s) => s.key.startsWith('k_')).map((s) => 'skill.' + s.key), 'skill.perception', 'skill.sense', 'skill.survival'] },
+  'favored terrain': { label: (n) => `In ${n.toLowerCase()} terrain`, targets: ['init', 'skill.k_geography', 'skill.perception', 'skill.stealth', 'skill.survival'] },
+};
+export const favoredKind = (cl, k) => (cl?.preset === 'ranger' && FAVORED[k] ? FAVORED[k] : null);
+// How many +2 boosts a ranger has to hand out among one kind of favored pick, and how many are placed.
+export function favoredBoosts(cl, k) {
+  const ps = (cl.picks || []).filter((p) => p.k === k);
+  return { have: Math.max(0, ps.length - 1), placed: ps.reduce((t, p) => t + Math.max(0, Math.floor(num(p.boost))), 0) };
+}
+export const favoredValue = (p) => 2 + 2 * Math.max(0, Math.floor(num(p.boost)));
+export function pickFeatures(cl) {
+  const L = num(cl?.level), out = [];
+  if (L < 1) return out;
+  for (const p of cl.picks || []) {
+    const fav = favoredKind(cl, p.k);
+    if (fav) { out.push({ n: p.n, arch: 'pick ' + p.k, pick: p, sw: [{ n: fav.label(p.n), fx: fav.targets.map((t) => [t, favoredValue(p), 'untyped']) }] }); continue; }
+    for (const key of [`${p.k}|${p.n}`, ...(CHOICE_POWERS[`${p.k}|${p.n}`] || [])]) {
+      const d = CHOICE_FX[key];
+      if (d && (d.lv || 0) <= L) out.push({ n: key.split('|').slice(1).pop(), arch: 'pick ' + p.k, pick: p, fx: d.fx, sw: d.sw });
+    }
+  }
+  return out;
+}
+// A feature's switches with their values now; a pick's switch that adds nothing yet (an oath's aura before its level) is left out.
+const featureSwitches = (c, cl, f) => (f.sw || []).map((w) => ({ w, effects: w.fx.map(([target, v, type, ab]) => ({ target, value: fxValue(c, cl, v, ab, f), type })) }))
+  .filter((x) => !x.w.fx.length || !x.effects.every((e) => !e.value) || !f.pick);
+// What a pick adds, in words, for its card: '' when nothing is counted.
+export function choiceSays(c, cl, p) {
+  if (p.k === 'weapon group' && cl?.preset === 'fighter') {
+    const v = weaponTrainingValue(cl, p);
+    return v > 0 ? `${signed(v)} attack and damage with ${p.n.toLowerCase()} weapons` : '';
+  }
+  const fs = pickFeatures(cl).filter((f) => f.pick === p);
+  const fx = fs.flatMap((f) => (f.fx || []).map(([target, v, type, ab]) => ({ target, value: fxValue(c, cl, v, ab, f), type }))).filter((e) => e.value);
+  const sw = fs.flatMap((f) => featureSwitches(c, cl, f));
+  return [fx.length ? describeEffects(fx) : '', ...sw.map((x) => `switch on the Combat tab: ${lowerStart(x.w.n)} (${describeEffects(x.effects.filter((e) => e.value))})`)].filter(Boolean).join('; ');
+}
+// Weapon training: the group from the box at level n gets +1, and +1 more every 4 levels after (a box-less pick counts from 5).
+function weaponTrainingValue(cl, p) {
+  const ps = (cl.picks || []).filter((x) => x.k === 'weapon group'), m = /:(\d+)(?::\d+)?$/.exec(p.slot || '');
+  const from = m ? +m[1] : 5 + 4 * ps.indexOf(p);
+  return num(cl.level) >= from ? 1 + Math.floor((num(cl.level) - from) / 4) : 0;
+}
+const weaponGroups = (g) => String(g || '').replace(/Blades, (Heavy|Light)/g, 'Blades $1').split(/,\s*/).filter(Boolean);
 function classMods(c) {
   const out = [];
-  for (const cl of c.classes || []) for (const f of classFeatures(cl)) for (const [target, v, type, ab] of f.fx || []) {
+  for (const cl of c.classes || []) for (const f of [...classFeatures(cl), ...pickFeatures(cl)]) for (const [target, v, type, ab] of f.fx || []) {
     out.push({ target, type, value: fxValue(c, cl, v, ab, f), label: `${cl.name} (${f.n.replace(/\s*\((ex|su|sp)\)/i, '').toLowerCase()})` });
   }
   return out;
@@ -1590,8 +1652,8 @@ export function syncClasses(c) {
     pc.adv[i] = advanceChoices(c, a.kind).find((x) => !pc.adv.includes(x.id))?.id || '';
   });
   const sw = [], uses = [];
-  for (const cl of c.classes || []) for (const f of classFeatures(cl)) {
-    for (const w of f.sw || []) sw.push({ key: `${cl.id}|${featureId(f)}|${w.n}`, cl, f, w });
+  for (const cl of c.classes || []) for (const f of [...classFeatures(cl), ...pickFeatures(cl)]) {
+    for (const { w, effects } of featureSwitches(c, cl, f)) sw.push({ key: `${cl.id}|${featureId(f)}|${w.n}`, cl, f, w, effects });
     if (f.uses) uses.push({ key: `${cl.id}|${featureId(f)}`, cl, f });
   }
   c.trackers = c.trackers.filter((t) => !t.fromClass || uses.some((x) => x.key === t.fromClass) || t.adopted);
@@ -1612,13 +1674,12 @@ export function syncClasses(c) {
     return own ? c.trackers.find((t) => t.fromClass === own)?.id || '' : '';
   };
   c.buffs = c.buffs.filter((b) => !b.fromClass || sw.some((x) => x.key === b.fromClass));
-  for (const { key, cl, f, w } of sw) {
-    const effects = w.fx.map(([target, v, type, ab]) => ({ target, value: fxValue(c, cl, v, ab, f), type }));
+  for (const { key, cl, f, w, effects } of sw) {
     const b = c.buffs.find((x) => x.fromClass === key);
     if (b) { b.effects = effects; continue; }
     if (c.buffs.some((x) => !x.fromClass && [w.n, f.n].some((n) => plainName(x.name) === plainName(n)))) continue;
     c.buffs.push({ id: uid(), preset: 'custom', name: w.n, active: false, rounds: '', trackerId: roundsFor(cl, f), cl: '', durRounds: '', effects,
-      notes: `${cl.name}: ${f.n.replace(/\s*\((ex|su|sp)\)/i, '')}`, fromClass: key });
+      notes: `${cl.name}: ${f.pick ? `${f.n} (${choiceName(f.pick.k).toLowerCase()})` : f.n.replace(/\s*\((ex|su|sp)\)/i, '')}`, fromClass: key });
   }
 }
 

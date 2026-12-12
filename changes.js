@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.77.0', date: '2026-12-11', title: 'Class choice bonuses count', notes: [
+    'Bonuses from about 150 class choices and the powers they bring now count on your sheet: rage powers, revelations, hexes, discoveries, bloodline and domain powers, wizard school powers, cavalier orders, oaths and more. Always-on ones like Pheromones or Air Supremacy just count. The rest are switches on the Combat tab, like a hunter’s animal focus, a shifter’s minor form or an Abyssal sorcerer’s +2 (later +4) vs poison.',
+    'Each pick’s card on the Build tab says what it counts.',
+    'Rangers get a switch for each favored enemy and favored terrain. Pick which one each extra +2 goes on, right on the pick’s card. A ▲ shows if some are still to place.',
+    'A fighter’s weapon training groups add to attacks and damage with the weapons in those groups, +1 more for every 4 levels since you picked the group.',
+    'Not counted yet: greater and grand mutagens, horizon walker and nature warden terrains, and bonuses that only help allies.',
+  ] },
   { v: '0.76.1', date: '2026-12-11', title: 'Archetypes replace what they say', notes: [
     'Some archetypes kept a class feature they replace, because the archetype list left it out. A pirate kept trap sense, and a bandit or hateful rager kept improved uncanny dodge. Now the app also reads each archetype feature’s own “replaces” line. That fixes 34 features across 27 archetypes, including the animal shamans’ wild shape and the synthesist’s bond senses and life bond.',
     'Characters you already have update when the app opens.',

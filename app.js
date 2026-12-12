@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.76.1';
+const APP_VERSION = '0.77.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -4891,10 +4891,16 @@ function choiceFacts(e) {
 const choiceLink = (e) => (e?.u ? `<a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a>` : '');
 function choiceCard(c, x, slot) {
   const e = choiceEntry(x.p.k, x.p.n), unmet = e && slot ? R.choiceUnmet(c, slot, e) : [], wrong = e && slot && !R.choiceFits(c, slot, e);
+  const says = R.choiceSays(c, x.cl, x.p), fb = R.favoredKind(x.cl, x.p.k) && R.favoredBoosts(x.cl, x.p.k);
+  // A ranger's favored enemy or terrain: how many of the extra +2s go on this one (one to hand out per pick after the first).
+  const boost = fb && fb.have ? `<div class="grid gap-top">${selectIn(`classes.#${x.cl.id}.picks.${x.i}.boost`, 'Its bonus',
+      { list: Array.from({ length: fb.have + 1 }, (_, n) => [n ? String(n) : '', `${R.signed(2 + 2 * n)}${n ? ` (${n} extra +2${n > 1 ? 's' : ''})` : ''}`]) })}</div>
+    ${fb.placed !== fb.have ? `<p class="warn-note">▲ You’ve put ${fb.placed} of your ${fb.have} extra +2${fb.have > 1 ? 's' : ''} on your ${esc(R.choiceName(x.p.k, true).toLowerCase())}; you get one each time you pick another.</p>` : ''}` : '';
   return `<div class="sub-card feat-card slot-open">
     <div class="head feat-head named"><b class="grow">${esc(x.p.n)}</b><span class="muted">${esc(R.choiceName(x.p.k))}${e?.ty ? ` (${esc(e.ty)})` : ''}</span></div>
     ${e?.s ? `<p>${esc(e.s)}</p>` : DB.choices && !e ? '<p class="hint">Not in the list any more; your pick stays as it is.</p>' : ''}
     ${choiceFacts(e)}
+    ${says ? `<p class="auto-note">✓ ${esc(cap1(says))}</p>` : ''}${boost}
     ${unmet.length ? `<p class="warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
     ${wrong ? `<p class="warn-note">▲ ${esc(slot.label || 'This box')} doesn’t take this kind of pick.</p>` : ''}
     <div class="btn-row"><button class="btn small" data-act="choice-change" data-id="${pickId(x)}">Change</button>

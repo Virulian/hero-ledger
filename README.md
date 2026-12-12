@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.76)
+## What it does (v0.77)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -251,7 +251,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   companion and familiar progression tables, built with `companions.js`; loaded at start like `eidolon.js`) and `eidolon.js` (the
   eidolon's base forms and evolutions, from `tools/fetch_eidolon.py` and `tools/build_eidolon.py`, summaries in
   `tools/evolution_summaries.tsv`) are built (plus `feat_fx.js`, the feats' bonuses from the codes in the third column of
-  `tools/feat_summaries.tsv`, read with `tools/fxcode.py`; loaded at start so the math has it) from the Archives of Nethys tables and pages with `tools/` scripts;
+  `tools/feat_summaries.tsv`, read with `tools/fxcode.py`, and `choice_fx.js`, the bonuses of class choices and their powers
+  from `tools/choice_fx.tsv` via `tools/build_choice_fx.py`; both loaded at start so the math has them) from the Archives of Nethys tables and pages with `tools/` scripts;
   rule numbers and game terms only, and feat, item, magic arms, spell, racial trait, class feature and favored class
   option and archetype summaries in our own words. `classes.js` (base and prestige classes; prestige requirement checks
   are ours, in `tools/prestige_requirements.tsv`) is loaded at start, since the rules math needs it.

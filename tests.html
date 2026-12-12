@@ -683,6 +683,35 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('…but one whose numbers you changed is left alone', [t.base, R.trackerMax(t, h)], [3, 4]);
     eq('A step-up list typed as text counts too ("7, 15")', R.trackerMax({ base: 1, at: '7, 15', perLevel: 0 }, mk('fighter', 15)), 3);
     eq('The counter editor has the step-up field', /One more at levels/.test(app), true); }
+  // Bonuses from class choices and their powers (0.77)
+  { const CF = (await import('./data/choice_fx.js')).default;
+    const mk = (cls, level, picks) => { const h = R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass(cls), level, picks }] }); R.syncClasses(h); return h; };
+    const sw = (h, n) => h.buffs.find((b) => b.fromClass && b.name === n);
+    const val = (b, t) => b?.effects.find((e) => e.target === t)?.value;
+    const sk = (h, k) => R.compute(h).skills.find((s) => s.key === k).total;
+    eq('146 choices and powers have bonus codes', Object.keys(CF).length, 146);
+    const ab = (L) => mk('sorcerer', L, [{ slot: '', k: 'bloodline', n: 'Abyssal' }]), s3 = ab(3), s9 = ab(9), s0 = mk('sorcerer', 9, []);
+    eq('Abyssal sorcerer: +2 vs poison at 3rd (a switch), +4 at 9th with +2 Str from Strength of the Abyss',
+      [val(sw(s3, 'Vs poison'), 'save'), R.compute(s3).abilities.str.score - R.compute(mk('sorcerer', 3, [])).abilities.str.score,
+        val(sw(s9, 'Vs poison'), 'save'), R.compute(s9).abilities.str.score - R.compute(s0).abilities.str.score], [2, 0, 4, 2]);
+    eq('A switch that adds nothing yet is left out: Oath of Chastity at 1st, +4 at 2nd',
+      [!!sw(mk('paladin', 1, [{ slot: '', k: 'oath', n: 'Oath of Chastity' }]), 'Vs charm and figments'), val(sw(mk('paladin', 2, [{ slot: '', k: 'oath', n: 'Oath of Chastity' }]), 'Vs charm and figments'), 'save')], [false, 4]);
+    const hu = mk('hunter', 8, [{ slot: '', k: 'animal focus', n: 'Bear' }]), bf = sw(hu, 'Bear focus');
+    bf.active = true;
+    eq('Hunter 8: a bear focus switch for +4 Con, off to start', [val(bf, 'con'), R.compute(hu).abilities.con.score - R.compute(mk('hunter', 8, [])).abilities.con.score], [4, 4]);
+    const al = mk('alchemist', 2, [{ slot: '', k: 'discovery', n: 'Pheromones' }]);
+    eq('Pheromones: +3 Bluff always on, and the card says so', [sk(al, 'bluff') - sk(mk('alchemist', 2, []), 'bluff'), R.choiceSays(al, al.classes[0], al.classes[0].picks[0])],
+      [3, '+3 competence on Bluff, Diplomacy, Intimidate']);
+    const ra = mk('ranger', 10, [{ slot: '', k: 'favored enemy', n: 'Animal', boost: '1' }, { slot: '', k: 'favored enemy', n: 'Undead' }, { slot: '', k: 'favored terrain', n: 'Forest' }]);
+    eq('Ranger 10: a switch per favored enemy (+4 with one extra +2, +2 without) and per terrain',
+      [val(sw(ra, 'Vs animal'), 'attack'), val(sw(ra, 'Vs undead'), 'skill.survival'), val(sw(ra, 'In forest terrain'), 'init'), R.favoredBoosts(ra.classes[0], 'favored enemy')],
+      [4, 2, 2, { have: 1, placed: 1 }]);
+    const fi = mk('fighter', 9, [{ slot: 'ch:x:weapon training:5', k: 'weapon group', n: 'Blades, Heavy' }, { slot: 'ch:x:weapon training:9', k: 'weapon group', n: 'Bows' }]);
+    const wt = (base) => R.weaponFeatMods(fi, { base }).filter((m) => /^Weapon training/.test(m.label)).map((m) => [m.hit, m.dmg]);
+    eq('Fighter 9 weapon training: +2 with heavy blades (picked at 5th), +1 with bows, nothing with an axe',
+      [wt('Longsword'), wt('Longbow'), wt('Battleaxe')], [[[2, 2]], [[1, 1]], []]);
+    const wz = mk('wizard', 10, [{ slot: '', k: 'school', n: 'Air' }]);
+    eq('Air school 10: +4 Fly always on', sk(wz, 'fly') - sk(mk('wizard', 10, []), 'fly'), 4); }
   // Class and archetype feature bonuses from the rules text (0.76)
   { const AR = (await import('./data/archetypes.js')).default;
     const mk = (cls, level, arch) => { const h = R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass(cls), level, arch: arch ? [R.archFromEntry(AR.find((a) => a.k === arch))] : [] }] }); R.syncClasses(h); return h; };
