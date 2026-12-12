@@ -10,6 +10,9 @@ d, outp, sump = sys.argv[1:4]
 dumpp = sys.argv[sys.argv.index('--dump') + 1] if '--dump' in sys.argv else ''
 # --dumppowers: every granted power's rules text (domain, bloodline, school ... powers), for writing tools/power_rolls.tsv.
 powp = sys.argv[sys.argv.index('--dumppowers') + 1] if '--dumppowers' in sys.argv else ''
+# --allbooks: every entry from every book (not only ours) to a jsonl file for tools/gather_all.py load; data/choices.js and the
+# text store are left alone. Sources are then 'Book name|page' as AoN prints them.
+ALLP = sys.argv[sys.argv.index('--allbooks') + 1] if '--allbooks' in sys.argv else ''
 PW_LOG = {}
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
@@ -30,7 +33,8 @@ def books(frag):
         b = html.unescape(b).strip()
         if not b: continue
         named = True
-        if b in BOOK: ours.append(f'{BOOK[b]} {pg}' if pg and pg != '1' else BOOK[b])
+        if ALLP: ours.append(f'{b}|{pg or ""}')
+        elif b in BOOK: ours.append(f'{BOOK[b]} {pg}' if pg and pg != '1' else BOOK[b])
     return uniq(ours), named
 def source_of(sec):
     m = re.search(r'<b>Source</b>(.*?)(?:<br|<h\d|$)', sec, re.S)
@@ -637,6 +641,14 @@ CHECK = {'Barbarian Rage Powers': 'rage power', 'Rogue Talents': ('rogue talent'
          'Wild Bloodlines': 'bloodline', 'Gunslinger Dares': 'dare'}
 def norm(s): return re.sub(r'[^a-z0-9]', '', re.sub(r'\*|\s*\((?:ex|su|sp)(?: or (?:ex|su|sp))?\)|\s*(?:subdomain|domain|school|bloodline|inquisition|spirit|blessing)\b', '', re.sub(r'\s*\([A-Z]{2,4}\)$', '', s).lower().replace('’', "'")))
 problems = []
+if ALLP:
+    with open(ALLP, 'w', encoding='utf-8', newline='\n') as f:
+        for (k, n), e in sorted(ENT.items()):
+            lv = e.get('lv') or (pre_level(e['pre']) if e.get('pre') else None)
+            f.write(json.dumps({'k': k, 'n': n, 'ty': e.get('ty', ''), 'src': e['src'], 'lv': lv, 'pre': e.get('pre', ''), 'g': e.get('g', ''),
+                                'parent': e.get('parent', []), 'u': e.get('u', ''), 'text': e.get('text', '')}, ensure_ascii=False) + '\n')
+    print('all books:', len(ENT), 'entries;', len({s.split('|')[0] for e in ENT.values() for s in e['src']}), 'books')
+    sys.exit(0)
 have = {}
 for (k, n), e in ENT.items(): have.setdefault(k, {})[norm(n)] = e
 for cat, kinds in CHECK.items():

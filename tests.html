@@ -707,6 +707,23 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       ['+4 morale on saves vs fear · +3 morale on attacks when charging']);
     eq('Battle herald commands aren’t listed as plain options any more', R.classOptions(R.newClass('battle herald')).length, 0);
     eq('The service worker keeps the ally table for offline use', (await (await fetch('./sw.js', { cache: 'reload' })).text()).includes("'./data/ally_fx.js'"), true); }
+
+  // Party at the table (0.85)
+  { const P = await import('./party.js');
+    const one = (preset, level) => { const h = R.normalize({ ...R.newCharacter('A'), classes: [{ ...R.newClass(preset), level }] }); R.syncClasses(h); return h; };
+    eq('Party codes: 4 characters, none easy to misread (0, O, 1, I)', [P.newCode().length, /[01OI]/.test(Array.from({ length: 50 }, P.newCode).join(''))], [4, false]);
+    eq('A typed code is cleaned: " az-93 " → AZ93', P.cleanCode(' az-93 '), 'AZ93');
+    eq('How hurt someone looks: word and shape for full, over half, half or less, and 0 or less', [P.hpState(40, 40), P.hpState(21, 40), P.hpState(20, 40), P.hpState(0, 40)].map((s) => s.mark + ' ' + s.t),
+      ['● Unhurt', '◐ Wounded', '◆ Badly wounded', '✕ Down']);
+    eq('Checked times: just now, minutes, hours', [P.ago(1000, 30000), P.ago(0, 5 * 60000), P.ago(0, 130 * 60000)], ['just now', '5 min ago', '2 h ago']);
+    eq('Shareable: Bless and Haste, not Shield or Divine Favor (personal), not Rage or Power Attack', ['bless', 'haste', 'shield', 'divineFavor', 'rage', 'powerAttack'].map((k) => R.shareable(R.newCharacter('A'), R.buffFromPreset(k))),
+      [true, true, false, false, false, false]);
+    const bard = one('bard', 5), fighter = one('fighter', 6);
+    eq('A bard’s Inspire Courage switch can be shared; a buff someone shared with you can’t be passed on', [R.shareable(bard, bard.buffs.find((b) => b.fromClass && b.name === 'Inspire Courage')),
+      R.shareable(bard, { ...R.buffFromPreset('bless'), party: { key: 'x', by: 'Pip' } })], [true, false]);
+    eq('A fighter’s own class switches (no ally row) aren’t offered for sharing', fighter.buffs.filter((b) => b.fromClass).some((b) => R.shareable(fighter, b)), false);
+    eq('A shared buff on the sheet counts like any other effect', R.compute({ ...fighter, buffs: [{ ...R.buffFromPreset('custom'), effects: [{ target: 'save', type: 'competence', value: 2 }], party: { key: 'k', by: 'Pip' } }] }).saves.will.total - R.compute(fighter).saves.will.total, 2);
+    eq('The service worker keeps party.js for offline use', (await (await fetch('./sw.js', { cache: 'reload' })).text()).includes("'./party.js'"), true); }
   // Master chymist advanced mutagens (0.83)
   { const CH = (await import('./data/choices.js')).default, am = CH.filter((e) => e.k === 'advanced mutagen').map((e) => e.n);
     eq('15 advanced mutagens to pick, Greater and Grand Mutagen among them', [am.length, am.includes('Greater Mutagen'), am.includes('Grand Mutagen')], [15, true, true]);

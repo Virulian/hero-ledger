@@ -916,3 +916,18 @@ details.rules > summary { cursor: pointer; color: var(--blue); font-weight: 600;
 .rules-text p { margin: 0 0 8px; }
 .rules-text h4 { margin: 12px 0 2px; font-size: 14px; }
 .rules-text mark { background: var(--orange-soft); color: inherit; border-radius: 2px; }
+/* Party at the table (0.85): an offered buff, the GM's table. */
+.party-offer { border: 1.5px solid var(--blue); }
+.party-ask { border: 1.5px solid var(--orange); border-radius: var(--r-md); padding: 8px 10px; margin: 0 0 10px; }
+.party-ask small { display: block; color: var(--muted); margin: 2px 0 8px; }
+.party-gm { border-top: 1px solid var(--line); padding: 10px 0; }
+.party-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.party-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 6px; font-size: 12px; color: var(--muted); margin: 6px 0; }
+.party-stats b { color: var(--text); }
+.party-offer .chips, .party-gm .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.party-gm .chips { margin: 4px 0; }
+.party-gm .chip { padding: 3px 10px; font-size: 13px; }
+.party-wait { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; }
+.party-ctl { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+.party-ctl input { width: 5.5em; }
+.party-ctl select { flex: 1; min-width: 0; }

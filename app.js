@@ -1,6 +1,7 @@
 // app.js: the UI. Rules math lives in rules.js.
 import * as R from './rules.js';
 import * as Share from './share.js';
+import * as Party from './party.js';
 import * as Samples from './samples.js';
 import * as Report from './report.js';
 import * as HB from './homebrew.js';
@@ -8,8 +9,9 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.84.0';
-const KEY = 'heroLedger.v1';
+const APP_VERSION = '0.84.1';
+// On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
+const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
 addEventListener('unhandledrejection', (e) => {
@@ -1135,6 +1137,7 @@ function viewCombat() {
     ${D.effects.length ? D.effects.map((a) => { const sb = a.kind !== 'condition' && c.buffs.find((x) => x.id === a.id), lab = sb ? switchInfo(c, sb).label : a.name;
         return `<div class="on-row">
         <span class="grow"><b>${esc(lab)}</b>${a.kind === 'condition' ? ' <span class="tag warn">condition</span>' : ''}<small>${esc([lab !== a.name ? lowerFirst(a.name) : '', a.summary || 'see the note', timeLeft(a)].filter(Boolean).join(' · '))}</small></span>
+        ${sb && inParty() && partyRole() !== 'gm' && c === master() && R.shareable(c, sb) && partyPlayers().length ? `<button class="link" data-act="party-share" data-id="${a.id}">${sb.shared ? 'Share again' : 'Share'}</button>` : ''}
         <button class="x" ${a.kind === 'condition' ? `data-act="cond" data-k="${a.id}"` : `data-act="fx-toggle" data-id="${a.id}"`} aria-label="Remove ${esc(lab)}">×</button></div>`; }).join('')
       : emptyState('sparkle', 'Nothing on you', 'Conditions and spells you add show here, with the rounds they have left. Every number they change gets a ▲ or ▼.')}
     <div class="btn-row gap-top"><button class="btn" data-act="conds-open">Apply condition</button>
@@ -1167,7 +1170,8 @@ function viewCombat() {
   const log = diceMode() === 'off' ? [] : rollLog();
   const rolls = log.length ? `<section class="card">${head('Rolls', 'd20')}<div class="roll-log">${log.slice(0, 5).map(rollRow).join('')}</div>
     <div class="btn-row gap-top"><button class="btn small" data-act="rolls-open">All rolls (${log.length})</button></div></section>` : '';
-  return `${hpCard.replace('</section>', `${initRow}</section>`)}${defense}${onYou}${allies}${turn}${rolls}${more}`;
+  const gmTop = inParty() && partyRole() === 'gm' ? gmCard() : '', partyBox = inParty() && partyRole() !== 'gm' ? partyCard() : '';
+  return `${gmTop}${partyShareCard(c)}${hpCard.replace('</section>', `${initRow}</section>`)}${defense}${onYou}${allies}${partyBox}${turn}${rolls}${more}`;
 }
 // Switches that depend on who you're attacking (Hatred vs orcs, favored enemy): asked about on every attack, not chips.
 const ATTACK_TARGETS = /^(attack|damage|melee|ranged|confirm)/;
@@ -1511,6 +1515,8 @@ function viewMenu() {
     </div>
   </section>
 
+  ${partyMenu()}
+
   <section class="card">
     ${head('Sample characters', 'people')}
     <p class="hint" style="margin-top:0">Ready-made characters for trying things out. Adding one makes a new copy; your own characters aren’t touched.</p>
@@ -1827,7 +1833,7 @@ function render() {
   document.querySelectorAll('#tabs [data-tab="gear"], #tabs [data-tab="daily"]').forEach((b) => { b.hidden = pet; });
   renderTop();
   $('#view').innerHTML = (['sheet', 'combat'].includes(tab) && !char().combat.on
-    ? `<button class="btn combat-start" data-act="combat-start">${icon('combat')}Start combat</button>` : '') + VIEWS[tab]();
+    ? `<button class="btn combat-start" data-act="combat-start">${icon('combat')}Start combat</button>` : '') + partyOffers() + VIEWS[tab]();
   renderCombat();
   document.querySelectorAll('#tabs button').forEach((b) => {
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -1836,6 +1842,7 @@ function render() {
   $('#top [data-act="menu"]')?.toggleAttribute('aria-current', tab === 'menu');
   $('#top [data-act="build"]')?.toggleAttribute('aria-current', tab === 'build');
   animateNumbers();
+  partyPulse();
 }
 function refreshOutputs() {
   document.querySelectorAll('[data-out]').forEach((el) => {
@@ -3087,6 +3094,7 @@ function readPortrait(file) {
   img.src = url;
 }
 view.addEventListener('change', (e) => {
+  if (partyChange(e.target)) return;
   if (e.target.id === 'portrait-in') { if (e.target.files?.[0]) readPortrait(e.target.files[0]); return; }
   const el = e.target;
   if (el.id === 'import-file') { importFile(el.files[0]); el.value = ''; return; }
@@ -3161,6 +3169,7 @@ view.addEventListener('click', (e) => {
   if (!b) return;
   const c = char();
   const act = b.dataset.act;
+  if (act.startsWith('party-') || act.startsWith('gm-')) { partyAct(act, b); return; }
   switch (act) {
     case 'hp': openDrawer({ type: 'hp' }); return;
     case 'skill-filter': ui.skillFilter = b.dataset.f; render(); return;
@@ -3624,6 +3633,7 @@ async function activateBuff(c, b, rounds) {
   const what = t ? `${t.name}: ${R.trackerLeft(t, c)} left` : rounds !== '' ? roundsText(rounds) : '';
   const nm = switchInfo(c, b).label;
   toast(`${nm}${nm !== b.name && b.name ? ` (${lowerFirst(b.name)})` : ''} on${what ? '. ' + what : ''}.`, 'Undo', () => restoreChar(before));
+  if (inParty() && partyRole() !== 'gm' && c === master() && R.shareable(c, b) && partyPlayers().length) { party.share = b.id; party.shareTo = null; render(); }
 }
 function durDrawer() {
   const c = char(), b = c.buffs.find((x) => x.id === drawerState.buffId), dur = R.buffDuration(b);
@@ -5502,6 +5512,249 @@ function toast(msg, actionLabel, action) {
   toastTimer = setTimeout(() => { t.hidden = true; }, actionLabel ? 15000 : 3500);
 }
 
+// ---------- Party at the table (0.85) ----------
+// Phones at one table join a party by its code (party.js has the messages). Players share buffs, check on each other
+// (the GM decides what a check shows) and the GM sees everyone's numbers and can change a sheet. While in a party,
+// store.settings.party = { code, role: 'player' | 'gm' } (rejoined on load); store.settings.partyMe is this device's id.
+const party = { link: null, members: {}, offers: [], checks: [], reveals: {}, pending: {}, sent: '', share: null, shareTo: null, dirty: false };
+const inParty = () => !!(party.link && store.settings.party);
+const partyRole = () => store.settings.party?.role;
+const partyMe = () => store.settings.partyMe || (store.settings.partyMe = R.uid());
+const partyPlayers = () => Object.entries(party.members).filter(([, m]) => m.role !== 'gm');
+// What the others get: the numbers a GM keeps an eye on, never the whole character.
+function partySummary() {
+  const c = master(), d = c === char() ? D : R.compute(c), per = d.skills.find((s) => s.key === 'perception');
+  return { n: c.name || 'Unnamed', cls: classLine(c), hp: d.hp.current, max: d.hp.max, temp: R.num(d.hp.temp),
+    ac: d.ac.total, touch: d.touch.total, flat: d.flat.total, fort: d.saves.fort.total, ref: d.saves.ref.total, will: d.saves.will.total,
+    init: d.init.total, per: per ? per.total : 0, cond: Object.keys(c.conditions || {}).filter((k) => c.conditions[k]),
+    buffs: (c.buffs || []).filter((b) => b.active).map((b) => b.name || 'Effect') };
+}
+function partyJoin(code, role) {
+  partyLeave(true);
+  const was = store.settings.party;
+  store.settings.party = { code, role, reveals: was?.code === code ? was.reveals || {} : {} }; save();
+  party.reveals = store.settings.party.reveals;   // what the GM showed me survives the app being closed
+  party.link = Party.connect(code, partyMe(), partyMsg);
+}
+function partyLeave(keep) {
+  if (party.link) { party.link.send({ t: 'bye' }); party.link.close(); }
+  Object.assign(party, { link: null, members: {}, offers: [], checks: [], reveals: {}, pending: {}, sent: '', share: null, shareTo: null });
+  if (keep && store.settings.party) party.reveals = store.settings.party.reveals || {};
+  if (!keep) { store.settings.party = null; save(); }
+}
+const partySend = (m) => party.link?.send(m);
+// Send my summary when it changed (called after every render), and end the buffs I shared once they're off my sheet.
+function partyPulse(force) {
+  if (!inParty()) return;
+  if (partyRole() === 'gm') { if (force) partySend({ t: 'state', role: 'gm' }); return; }
+  for (const b of master().buffs || []) if (b.shared && !b.active) { partySend({ t: 'end', key: b.shared }); delete b.shared; save(); }
+  const s = partySummary(), j = JSON.stringify(s);
+  if (!force && j === party.sent) return;
+  party.sent = j; partySend({ t: 'state', role: 'player', s });
+}
+// Redraw for a message, but not under a field someone is typing in (the GM's damage box): wait until they leave it.
+function partyRender() {
+  const a = document.activeElement;
+  if (a && a.closest?.('#view') && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) { party.dirty = true; return; }
+  render();
+}
+function partyMsg(m) {
+  const me = partyMe(), gm = partyRole() === 'gm';
+  switch (m.t) {
+    case 'open': partySend({ t: 'hello', role: partyRole(), n: gm ? 'GM' : master().name }); partyPulse(true); return;
+    case 'hello': party.members[m.from] = { ...(party.members[m.from] || {}), role: m.role, n: m.n }; partyPulse(true); break;
+    case 'state': party.members[m.from] = { role: m.role, n: m.s?.n || 'GM', s: m.s }; break;
+    case 'bye': delete party.members[m.from]; break;
+    case 'offer':
+      party.pending[m.key] = { ...m, open: [...m.to] };   // who hasn't answered yet (the GM can add it for them)
+      if (!gm && m.to.includes(me)) { if (m.force) takeOffer(m); else if (!party.offers.some((o) => o.key === m.key)) party.offers.push(m); }
+      break;
+    case 'took': { const p = party.pending[m.key]; if (p) p.open = p.open.filter((x) => x !== m.from); break; }
+    case 'end': endShared(m.key); delete party.pending[m.key]; break;
+    case 'force': if (m.to === me && !gm) { const o = party.offers.find((x) => x.key === m.key) || party.pending[m.key]; if (o) takeOffer({ ...o, force: true, gm: true }); } break;
+    case 'check': if (gm) party.checks.push(m); break;
+    case 'reveal':
+      if (m.to !== me) return;
+      save();
+      if (m.level === 'none') { delete party.reveals[m.target]; toast(`The GM: you can’t tell how ${m.s?.n || 'they'} is doing.`); }
+      else { party.reveals[m.target] = { level: m.level, s: m.s, at: Date.now() }; toast(`The GM showed you how ${m.s?.n || 'they'} is doing.`); }
+      break;
+    case 'gm': if (m.target === me && !gm) gmChange(m); return;
+    default: return;
+  }
+  partyRender();
+}
+// A shared buff goes on my sheet as an effect of my own, marked with where it came from.
+function takeOffer(o) {
+  const c = master();
+  party.offers = party.offers.filter((x) => x.key !== o.key);
+  if (!c.buffs.some((b) => b.party?.key === o.key)) {
+    c.buffs.push({ id: R.uid(), preset: 'custom', name: o.n, active: true, rounds: '', trackerId: '', cl: '', durRounds: '',
+      effects: (o.fx || []).map((e) => ({ ...e })), notes: `From ${o.by}.${o.note ? ' ' + o.note : ''}`, party: { key: o.key, by: o.by } });
+  }
+  partySend({ t: 'took', key: o.key, ok: true });
+  touched(); partyRender();
+  if (o.gm) toast(`${o.n} from ${o.by}, added by the GM.`); else if (o.force) toast(`${o.n} added by ${o.by}.`);
+}
+function endShared(key) {
+  party.offers = party.offers.filter((x) => x.key !== key);
+  const c = master(), b = (c.buffs || []).find((x) => x.party?.key === key);
+  if (!b) return;
+  c.buffs = c.buffs.filter((x) => x !== b); touched();
+  toast(`${b.name} ended (${b.party.by}).`);
+}
+function shareBuff(b, ids) {
+  const c = master(), p = R.PRESETS[b.preset];
+  const key = `${partyMe()}:${b.id}:${Date.now().toString(36)}`;
+  if (b.shared) partySend({ t: 'end', key: b.shared });
+  partySend({ t: 'offer', to: ids, key, n: b.name || 'Effect', fx: (b.effects || []).map((e) => ({ ...e })), note: b.notes && !b.fromClass ? b.notes : (p?.note || ''), by: c.name || 'An ally' });
+  party.pending[key] = { key, to: ids, open: [...ids], n: b.name };
+  b.shared = key; party.share = null; save();
+  toast(`${b.name} sent to ${ids.length === 1 ? party.members[ids[0]]?.n || '1 player' : ids.length + ' players'}.`);
+}
+// The GM's change to my sheet: damage (temp HP first, like the HP drawer), healing, or a condition.
+function gmChange(m) {
+  const c = master(), hp = c.hp, n = Math.max(0, Math.floor(R.num(m.n)));
+  if (m.op === 'damage') { const t = Math.min(R.num(hp.temp), n); hp.temp = R.num(hp.temp) - t; hp.damage = R.num(hp.damage) + n - t; toast(`The GM: ${n} damage.`); }
+  else if (m.op === 'heal') { hp.damage = Math.max(0, R.num(hp.damage) - n); hp.nonlethal = Math.max(0, R.num(hp.nonlethal) - n); toast(`The GM: healed ${n} HP.`); }
+  else if (m.op === 'cond' && R.CONDITIONS[m.k]) { (c.conditions = c.conditions || {})[m.k] = true; toast(`The GM: you’re ${R.CONDITIONS[m.k].name.toLowerCase()}.`); }
+  else if (m.op === 'uncond' && R.CONDITIONS[m.k]) { if (c.conditions) delete c.conditions[m.k]; toast(`The GM: no longer ${R.CONDITIONS[m.k].name.toLowerCase()}.`); }
+  else return;
+  touched(); partyRender();
+}
+function partyCheck(target) {
+  const c = master(), d = c === char() ? D : R.compute(c), sk = d.skills.find((s) => s.key === 'heal');
+  const d20 = rollDie(), total = d20 + (sk ? sk.total : 0);
+  partySend({ t: 'check', target, skill: 'Heal', d20, total });
+  toast(`Heal ${total} (rolled ${d20}). Asked the GM.`);
+}
+const condNames = (keys) => (keys || []).map((k) => R.CONDITIONS[k]?.name || k);
+// Buffs offered to me, on every tab, until I answer.
+function partyOffers() {
+  if (!inParty() || !party.offers.length) return '';
+  return party.offers.map((o) => `<section class="card party-offer">
+    ${head(`${o.n} from ${o.by}`, 'sparkle')}<p class="small-note" style="margin:0 0 8px">${esc([R.describeEffects(o.fx || []), o.note].filter(Boolean).join('. '))}</p>
+    <div class="btn-row"><button class="btn primary" data-act="party-take" data-key="${esc(o.key)}">Accept</button><button class="btn" data-act="party-skip" data-key="${esc(o.key)}">Not now</button></div></section>`).join('');
+}
+// After switching on a buff that can be shared: who gets it.
+function partyShareCard(c) {
+  const b = party.share && master().buffs.find((x) => x.id === party.share), list = partyPlayers();
+  if (!b || !list.length) return '';
+  const to = party.shareTo || new Set(list.map(([id]) => id));
+  const all = list.every(([id]) => to.has(id));
+  return `<section class="card party-offer">${head(`${b.name || 'Effect'} is on`, 'sparkle')}<p class="small-note" style="margin:0 0 8px">Share it with the party?</p>
+    <div class="chips"><button class="chip" data-act="party-to" data-id="*" aria-pressed="${all}">${all ? '✓ ' : ''}Everyone</button>${list.map(([id, m]) =>
+      `<button class="chip" data-act="party-to" data-id="${esc(id)}" aria-pressed="${to.has(id)}">${to.has(id) ? '✓ ' : ''}${esc(m.n)}</button>`).join('')}</div>
+    <div class="btn-row gap-top"><button class="btn primary" data-act="party-send" ${to.size ? '' : 'disabled'}>Send to ${to.size}</button><button class="btn" data-act="party-mine">Just me</button></div>
+    <p class="small-note" style="margin:8px 0 0">Ending it takes it off everyone.</p></section>`;
+}
+// The player's party card: who's here, and what I've learned about each of them.
+function partyCard() {
+  const code = store.settings.party.code, list = Object.entries(party.members);
+  const rows = list.map(([id, m]) => {
+    if (m.role === 'gm') return `<div class="on-row"><span class="grow"><b>GM</b><small>Running the game</small></span><span class="tag">● here</span></div>`;
+    const r = party.reveals[id];
+    let tag;
+    if (!r) tag = `<span class="tag">? Unknown</span><button class="btn small" data-act="party-check" data-id="${esc(id)}">Check on</button>`;
+    else if (r.level === 'exact') tag = `<span class="tag cls">HP ${r.s.hp} / ${r.s.max}${r.s.cond?.length ? ' · ' + esc(condNames(r.s.cond).join(', ')) : ''}</span>`;
+    else { const st = Party.hpState(r.s.hp, r.s.max); tag = `<span class="tag ${st.k === 'unhurt' ? 'cls' : 'warn'}">${st.mark} ${st.t}</span>`; }
+    if (r) tag += `<button class="link" data-act="party-check" data-id="${esc(id)}">Check again</button>`;
+    return `<div class="on-row"><span class="grow"><b>${esc(m.n)}</b><small>${esc([m.s?.cls, r ? `checked ${Party.ago(r.at)}${r.level === 'exact' ? ' · GM showed exact' : ''}` : ''].filter(Boolean).join(' · '))}</small></span>${tag}</div>`;
+  }).join('');
+  return `<section class="card">
+    <div class="card-head">${head('Party', 'people')}<span class="tag">Code ${esc(code)} · ${list.length + 1} here</span></div>
+    <p class="small-note" style="margin:0 0 4px">You see what you’ve checked on. The GM decides how much.</p>
+    ${rows || '<p class="hint">No one else yet. Give the others the code; they join from Menu → Party.</p>'}</section>`;
+}
+// The GM's table: checks waiting for an answer, then a row per player with their numbers and the GM's controls.
+function gmCard() {
+  const code = store.settings.party.code, list = partyPlayers().filter(([, m]) => m.s);
+  const checks = party.checks.map((ch, i) => {
+    const who = party.members[ch.from]?.n || 'Someone', t = party.members[ch.target];
+    return `<div class="party-ask"><b>${esc(who)} checks on ${esc(t?.n || 'someone')}</b><small>${esc(ch.skill)} ${ch.total} (rolled ${ch.d20})${t?.s ? ` · ${esc(t.n)} is at ${t.s.hp} / ${t.s.max} HP` : ''}</small>
+      <div class="btn-row"><button class="btn small primary" data-act="gm-reveal" data-i="${i}" data-level="status">Show status</button>
+      <button class="btn small" data-act="gm-reveal" data-i="${i}" data-level="exact">Show exact</button><button class="btn small" data-act="gm-reveal" data-i="${i}" data-level="none">Nothing</button></div></div>`;
+  }).join('');
+  const spells = Object.entries(R.PRESETS).filter(([, p]) => p.group === 'Spells');
+  const rows = list.map(([id, m]) => {
+    const s = m.s, st = Party.hpState(s.hp, s.max), waits = Object.values(party.pending).filter((p) => p.open?.includes(id) && !p.force);
+    return `<div class="party-gm">
+      <div class="party-top"><b>${esc(s.n)}</b><span class="tag ${st.k === 'unhurt' ? 'cls' : 'warn'}">${st.mark} ${s.hp} / ${s.max} HP${s.temp ? ` · +${s.temp}` : ''}</span></div>
+      <small class="muted">${esc(s.cls)}</small>
+      <div class="party-stats"><span>AC <b>${s.ac}</b></span><span>Touch <b>${s.touch}</b></span><span>Flat <b>${s.flat}</b></span><span>Init <b>${signed(s.init)}</b></span>
+        <span>Fort <b>${signed(s.fort)}</b></span><span>Ref <b>${signed(s.ref)}</b></span><span>Will <b>${signed(s.will)}</b></span><span>Perc <b>${signed(s.per)}</b></span></div>
+      ${s.cond.length || s.buffs.length ? `<div class="chips">${s.cond.map((k) => `<button class="chip" data-act="gm-uncond" data-id="${esc(id)}" data-k="${esc(k)}" title="Remove">${esc(R.CONDITIONS[k]?.name || k)} ×</button>`).join('')}${s.buffs.map((n) => `<span class="tag cls">${esc(n)}</span>`).join(' ')}</div>` : ''}
+      ${waits.map((p) => `<div class="party-wait"><small>Waiting: ${esc(p.n)}${p.by ? ` from ${esc(p.by)}` : ''}</small><button class="btn small" data-act="gm-force" data-id="${esc(id)}" data-key="${esc(p.key)}">Add it now</button></div>`).join('')}
+      <div class="party-ctl"><input type="number" inputmode="numeric" min="0" class="gm-n" data-id="${esc(id)}" placeholder="HP" aria-label="HP for ${esc(s.n)}">
+        <button class="btn small" data-act="gm-hp" data-op="damage" data-id="${esc(id)}">Damage</button><button class="btn small" data-act="gm-hp" data-op="heal" data-id="${esc(id)}">Heal</button></div>
+      <div class="party-ctl"><select class="gm-cond" data-id="${esc(id)}" aria-label="Add a condition"><option value="">Add condition…</option>${Object.entries(R.CONDITIONS).filter(([k]) => !s.cond.includes(k)).map(([k, d]) => `<option value="${k}">${esc(d.name)}</option>`).join('')}</select>
+        <select class="gm-buff" data-id="${esc(id)}" aria-label="Add a buff"><option value="">Add buff…</option>${spells.map(([k, p]) => `<option value="${k}">${esc(p.name)}</option>`).join('')}</select></div>
+    </div>`;
+  }).join('');
+  return `<section class="card">
+    <div class="card-head">${head('Table', 'people')}<span class="tag">Code ${esc(code)} · ${list.length} player${list.length === 1 ? '' : 's'}</span></div>
+    ${checks}${rows || '<p class="hint">No players yet. They join from Menu → Party with the code above.</p>'}</section>`;
+}
+function partyMenu() {
+  const p = store.settings.party;
+  if (!Party.RELAY && !devHost && !p) return '';   // until the party server runs, only the test server shows it
+  if (p) return `<section class="card">${head('Party', 'people')}
+    <p>In party <b>${esc(p.code)}</b> as ${p.role === 'gm' ? 'the GM' : 'a player'}${p.role === 'gm' ? '' : ` (${esc(master().name || 'Unnamed')})`}.</p>
+    <p class="hint">${p.role === 'gm' ? 'Your table is on the Combat tab.' : 'Your party is on the Combat tab. Buffs you share and checks you make go to the others.'}</p>
+    <div class="btn-row"><button class="btn" data-act="party-leave">Leave the party</button></div></section>`;
+  return `<section class="card">${head('Party', 'people')}
+    <p class="hint" style="margin-top:0">Link the phones at your table: share buffs, check on each other, and let the GM see the party. Only those numbers are sent, never whole characters.</p>
+    <label class="field"><span>Party code</span><input id="party-code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="KX4P"></label>
+    <div class="btn-row gap-top"><button class="btn primary" data-act="party-join">Join</button><button class="btn" data-act="party-new">Start a party</button><button class="btn" data-act="party-gm">Run a game (GM)</button></div>
+    ${Party.RELAY ? '' : '<p class="hint">Test mode: links the tabs of this browser on this device only, until the party server is set up.</p>'}</section>`;
+}
+// Clicks for the party (from the view's click handler). True when handled.
+function partyAct(act, b) {
+  const c = master();
+  switch (act) {
+    case 'party-join': { const code = Party.cleanCode($('#party-code')?.value); if (code.length < 4) { toast('Enter the 4-letter code from your GM.'); $('#party-code')?.focus(); return true; } partyJoin(code, 'player'); toast(`Joined party ${code}.`); render(); return true; }
+    case 'party-new': case 'party-gm': { const code = Party.newCode(); partyJoin(code, act === 'party-gm' ? 'gm' : 'player'); toast(`Party ${code} started. Give the others this code.`); render(); return true; }
+    case 'party-leave': partyLeave(); toast('Left the party.'); render(); return true;
+    case 'party-take': { const o = party.offers.find((x) => x.key === b.dataset.key); if (o) takeOffer(o); return true; }
+    case 'party-skip': party.offers = party.offers.filter((x) => x.key !== b.dataset.key); partySend({ t: 'took', key: b.dataset.key, ok: false }); render(); return true;
+    case 'party-share': party.share = b.dataset.id; party.shareTo = null; render(); return true;
+    case 'party-to': {
+      const list = partyPlayers().map(([id]) => id), to = party.shareTo || new Set(list), id = b.dataset.id;
+      if (id === '*') party.shareTo = list.every((x) => to.has(x)) ? new Set() : new Set(list);
+      else { if (to.has(id)) to.delete(id); else to.add(id); party.shareTo = to; }
+      render(); return true;
+    }
+    case 'party-send': { const x = c.buffs.find((y) => y.id === party.share), to = [...(party.shareTo || new Set(partyPlayers().map(([id]) => id)))]; if (x && to.length) shareBuff(x, to); render(); return true; }
+    case 'party-mine': party.share = null; render(); return true;
+    case 'party-check': partyCheck(b.dataset.id); return true;
+    case 'gm-reveal': {
+      const ch = party.checks[+b.dataset.i]; if (!ch) return true;
+      party.checks.splice(+b.dataset.i, 1);
+      partySend({ t: 'reveal', to: ch.from, target: ch.target, level: b.dataset.level, s: party.members[ch.target]?.s || { n: party.members[ch.target]?.n } });
+      render(); return true;
+    }
+    case 'gm-hp': {
+      const el = $(`.gm-n[data-id="${CSS.escape(b.dataset.id)}"]`), n = Math.floor(R.num(el?.value));
+      if (!(n > 0)) { el?.focus(); return true; }
+      partySend({ t: 'gm', target: b.dataset.id, op: b.dataset.op, n }); el.value = '';
+      toast(`${b.dataset.op === 'damage' ? `${n} damage to` : `Healed ${n} HP for`} ${party.members[b.dataset.id]?.n || 'them'}.`); return true;
+    }
+    case 'gm-uncond': partySend({ t: 'gm', target: b.dataset.id, op: 'uncond', k: b.dataset.k }); return true;
+    case 'gm-force': { partySend({ t: 'force', key: b.dataset.key, to: b.dataset.id }); const p = party.pending[b.dataset.key]; if (p) p.open = p.open.filter((x) => x !== b.dataset.id); render(); return true; }
+    default: return false;
+  }
+}
+// The GM's two lists: a condition or a spell for one player, sent as soon as it's picked.
+function partyChange(el) {
+  if (!el.classList.contains('gm-cond') && !el.classList.contains('gm-buff')) return false;
+  const id = el.dataset.id, k = el.value; el.value = '';
+  if (!k) return true;
+  if (el.classList.contains('gm-cond')) partySend({ t: 'gm', target: id, op: 'cond', k });
+  else { const p = R.PRESETS[k]; partySend({ t: 'offer', to: [id], key: `gm:${k}:${Date.now().toString(36)}`, n: p.name, fx: p.effects.map((e) => ({ ...e })), note: p.note || '', by: 'the GM', force: true }); toast(`${p.name} added for ${party.members[id]?.n || 'them'}.`); }
+  return true;
+}
+view.addEventListener('focusout', () => { if (party.dirty) { party.dirty = false; setTimeout(render, 0); } });
+
 let swReg = null;
 const devHost = ['localhost', '127.0.0.1'].includes(location.hostname) && !location.search.includes('sw');
 if ('serviceWorker' in navigator && !devHost) {
@@ -5537,6 +5790,7 @@ render();
 { const sp = document.getElementById('splash');
   if (sp) setTimeout(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 350); }, Math.max(0, 550 - performance.now())); }
 receiveLink();
+if (store.settings.party?.code) partyJoin(store.settings.party.code, store.settings.party.role);
 refreshArchetypes();
 refreshRaces();
 

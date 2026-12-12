@@ -1,5 +1,6 @@
 # Usage: python -I -X utf8 tools/audit.py <download folder>      (tools/build_all.py runs it last)
-# 1. Writes ledger.sqlite next to the download folder (local only, never committed): every data/*.js table as an SQLite
+# 1. Writes ledger.sqlite next to the download folder (local only, never committed; its aon_* tables from
+#    tools/gather_all.py are left alone): every data/*.js table as an SQLite
 #    table, child tables for the lists inside rows (class features, archetype features, powers, spell levels…), the book
 #    and page of every row, and the rules-text store (text/<table>.jsonl). For checking the data with SQL; the app never reads it.
 # 2. Runs the checks and writes audit.md next to it: links that point nowhere, per-book coverage against the rules
@@ -15,8 +16,12 @@ def load(name):
     return json.loads(s[s.index('export default') + 15:].strip().rstrip(';'))
 def norm(n): return re.sub(r'[^a-z0-9]+', ' ', html.unescape(n).lower().replace('’', "'")).strip()
 
-if os.path.exists(DBP): os.remove(DBP)
+# Its own tables are rebuilt each time; the aon_* tables (tools/gather_all.py load: everything on the rules site, every
+# book) are kept, since gathering them again takes hours.
 db = sqlite3.connect(DBP)
+for (t,) in db.execute("select name from sqlite_master where type = 'table' and name not like 'aon\\_%' escape '\\'").fetchall():
+    db.execute(f'drop table "{t}"')
+db.commit()
 def table(name, rows, key=None):
     """rows → table `name`: one column per field (lists and objects as JSON text)."""
     cols = []

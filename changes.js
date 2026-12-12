@@ -1,6 +1,9 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.84.1', date: '2026-12-12', title: 'Behind the scenes', notes: [
+    'The first pieces of party play are in: sharing buffs like Inspire Courage with your table, and a GM view. They stay switched off until the party server is ready, so nothing on your sheet changes yet.',
+  ] },
   { v: '0.84.0', date: '2026-12-11', title: 'For your allies', notes: [
     'The Combat tab has a new “For your allies” card under “On you”. It lists what your auras, banners, songs, commands and class choices give the rest of the party, worked out at your level.',
     'Each row says when it applies: always, when you use it, or on now (blue, ▶) while its switch is on, like Inspire Courage. Rows in effect come first; past four, tap “Show all”.',

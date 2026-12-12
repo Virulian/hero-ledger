@@ -1867,6 +1867,18 @@ export function allyReminders(c) {
   const rank = { on: 0, always: 1 };
   return [...byName.values()].map(({ L, ...a }) => a).sort((a, b) => (rank[a.w] ?? 2) - (rank[b.w] ?? 2));
 }
+// ---------- Party (0.85) ----------
+// Can this buff be shared with the party? Spells (not the personal ones), Inspire Courage, your own custom effects, and a
+// class switch that has a "while it's on" row in For your allies (a bard's performances, a herald's commands). A buff
+// someone shared with you isn't passed on.
+const PERSONAL = new Set(['shield', 'divineFavor']);
+export function shareable(c, b) {
+  if (!b || b.party) return false;
+  const p = PRESETS[b.preset];
+  if (p) return (p.group === 'Spells' && !PERSONAL.has(b.preset)) || b.preset === 'inspireCourage';
+  if (!b.fromClass) return true;
+  return Object.values(ALLY_FX).some((d) => d.w.startsWith('sw:') && plainName(d.w.slice(3)) === plainName(b.name));
+}
 export function stackLevels(c, cl, name) {
   const k = featureKey(name);
   return (c.classes || []).reduce((t, pc) => t + (pc !== cl && isPrestige(pc) && classFeatures(pc).some((g) => (g.stack || []).some((s) => {
