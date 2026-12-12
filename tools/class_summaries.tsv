@@ -503,7 +503,7 @@ Battle Herald|Improved Leadership (Ex)	Adds the command bonus to the Leadership 
 Battle Herald|Voice of Authority (Ex)	Gets +2 on Diplomacy and Intimidate with shared language; allies hear her orders more easily	sw(Shares your language) skill.diplomacy +2 untyped & skill.intimidate +2 untyped
 Battle Herald|Easy March (Ex)	Allies nearby can hustle or force march for hours equal to the command bonus without penalty	
 Battle Herald|Inspire Greatness (Ex)	Can inspire greatness through commands: one creature at first, two at 7th level, three at 10th	
-Battle Herald|Banner (Ex)	Flies a battle standard like a cavalier's; levels combine with cavalier levels for its bonuses	
+Battle Herald|Banner (Ex)	Flies a battle standard like a cavalier's; levels combine with cavalier levels for its bonuses	stack cavalier:banner, samurai:banner
 Battle Herald|Teamwork Feat	Gains a bonus teamwork feat and can share it with allies using the tactician ability	feat 1
 Battle Herald|Demanding Challenge (Ex)	Gains the cavalier's 12th-level demanding challenge ability	
 Battle Herald|Persistent Commands (Ex)	Active commands keep running for rounds equal to Charisma bonus if she is incapacitated	

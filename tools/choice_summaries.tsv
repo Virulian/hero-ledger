@@ -1488,3 +1488,14 @@ Night Vision	advanced mutagen	Mutagenic form gains darkvision 60 ft. and low-lig
 Nimble	advanced mutagen	In mutagenic form, half your chymist level on Dexterity checks, Dexterity skills and CMD, and as natural armor
 Restoring Change	advanced mutagen	Changing into or out of mutagenic form heals 1d8 + your character level
 Scent	advanced mutagen	Mutagenic form gains scent
+Inspire Hardiness	inspiring command	Allies get DR/— equal to your command bonus
+Inspired Tactics	inspiring command	Allies add your command bonus to crit confirmations and maneuvers, and as dodge AC vs maneuver attacks of opportunity
+Keep Your Heads	inspiring command	Allies add your command bonus to Will saves and concentration
+Pincer Maneuver	inspiring command	Allies add your command bonus to attack and damage when flanking, and as dodge AC vs attacks of opportunity from moving
+Rally	inspiring command	Allies under fear get a new save against each fear effect, with your command bonus
+Reveille	inspiring command	Allies get new saves against fatigue, exhaustion and sleep with your command bonus; sleepers wake
+Sound the Charge	inspiring command	Allies add your command bonus to attack and damage, and charge 5 ft farther per point of it
+Sound the Retreat	inspiring command	Allies get Lightning Stance; needs the scatter ability
+Stand Firm	inspiring command	Allies add your command bonus to CMD and Fortitude saves
+Teamwork	inspiring command	Allies add your command bonus to aid another, and their aid gives that much more
+Tuck and Roll	inspiring command	Allies add your command bonus to Reflex saves and Acrobatics

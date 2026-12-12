@@ -1,0 +1,79 @@
+# What a character's class features and class choices give their allies, for the "For your allies" card (0.84).
+# Our own words. Built by tools/build_ally_fx.py into data/ally_fx.js. Columns, tab-separated:
+#   key    Class|Feature (Ex) for a class feature, kind|name for a class choice, kind|parent|power for a power it grants
+#   when   always · use (when you use it) · sw:Switch name (on now while that switch of yours is on, else when you use it)
+#   range  who or how far, as the row shows it
+#   text   what allies get. {expr} is worked out at each class level 1-20 (L = class level, floor/min/max; a Python
+#          expression, so 'move' if L < 9 else 'standard' works). Parts are split by " · "; a part starting "@N " only
+#          shows from class level N. A level with no parts shows no row.
+Paladin|Aura of Courage (Su)	always	10 ft	+4 morale on saves vs fear
+Paladin|Aura of Resolve (Su)	always	10 ft	+4 morale on saves vs charm
+Paladin|Aura of Righteousness (Su)	always	10 ft	+4 morale on saves vs compulsion
+Paladin|Aura of Faith (Su)	always	10 ft	Their weapons count as good for damage reduction
+Paladin|Aura of Justice (Su)	use	10 ft	Your smite evil for 1 minute (costs 2 uses): your Cha bonus on attacks and +{L} damage vs that foe
+Antipaladin|Aura of Vengeance (Su)	use	10 ft	Your smite good for 1 minute (costs 2 uses): your Cha bonus on attacks and +{L} damage vs that foe
+Bard|Inspire Courage (Su)	sw:Inspire Courage	can hear you	+{1+(L>=5)+(L>=11)+(L>=17)} competence on attack and damage · +{1+(L>=5)+(L>=11)+(L>=17)} morale on saves vs charm and fear
+Bard|Inspire Competence (Su)	use	one ally	+{2+floor((L-3)/4)} competence on one skill
+Bard|Inspire Heroics (Su)	sw:Inspire Heroics	{1+floor((L-15)/3)} {'ally' if L < 18 else 'allies'}, 30 ft	+4 morale on saves · +4 dodge to AC
+Bard|Countersong (Su)	use	30 ft	Can use your Perform roll for their saves vs sonic and language effects
+Bard|Distraction (Su)	use	30 ft	Can use your Perform roll for their saves vs illusion patterns and figments
+Cavalier|Banner (Ex)	always	60 ft, banner in sight	+{2+floor((L-5)/5)} morale on saves vs fear · +{1+floor((L-5)/5)} morale on attacks when charging
+Cavalier|Greater Banner (Ex)	always	60 ft, banner in sight	+2 morale on saves vs charm and compulsion · Wave it (standard action): each ally gets a new save vs one effect
+Cavalier|Tactician (Ex)	use	30 ft	Your teamwork feat for {3+floor(L/2)} rounds ({1+floor(L/5)}/day)
+Cavalier|Demanding Challenge (Ex)	use	your challenge target	−2 AC vs everyone but you while it threatens you
+Samurai|Banner (Ex)	always	60 ft, banner in sight	+{2+floor((L-5)/5)} morale on saves vs fear · +{1+floor((L-5)/5)} morale on attacks when charging
+Samurai|Greater Banner (Ex)	always	60 ft, banner in sight	+2 morale on saves vs charm and compulsion · Wave it (standard action): each ally gets a new save vs one effect
+Samurai|Demanding Challenge (Ex)	use	your challenge target	−2 AC vs everyone but you while it threatens you
+Ranger|Hunter's Bond (Ex)	use	30 ft	If you bonded with companions: half your favored enemy bonus vs one foe, for your Wis bonus in rounds
+Skald|Inspired Rage (Su)	sw:Inspired Rage	can hear you	+{2+2*(L>=8)+2*(L>=16)} morale to Str and Con · +{1+floor(L/4)} morale on Will saves · −1 AC · @3 Your rage powers
+Skald|Song of Strength (Su)	use	60 ft	+{floor(L/2)} on one Strength check or Strength skill each round
+Skald|Song of Marching (Su)	use	can hear you	Hustle without getting tired
+Battle Herald|Easy March (Ex)	always	60 ft	Hustle or force march without harm for {1+floor((L-1)/3)} hours a day
+Battle Herald|Banner (Ex)	always	60 ft, banner in sight	+{2+floor((L-5)/5)} morale on saves vs fear · +{1+floor((L-5)/5)} morale on attacks when charging
+Battle Herald|Teamwork Feat	use	30 ft	Your teamwork feat, shared like a cavalier's tactician (move action)
+Battle Herald|Inspire Last Stand (Ex)	use	60 ft	Below 0 hit points: Diehard and your inspire courage
+Horizon Walker|Terrain Mastery	use	30 ft	In a terrain you've mastered: +2 on its skills for your Wis bonus in rounds
+Pathfinder Chronicler|Inspire Action (Su)	use	one ally	An extra {'move' if L < 9 else 'standard'} action on their turn
+Duelist|Parry (Ex)	use	adjacent ally	You can parry an attack made against them
+inspiring command|Inspire Hardiness	use	60 ft	DR {1+floor((L-1)/3)}/—
+inspiring command|Inspired Tactics	use	60 ft	+{1+floor((L-1)/3)} competence on crit confirmations and combat maneuvers · +{1+floor((L-1)/3)} dodge AC vs attacks of opportunity from maneuvers
+inspiring command|Keep Your Heads	use	60 ft	+{1+floor((L-1)/3)} competence on Will saves and concentration
+inspiring command|Pincer Maneuver	use	60 ft	+{1+floor((L-1)/3)} competence on attack and damage when flanking · +{1+floor((L-1)/3)} dodge AC vs attacks of opportunity from moving
+inspiring command|Rally	use	60 ft	A new save vs each fear effect, at +{1+floor((L-1)/3)}
+inspiring command|Reveille	use	60 ft	A new save vs fatigue, exhaustion and sleep, at +{1+floor((L-1)/3)}; sleepers wake
+inspiring command|Sound the Charge	use	60 ft	+{1+floor((L-1)/3)} competence on attack and damage · +{5*(1+floor((L-1)/3))} ft speed when charging
+inspiring command|Sound the Retreat	use	60 ft	Lightning Stance
+inspiring command|Stand Firm	use	60 ft	+{1+floor((L-1)/3)} competence to CMD and on Fortitude saves
+inspiring command|Teamwork	use	60 ft	+{1+floor((L-1)/3)} on aid another, and their aid another gives +{1+floor((L-1)/3)} more
+inspiring command|Tuck and Roll	use	60 ft	+{1+floor((L-1)/3)} competence on Reflex saves and Acrobatics
+domain|Community|Unity	use	30 ft	Can use your save in place of theirs vs an effect that targets you both
+domain|Law|Touch of Law	use	one ally	For 1 round every d20 they roll counts as an 11
+domain|Luck|Bit of Luck	use	one ally	For 1 round they roll every d20 twice and take the better
+domain|Nobility|Inspiring Word	use	one ally, 30 ft	+2 morale on attacks, skills, ability checks and saves for {max(1, floor(L/2))} rounds
+subdomain|Agathion|Protective Aura	use	30 ft	+2 deflection to AC · +2 resistance on saves · protection from evil
+subdomain|Defense|Deflection Aura	use	20 ft	+2 deflection to AC and CMD for {L} rounds (1/day)
+subdomain|Heroism|Aura of Heroism	use	30 ft	Heroism: +2 morale on attacks, saves and skills
+subdomain|Leadership|Inspiring Command	use	{1+floor(L/3)} {'ally' if L < 3 else 'allies'}, 30 ft	+2 insight on attacks, AC, CMD and skills for 1 round
+subdomain|Resolve|Bestow Resolve	use	20 ft	{L} + your Wis bonus temporary hit points for 1 minute
+inquisition|Justice|Judicious Force	use	10 ft	+4 to confirm a critical hit
+inquisition|Tactics|Inquisitor's Direction	use	one ally, 30 ft	Haste for 1 round (you give up your turn)
+inquisition|Tactics|Grant the Initiative	always	30 ft	Your Wis bonus on initiative
+order|Order of the Dragon|Aid Allies	always	when you aid them	+{3+(L>=8)+(L>=14)+(L>=20)} from your aid another, not +2
+order|Order of the Dragon|Strategy	use	30 ft	One for 1 round: +2 dodge to AC, +2 morale on attacks, or a move as an immediate action
+order|Order of the Dragon|Act as One	use	30 ft	Move and make a melee attack with you, at +2, with +2 dodge to AC
+revelation|Battlecry	use	100 ft	+{1+(L>=10)} morale on attacks, skills and saves for your Cha bonus in rounds
+shaman hex|Fury	use	one ally, 30 ft	+{2+(L>=8)+(L>=16)} morale on attacks · +{2+(L>=8)+(L>=16)} resistance on saves vs fear
+shaman hex|Fortune	use	one ally, 30 ft	Reroll one attack, save, skill or ability check a round, for {1+(L>=8)+(L>=16)} {'round' if L < 8 else 'rounds'}
+hex|Fortune	use	one ally, 30 ft	Reroll one attack, save, skill or ability check a round, for {1+(L>=8)+(L>=16)} {'round' if L < 8 else 'rounds'}
+hex|No Place Like Home	use	one ally, 30 ft	+2 dodge to AC and on Reflex saves vs traps for 1 minute
+rage power|Inspire Ferocity	use	30 ft	Your reckless abandon, for your Cha bonus in rounds
+investigator talent|Inspirational Expertise	use	30 ft	+4 insight on attacks vs a monster you identified, for 1 round
+blessing|Community	use	10 ft	@10 +2 insight on the same kind of attack vs a foe you hit (1 minute)
+blessing|Destruction	use	one ally	+{max(1, floor(L/2))} morale on weapon damage for 1 minute · @10 +4 insight to confirm crits, and half of crits against them become normal hits
+blessing|Luck	use	one ally	Roll one d20 twice and take the better (within 1 minute)
+blessing|Nobility	use	one ally	+2 morale on attacks, ability checks, skills or saves (one, for 1 minute) · @10 +4 morale when they follow your attack or skill check
+blessing|War	use	one ally	Each round they pick +10 ft speed, +1 dodge to AC, +1 insight on attacks or +1 luck on saves (1 minute)
+blessing|Earth	use	one ally	@10 DR {min(5, 1+floor((L-10)/2))}/— for 1 minute
+blessing|Healing	use	one ally	@10 Fast healing 3 for 1 minute
+blessing|Air	use	one ally	@10 Fly 60 ft for 1 minute
+blessing|Darkness	use	one ally	20% concealment for 1 minute

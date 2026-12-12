@@ -778,6 +778,11 @@ body.welcoming #top, body.welcoming #tabs, body.welcoming #combat { display: non
 .on-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); }
 .on-row:last-of-type { border-bottom: 0; }
 .on-row small { display: block; font-size: 13px; color: var(--muted); }
+/* For your allies (0.84): name and when/range on one line, what they get under it. "On now" is blue with a ▶ mark. */
+.ally-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ally-when { font-size: 12px; color: var(--muted); }
+.ally-when.on { background: var(--blue-soft); color: var(--blue); border-radius: var(--r-sm); padding: 1px 6px; font-weight: 600; }
+.on-row small.ally-t { color: var(--text); }
 /* Actions left this round, as pills: solid = still yours, dashed with a tick = used */
 .pip { display: inline-block; border: 2px solid var(--blue); border-radius: 999px; padding: 1px 8px; margin-left: 4px; font-size: 12px; color: var(--text); }
 .pip.used { border-style: dashed; border-color: var(--line); color: var(--muted); }

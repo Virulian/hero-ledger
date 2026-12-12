@@ -683,6 +683,30 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('…but one whose numbers you changed is left alone', [t.base, R.trackerMax(t, h)], [3, 4]);
     eq('A step-up list typed as text counts too ("7, 15")', R.trackerMax({ base: 1, at: '7, 15', perLevel: 0 }, mk('fighter', 15)), 3);
     eq('The counter editor has the step-up field', /One more at levels/.test(app), true); }
+  // For your allies (0.84)
+  { const AF = (await import('./data/ally_fx.js')).default, CH = (await import('./data/choices.js')).default;
+    eq('71 ally rows; 11 battle herald commands to pick', [Object.keys(AF).length, CH.filter((e) => e.k === 'inspiring command').length], [71, 11]);
+    const one = (preset, level, picks = [], more = []) => { const h = R.normalize({ ...R.newCharacter('A'), classes: [{ ...R.newClass(preset), level, picks }, ...more] }); R.syncClasses(h); return h; };
+    const pal = R.allyReminders(one('paladin', 11));
+    eq('Paladin 11: courage, resolve and justice, not faith (14th)', pal.map((a) => a.n), ['Aura of Courage', 'Aura of Resolve', 'Aura of Justice']);
+    eq('Aura of Courage is always on, 10 ft; Aura of Justice is when you use it, with +11 damage', [pal[0].w, pal[0].r, pal[2].w, /\+11 damage/.test(pal[2].t)], ['always', '10 ft', 'use', true]);
+    eq('Cavalier 10 banner: +3 vs fear, +2 on charges', R.allyReminders(one('cavalier', 10)).find((a) => a.n === 'Banner')?.t, '+3 morale on saves vs fear · +2 morale on attacks when charging');
+    const bard = one('bard', 5), ic = () => R.allyReminders(bard).find((a) => a.n === 'Inspire Courage');
+    eq('Bard 5: Inspire Courage gives +2 and is used when you turn it on', [ic().t, ic().w], ['+2 competence on attack and damage · +2 morale on saves vs charm and fear', 'off']);
+    bard.buffs.find((b) => b.fromClass && b.name === 'Inspire Courage').active = true;
+    eq('…and shows as on now while its switch is on', ic().w, 'on');
+    eq('Skald 8 inspired rage: +4 Str and Con, +3 Will, −1 AC, and your rage powers', R.allyReminders(one('skald', 8)).find((a) => a.n === 'Inspired Rage')?.t,
+      '+4 morale to Str and Con · +3 morale on Will saves · −1 AC · Your rage powers');
+    const bh = R.allyReminders(one('battle herald', 4, [{ slot: '', k: 'inspiring command', n: 'Sound the Charge' }]));
+    eq('Battle herald 4 with Sound the Charge: +2 and 10 ft faster charges; commands not picked don’t show', [bh.find((a) => a.n === 'Sound the Charge')?.t, bh.some((a) => a.n === 'Stand Firm')],
+      ['+2 competence on attack and damage · +10 ft speed when charging', false]);
+    eq('Cleric 6 with the Nobility domain: Inspiring Word for 3 rounds; its 8th-level power has no row', R.allyReminders(one('cleric', 6, [{ slot: '', k: 'domain', n: 'Nobility' }])).map((a) => [a.n, /3 rounds/.test(a.t)]), [['Inspiring Word', true]]);
+    const wp = (L) => R.allyReminders(one('warpriest', L, [{ slot: '', k: 'blessing', n: 'Earth' }])).find((a) => a.n === 'Earth');
+    eq('Earth blessing: nothing for allies before 10th, DR 2/— at 12th', [wp(9), wp(12)?.t], [undefined, 'DR 2/— for 1 minute']);
+    eq('A cavalier 10/battle herald 5 shows one Banner row, with their levels added (15): +4 vs fear, +3 on charges', R.allyReminders(one('cavalier', 10, [], [{ ...R.newClass('battle herald'), level: 5 }])).filter((a) => a.n === 'Banner').map((a) => a.t),
+      ['+4 morale on saves vs fear · +3 morale on attacks when charging']);
+    eq('Battle herald commands aren’t listed as plain options any more', R.classOptions(R.newClass('battle herald')).length, 0);
+    eq('The service worker keeps the ally table for offline use', (await (await fetch('./sw.js', { cache: 'reload' })).text()).includes("'./data/ally_fx.js'"), true); }
   // Master chymist advanced mutagens (0.83)
   { const CH = (await import('./data/choices.js')).default, am = CH.filter((e) => e.k === 'advanced mutagen').map((e) => e.n);
     eq('15 advanced mutagens to pick, Greater and Grand Mutagen among them', [am.length, am.includes('Greater Mutagen'), am.includes('Grand Mutagen')], [15, true, true]);

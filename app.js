@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.83.0';
+const APP_VERSION = '0.84.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -1140,6 +1140,16 @@ function viewCombat() {
     <div class="btn-row gap-top"><button class="btn" data-act="conds-open">Apply condition</button>
       <button class="btn ${ui.fxMore ? 'primary' : ''}" data-act="fx-more" aria-expanded="${!!ui.fxMore}">${ui.fxMore ? 'Close effects' : 'Add effect'}</button></div>
   </section>${ui.fxMore ? buffsCard() : ''}`;
+  // For your allies (0.84): what your auras, banners, songs and commands give them; reminders only. Four rows, then Show all.
+  const allyRows = R.allyReminders(c), allyShown = ui.allyAll ? allyRows : allyRows.slice(0, 4);
+  const allyWhen = { always: 'always', use: 'when you use it', off: 'when you use it', on: 'on now' };
+  const allies = allyRows.length ? `<section class="card">
+    ${head('For your allies', 'people')}<p class="small-note" style="margin:0 0 4px">Reminders only; nothing here is added to your sheet.</p>
+    ${allyShown.map((a) => `<div class="on-row ally-row"><span class="grow"><span class="ally-top"><b>${esc(a.n)}</b>
+      <span class="ally-when${a.w === 'on' ? ' on' : ''}">${a.w === 'on' ? '▶ ' : a.w === 'always' ? '● ' : '○ '}${allyWhen[a.w]} · ${esc(a.r)}</span></span>
+      <small class="ally-t">${esc(a.t)}</small>${(c.classes || []).length > 1 ? `<small>${esc(a.cls)}</small>` : ''}</span></div>`).join('')}
+    ${allyRows.length > 4 ? `<div class="btn-row gap-top"><button class="btn small" data-act="ally-all" aria-expanded="${!!ui.allyAll}">${ui.allyAll ? 'Show fewer' : `Show all ${allyRows.length}`}</button></div>` : ''}
+  </section>` : '';
   const all = allActions(c).filter((a) => !c.hiddenActions.includes(a.key));
   // Quick picks under Your turn: each attack, the full attacks (two weapons and natural only too, 0.68), then a combat maneuver.
   const atkRank = (a) => (a.key.startsWith('attack:') ? 0 : a.key === 'fullAttack' ? 1 : a.key === 'fullTwo' ? 2 : a.key === 'fullNatural' ? 3 : a.key === 'maneuver' ? 4 : -1);
@@ -1157,7 +1167,7 @@ function viewCombat() {
   const log = diceMode() === 'off' ? [] : rollLog();
   const rolls = log.length ? `<section class="card">${head('Rolls', 'd20')}<div class="roll-log">${log.slice(0, 5).map(rollRow).join('')}</div>
     <div class="btn-row gap-top"><button class="btn small" data-act="rolls-open">All rolls (${log.length})</button></div></section>` : '';
-  return `${hpCard.replace('</section>', `${initRow}</section>`)}${defense}${onYou}${turn}${rolls}${more}`;
+  return `${hpCard.replace('</section>', `${initRow}</section>`)}${defense}${onYou}${allies}${turn}${rolls}${more}`;
 }
 // Switches that depend on who you're attacking (Hatred vs orcs, favored enemy): asked about on every attack, not chips.
 const ATTACK_TARGETS = /^(attack|damage|melee|ranged|confirm)/;
@@ -3453,6 +3463,7 @@ view.addEventListener('click', (e) => {
     case 'fx-line-del': c.buffs.find((y) => y.id === b.dataset.id).effects.splice(Number(b.dataset.i), 1); break;
     case 'fx-library': ui.library = !ui.library; render(); return;
     case 'fx-more': ui.fxMore = !ui.fxMore; render(); return;
+    case 'ally-all': ui.allyAll = !ui.allyAll; render(); return;
     case 'conds-open': openDrawer({ type: 'conds' }); return;
     case 'fx-add': {
       const x = R.buffFromPreset(b.dataset.key);

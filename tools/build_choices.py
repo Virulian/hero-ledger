@@ -260,23 +260,26 @@ list_page(P('MagusArcana.html'), lambda h1, h2: 'magus arcana', G2)
 list_page(P('WitchHexes.html'), hk({'Major Hex': 'major hex', 'Grand Hex': 'grand hex'}, 'hex'), G2)
 list_page(P('ShamanHexes.html'), lambda h1, h2: 'shaman hex', G2)
 
-# Master Chymist advanced mutagens (0.83): its class page prints them as options of its Advanced Mutagen feature, and
-# data/classes.js (built before this) already has them as optional features, so they are read from there.
-def master_chymist():
+# Master Chymist advanced mutagens (0.83) and Battle Herald inspiring commands (0.84): their class pages print them as
+# options of one feature, and data/classes.js (built before this) already has them as optional features, so they are read
+# from there.
+OPT_KINDS = {'master chymist': ('Master Chymist', 'advanced mutagen', 2), 'battle herald': ('Battle Herald', 'inspiring command', 1)}
+def opt_choices():
     p = os.path.join(os.path.dirname(outp), 'classes.js')
-    # Their full rules text: the class features' text the classes build left in the text store.
-    full, tp = {}, os.path.join(os.environ.get('HL_TEXT_DIR', ''), 'class_features.jsonl')
-    if os.environ.get('HL_TEXT_DIR') and os.path.exists(tp):
-        for l in open(tp, encoding='utf-8'):
-            x = json.loads(l)
-            if x['key'].startswith('Master Chymist|'): full[x['key'].split('|', 1)[1]] = x['text']
-    for line in read(p).split('\n'):
-        if not line.startswith('{"k": "master chymist"'): continue
-        e = json.loads(line.rstrip().rstrip(','))
-        for f in e.get('features', []):
-            m = re.match(r'(.*?)\s*\((Ex|Su|Sp)\)$', f['n'])
-            if f.get('opt') and m: add('advanced mutagen', m.group(1), e['src'], full.get(f['n']) or f.get('s', ''), ty=m.group(2), lv=2)
-master_chymist()
+    for ck, (cn, kind, lv) in OPT_KINDS.items():
+        # Their full rules text: the class features' text the classes build left in the text store.
+        full, tp = {}, os.path.join(os.environ.get('HL_TEXT_DIR', ''), 'class_features.jsonl')
+        if os.environ.get('HL_TEXT_DIR') and os.path.exists(tp):
+            for l in open(tp, encoding='utf-8'):
+                x = json.loads(l)
+                if x['key'].startswith(cn + '|'): full[x['key'].split('|', 1)[1]] = x['text']
+        for line in read(p).split('\n'):
+            if not line.startswith('{"k": "%s"' % ck): continue
+            e = json.loads(line.rstrip().rstrip(','))
+            for f in e.get('features', []):
+                m = re.match(r'(.*?)(?:\s*\((Ex|Su|Sp)\))?$', f['n'])
+                if f.get('opt'): add(kind, m.group(1), e['src'], full.get(f['n']) or f.get('s', ''), ty=m.group(2), lv=max(lv, (f.get('lv') or [lv])[0]))
+opt_choices()
 list_page(P('MonkVows.html'), lambda h1, h2: 'vow', G2)
 def mercy_lv(e, body, txt): pass
 def mercies():

@@ -5,6 +5,7 @@ import EIDOLON from './data/eidolon.js';
 import PET_TABLES from './data/pet_tables.js';
 import FEAT_FX from './data/feat_fx.js';
 import CHOICE_FX from './data/choice_fx.js';
+import ALLY_FX from './data/ally_fx.js';
 import WEAPON_LIST from './data/weapons.js';
 import DEITY_LIST from './data/deities.js';
 
@@ -1837,6 +1838,35 @@ export const advanceFor = (c, cls) => (c.classes || []).reduce((t, pc) => {
 // The level a class casts at: its own level plus prestige advances.
 export const spellLevelOf = (c, cls) => num(cls?.level) + (cls ? advanceFor(c, cls) : 0);
 // Prestige levels that stack with one of this class's features ("stack barbarian:rage", or "*:channel" for any class).
+// ---------- For your allies (0.84) ----------
+// What the character's class features and class choices give allies (data/ally_fx.js), at their class levels: reminders,
+// never added to the sheet. Each row: { key, n, cls, w: 'always'|'use'|'on'|'off', r, t }; a switch row is 'on' while that
+// switch of yours is on, else 'off' (used when you turn it on). One row per name: a banner from two classes shows once, at
+// the higher level (a battle herald's levels add to a cavalier's).
+// Sorted: on now, then always, then when you use it.
+const allyAt = (v, L) => (Array.isArray(v) ? v[Math.min(20, Math.max(1, L)) - 1] : v);
+export function allyReminders(c) {
+  const byName = new Map();
+  const row = (key, n, cl, L) => {
+    const d = ALLY_FX[key], t = d && allyAt(d.t, L), was = byName.get(n.toLowerCase());
+    if (!t || (was && was.L >= L)) return;
+    let w = d.w;
+    if (w.startsWith('sw:')) { const s = w.slice(3).toLowerCase(); w = (c.buffs || []).some((b) => b.active && plainName(b.name) === plainName(s)) ? 'on' : 'off'; }
+    byName.set(n.toLowerCase(), { key, n, cls: cl.name, w, r: allyAt(d.r, L), t, L });
+  };
+  for (const cl of c.classes || []) {
+    const e = classEntry(cl), L = num(cl.level);
+    if (!e || L < 1) continue;
+    for (const f of classFeatures(cl)) row(`${f.arch ? '' : e.n}|${f.n}`, f.n.replace(/\s*\((ex|su|sp)\)/i, ''), cl, L + stackLevels(c, cl, f.n));
+    for (const p of cl.picks || []) {
+      row(`${p.k}|${p.n}`, p.n, cl, L);
+      for (const key of Object.keys(ALLY_FX)) if (key.startsWith(`${p.k}|${p.n}|`) && (ALLY_FX[key].lv || 1) <= L) row(key, key.split('|')[2], cl, L);
+    }
+  }
+  // What's in effect first: switches on now, then what's always on, then what you use.
+  const rank = { on: 0, always: 1 };
+  return [...byName.values()].map(({ L, ...a }) => a).sort((a, b) => (rank[a.w] ?? 2) - (rank[b.w] ?? 2));
+}
 export function stackLevels(c, cl, name) {
   const k = featureKey(name);
   return (c.classes || []).reduce((t, pc) => t + (pc !== cl && isPrestige(pc) && classFeatures(pc).some((g) => (g.stack || []).some((s) => {
@@ -1845,8 +1875,9 @@ export function stackLevels(c, cl, name) {
   })) ? num(pc.level) : 0), 0);
 }
 // The options a class chooses from (defensive powers, mutagen discoveries): opt features, kept out of the feature list.
-// A master chymist's advanced mutagens are picked like other class choices (0.83), so they aren't listed as options.
-export const classOptions = (cl) => (cl?.preset === 'master chymist' ? [] : (classEntry(cl)?.features || []).filter((f) => f.opt));
+// A master chymist's advanced mutagens (0.83) and a battle herald's commands (0.84) are picked like other class choices,
+// so they aren't listed as options.
+export const classOptions = (cl) => (/^(master chymist|battle herald)$/.test(cl?.preset) ? [] : (classEntry(cl)?.features || []).filter((f) => f.opt));
 // Each requirement with ok / no / ? (the app can't check it, or can't tell) and what's missing.
 export function prestigeReqs(c, D, cl) {
   const e = classEntry(cl);
@@ -2569,7 +2600,7 @@ export const CHOICE_NAMES = {
   'ninja trick': ['Trick', 'Ninja tricks'], 'master trick': ['Master trick', 'Master tricks'], 'mystery': ['Mystery', 'Mystery'], 'curse': ['Curse', 'Curse'],
   'revelation': ['Revelation', 'Revelations'], 'mercy': ['Mercy', 'Mercies'], 'favored enemy': ['Favored enemy', 'Favored enemies'],
   'favored terrain': ['Favored terrain', 'Favored terrains'], 'ranger trap': ['Trap', 'Ranger traps'], 'oath': ['Oath', 'Oath'],
-  'advanced mutagen': ['Advanced mutagen', 'Advanced mutagens'],
+  'advanced mutagen': ['Advanced mutagen', 'Advanced mutagens'], 'inspiring command': ['Inspiring command', 'Inspiring commands'],
   'rogue talent': ['Talent', 'Rogue talents'], 'advanced rogue talent': ['Advanced talent', 'Advanced talents'], 'spirit': ['Spirit', 'Spirit'],
   'shaman hex': ['Hex', 'Hexes'], 'shifter aspect': ['Aspect', 'Aspects'], 'slayer talent': ['Talent', 'Slayer talents'],
   'advanced slayer talent': ['Advanced talent', 'Advanced talents'], 'social talent': ['Social talent', 'Social talents'],

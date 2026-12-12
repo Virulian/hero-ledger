@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.84.0', date: '2026-12-11', title: 'For your allies', notes: [
+    'The Combat tab has a new “For your allies” card under “On you”. It lists what your auras, banners, songs, commands and class choices give the rest of the party, worked out at your level.',
+    'Each row says when it applies: always, when you use it, or on now (blue, ▶) while its switch is on, like Inspire Courage. Rows in effect come first; past four, tap “Show all”.',
+    'These are reminders for your allies; nothing on the card changes your own numbers.',
+    'Battle heralds now pick their inspiring commands in Class choices (one at 1st, 3rd, 5th, 7th and 9th level), and battle herald levels add to cavalier or samurai levels for the banner.',
+  ] },
   { v: '0.83.0', date: '2026-12-11', title: 'Master chymist advanced mutagens', notes: [
     'Master chymists now pick their advanced mutagens in Class choices, one box at 2nd, 4th, 6th, 8th and 10th level, from all 15 in the Advanced Player’s Guide.',
     'Greater Mutagen and Grand Mutagen taken this way raise your alchemist mutagen switches, just like the discoveries: +6/+4 and natural armor +4, then +8/+6/+4 and natural armor +6.',

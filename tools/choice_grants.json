@@ -2,6 +2,7 @@
   "Alchemist|Discovery (Su)": [{"k": ["discovery"], "lv": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20]}],
   "Alchemist|Grand Discovery (Su)": [{"k": ["grand discovery"], "lv": [20]}],
   "Antipaladin|Cruelty (Su)": [{"k": ["cruelty"], "lv": [3, 6, 9, 12, 15, 18]}],
+  "Battle Herald|Inspiring Command (Ex)": [{"k": ["inspiring command"], "lv": [1, 3, 5, 7, 9]}],
   "Master Chymist|Advanced Mutagen (Su)": [{"k": ["advanced mutagen"], "lv": [2, 4, 6, 8, 10]}],
   "Arcanist|Arcanist Exploits": [{"k": ["exploit", "greater exploit"], "lv": [1, 3, 5, 7, 9, 11, 13, 15, 17, 19]}],
   "Barbarian|Rage Powers (Ex)": [{"k": ["rage power"], "lv": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20]}],
