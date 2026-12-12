@@ -8,7 +8,7 @@ root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SKILL = ['acrobatics', 'appraise', 'bluff', 'climb', 'craft', 'diplomacy', 'disable', 'disguise', 'escape', 'fly', 'handle', 'heal', 'intimidate',
          'linguistics', 'perception', 'perform', 'profession', 'ride', 'sense', 'sleight', 'spellcraft', 'stealth', 'survival', 'swim', 'umd']
 KNOW = ['arcana', 'dungeoneering', 'engineering', 'geography', 'history', 'local', 'nature', 'nobility', 'planes', 'religion']
-TARGETS = set('str dex con int wis cha ac attack attack.melee attack.ranged damage damage.melee damage.ranged save save.fort save.ref save.will init cmb cmd hp speed skill'.split()) \
+TARGETS = set('str dex con int wis cha ac attack attack.melee attack.ranged damage damage.melee damage.ranged save save.fort save.ref save.will init cmb cmd hp speed skill concentration channel'.split()) \
     | {'skill.' + k for k in SKILL + ['k_' + k for k in KNOW]}
 TYPES = set('racial dodge natural untyped luck morale competence insight sacred profane deflection enhancement armor shield alchemical circumstance cover size resistance naturalEnh inherent'.split())
 bad = []

@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.78.0', date: '2026-12-11', title: 'Trait bonuses and concentration', notes: [
+    'The last traits with bonuses now count. Focused Mind and Desperate Resolve add to concentration. Sacred Conduit raises your channel energy DC. Ear for Music and Perfectionist’s Brew ask which skill. Situational ones are switches on the Combat tab, like Greater Purpose (+1 vs death effects) or Zealous (−5 attack, +2 damage).',
+    'Concentration and channel energy DC are now bonuses the app adds up, so the feats count too: Improved Channel adds +2 to the DC, and Combat Casting is a switch for casting defensively or while grappled. You can also pick them in your own effects.',
+    'Still not counted: bonuses on rolls to confirm critical hits, and traits that help your eidolon, cohort or followers.',
+  ] },
   { v: '0.77.0', date: '2026-12-11', title: 'Class choice bonuses count', notes: [
     'Bonuses from about 150 class choices and the powers they bring now count on your sheet: rage powers, revelations, hexes, discoveries, bloodline and domain powers, wizard school powers, cavalier orders, oaths and more. Always-on ones like Pheromones or Air Supremacy just count. The rest are switches on the Combat tab, like a hunter’s animal focus, a shifter’s minor form or an Abyssal sorcerer’s +2 (later +4) vs poison.',
     'Each pick’s card on the Build tab says what it counts.',

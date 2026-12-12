@@ -590,7 +590,7 @@ export function casterStats(k, c, D) {
     return { level: L, has, base, fromTable: !typed && table !== null, table, known: tableKnown(cls, L, c), bonus, perDay, used, left, prepared, overPrepared: k.style === 'prepared' && L > 0 && prepared > perDay,
       dc: 10 + L + ab.mod, tooLow: ab.score < 10 + L, spells };
   });
-  return { cl, abilityMod: ab.mod, concentration: cl + ab.mod, levels };
+  return { cl, abilityMod: ab.mod, concentration: cl + ab.mod + (D.conc?.total || 0), levels };
 }
 
 // ---------- Daily uses ----------
@@ -1093,6 +1093,7 @@ export const TARGETS = [
   ['save', 'all saves'], ['save.fort', 'Fortitude'], ['save.ref', 'Reflex'], ['save.will', 'Will'],
   ['skill', 'all skills'], ['skill@str', 'Str-based skills'], ['skill@dex', 'Dex-based skills'],
   ['init', 'initiative'], ['cmb', 'CMB'], ['cmd', 'CMD'], ['hp', 'max HP'], ['speed', 'speed'],
+  ['concentration', 'concentration'], ['channel', 'channel energy DC'],
   ['sizeStep', 'size (steps)'],
 ];
 const TARGET_LABEL = Object.fromEntries(TARGETS);
@@ -1515,11 +1516,11 @@ export function classRolls(c, D) {
     const L = (k) => num(cl.level) + stackLevels(c, cl, k), name = classEntry(cl)?.n || cl.name || 'Class';
     if (has('channel energy') && !isPrestige(cl)) {
       const war = cl.preset === 'warpriest', lv = war ? L('channel energy') - 3 : L('channel energy');
-      if (lv > 0) out.channel.push({ from: name, L: lv, dice: Math.ceil(lv / 2), dc: 10 + Math.floor(lv / 2) + cha, energy: evil ? 'negative' : 'positive',
+      if (lv > 0) out.channel.push({ from: name, L: lv, dice: Math.ceil(lv / 2), dc: 10 + Math.floor(lv / 2) + cha + (D.channelDc?.total || 0), energy: evil ? 'negative' : 'positive',
         tracker: war ? /fervor/i : /channel/i, cost: war ? 2 : 1, pick: !war && !/good|\bng\b|\blg\b|\bcg\b|evil|\bne\b|\bce\b|\ble\b/i.test(c.alignment || '') });
     }
-    if (has('channel positive energy')) { const lv = L('lay on hands'); out.channel.push({ from: name, L: lv, dice: Math.ceil(lv / 2), dc: 10 + Math.floor(lv / 2) + cha, energy: 'positive', tracker: /lay on hands/i, cost: 2 }); }
-    if (has('channel negative energy')) { const lv = L('touch of corruption'); out.channel.push({ from: name, L: lv, dice: Math.ceil(lv / 2), dc: 10 + Math.floor(lv / 2) + cha, energy: 'negative', tracker: /touch of corruption/i, cost: 2 }); }
+    if (has('channel positive energy')) { const lv = L('lay on hands'); out.channel.push({ from: name, L: lv, dice: Math.ceil(lv / 2), dc: 10 + Math.floor(lv / 2) + cha + (D.channelDc?.total || 0), energy: 'positive', tracker: /lay on hands/i, cost: 2 }); }
+    if (has('channel negative energy')) { const lv = L('touch of corruption'); out.channel.push({ from: name, L: lv, dice: Math.ceil(lv / 2), dc: 10 + Math.floor(lv / 2) + cha + (D.channelDc?.total || 0), energy: 'negative', tracker: /touch of corruption/i, cost: 2 }); }
     if (has('lay on hands')) {
       const lv = L('lay on hands'), mercies = (cl.picks || []).filter((p) => p.k === 'mercy').map((p) => p.n);
       out.touch = { key: 'loh', name: 'Lay on Hands', from: name, L: lv, dice: Math.max(1, Math.floor(lv / 2)), heal: true, tracker: /lay on hands/i,
@@ -2835,6 +2836,8 @@ export function compute(c) {
     if (!classes.length) D.saves[s].parts.unshift({ label: 'No class levels', value: 0, type: 'base', applied: true });
   }
   D.init = combine([fixed('Dex', M('dex')), ...pick('init')]);
+  // Bonuses on every concentration check and on the save DC of channeled energy (feats, traits, effects).
+  D.conc = combine(pick('concentration')); D.channelDc = combine(pick('channel'));
   D.sneakInfo = sneakInfo(c); D.sneak = D.sneakInfo.dice; D.vital = vitalStrike(c);
   if (!D.init.parts.length) D.init.parts.push({ label: 'Dex', value: 0, type: 'base', applied: true });
 

@@ -124,7 +124,7 @@ Close-Quarters Thrower	Thrown attacks with chosen weapons don't provoke
 Cloud Step	Walk on air for half your slow fall distance
 Clustered Shots	Add up a full ranged attack's damage before damage reduction
 Cockatrice Strike	A crit can turn a dazed or stunned foe to stone
-Combat Casting	+4 concentration to cast defensively or while grappled
+Combat Casting	+4 concentration to cast defensively or while grappled	sw(Casting defensively or grappled) concentration +4
 Combat Expertise	Trade attack for dodge AC
 Combat Medic	Use Heal without provoking and take 10 while threatened
 Combat Patrol	Threaten a larger area for attacks of opportunity
@@ -486,7 +486,7 @@ Improved Blind-Fight	Ignore miss chance from partial concealment
 Improved Bravery	Bravery covers all mind-affecting effects
 Improved Bull Rush	+2 on bull rush, no attack of opportunity	sw(Bull rush) cmb +2 & cmd +2
 Improved Called Shot	Attack bonus when making called shots
-Improved Channel	+2 to channel energy DC
+Improved Channel	+2 to channel energy DC	channel +2
 Improved Charging Hurler	Charging hurl can target at any range
 Improved Cleaving Finish	Use Cleaving Finish any number of times per round
 Improved Conceal Spell	Hide powerful spells more easily

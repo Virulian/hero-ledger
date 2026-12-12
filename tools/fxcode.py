@@ -10,7 +10,7 @@ SKILLS = ('acrobatics appraise bluff climb craft diplomacy disable disguise esca
           'k_engineering k_geography k_history k_local k_nature k_nobility k_planes k_religion linguistics perception perform profession '
           'ride sense sleight spellcraft stealth survival swim umd').split()
 TARGETS = set('str dex con int wis cha ac attack attack.melee attack.ranged damage damage.melee damage.ranged save save.fort save.ref '
-              'save.will init cmb cmd hp speed skill'.split()) | {'skill.' + k for k in SKILLS}
+              'save.will init cmb cmd hp speed skill concentration channel'.split()) | {'skill.' + k for k in SKILLS}
 TYPES = set('trait racial dodge natural untyped luck morale competence insight sacred profane deflection enhancement circumstance '
             'cover shield size'.split())
 bad = []

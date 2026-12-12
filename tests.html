@@ -683,6 +683,21 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('…but one whose numbers you changed is left alone', [t.base, R.trackerMax(t, h)], [3, 4]);
     eq('A step-up list typed as text counts too ("7, 15")', R.trackerMax({ base: 1, at: '7, 15', perLevel: 0 }, mk('fighter', 15)), 3);
     eq('The counter editor has the step-up field', /One more at levels/.test(app), true); }
+  // Trait bonuses, concentration and channel DC (0.78)
+  { const TR = (await import('./data/traits.js')).default, T = (n) => TR.find((e) => e.n === n);
+    const wiz = (...traits) => { const h = R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass('wizard'), level: 5 }] });
+      h.casters = [R.newCaster(h, h.classes[0].id)]; for (const n of traits) R.addTrait(h, T(n)); R.syncTraits(h); return h; };
+    const conc = (h) => R.casterStats(h.casters[0], h, R.compute(h)).concentration;
+    const w0 = wiz(), fm = wiz('Focused Mind'), dr = wiz('Desperate Resolve');
+    eq('Focused Mind adds +2 to concentration; Desperate Resolve +1', [conc(fm) - conc(w0), conc(dr) - conc(w0)], [2, 1]);
+    dr.buffs.find((b) => b.fromTrait && /grappled/i.test(b.name)).active = true;
+    eq('Desperate Resolve’s grappled switch makes it +4, not +5 (trait bonuses don’t stack)', conc(dr) - conc(w0), 4);
+    const cle = (feats, traits) => { const h = R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass('cleric'), level: 5 }] }); R.syncClasses(h);
+      for (const n of feats) R.addFeat(h, { name: n }); R.syncFeats(h); for (const n of traits) R.addTrait(h, T(n)); R.syncTraits(h); return R.compute(h).classRolls.channel[0]?.dc; };
+    eq('Channel DC: Improved Channel +2, Sacred Conduit +1 more', [cle([], []), cle(['Improved Channel'], []) - cle([], []), cle(['Improved Channel'], ['Sacred Conduit']) - cle([], [])], [12, 2, 3]);
+    eq('Situational trait bonuses are switches: Zealous is −5 attack, +2 damage',
+      wiz('Zealous').buffs.find((b) => b.fromTrait && b.name === 'First attack vs another faith')?.effects.map((e) => [e.target, e.value]), [['attack', -5], ['damage', 2]]);
+    eq('Concentration and channel DC are listed as effect targets', ['concentration', 'channel'].every((t) => R.TARGETS.some(([k]) => k === t)), true); }
   // Bonuses from class choices and their powers (0.77)
   { const CF = (await import('./data/choice_fx.js')).default;
     const mk = (cls, level, picks) => { const h = R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass(cls), level, picks }] }); R.syncClasses(h); return h; };
@@ -741,7 +756,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     const mk = (...feats) => { const h = R.normalize(R.newCharacter('T')); h.classes = [{ ...R.newClass('fighter'), level: 5 }]; R.syncClasses(h);
       for (const n of feats) R.addFeat(h, { name: n }); R.syncFeats(h); return h; };
     const sk = (h, k) => R.compute(h).skills.find((s) => s.key === k).total;
-    eq('170 feats have bonus codes, none of them a feat the app already counts by hand', [Object.keys(FX).length, Object.keys(FX).filter((k) => R.featRule(k)).length], [170, 0]);
+    eq('172 feats have bonus codes, none of them a feat the app already counts by hand', [Object.keys(FX).length, Object.keys(FX).filter((k) => R.featRule(k)).length], [172, 0]);
     const base = mk();
     eq('Always-on bonuses count: Sea Legs +2 Acrobatics, Climb and Swim; Warrior Priest +1 initiative',
       [sk(mk('Sea Legs'), 'acrobatics') - sk(base, 'acrobatics'), sk(mk('Sea Legs'), 'swim') - sk(base, 'swim'), R.compute(mk('Warrior Priest')).init.total - R.compute(base).init.total], [2, 2, 1]);
@@ -1398,7 +1413,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   adt.pick = 'Elf';
   eq('…but one of another race still is', R.traitFlags(ad)[et.id].length, 1);
   eq('Choices survive saving', R.normalize(JSON.parse(JSON.stringify(k))).traits.map((t) => t.pick), ['bluff', 'k_history', '+1 Fortitude', 'climb']);
-  eq('Every choice trait in the list has a valid choice', TR.filter((e) => e.ch).length, 33);
+  eq('Every choice trait in the list has a valid choice', TR.filter((e) => e.ch).length, 35);
   eq('Hand-made traits keep their name and notes', R.charTrait({ n: 'Homebrew', notes: '+1 to something' }).notes, '+1 to something');
 }
 
