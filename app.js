@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.78.0';
+const APP_VERSION = '0.79.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -4896,11 +4896,16 @@ function choiceCard(c, x, slot) {
   const boost = fb && fb.have ? `<div class="grid gap-top">${selectIn(`classes.#${x.cl.id}.picks.${x.i}.boost`, 'Its bonus',
       { list: Array.from({ length: fb.have + 1 }, (_, n) => [n ? String(n) : '', `${R.signed(2 + 2 * n)}${n ? ` (${n} extra +2${n > 1 ? 's' : ''})` : ''}`]) })}</div>
     ${fb.placed !== fb.have ? `<p class="warn-note">▲ You’ve put ${fb.placed} of your ${fb.have} extra +2${fb.have > 1 ? 's' : ''} on your ${esc(R.choiceName(x.p.k, true).toLowerCase())}; you get one each time you pick another.</p>` : ''}` : '';
+  // Greater mutagen or cognatogen: which other score gets the next bonus (grand mutagen uses the same order).
+  const mk = x.cl.preset === 'alchemist' && Object.keys(R.MUTAGENS).find((k) => R.MUTAGENS[k].tiers[0] === x.p.n);
+  const perms = (xs) => (xs.length < 2 ? [xs] : xs.flatMap((a) => perms(xs.filter((b) => b !== a)).map((r) => [a, ...r])));
+  const order = mk ? `<div class="grid gap-top">${selectIn(`classes.#${x.cl.id}.picks.${x.i}.order`, 'Order for the other scores',
+    { list: perms(R.MUTAGENS[mk].abs).map((o, n) => [n ? o.join(',') : '', o.map((a) => a[0].toUpperCase() + a.slice(1)).join(', then ')]) })}</div>` : '';
   return `<div class="sub-card feat-card slot-open">
     <div class="head feat-head named"><b class="grow">${esc(x.p.n)}</b><span class="muted">${esc(R.choiceName(x.p.k))}${e?.ty ? ` (${esc(e.ty)})` : ''}</span></div>
     ${e?.s ? `<p>${esc(e.s)}</p>` : DB.choices && !e ? '<p class="hint">Not in the list any more; your pick stays as it is.</p>' : ''}
     ${choiceFacts(e)}
-    ${says ? `<p class="auto-note">✓ ${esc(cap1(says))}</p>` : ''}${boost}
+    ${says ? `<p class="auto-note">✓ ${esc(cap1(says))}</p>` : ''}${boost}${order}
     ${unmet.length ? `<p class="warn-note">▲ You’re missing: ${esc(unmet.join(', '))}</p>` : ''}
     ${wrong ? `<p class="warn-note">▲ ${esc(slot.label || 'This box')} doesn’t take this kind of pick.</p>` : ''}
     <div class="btn-row"><button class="btn small" data-act="choice-change" data-id="${pickId(x)}">Change</button>

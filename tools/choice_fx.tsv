@@ -148,3 +148,5 @@ school|Enhancement|Physical Enhancement	sw(Physical enhancement: Str) str +min(5
 school|Transmutation|Physical Enhancement	sw(Physical enhancement: Str) str +min(5,1+floor(L/5)) enhancement ; sw(Physical enhancement: Dex) dex +min(5,1+floor(L/5)) enhancement ; sw(Physical enhancement: Con) con +min(5,1+floor(L/5)) enhancement
 school|Shapechange|Physical Enhancement	sw(Physical enhancement: Str) str +min(5,1+floor(L/5)) enhancement ; sw(Physical enhancement: Dex) dex +min(5,1+floor(L/5)) enhancement ; sw(Physical enhancement: Con) con +min(5,1+floor(L/5)) enhancement
 school|Wood|Flexible Enhancement	sw(Flexible enhancement: Dex) dex +min(5,1+floor(L/5)) enhancement ; sw(Flexible enhancement: Con) con +min(5,1+floor(L/5)) enhancement ; sw(Flexible enhancement: Wis) wis +min(5,1+floor(L/5)) enhancement
+discovery|Cognatogen	sw(Cognatogen: Int) int +4 alchemical & str -2 untyped & ac +2 natural ; sw(Cognatogen: Wis) wis +4 alchemical & dex -2 untyped & ac +2 natural ; sw(Cognatogen: Cha) cha +4 alchemical & con -2 untyped & ac +2 natural
+discovery|Inspiring Cognatogen	sw(Inspiring cognatogen) ac +2 dodge & str -2 untyped & con -2 untyped

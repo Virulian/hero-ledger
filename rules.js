@@ -1609,14 +1609,52 @@ export function pickFeatures(cl) {
   return out;
 }
 // A feature's switches with their values now; a pick's switch that adds nothing yet (an oath's aura before its level) is left out.
-const featureSwitches = (c, cl, f) => (f.sw || []).map((w) => ({ w, effects: w.fx.map(([target, v, type, ab]) => ({ target, value: fxValue(c, cl, v, ab, f), type })) }))
+const featureSwitches = (c, cl, f) => (f.sw || []).map((w) => ({ w, effects: mutagenEffects(cl, w.n)
+    || w.fx.map(([target, v, type, ab]) => ({ target, value: fxValue(c, cl, v, ab, f), type })) }))
   .filter((x) => !x.w.fx.length || !x.effects.every((e) => !e.value) || !f.pick);
+// An alchemist's mutagen and cognatogen switches with the discoveries that make them stronger. Greater: +6 and +4 to two
+// scores; grand: +8, +6, +4 to all three; true mutagen: +8 to all three. The score the switch names gets the biggest bonus,
+// the others go in the order the player set on the greater discovery's card (pick.order, e.g. 'dex,str,con'; default as listed).
+export const MUTAGENS = {
+  Mutagen: { abs: ['str', 'dex', 'con'], pair: { str: 'int', dex: 'wis', con: 'cha' }, tiers: ['Greater Mutagen', 'Grand Mutagen', 'True Mutagen'] },
+  Cognatogen: { abs: ['int', 'wis', 'cha'], pair: { int: 'str', wis: 'dex', cha: 'con' }, tiers: ['Greater Cognatogen', 'Grand Cognatogen'] },
+};
+const INSPIRING = ['Greater Inspiring Cognatogen', 'Grand Inspiring Cognatogen'];
+const tierOf = (cl, tiers) => tiers.reduce((t, n, i) => ((cl.picks || []).some((p) => p.n === n) ? i + 1 : t), 0);
+export function mutagenOrder(cl, kind) {
+  const m = MUTAGENS[kind], set = String((cl.picks || []).find((p) => p.n === m.tiers[0])?.order || '').split(',').filter((a) => m.abs.includes(a));
+  return [...new Set([...set, ...m.abs])];
+}
+function mutagenEffects(cl, name) {
+  if (cl?.preset !== 'alchemist') return null;
+  const e = (target, value, type = 'untyped') => ({ target, value, type });
+  if (name === 'Inspiring cognatogen') {
+    const t = tierOf(cl, INSPIRING), v = [2, 2, 4][t], pen = [-2, -4, -6][t];
+    return [e('ac', v, 'dodge'), ...(t ? [e('save.ref', v)] : []), e('str', pen), e('con', pen)];
+  }
+  const [, kind, ab] = /^(Mutagen|Cognatogen): (\w+)$/.exec(name) || [], m = MUTAGENS[kind], main = ab?.toLowerCase();
+  if (!m || !m.abs.includes(main)) return null;
+  const tier = tierOf(cl, m.tiers), rest = mutagenOrder(cl, kind).filter((a) => a !== main);
+  const ups = [[main, 4]], na = [2, 4, 6, 8][tier];
+  if (tier === 1) ups.splice(0, 1, [main, 6], [rest[0], 4]);
+  if (tier === 2) ups.splice(0, 1, [main, 8], [rest[0], 6], [rest[1], 4]);
+  if (tier === 3) ups.splice(0, 1, ...m.abs.map((a) => [a, 8]));
+  return [...ups.map(([a, v]) => e(a, v, 'alchemical')), ...ups.map(([a]) => e(m.pair[a], -2)), e('ac', na, 'natural')];
+}
 // What a pick adds, in words, for its card: '' when nothing is counted.
 export function choiceSays(c, cl, p) {
   if (p.k === 'weapon group' && cl?.preset === 'fighter') {
     const v = weaponTrainingValue(cl, p);
     return v > 0 ? `${signed(v)} attack and damage with ${p.n.toLowerCase()} weapons` : '';
   }
+  const mk = Object.keys(MUTAGENS).find((k) => MUTAGENS[k].tiers.includes(p.n));
+  if (mk && cl?.preset === 'alchemist') {
+    const names = MUTAGENS[mk].abs.map((a) => `${mk}: ${a[0].toUpperCase()}${a.slice(1)}`);
+    const has = (c.buffs || []).some((b) => b.fromClass && names.includes(b.name));
+    const Ab = (a) => a[0].toUpperCase() + a.slice(1), fx = (n) => mutagenEffects(cl, n);
+    return has ? `your ${mk.toLowerCase()} switches now give ${names.map((n) => `${n.split(': ')[1]} → ${fx(n).filter((x) => x.type === 'alchemical').map((x) => `${signed(x.value)} ${Ab(x.target)}`).join(', ')}`).join('; ')}; natural armor ${signed(fx(names[0]).at(-1).value)}` : '';
+  }
+  if (INSPIRING.includes(p.n) && cl?.preset === 'alchemist') return `your inspiring cognatogen switch now gives ${describeEffects(mutagenEffects(cl, 'Inspiring cognatogen'))}`;
   const fs = pickFeatures(cl).filter((f) => f.pick === p);
   const fx = fs.flatMap((f) => (f.fx || []).map(([target, v, type, ab]) => ({ target, value: fxValue(c, cl, v, ab, f), type }))).filter((e) => e.value);
   const sw = fs.flatMap((f) => featureSwitches(c, cl, f));

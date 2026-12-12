@@ -683,6 +683,25 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('…but one whose numbers you changed is left alone', [t.base, R.trackerMax(t, h)], [3, 4]);
     eq('A step-up list typed as text counts too ("7, 15")', R.trackerMax({ base: 1, at: '7, 15', perLevel: 0 }, mk('fighter', 15)), 3);
     eq('The counter editor has the step-up field', /One more at levels/.test(app), true); }
+  // Greater, grand and true mutagens (0.79)
+  { const mk = (L, picks) => { const h = R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass('alchemist'), level: L, picks: picks.map((n) => (typeof n === 'string' ? { slot: '', k: n === 'True Mutagen' ? 'grand discovery' : 'discovery', n } : n)) }] }); R.syncClasses(h); return h; };
+    const fx = (h, n) => Object.fromEntries((h.buffs.find((b) => b.fromClass && b.name === n)?.effects || []).map((e) => [e.target, e.value]));
+    eq('Plain mutagen is unchanged: +4 Str, −2 Int, +2 natural armor', fx(mk(12, []), 'Mutagen: Str'), { str: 4, int: -2, ac: 2 });
+    eq('Greater mutagen: Dex +6, then the first other score in order (Str) +4, −2 on both mental scores, +4 natural armor',
+      fx(mk(12, ['Greater Mutagen']), 'Mutagen: Dex'), { dex: 6, str: 4, wis: -2, int: -2, ac: 4 });
+    eq('The order set on greater mutagen’s card is used: Con, then Dex', fx(mk(12, [{ slot: '', k: 'discovery', n: 'Greater Mutagen', order: 'con,dex,str' }]), 'Mutagen: Str'),
+      { str: 6, con: 4, int: -2, cha: -2, ac: 4 });
+    eq('Grand mutagen: +8, +6, +4 and +6 natural armor', fx(mk(16, ['Greater Mutagen', 'Grand Mutagen']), 'Mutagen: Con'), { con: 8, str: 6, dex: 4, cha: -2, int: -2, wis: -2, ac: 6 });
+    eq('True mutagen: +8 to all three and +8 natural armor', fx(mk(20, ['Greater Mutagen', 'Grand Mutagen', 'True Mutagen']), 'Mutagen: Str'),
+      { str: 8, dex: 8, con: 8, int: -2, wis: -2, cha: -2, ac: 8 });
+    const cg = mk(12, ['Cognatogen', 'Greater Cognatogen']);
+    eq('Cognatogen gives mental-score switches, and greater cognatogen raises them', [Object.keys(fx(mk(2, ['Cognatogen']), 'Cognatogen: Int')).length, fx(cg, 'Cognatogen: Wis')],
+      [3, { wis: 6, int: 4, dex: -2, str: -2, ac: 4 }]);
+    eq('Greater inspiring cognatogen: +2 dodge AC, +2 Reflex, −4 Str and Con', fx(mk(12, ['Inspiring Cognatogen', 'Greater Inspiring Cognatogen']), 'Inspiring cognatogen'),
+      { ac: 2, 'save.ref': 2, str: -4, con: -4 });
+    const gm = mk(12, ['Greater Mutagen']);
+    eq('Greater mutagen’s card says what the switches give', R.choiceSays(gm, gm.classes[0], gm.classes[0].picks[0]),
+      'your mutagen switches now give Str → +6 Str, +4 Dex; Dex → +6 Dex, +4 Str; Con → +6 Con, +4 Str; natural armor +4'); }
   // Trait bonuses, concentration and channel DC (0.78)
   { const TR = (await import('./data/traits.js')).default, T = (n) => TR.find((e) => e.n === n);
     const wiz = (...traits) => { const h = R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass('wizard'), level: 5 }] });
@@ -704,7 +723,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     const sw = (h, n) => h.buffs.find((b) => b.fromClass && b.name === n);
     const val = (b, t) => b?.effects.find((e) => e.target === t)?.value;
     const sk = (h, k) => R.compute(h).skills.find((s) => s.key === k).total;
-    eq('146 choices and powers have bonus codes', Object.keys(CF).length, 146);
+    eq('148 choices and powers have bonus codes', Object.keys(CF).length, 148);
     const ab = (L) => mk('sorcerer', L, [{ slot: '', k: 'bloodline', n: 'Abyssal' }]), s3 = ab(3), s9 = ab(9), s0 = mk('sorcerer', 9, []);
     eq('Abyssal sorcerer: +2 vs poison at 3rd (a switch), +4 at 9th with +2 Str from Strength of the Abyss',
       [val(sw(s3, 'Vs poison'), 'save'), R.compute(s3).abilities.str.score - R.compute(mk('sorcerer', 3, [])).abilities.str.score,
