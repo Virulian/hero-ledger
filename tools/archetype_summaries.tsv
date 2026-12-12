@@ -20,7 +20,7 @@ alchemist|Bogborn Alchemist|Discovery Options	May take the grippli toxic skin tr
 alchemist|Bogborn Alchemist|Discoveries	Lists discoveries that suit this archetype: chameleon, poison enhancers, bottled ooze, tanglefoot bomb and others	
 alchemist|Bramble Brewer|	Half-elf nature alchemist who replaces mutagens with tree-hardened dendrite mutagens and entangling bombs	
 alchemist|Bramble Brewer|Briar Bombs (Su)	Gets tanglefoot bomb with entanglement lasting rounds equal to Int bonus, plus extra bramble effects	
-alchemist|Bramble Brewer|Dendrite Mutagen (Su)	Mutagen grants sturdy bark-like benefits, including +4 natural armor and a +2 alchemical physical bonus	
+alchemist|Bramble Brewer|Dendrite Mutagen (Su)	Mutagen grants sturdy bark-like benefits, including +4 natural armor and a +2 alchemical physical bonus	sw(Dendrite mutagen: Str) str +2 alchemical & int -2 untyped & ac +4 natural ; sw(Dendrite mutagen: Dex) dex +2 alchemical & wis -2 untyped & ac +4 natural ; sw(Dendrite mutagen: Con) con +2 alchemical & cha -2 untyped & ac +4 natural
 alchemist|Bramble Brewer|Grand Discovery (Su)	True mutagen grand discovery upgrades the dendrite mutagen to +8 natural armor and +6 physical boosts	
 alchemist|Bramble Brewer|Discoveries	Lists discoveries that suit this archetype: precise bombs, defoliant bomb, strafe bomb, sunlight bomb and others	
 alchemist|Chirurgeon|	Healer alchemist who gives up poison tricks for medicine and anatomy	
@@ -92,7 +92,7 @@ alchemist|Mindchemist|Languages	Trade a discovery for three extra languages
 alchemist|Mindchemist|Discoveries	Lists discoveries that suit this archetype: grand cognatogen, greater cognatogen, infuse mutagen	
 alchemist|Plague Bringer|	Disease-spreading alchemist who makes plague vials and resists disease instead of mutagens and poison immunity	
 alchemist|Plague Bringer|Plague Vial (Su)	Brews a concentrated disease vial that takes an hour to prepare and stays potent until used	
-alchemist|Plague Bringer|Disease Resistance (Ex)	Gains a save bonus against disease of +2, rising to +4 at 5th and +6 at 8th, then full immunity at 10th	
+alchemist|Plague Bringer|Disease Resistance (Ex)	Gains a save bonus against disease of +2, rising to +4 at 5th and +6 at 8th, then full immunity at 10th	sw(Vs disease) save min(6,2*floor((L+1)/3)) untyped
 alchemist|Plague Bringer|Discoveries	Lists discoveries that suit this archetype: explosive bomb, smoke bomb, plague bomb and others	
 alchemist|Preservationist|	Collector alchemist who bottles preserved creatures to fill summon-nature-style extracts	
 alchemist|Preservationist|Bottled Ally I	Gains Handle Animal as a class skill and bottles a preserved specimen as summon nature's ally I	cs +handle
@@ -112,8 +112,8 @@ alchemist|Psychonaut|Master Precognition	Adds foresight as a 6th-level extract
 alchemist|Psychonaut|Discoveries	Lists discoveries that suit this archetype: confusion bomb, eternal potion, extend potion, madness bomb	
 alchemist|Ragechemist|	Alchemist whose rage-fueled mutagens trade mental clarity for larger physical boosts	
 alchemist|Ragechemist|Rage Mutagen	Strength mutagen gives a further +2 Str and an Int penalty, with a rage-like state while active	
-alchemist|Ragechemist|Sturdy Rage	Rage mutagen adds +4 natural armor while the Will and Int penalty on taking damage grows to −4	
-alchemist|Ragechemist|Lumbering Rage	Rage mutagen can also add +2 morale to Con at the cost of a bigger penalty when hurt	
+alchemist|Ragechemist|Sturdy Rage	Rage mutagen adds +4 natural armor while the Will and Int penalty on taking damage grows to −4	sw(Sturdy rage) ac +4 natural
+alchemist|Ragechemist|Lumbering Rage	Rage mutagen can also add +2 morale to Con at the cost of a bigger penalty when hurt	sw(Lumbering rage) con +2 morale & dex -1 untyped
 alchemist|Ragechemist|Discoveries	Lists discoveries that suit this archetype: feral mutagen, grand mutagen, greater mutagen, tentacle, vestigial arm	
 alchemist|Reanimator|	Corpse-raising alchemist with weaker bombs but undead-creating extracts	
 alchemist|Reanimator|Bomb	Bomb damage dice are a step smaller than standard	
@@ -138,12 +138,12 @@ alchemist|Vivisectionist|Discoveries	Lists discoveries that suit this archetype:
 antipaladin|Blighted Myrmidon|	Decay-spreading antipaladin who smites nature-linked creatures and corrupts the wild instead of smiting good	
 antipaladin|Blighted Myrmidon|Smite Nature (Su)	Swift-action smite against animals, plants and fey that drains life regardless of alignment	
 antipaladin|Blighted Myrmidon|Corrupted Companion (Sp)	Fiendish boon can call corrupted nature creatures as a summon nature's ally	
-antipaladin|Blighted Myrmidon|Feed on Decay (Ex)	Gains a morale bonus on attack, damage and saves after hurting a target with smite nature, up to a cap	
+antipaladin|Blighted Myrmidon|Feed on Decay (Ex)	Gains a morale bonus on attack, damage and saves after hurting a target with smite nature, up to a cap	sw(Feed on decay) attack +1 morale & damage +1 morale & save +1 morale
 antipaladin|Blighted Myrmidon|Aura of Decay (Su)	Spends two smite uses to create a 10-foot aura of decay that harms living foes for a minute	
 antipaladin|Blighted Myrmidon|Enervating Touch (Su)	Touch of corruption can suppress healing on a target for rounds per level	
 antipaladin|Blighted Myrmidon|Unnatural Champion (Ex)	Smite nature on extraplanar elementals or fey also applies banishment	
 antipaladin|Knight of the Sepulcher|	Antipaladin who takes on undead resilience, gaining crypt-themed immunities and eventually undead status	
-antipaladin|Knight of the Sepulcher|Touch of the Crypt (Ex)	Gains +2 on saves against mind-affecting, death and poison effects, and heals from negative energy	
+antipaladin|Knight of the Sepulcher|Touch of the Crypt (Ex)	Gains +2 on saves against mind-affecting, death and poison effects, and heals from negative energy	sw(Vs mind-affecting, death or poison) save +2 untyped
 antipaladin|Knight of the Sepulcher|Fortitude of the Crypt (Ex)	Becomes immune to poison and gains darkvision 60 feet	
 antipaladin|Knight of the Sepulcher|Cloak of the Crypt (Ex)	Harmful negative energy and energy drain cannot touch him; 50% chance to ignore crits and sneak attacks	
 antipaladin|Knight of the Sepulcher|Will of the Crypt (Ex)	Save bonus against mind-affecting and death effects rises to +4	
@@ -194,7 +194,7 @@ arcanist|White Mage|Spontaneous Healing (Su)	Spends a reservoir point to turn a 
 arcanist|White Mage|Greater Exploit	Gets a greater exploit that spends reservoir and a slot to grant allies fast healing	
 barbarian|Armored Hulk|	Heavy-armor barbarian who gives up speed and dodge tricks for stability and armored mobility	
 barbarian|Armored Hulk|Weapon and Armor Proficiency	Gains heavy armor proficiency	
-barbarian|Armored Hulk|Indomitable Stance (Ex)	Gets +1 on overrun maneuvers and CMD, trample saves and AC against charges, rising with level	
+barbarian|Armored Hulk|Indomitable Stance (Ex)	Gets +1 on overrun maneuvers and CMD, trample saves and AC against charges, rising with level	sw(Overrun) cmb +1 untyped & cmd +1 untyped ; sw(Vs charging foes) ac +1 untyped & attack +1 untyped & damage +1 untyped
 barbarian|Armored Hulk|Armored Swiftness (Ex)	Moves 5 feet faster in medium and heavy armor, up to her base speed	
 barbarian|Armored Hulk|Resilience of Steel (Ex)	In heavy armor, gains an AC bonus that applies only to critical hit confirmation, growing with level	
 barbarian|Armored Hulk|Improved Armored Swiftness (Ex)	Land speed rises by 10 feet in any armor, including heavy armor	
@@ -213,13 +213,13 @@ barbarian|Brutish Swamper|Swamp Skills	Gains Knowledge (geography) and Knowledge
 barbarian|Brutish Swamper|Marsh March (Ex)	Moves through bogs and muddy undergrowth at full speed without harm or impairment	
 barbarian|Brutish Swamper|Home (Ex)	In swamps, gains a bonus on initiative, Perception, Stealth, Survival and Knowledge (geography) that grows with level	sw(In swamp) init 2+floor((L-2)/3) untyped & skill.k_geography 2+floor((L-2)/3) untyped & skill.perception 2+floor((L-2)/3) untyped & skill.stealth 2+floor((L-2)/3) untyped & skill.survival 2+floor((L-2)/3) untyped
 barbarian|Brutish Swamper|Stubborn (Ex)	Penalizes Diplomacy and Intimidate against her and limits how far her attitude can shift	
-barbarian|Brutish Swamper|Wrastlin’ (Ex)	While raging, gains +2 grapple CMD and +2 damage on successful grapple maneuvers	
+barbarian|Brutish Swamper|Wrastlin’ (Ex)	While raging, gains +2 grapple CMD and +2 damage on successful grapple maneuvers	sw(Raging, vs grapple) cmd +2 untyped
 barbarian|Brutish Swamper|Rage Powers	Lists rage powers that suit this archetype: brawler, tyrant totem, lizard stride, superstition and others	
 barbarian|Cave Dweller|	Underground-dwelling barbarian with darkvision, tunnel running and light-resistant senses	
 barbarian|Cave Dweller|Skills	Gains Stealth as a class skill instead of Ride	cs +stealth -ride
 barbarian|Cave Dweller|Tight Tunnels (Ex)	One turn of up to 90 degrees mid-run (not charging); squeezing costs no speed	
-barbarian|Cave Dweller|Tunnel Vision (Ex)	Gains darkvision 60 feet and a Perception bonus in darkness	
-barbarian|Cave Dweller|Sun Walker (Ex)	+1 dodge to AC and saves vs light effects, bright-light penalties cut by 1; grows every 3 levels from 10th	
+barbarian|Cave Dweller|Tunnel Vision (Ex)	Gains darkvision 60 feet and a Perception bonus in darkness	sw(In darkness) skill.perception +1+floor((L-3)/3) untyped
+barbarian|Cave Dweller|Sun Walker (Ex)	+1 dodge to AC and saves vs light effects, bright-light penalties cut by 1; grows every 3 levels from 10th	sw(Vs light effects) ac +1+floor((L-7)/3) dodge & save +1+floor((L-7)/3) untyped
 barbarian|Cave Dweller|Rage Powers	Lists rage powers that suit this archetype: ground breaker, night vision, primal scent, raging climber and others	
 barbarian|Drunken Brute|	Barbarian who fuels her rage with drink, downing potions or alcohol as a move action	
 barbarian|Drunken Brute|Raging Drunk (Ex)	While raging, drinks a potion or alcohol as a move action without provoking, with extra effects from alcohol	
@@ -235,7 +235,7 @@ barbarian|Feral Gnasher|Lockjaw (Ex)	Bite gains grab against creatures up to one
 barbarian|Feral Gnasher|Improvised Weapon Mastery (Ex)	Improvised Weapon Mastery arrives free as a bonus feat at 5th level	
 barbarian|Feral Gnasher|Improved Lockjaw (Ex)	While controlling a grapple with her bite, she does not become grappled but cannot use her mouth otherwise	
 barbarian|Feral Gnasher|Greater Lockjaw (Ex)	Bite grab works on creatures one size larger at 9th and again at 15th	
-barbarian|Feral Gnasher|Wicked Improvisation (Ex)	Gains +1 competence damage with natural and improvised weapons, growing with level	
+barbarian|Feral Gnasher|Wicked Improvisation (Ex)	Gains +1 competence damage with natural and improvised weapons, growing with level	sw(Raging, natural or improvised weapon) damage +1+max(0,floor((L-12)/2)) competence
 barbarian|Feral Gnasher|Rage Powers	Lists rage powers that suit this archetype: beast totem, scent, superstition, eater of magic and others	
 barbarian|Hateful Rager|	Half-orc barbarian who trades normal rage for slower rage growth, favored enemies and hatred-fueled power	
 barbarian|Hateful Rager|Reduced Rage (Ex)	Gains only 1 extra round of rage per level instead of 2	
@@ -256,7 +256,7 @@ barbarian|Mounted Fury|Bestial Mount (Ex)	Gains a feral mount like a druid's com
 barbarian|Mounted Fury|Rage Powers	Lists rage powers that suit this archetype: ferocious mount, ferocious trample, spirit steed and others	
 barbarian|Pack Hunter|	Team-hunting barbarian who swaps rage powers for teamwork feats and ally-sharing rage	
 barbarian|Pack Hunter|Bonus Feats	May take a teamwork feat in place of a rage power	
-barbarian|Pack Hunter|In and Out (Ex)	Gains a dodge bonus against attacks of opportunity that grows to +6 at 18th level	
+barbarian|Pack Hunter|In and Out (Ex)	Gains a dodge bonus against attacks of opportunity that grows to +6 at 18th level	sw(Vs attacks of opportunity) ac +floor(L/3) dodge
 barbarian|Pack Hunter|Sympathetic Rage (Ex)	Counts as raging while knocked out if an ally within 30 ft is raging or bloodraging	
 barbarian|Pack Hunter|Rage Powers	Lists rage powers that suit this archetype: contagious rage, pack rage, no escape and others	
 barbarian|Raging Cannibal|	Savage barbarian who bites and eats foes for boosts, with bleed-causing teeth	
@@ -280,7 +280,7 @@ barbarian|Sea Reaver|	Seafaring barbarian who holds her breath long, ignores wea
 barbarian|Sea Reaver|Weapon and Armor Proficiency	Loses proficiency with medium armor	
 barbarian|Sea Reaver|Marine Terror (Ex)	Holds breath for rounds equal to four times Con score and moves through shallow water normally	
 barbarian|Sea Reaver|Eyes of the Storm (Ex)	Ignores weather concealment and Perception penalties from weather	
-barbarian|Sea Reaver|Savage Sailor (Ex)	Gets a small bonus to nautical skills in aquatic terrain, rising every few levels	
+barbarian|Sea Reaver|Savage Sailor (Ex)	Gets a small bonus to nautical skills in aquatic terrain, rising every few levels	sw(In aquatic terrain or aboard ship) skill.acrobatics +floor(L/3) untyped & skill.climb +floor(L/3) untyped & skill.profession +floor(L/3) untyped & skill.survival +floor(L/3) untyped & skill.swim +floor(L/3) untyped
 barbarian|Sea Reaver|Sure-Footed (Ex)	Takes no penalty from slick surfaces and cannot fall or lose Dex from them	
 barbarian|Sea Reaver|Rage Powers	Lists rage powers that suit this archetype: bestial swimmer, raging swimmer, hurling charge and others	
 barbarian|Sharptooth|	Shark-like coastal barbarian with swim speed, scent and bleeding attacks	
@@ -306,13 +306,13 @@ barbarian|True Primitive|	Primitive barbarian with bone armor, native-terrain bo
 barbarian|True Primitive|Weapon and Armor Proficiency	Proficient with hide and bone armor, bone shields and a list of primitive weapons	
 barbarian|True Primitive|Illiteracy	Cannot read or write, even after multiclassing	
 barbarian|True Primitive|Favored Terrain (Ex)	Gains a ranger-style favored terrain, with bonuses that improve with level	
-barbarian|True Primitive|Trophy Fetish (Ex)	Attaches trophies from slain foes to gear to gain small bonuses	
+barbarian|True Primitive|Trophy Fetish (Ex)	Attaches trophies from slain foes to gear to gain small bonuses	sw(Trophy fetish weapon) damage +1 morale
 barbarian|True Primitive|Rage Powers	Lists rage powers that suit this archetype: animal fury, eater of magic, scent, sunder enchantment and others	
 barbarian|Urban Barbarian|	City-raised barbarian with controlled rage and social skills rather than wilderness ones	
 barbarian|Urban Barbarian|Weapon and Armor Proficiency	Loses proficiency with medium armor	
 barbarian|Urban Barbarian|Skills	Swaps Handle Animal, Knowledge (nature) and Survival for Diplomacy, Knowledge (local), Knowledge (nobility), Linguistics and Profession	cs -handle -k_nature -survival +diplomacy +k_local +k_nobility +linguistics +profession
 barbarian|Urban Barbarian|Crowd Control (Ex)	+1 attack and +1 dodge to AC next to two or more foes; crowds don't slow her, plus Intimidate bonus	sw(Adjacent to 2+ foes) attack +1 untyped & ac +1 dodge
-barbarian|Urban Barbarian|Controlled Rage (Ex)	Rage becomes a single +4 bonus to Str, Dex or Con, rising to +6 and +8 with greater and mighty rage	
+barbarian|Urban Barbarian|Controlled Rage (Ex)	Rage becomes a single +4 bonus to Str, Dex or Con, rising to +6 and +8 with greater and mighty rage	sw(Controlled rage: Str) str +4+2*min(1,floor(L/11))+2*floor(L/20) morale ; sw(Controlled rage: Dex) dex +4+2*min(1,floor(L/11))+2*floor(L/20) morale ; sw(Controlled rage: Con) con +4+2*min(1,floor(L/11))+2*floor(L/20) morale
 barbarian|Urban Barbarian|Rage Powers	Lists rage powers that suit this archetype: boasting taunt, deadly accuracy, quick reflexes, no escape and others	
 barbarian|Wild Rager|	Barbarian whose rage is wild and hard to control, with extra attacks even outside rage	
 barbarian|Wild Rager|Uncontrolled Rage (Ex)	Rage works normally but dropping a foe can force a Will save or she attacks nearby creatures	
@@ -327,7 +327,7 @@ barbarian|Wildborn|Bonus Feats	Gains a bonus feat from a list at 4th, 10th and 1
 barbarian|Wildborn|Inexhaustible (Ex)	Recovers nonlethal damage quickly and applies damage reduction doubly against nonlethal damage	
 barbarian|Wildborn|Rage Powers	Lists rage powers that suit this archetype: animal fury, beast totem, raging climber, low-light vision and others	
 bard|Animal Speaker|	Bard who works with animals and speaks with them instead of humans, summoning nature's allies	
-bard|Animal Speaker|Animal Friend	Picks an animal kind and gets +4 on Handle Animal checks to influence them	
+bard|Animal Speaker|Animal Friend	Picks an animal kind and gets +4 on Handle Animal checks to influence them	sw(With your chosen animals) skill.handle +4 untyped
 bard|Animal Speaker|Nature’s Speaker	Chooses more animal kinds at 5th, 11th and 17th level and can speak with them at will	
 bard|Animal Speaker|Bardic Performance	Gains soothing performance that works on animals like a druid's wild empathy	
 bard|Animal Speaker|Summon Nature’s Ally	Adds summon nature's ally spells to his spell list as he gains new spell levels	
@@ -347,9 +347,9 @@ bard|Archaeologist|Rogue Talents	Gains a rogue talent at 4th and another every f
 bard|Archaeologist|Evasion (Ex)	Gains evasion	
 bard|Archaeologist|Advanced Talent	Advanced rogue talent can replace a rogue talent from 12th level, then every four levels	
 bard|Archivist|	Scholarly bard with extra Knowledge usage, magic-item lore and skill versatility	
-bard|Archivist|Bardic Performance	Gains scholarly performances like naturalist that share monster strategy with allies	
+bard|Archivist|Bardic Performance	Gains scholarly performances like naturalist that share monster strategy with allies	sw(Naturalist: vs the studied monster) ac +1+floor((L+1)/6) insight & attack +1+floor((L+1)/6) insight & save +1+floor((L+1)/6) insight
 bard|Archivist|Lore Master (Ex)	Take 20 on Knowledge checks daily, with one more use every six levels after 2nd	
-bard|Archivist|Magic Lore (Ex)	Adds half level to Spellcraft for identifying items or scrolls and can take 10, plus Disable Device on magic traps	
+bard|Archivist|Magic Lore (Ex)	Adds half level to Spellcraft for identifying items or scrolls and can take 10, plus Disable Device on magic traps	sw(Identifying items or scrolls) skill.spellcraft +floor(L/2) untyped ; sw(Vs magical traps, language effects and symbols) save +4 untyped
 bard|Archivist|Jack of All Trades (Ex)	Can use any skill untrained, later treats all skills as class skills and can take 10 on any skill	
 bard|Archivist|Probable Path (Ex)	Take 10 on any d20 roll once a day, gaining another use every three levels past 10th	
 bard|Celebrity|	Famous showman bard who draws crowds and charms locals	
@@ -368,28 +368,28 @@ bard|Cultivator|Resist Nature’s Lure (Ex)	Gains a +2 bonus against fey and pla
 bard|Cultivator|Nature Lore (Ex)	Gains lore master use on Knowledge (nature) and tracking Survival checks	
 bard|Daredevil|	Dashing bard who is agile, hard to maneuver and lucky with skill checks	
 bard|Daredevil|Agile (Ex)	Adds half level (minimum 1) to Acrobatics, Bluff, Climb and Escape Artist	skill.acrobatics +max(1,floor(L/2)) untyped ; skill.bluff +max(1,floor(L/2)) untyped ; skill.climb +max(1,floor(L/2)) untyped ; skill.escape +max(1,floor(L/2)) untyped
-bard|Daredevil|Bardic Performance	Gains derring-do performance giving allies a morale bonus to physical skills	
+bard|Daredevil|Bardic Performance	Gains derring-do performance giving allies a morale bonus to physical skills	sw(Derring-do) save.ref +1+floor((L+1)/6) morale & skill.acrobatics +2+2*floor((L+1)/6) competence & skill.disable +2+2*floor((L+1)/6) competence & skill.escape +2+2*floor((L+1)/6) competence & skill.fly +2+2*floor((L+1)/6) competence & skill.ride +2+2*floor((L+1)/6) competence & skill.sleight +2+2*floor((L+1)/6) competence & skill.stealth +2+2*floor((L+1)/6) competence
 bard|Daredevil|Canny Foe (Ex)	Chooses a combat maneuver for +2 on checks and CMD, picking more as she levels	
-bard|Daredevil|Dauntless (Ex)	Gains a morale bonus on saves against mind-affecting and fear effects, rising every four levels to +5	
+bard|Daredevil|Dauntless (Ex)	Gains a morale bonus on saves against mind-affecting and fear effects, rising every four levels to +5	sw(Vs mind-affecting) save +1+floor((L-2)/4) morale
 bard|Daredevil|Scoundrel’s Fortune (Ex)	Once a day rolls two dice for a skill check and keeps the best, with extra uses as she levels	
 bard|Demagogue|	Crowd-inflaming bard who stirs mobs with fame and gather crowd	
 bard|Demagogue|Famous	Becomes famous in a region, with bonuses to Bluff and Intimidate	
 bard|Demagogue|Bardic Performance	Gains gather crowd as the celebrity does	
 bard|Dervish Dancer|	Dancing bard who fights with scimitar and kukri and gains battle dance magic instead of ordinary performances	
 bard|Dervish Dancer|Weapon and Armor Proficiency	Trades rapier and whip proficiency for scimitar and kukri	prof scimitar, kukri ; unprof rapier, whip
-bard|Dervish Dancer|Battle Dance	Self-only battle dance works like performance but boosts the dancer himself	
+bard|Dervish Dancer|Battle Dance	Self-only battle dance works like performance but boosts the dancer himself	sw(Battle dance: rain of blows) attack +1+floor((L-6)/3) untyped & ac +1+floor((L-6)/3) dodge & save.ref +1+floor((L-6)/3) untyped
 bard|Dervish Dancer|Fleet (Su)	During battle dance, gains +10 speed enhancement, up to +30 feet as he levels	sw(Battle dance) speed +min(30,10+5*floor((L-1)/4)) enhancement
 bard|Dervish Dancer|Versatile Dance (Ex)	Adds half level to Perform (dance) and can use it in place of Acrobatics	
 bard|Dervish Dancer|Dance of Fury (Su)	During battle dance, can combine a full attack with a single move	
 bard|Dervish Dancer|Battle Fury (Su)	At 20th, a full-round action lets him whirl through a move and strike every foe in reach en route	
 bard|Detective|	Clue-solving bard who trades inspiration for investigative cleverness	
-bard|Detective|Bardic Performance	Gains teamwork-style performances that keep allies coordinated and alert	
+bard|Detective|Bardic Performance	Gains teamwork-style performances that keep allies coordinated and alert	sw(Careful teamwork) init +1+floor((L+1)/6) untyped & skill.perception +1+floor((L+1)/6) untyped & skill.disable +1+floor((L+1)/6) untyped
 bard|Detective|Eye for Detail (Ex)	Adds half level (minimum 1) to Knowledge (local), Perception and Sense Motive, plus Diplomacy to gather information	skill.k_local +max(1,floor(L/2)) untyped ; skill.perception +max(1,floor(L/2)) untyped ; skill.sense +max(1,floor(L/2)) untyped
-bard|Detective|Arcane Insight (Ex)	Can find and disable magical traps, with +4 on saves against illusions and a caster level check bonus	
+bard|Detective|Arcane Insight (Ex)	Can find and disable magical traps, with +4 on saves against illusions and a caster level check bonus	sw(Vs illusions) save +4 untyped
 bard|Detective|Arcane Investigation	Adds investigative spells such as zone of truth, arcane eye and speak with dead to his spell list	
 bard|Dirge Bard|	Funereal bard who raises the dead, resists fear and necromancy, and unnerves with music	
 bard|Dirge Bard|Bardic Performance	Gains dance of the dead, animating bones or bodies to move and fight	
-bard|Dirge Bard|Haunted Eyes (Ex)	+4 bonus to resist fear, energy drain, death and necromancy effects	
+bard|Dirge Bard|Haunted Eyes (Ex)	+4 bonus to resist fear, energy drain, death and necromancy effects	sw(Vs fear, energy drain, death and necromancy) save +4 untyped
 bard|Dirge Bard|Secrets of the Grave (Ex)	Adds half level to Knowledge (religion) checks about undead, and can affect undead with mind-affecting spells	
 bard|Dirge Bard|Haunting Refrain (Su)	Can use Perform (keyboard or percussion) in place of Intimidate to demoralize foes	
 bard|Fey Courtier|	Fey-court bard who trades through fey markets and calls on natural allies	
@@ -400,7 +400,7 @@ bard|Fey Courtier|Summon Fey Allies	Gains Augment Summoning and adds summon natu
 bard|Filidh|	Nature-music bard who casts divine spells, avoids metal armor and hears the song of living things	
 bard|Filidh|Armor and Weapon Proficiency	Proficient with light armor, shields and wooden armor, but cannot wear metal armor	
 bard|Filidh|Natural Magic	Casts bard spells as divine spells, using a holy symbol or instrument as focus, with no arcane failure	
-bard|Filidh|Nature’s Song	Hears the natural song of living creatures to gain insight	
+bard|Filidh|Nature’s Song	Hears the natural song of living creatures to gain insight	sw(Nature's song) save.ref +1+floor((L+1)/6) insight & ac +1+floor((L+1)/6) insight
 bard|Flame Dancer|	Fire-themed bard who protects from burning and later adds fire spells	
 bard|Flame Dancer|Bardic Performance	Gains fire dance performance that guards against fire and shapes flames	
 bard|Flame Dancer|Fan the Flames (Su)	Burning hands, flaming sphere and fireball join his bard spells known (1st to 3rd level)	
@@ -435,13 +435,13 @@ bard|Prankster|Swap (Ex)	Swaps a held item for one carried by a creature, like a
 bard|Ringleader (UI)|	Team-organizing bard whose inspire competence scales and who plans ahead for allies	
 bard|Ringleader (UI)|Bardic Performance	Gains an upgraded inspire competence that grows stronger at higher levels	
 bard|Ringleader (UI)|Inspired Plan (Su)	Can store a performance and apply it to a single ally later after briefing them	
-bard|Ringleader (UI)|Hidden Plans (Ex)	Gains +4 on saves against thought reading and truth compulsion	
+bard|Ringleader (UI)|Hidden Plans (Ex)	Gains +4 on saves against thought reading and truth compulsion	sw(Vs mind reading or truth compulsion) save +4 untyped
 bard|Ringleader (UI)|Prepared (Ex)	Can make a Knowledge check to have the right mundane gear on hand in a pinch	
 bard|Sandman|	Spell-stealing, sneaky bard with deception skills and sneak attacks	
 bard|Sandman|Bardic Performance	Gains performances such as stealspell, copying spells from foes to his spells known	
 bard|Sandman|Master of Deception (Ex)	Adds half level to Bluff, Sleight of Hand and Stealth, and can disarm magical traps	skill.bluff +floor(L/2) untyped ; skill.sleight +floor(L/2) untyped ; skill.stealth +floor(L/2) untyped
 bard|Sandman|Sneakspell (Ex)	Raises save DCs of his spells and performances against flat-footed foes by up to +3	
-bard|Sandman|Trap Sense (Ex)	Gains a bonus to Reflex saves and dodge AC against traps, growing every three levels	
+bard|Sandman|Trap Sense (Ex)	Gains a bonus to Reflex saves and dodge AC against traps, growing every three levels	sw(Vs traps) save.ref +floor(L/3) untyped & ac +floor(L/3) dodge
 bard|Sandman|Sneak Attack (Ex)	Gains sneak attack damage against flanked or flat-footed foes within 30 feet, growing every five levels	
 bard|Savage Skald|	Tribal war-singer bard who fuels melee with inspiring blows	
 bard|Savage Skald|Bardic Performance	Gains warrior-style performances such as inspiring blow on critical hits	
@@ -449,7 +449,7 @@ bard|Sea Singer|	Seafaring bard with shanties, a pet familiar, geography lore an
 bard|Sea Singer|Bardic Performance	Gains sea performances like sea shanty that counter seasickness and exhaustion	
 bard|Sea Singer|World Traveler (Ex)	Adds half level to Knowledge (geography, local, nature) and Linguistics, with a reroll option	skill.k_geography +floor(L/2) untyped ; skill.k_local +floor(L/2) untyped ; skill.k_nature +floor(L/2) untyped ; skill.linguistics +floor(L/2) untyped
 bard|Sea Singer|Familiar	Gains a monkey or parrot familiar that advances like a wizard's familiar	
-bard|Sea Singer|Sea Legs (Ex)	Gains +4 on saves against air, water and knock-down effects, plus a CMD bonus	
+bard|Sea Singer|Sea Legs (Ex)	Gains +4 on saves against air, water and knock-down effects, plus a CMD bonus	sw(Vs air or water effects, or being knocked prone) save +4 untyped ; sw(Vs grapple, overrun or trip) cmd +2 untyped
 bard|Shadow Puppeteer|	Shadow-puppet bard who creates supernatural effects through puppet shows	
 bard|Shadow Puppeteer|Bardic Performance	Gains performances that require shadow puppetry to activate	
 bard|Songhealer|	Healing bard who calms emotions, eases pain and boosts healing items	
@@ -457,8 +457,8 @@ bard|Songhealer|Enhance Healing (Su)	Cha-modifier times per day, makes healing f
 bard|Songhealer|Bardic Performance	Healing performance acts like heal on a living target	
 bard|Sorrowsoul|	Grief-driven bard whose performances draw power from sorrow and resist negative energy	
 bard|Sorrowsoul|Lyric Sorrow (Su)	Alters a performance with grief and rage for stronger effects	
-bard|Sorrowsoul|Darkness Denied (Ex)	Gains +4 on saves against negative energy and death effects	
-bard|Sorrowsoul|Spurn Harm (Su)	Spends rounds of performance as an immediate action to cheat death	
+bard|Sorrowsoul|Darkness Denied (Ex)	Gains +4 on saves against negative energy and death effects	sw(Vs negative energy and death) save +4 untyped
+bard|Sorrowsoul|Spurn Harm (Su)	Spends rounds of performance as an immediate action to cheat death	sw(Spurn harm) save +2 insight
 bard|Sound Striker|	Bard who strikes with sound, using wordstrike and similar performances	
 bard|Sound Striker|Bardic Performance	Gains wordstrike and a second sound-based performance, each taking a standard action	
 bard|Street Performer|	Showman bard who diverts attention, earns double from Perform and changes disguise quickly	
@@ -495,7 +495,7 @@ bloodrager|Crossblooded Rager|	Bloodrager mixing two bloodlines at the cost of w
 bloodrager|Crossblooded Rager|Bonus Feats	Draws bonus feats from the combined lists of both bloodlines	
 bloodrager|Crossblooded Rager|Bonus Spells	Picks bonus spells from either bloodline, including lower-level ones	
 bloodrager|Crossblooded Rager|Bloodline Powers	Picks one of two new bloodline powers at each power level (1st, 4th, 8th, 12th, 16th, 20th)	
-bloodrager|Crossblooded Rager|Drawbacks	Mixed bloodlines leave him with a mental weakness reflected in worse saves	
+bloodrager|Crossblooded Rager|Drawbacks	Mixed bloodlines leave him with a mental weakness reflected in worse saves	save.will -2 untyped
 bloodrager|Greenrager|	Nature-touched bloodrager who moves through undergrowth and summons natural allies	
 bloodrager|Greenrager|Unfettered Fury (Ex)	While bloodraging, moves through undergrowth without hindrance like woodland stride	
 bloodrager|Greenrager|Summoning Rager (Sp)	Adds summon nature's ally I as a bonus 1st-level spell known	
@@ -512,7 +512,7 @@ bloodrager|Spelleater|Blood of Life (Su)	While bloodraging, gains fast healing s
 bloodrager|Spelleater|Spell Eating (Su)	Swift action consumes an unused spell slot to heal d8 per spell level	
 bloodrager|Steelblood|	Heavy-armor bloodrager who casts in heavy armor and gains armor training and deflection	
 bloodrager|Steelblood|Weapon and Armor Proficiency	Gains heavy armor proficiency and casts bloodrager spells in heavy armor without failure	
-bloodrager|Steelblood|Indomitable Stance (Ex)	Gets +1 on certain maneuvers, trample saves and AC against charges, rising with level	
+bloodrager|Steelblood|Indomitable Stance (Ex)	Gets +1 on certain maneuvers, trample saves and AC against charges, rising with level	sw(Overrun) cmb +1 untyped & cmd +1 untyped ; sw(Vs charging foes) ac +1 untyped & attack +1 untyped & damage +1 untyped
 bloodrager|Steelblood|Armored Swiftness (Ex)	Moves 5 feet faster in medium and heavy armor, up to his normal speed	
 bloodrager|Steelblood|Armor Training (Ex)	Reduces armor check penalty by 1 and raises armor's max Dex bonus while armored	
 bloodrager|Steelblood|Blood Deflection (Su)	Sacrifices a spell slot as an immediate action for a deflection AC bonus equal to the slot level	
@@ -532,8 +532,8 @@ brawler|Living Avalanche|Unyielding (Ex)	In light or no armor, gains DR 1/adaman
 brawler|Living Avalanche|Avalanche (Ex)	Full-round move in a line to overrun many creatures along the way	
 brawler|Living Avalanche|Improved Avalanche (Ex)	Natural 20 on an avalanche overrun can confirm a critical hit	
 brawler|Mutagenic Mauler|	Alchemy-using brawler who drinks mutagens and gains beast traits in place of flexibility	
-brawler|Mutagenic Mauler|Mutagen (Su)	Learns to create a mutagen like an alchemist's that boosts physical prowess at a mental cost	
-brawler|Mutagenic Mauler|Beastmorph (Su)	Mutagen gains low-light vision and +10 speed at 4th, with further beast abilities later	
+brawler|Mutagenic Mauler|Mutagen (Su)	Learns to create a mutagen like an alchemist's that boosts physical prowess at a mental cost	sw(Mutagenic form) damage.melee +2+min(1,floor(L/11))+floor(L/16) untyped
+brawler|Mutagenic Mauler|Beastmorph (Su)	Mutagen gains low-light vision and +10 speed at 4th, with further beast abilities later	speed +10+5*min(1,floor(L/13))+5*floor(L/18) enhancement
 brawler|Shield Champion|	Shield-throwing brawler proficient with shields as weapons and light armor	
 brawler|Shield Champion|Weapon and Armor Proficiency	Proficient with simple weapons, shields as weapons, light armor and all shield types	wp simple
 brawler|Shield Champion|Throw Shield (Ex)	Hurls a light or heavy shield as a thrown weapon, range increment 10 ft or better	
@@ -546,8 +546,8 @@ brawler|Snakebite Striker|Snake Feint (Ex)	Can combine a move action with a fein
 brawler|Snakebite Striker|Opportunist (Ex)	Once a round, makes an attack of opportunity on a foe just damaged in melee by another character	
 brawler|Steel-Breaker|	Brawler who specializes in breaking gear and weak points	
 brawler|Steel-Breaker|Class Skills	Knowledge (engineering) becomes a class skill in place of Knowledge (dungeoneering)	cs +k_engineering -k_dungeoneering
-brawler|Steel-Breaker|Exploit Weakness (Ex)	Swift action Wisdom check plus level finds a weak point in a creature or object	
-brawler|Steel-Breaker|Sunder Training (Ex)	Gets +2 on sunder maneuvers and +2 CMD against being sundered	
+brawler|Steel-Breaker|Exploit Weakness (Ex)	Swift action Wisdom check plus level finds a weak point in a creature or object	sw(Exploit weakness) attack +2 untyped
+brawler|Steel-Breaker|Sunder Training (Ex)	Gets +2 on sunder maneuvers and +2 CMD against being sundered	sw(Sunder) cmb +2+floor((L-3)/4) untyped & cmd +2+floor((L-3)/4) untyped ; sw(Disarm) cmb +min(1,floor(L/7))*(2+floor((L-7)/4)) untyped & cmd +min(1,floor(L/7))*(2+floor((L-7)/4)) untyped
 brawler|Strangler|	Choking brawler who adds sneak damage to grapples and can knock out or kill pinned foes	
 brawler|Strangler|Class Skills	Gains Stealth as a class skill	cs +stealth
 brawler|Strangler|Strangle (Ex)	Deals +1d6 sneak damage on successful grapple damage or pin checks and counts as flanking	
@@ -562,7 +562,7 @@ brawler|Venomfist|Venomous Strike (Ex)	Unarmed strikes deal smaller-die damage b
 brawler|Verdant Grappler|	Plant-spirit grappler who ties up foes with roots and vines	
 brawler|Verdant Grappler|Green Grasp (Su)	Improved Grapple comes as a bonus feat; roots and vines can tie up a pinned creature	
 brawler|Verdant Grappler|Thorny Embrace (Su)	Tied-up creatures take automatic thorn damage each round	
-brawler|Verdant Grappler|Phytological Anatomy (Su)	Plant-like body gives +2 on saves against stunning, sleep, polymorph, poison, paralysis, mind-affecting	
+brawler|Verdant Grappler|Phytological Anatomy (Su)	Plant-like body gives +2 on saves against stunning, sleep, polymorph, poison, paralysis, mind-affecting	sw(Vs mind-affecting, paralysis, poison, polymorph, sleep or stun) save +2 untyped
 brawler|Wild Child|	Brawler who fights alongside an animal companion and shares tricks with it	
 brawler|Wild Child|Class Skills	Gains Heal as a class skill	cs +heal
 brawler|Wild Child|Animal Companion (Ex)	Gains a druid-style animal companion at 1st level	
@@ -599,7 +599,7 @@ cavalier|Emissary|Mounted Dervish (Ex)	Mounted Skirmisher bonus feat; charging w
 cavalier|Emissary|Erratic Charge (Ex)	Mounted charges can begin with a move, striking and then fleeing at speed	
 cavalier|Fell Rider|	Cavalier who tramples with a bestial steed mastered by him alone	
 cavalier|Fell Rider|Brute Steed (Ex)	Mount is bigger and fiercer: +2 Str, −2 Dex, otherwise a standard cavalier mount	
-cavalier|Fell Rider|Rampage (Ex)	Gets Trample for free, +2 on mounted overruns, and the mount deals +2 damage with hooves and trample	
+cavalier|Fell Rider|Rampage (Ex)	Gets Trample for free, +2 on mounted overruns, and the mount deals +2 damage with hooves and trample	sw(Overrun while mounted) cmb +2 untyped
 cavalier|Fell Rider|Dread Rider (Ex)	Mounted, adds half level to Intimidate and can demoralize trampled or charged foes as a free action	sw(Mounted) skill.intimidate +floor(L/2) untyped
 cavalier|Fell Rider|Fell Presence (Ex)	Mounted aura gives enemies within 60 ft a penalty on saves against fear that worsens every five levels	
 cavalier|Fell Rider|Deadly Rampage (Ex)	Mounted overruns no longer draw attacks of opportunity and a successful one grants a free melee attack	
@@ -740,7 +740,7 @@ druid|Aerie Protector|In the Wind (Ex)	Wild shape forms gain +10 ft climb and fl
 druid|Ape Shaman|	Primate-totem druid who gives up a thousand faces and venom immunity for ape powers and bonus feats	
 druid|Ape Shaman|Nature Bond	Animal companion must be an ape or primate; domain choices are limited	
 druid|Ape Shaman|Wild Empathy (Ex)	Uses wild empathy on apes and primates faster and with a +4 bonus	
-druid|Ape Shaman|Totem Transformation (Su)	Takes on one ape aspect at a time, such as movement, senses, or natural weapons	
+druid|Ape Shaman|Totem Transformation (Su)	Takes on one ape aspect at a time, such as movement, senses, or natural weapons	sw(Totem form: climb) skill.climb +4 racial ; sw(Totem form: toughness) ac +2 natural
 druid|Ape Shaman|Totemic Summons (Su)	Summons primates as a standard action with bonus hit points and can apply the young template	
 druid|Ape Shaman|Wild Shape (Su)	Wild shape works at reduced level, but at a boost when taking ape form	
 druid|Ape Shaman|Bonus Feat	Bonus feat at 9th level and every four after, from a list of toughness and combat feats	feat 1
@@ -769,7 +769,7 @@ druid|Bat Shaman|Bonus Feat	Bonus feat at 9th level and every four after, from a
 druid|Bear Shaman|	Bear-totem druid who gives up a thousand faces and venom immunity for bear aspects and toughness feats	
 druid|Bear Shaman|Nature Bond	Animal companion must be a bear; domain choices are limited	
 druid|Bear Shaman|Wild Empathy (Ex)	Uses wild empathy on bears and wolverines faster and with a +4 bonus	
-druid|Bear Shaman|Totem Transformation (Su)	Takes on one bear aspect at a time, such as speed, senses, or natural armor	
+druid|Bear Shaman|Totem Transformation (Su)	Takes on one bear aspect at a time, such as speed, senses, or natural armor	sw(Totem form: movement) speed +10 enhancement & skill.swim +4 racial ; sw(Totem form: toughness) ac +2 natural
 druid|Bear Shaman|Totemic Summons (Su)	Summons bears as a standard action with bonus hit points and can apply the young template	
 druid|Bear Shaman|Wild Shape (Su)	Wild shape works at reduced level, but at a boost when taking bear form	
 druid|Bear Shaman|Bonus Feat	Bonus feat at 9th level and every four after, from a list of toughness feats	feat 1
@@ -782,7 +782,7 @@ druid|Blight Druid|Plaguebearer (Su)	Creatures that hit her in melee must save o
 druid|Boar Shaman|	Boar-totem druid who gives up a thousand faces and venom immunity for boar aspects and tough combat feats	
 druid|Boar Shaman|Nature Bond	Animal companion must be a boar; domain choices are limited	
 druid|Boar Shaman|Wild Empathy (Ex)	Uses wild empathy on porcine creatures faster and with a +4 bonus	
-druid|Boar Shaman|Totem Transformation (Su)	Takes on one boar aspect at a time, such as speed or senses	
+druid|Boar Shaman|Totem Transformation (Su)	Takes on one boar aspect at a time, such as speed or senses	sw(Totem form: movement) speed +10 enhancement ; sw(Totem form: toughness) ac +2 natural
 druid|Boar Shaman|Totemic Summons (Su)	Summons boars as a standard action with bonus hit points	
 druid|Boar Shaman|Wild Shape (Su)	Wild shape works at reduced level, but at a boost when taking boar form	
 druid|Boar Shaman|Bonus Feat	Bonus feat at 9th level and every four after, from a list of ferocious combat feats	feat 1
@@ -809,7 +809,7 @@ druid|Dinosaur Druid|Primeval Voice (Su)	Can always talk to dinosaurs as with sp
 druid|Dragon Shaman|	Dragon-totem druid who gives up a thousand faces and venom immunity for dragon aspects, an energy bite, and arcane feats	
 druid|Dragon Shaman|Nature Bond	Companion must be a crocodile or monitor lizard; domain choices are limited	
 druid|Dragon Shaman|Wild Empathy (Ex)	Uses wild empathy on lizards faster and with a +4 bonus	
-druid|Dragon Shaman|Totem Transformation (Su)	Takes on one dragon aspect at a time, such as flight or senses	
+druid|Dragon Shaman|Totem Transformation (Su)	Takes on one dragon aspect at a time, such as flight or senses	sw(Totem form: senses) skill.perception +4 racial ; sw(Totem form: toughness) ac +2 natural
 druid|Dragon Shaman|Totemic Summons (Su)	Summons lizards as a standard action with bonus hit points and young template option	
 druid|Dragon Shaman|Wild Shape (Su)	Wild shape works at much reduced level, but unmodified in lizard form	
 druid|Dragon Shaman|Dragon Bite (Su)	Bite attacks add 1d6 chosen energy damage	
@@ -817,7 +817,7 @@ druid|Dragon Shaman|Bonus Feat	Bonus feat at 9th level and every four after, fro
 druid|Eagle Shaman|	Eagle-totem druid who gives up a thousand faces and venom immunity for eagle aspects and flying feats	
 druid|Eagle Shaman|Nature Bond	Companion must be an eagle; domain choices are limited	
 druid|Eagle Shaman|Wild Empathy (Ex)	Uses wild empathy on birds faster and with a +4 bonus	
-druid|Eagle Shaman|Totem Transformation (Su)	Takes on one eagle aspect at a time, such as flight or senses	
+druid|Eagle Shaman|Totem Transformation (Su)	Takes on one eagle aspect at a time, such as flight or senses	sw(Totem form: senses) skill.perception +4 racial
 druid|Eagle Shaman|Totemic Summons (Su)	Summons eagles and rocs as a standard action with bonus hit points	
 druid|Eagle Shaman|Wild Shape (Su)	Wild shape works at reduced level, but at a boost when taking eagle or roc form	
 druid|Eagle Shaman|Bonus Feat	Bonus feat at 9th level and every four after, from a list of flying and reflex feats	feat 1
@@ -826,7 +826,7 @@ druid|Feral Child|Weapon and Armor Proficiency	Loses proficiency with scimitar, 
 druid|Feral Child|Class Skills	Adds Acrobatics but loses Fly and Profession as class skills	cs +acrobatics -fly -profession
 druid|Feral Child|Illiteracy	Cannot read or write until she takes a rank of Linguistics, and lacks Druidic	
 druid|Feral Child|Improved Unarmed Strike	Improved Unarmed Strike comes free as a bonus feat	
-druid|Feral Child|Beast Family (Ex)	Picks an animal type that raised her for bonuses and communication with it	
+druid|Feral Child|Beast Family (Ex)	Picks an animal type that raised her for bonuses and communication with it	sw(With animals of your type) skill.handle +2 circumstance
 druid|Feral Child|Nature Bond (Ex)	Must take an animal companion	
 druid|Feral Child|Favored Terrain (Ex)	Gains ranger-style favored terrain, but not urban	
 druid|Feral Child|Native Cunning (Ex)	Gets trap sense and a free trap-spotting check in favored terrain, plus more benefits as she levels	
@@ -861,7 +861,7 @@ druid|Leshy Warden|Plant Whisperer (Su)	Constantly hears plants and can commune 
 druid|Lion Shaman|	Lion-totem druid who gives up a thousand faces and venom immunity for lion aspects and agility and will feats	
 druid|Lion Shaman|Nature Bond	Companion must be a lion; domain choices are limited	
 druid|Lion Shaman|Wild Empathy (Ex)	Uses wild empathy on felines faster and with a +4 bonus	
-druid|Lion Shaman|Totem Transformation (Su)	Takes on one lion aspect at a time, such as speed or senses	
+druid|Lion Shaman|Totem Transformation (Su)	Takes on one lion aspect at a time, such as speed or senses	sw(Totem form: movement) speed +20 enhancement
 druid|Lion Shaman|Totemic Summons (Su)	Summons felines as a standard action with bonus hit points	
 druid|Lion Shaman|Wild Shape (Su)	Wild shape works at reduced level, but at a boost when taking feline form	
 druid|Lion Shaman|Bonus Feat	Bonus feat at 9th level and every four after, from a list of agility and willpower feats	feat 1
@@ -885,7 +885,7 @@ druid|Mountain Druid|Mountain Stone (Ex)	Can turn her body into a stone outcrop 
 druid|Naga Aspirant|	Serpent-cult druid who picks up arcane spells and can take naga forms, giving up spontaneous casting and wild shape	
 druid|Naga Aspirant|Aspirant’s Bond (Ex)	Adds a new spell to her druid list at each level, drawn from a serpentine spell list	
 druid|Naga Aspirant|Aspirant’s Enlightenment (Ex)	+4 on saves against naga poison, spell-like and supernatural abilities	sw(Nagas) save +4 untyped
-druid|Naga Aspirant|Naga Shape (Su)	Wild shape can become a true naga via a shapechange-like effect	
+druid|Naga Aspirant|Naga Shape (Su)	Wild shape can become a true naga via a shapechange-like effect	sw(Naga shape) str +4 size & con +4 size & dex -2 untyped & ac +2 naturalEnh & speed +10 enhancement
 druid|Naga Aspirant|Augmented Form (Su)	Picks an upgrade for her naga form at 9th level and every four after	
 druid|Naga Aspirant|True Naga (Su)	Becomes a unique naga permanently at 20th level with aberration type	
 druid|Nature Fang|	Druid who hunts despoilers, using studied target, sneak attack, and slayer talents instead of wild shape and nature perks	
@@ -903,7 +903,7 @@ druid|Plains Druid|Plains Traveler (Ex)	In plains terrain, gets half level on in
 druid|Plains Druid|Run Like the Wind (Ex)	Gets +10 ft speed in light or no armor with a light load, plus a double-speed run or charge hourly	sw(Light/no armor and light load) speed +10 untyped
 druid|Plains Druid|Savanna Ambush (Ex)	Gains concealment while prone in natural surroundings and Stealth while prone, standing as an immediate action	
 druid|Plains Druid|Wild Shape (Su)	Wild shape arrives at 6th level at reduced effective level	
-druid|Plains Druid|Canny Charger (Ex)	Charges through allies' squares and can turn once during a charge	
+druid|Plains Druid|Canny Charger (Ex)	Charges through allies' squares and can turn once during a charge	sw(Vs charges) ac +4 dodge
 druid|Plains Druid|Evasion (Ex)	Gains evasion in light or no armor with a light load	
 druid|Reincarnated Druid|	Many-lived druid with death resistance and automatic reincarnation, giving up woodland stride and timeless body	
 druid|Reincarnated Druid|Mysterious Stranger (Ex)	Raises DCs of checks to learn about her by half her level	
@@ -935,7 +935,7 @@ druid|Rot Warden|Wild Shape	Wild shape at reduced level that favors vermin forms
 druid|Saurian Shaman|	Dinosaur-totem druid who gives up venom immunity for saurian aspects and combat feats	
 druid|Saurian Shaman|Nature Bond	Animal companion must be a dinosaur; domain choices are limited	
 druid|Saurian Shaman|Wild Empathy (Ex)	Uses wild empathy on dinosaurs and reptiles faster and with a +4 bonus	
-druid|Saurian Shaman|Totem Transformation (Su)	Takes on one saurian aspect at a time, such as speed or natural weapons	
+druid|Saurian Shaman|Totem Transformation (Su)	Takes on one saurian aspect at a time, such as speed or natural weapons	sw(Totem form: movement) speed +10 enhancement ; sw(Totem form: scales) ac +2 natural
 druid|Saurian Shaman|Totemic Summons (Su)	Summons reptiles and dinosaurs as a standard action with bonus hit points	
 druid|Saurian Shaman|Wild Shape (Su)	Wild shape works at reduced level, but at a boost when taking reptile or dinosaur form	
 druid|Saurian Shaman|Bonus Feat	Bonus feat at 9th level and every four after, from a list of brutal combat feats	feat 1
@@ -946,7 +946,7 @@ druid|Season Sage|Season Mastery (Sp)	Casts control weather daily without season
 druid|Serpent Shaman|	Serpent-totem druid who gives up a thousand faces and venom immunity for snake aspects and deceptive feats	
 druid|Serpent Shaman|Nature Bond	Companion must be a snake; domain choices are limited	
 druid|Serpent Shaman|Wild Empathy (Ex)	Uses wild empathy on reptiles faster and with a +4 bonus	
-druid|Serpent Shaman|Totem Transformation (Su)	Takes on one serpent aspect at a time, such as climb speed or senses	
+druid|Serpent Shaman|Totem Transformation (Su)	Takes on one serpent aspect at a time, such as climb speed or senses	sw(Totem form: scales) ac +2 natural
 druid|Serpent Shaman|Totemic Summons (Su)	Summons snakes as a standard action with bonus hit points	
 druid|Serpent Shaman|Wild Shape (Su)	Wild shape works at reduced level, but at a boost when taking snake form	
 druid|Serpent Shaman|Bonus Feat	Bonus feat at 9th level and every four after, from a list of deception and stealth feats	feat 1
@@ -1015,7 +1015,7 @@ druid|Wild Whisperer|Investigator Talents	Lists investigator talents that suit t
 druid|Wolf Shaman|	Wolf-totem druid who gives up a thousand faces and venom immunity for wolf aspects and trip and stealth feats	
 druid|Wolf Shaman|Nature Bond	Companion must be a wolf; domain choices are limited	
 druid|Wolf Shaman|Wild Empathy (Ex)	Uses wild empathy on canines faster and with a +4 bonus	
-druid|Wolf Shaman|Totem Transformation (Su)	Takes on one wolf aspect at a time, such as speed or senses	
+druid|Wolf Shaman|Totem Transformation (Su)	Takes on one wolf aspect at a time, such as speed or senses	sw(Totem form: movement) speed +20 enhancement
 druid|Wolf Shaman|Totemic Summons (Su)	Summons canines as a standard action with bonus hit points	
 druid|Wolf Shaman|Wild Shape (Su)	Wild shape works at reduced level, but at a boost when taking canine form	
 druid|Wolf Shaman|Bonus Feat	Bonus feat at 9th level and every four after, from a list of trip and mobility feats	feat 1
@@ -1044,7 +1044,7 @@ fighter|Armor Master|Armored Defense (Ex)	Gets damage reduction based on armor t
 fighter|Armor Master|Fortification (Ex)	Armor gains light then moderate fortification against crits and sneak attacks	
 fighter|Armor Master|Indestructible (Ex)	Becomes immune to crits and sneak attacks while armored and can't be sundered	
 fighter|Brawler|	Close-quarters fighter who trades armor and weapon training for grappling and short-weapon bonuses	
-fighter|Brawler|Close Control (Ex)	+1 to bull rush, drag and reposition checks and to CMD vs them, growing every four levels to +5	
+fighter|Brawler|Close Control (Ex)	+1 to bull rush, drag and reposition checks and to CMD vs them, growing every four levels to +5	sw(Bull rush, drag or reposition) cmb +1+floor((L-2)/4) untyped & cmd +1+floor((L-2)/4) untyped
 fighter|Brawler|Close Combatant (Ex)	Gets attack and damage bonuses with close weapons, growing every four levels	sw(With close weapons) attack +1+floor((L-3)/4) untyped & damage +3+floor((L-3)/4) untyped
 fighter|Brawler|Menacing Stance (Ex)	Adjacent enemies take attack and concentration penalties that grow with level	
 fighter|Brawler|No Escape (Ex)	Stepping or withdrawing out of his menacing area provokes an attack of opportunity	
@@ -1053,7 +1053,7 @@ fighter|Brawler|Weapon Mastery (Ex)	Must pick a close weapon for weapon mastery
 fighter|Cad|	Dirty-fighting fighter who swaps armor and weapon training and bravery for tricks, payback, and surprise attacks	
 fighter|Cad|Weapon and Armor Proficiency	Lacks proficiency with medium and heavy armor and tower shields	
 fighter|Cad|Skills	Adds Acrobatics, Bluff, Escape Artist, Sleight of Hand, and Stealth as class skills	cs +acrobatics +bluff +escape +sleight +stealth
-fighter|Cad|Dirty Maneuvers (Ex)	Gets small bonuses on disarm, dirty trick, and steal maneuvers and to CMD against them	
+fighter|Cad|Dirty Maneuvers (Ex)	Gets small bonuses on disarm, dirty trick, and steal maneuvers and to CMD against them	sw(Disarm, dirty trick or steal) cmb +1+floor((L-2)/4) untyped & cmd +1+floor((L-2)/4) untyped
 fighter|Cad|Catch Off-Guard	Gets Catch Off-Guard as a bonus feat	
 fighter|Cad|Payback (Ex)	Gains attack and damage bonus against creatures that attacked him since his last turn, growing every four levels	sw(Foe attacked me) attack +1+floor((L-5)/4) untyped & damage +1+floor((L-5)/4) untyped
 fighter|Cad|Deadly Surprise (Ex)	After hitting a flat-footed foe, can try a dirty trick as an immediate action	
@@ -1082,7 +1082,7 @@ fighter|Crossbowman|Meteor Shot (Ex)	Standard action crossbow shot at −4 that 
 fighter|Crossbowman|Penetrating Shot (Ex)	Critical crossbow hits pierce through to a second creature in line	
 fighter|Crossbowman|Weapon Mastery (Ex)	Weapon mastery must be a type of crossbow	
 fighter|Dirty Fighter|	Underhanded fighter who swaps bravery and weapon training for dirty tricks and maneuver tricks	
-fighter|Dirty Fighter|Sidestep (Ex)	+1 dodge to AC against opportunity attacks from his own maneuvers, growing every four levels	
+fighter|Dirty Fighter|Sidestep (Ex)	+1 dodge to AC against opportunity attacks from his own maneuvers, growing every four levels	sw(Vs attacks of opportunity from your maneuvers) ac +1+floor((L-2)/4) dodge
 fighter|Dirty Fighter|Maneuver Training (Ex)	Gets +2 on dirty trick checks and +2 CMD against dirty tricks	sw(Dirty trick) cmb +2 untyped & cmd +2 untyped
 fighter|Dirty Fighter|Speedy Tricks (Ex)	Dirty tricks cost only an attack rather than a standard action	
 fighter|Dirty Fighter|Double Tricks (Ex)	Applies two dirty trick conditions at once, and three later	
@@ -1131,9 +1131,9 @@ fighter|Mutation Warrior|Mutagen Discovery (Su)	Chooses an alchemist discovery a
 fighter|Phalanx Soldier|	Shield-wall fighter who defends allies with cover and anti-movement bonuses, replacing bravery and weapon training	
 fighter|Phalanx Soldier|Stand Firm (Ex)	+1 CMD against trip, overrun, drag and bull rush, and on saves against trample; grows every four levels	sw(Vs bull rush/drag/overrun/trip) cmd +1+floor((L-2)/4) untyped
 fighter|Phalanx Soldier|Phalanx Fighting (Ex)	Wields spears and polearms one-handed with a shield	
-fighter|Phalanx Soldier|Ready Pike (Ex)	Daily immediate-action readying of a brace weapon with attack and damage bonus	
+fighter|Phalanx Soldier|Ready Pike (Ex)	Daily immediate-action readying of a brace weapon with attack and damage bonus	sw(Ready pike) attack +1+floor((L-5)/4) untyped & damage +1+floor((L-5)/4) untyped
 fighter|Phalanx Soldier|Deft Shield (Ex)	Reduces tower shield attack and armor check penalties	
-fighter|Phalanx Soldier|Shield Ally (Ex)	Provides partial cover to himself and adjacent allies with a heavy or tower shield	
+fighter|Phalanx Soldier|Shield Ally (Ex)	Provides partial cover to himself and adjacent allies with a heavy or tower shield	sw(Shield wall) ac +2+2*floor(L/13) cover & save.ref +1+floor(L/13) untyped
 fighter|Phalanx Soldier|Irresistible Advance (Ex)	Gains bull rush and overrun bonus depending on shield type	
 fighter|Phalanx Soldier|Shielded Fortress (Ex)	Shield can't be disarmed or sundered and grants evasion to himself and nearby allies	
 fighter|Polearm Master|	Reach-weapon fighter who trades armor and weapon training for polearm and spear techniques	
@@ -1142,7 +1142,7 @@ fighter|Polearm Master|Steadfast Pike (Ex)	Gets attack bonus with spears and pol
 fighter|Polearm Master|Polearm Training (Ex)	Gets attack and damage bonus with spears and polearms, rising every four levels	sw(With spear/polearm) attack +1+floor((L-5)/4) untyped & damage +1+floor((L-5)/4) untyped
 fighter|Polearm Master|Flexible Flanker (Ex)	Picks any adjacent square, even occupied, as his position for determining flanking	
 fighter|Polearm Master|Sweeping Fend (Ex)	Can bull rush with any spear or polearm at −4 and trips more easily with them	
-fighter|Polearm Master|Step Aside (Ex)	Takes a free 5-ft step when an adjacent threatened foe steps next to him	
+fighter|Polearm Master|Step Aside (Ex)	Takes a free 5-ft step when an adjacent threatened foe steps next to him	sw(Vs the foe you stepped away from) ac +2 dodge
 fighter|Polearm Master|Polearm Parry (Ex)	Immediate action gives an ally +2 shield bonus and DR 5/− against a melee attack from a foe he threatens	
 fighter|Polearm Master|Weapon Mastery (Ex)	Weapon mastery must be a spear or polearm	
 fighter|Roughrider|	Mounted-combat fighter who trades bravery and armor and weapon training for mount-boosting abilities	
@@ -1203,7 +1203,7 @@ fighter|Tribal Fighter|Forbidden Armor	Wearing forbidden metal armor or shields 
 fighter|Tribal Fighter|Battle Focus (Ex)	Free Improved Unarmed Strike, and counts as having full ranks in trained skills for style feat prerequisites	
 fighter|Tribal Fighter|Tribal Weapon Training (Ex)	Weapon training limited to the tribal group, with feat benefits spread across that whole weapon group	
 fighter|Two-Handed Fighter|	Fighter who specializes in massive two-handed weapons, trading bravery and armor training for heavy-hitting tricks	
-fighter|Two-Handed Fighter|Shattering Strike (Ex)	Bonus to sunder CMB, CMD and damage against objects that grows every four levels	
+fighter|Two-Handed Fighter|Shattering Strike (Ex)	Bonus to sunder CMB, CMD and damage against objects that grows every four levels	sw(Sunder) cmb +1+floor((L-2)/4) untyped & cmd +1+floor((L-2)/4) untyped
 fighter|Two-Handed Fighter|Overhand Chop (Ex)	Single attacks with a two-hander add double Strength to damage	
 fighter|Two-Handed Fighter|Weapon Training (Ex)	Weapon training bonuses that apply only with two-handed melee weapons	
 fighter|Two-Handed Fighter|Backswing (Ex)	Full attacks with a two-hander add double Strength to damage on every attack after the first	
@@ -1250,7 +1250,7 @@ fighter|Viking|Shield Defense (Ex)	Shield bonus to AC improves while wearing lig
 fighter|Viking|Berserker (Ex)	Gains barbarian rage using fighter level for rounds and rage powers	
 fighter|Viking|Rage Powers (Ex)	Can swap fighter bonus feats for barbarian rage powers	
 fighter|Weapon Master|	Fighter who masters one chosen weapon, trading bravery and armor and weapon training for focused skill	
-fighter|Weapon Master|Weapon Guard (Ex)	+1 CMD vs disarm and sunder with chosen weapon, and on saves vs effects targeting it; grows every four levels	
+fighter|Weapon Master|Weapon Guard (Ex)	+1 CMD vs disarm and sunder with chosen weapon, and on saves vs effects targeting it; grows every four levels	sw(Vs disarm or sunder of your weapon) cmd +1+floor((L-2)/4) untyped
 fighter|Weapon Master|Weapon Training (Ex)	Attack and damage bonus with the chosen weapon that improves every four levels	sw(Chosen weapon) attack 1+floor((L-3)/4) untyped & damage 1+floor((L-3)/4) untyped
 fighter|Weapon Master|Reliable Strike (Ex)	Daily immediate-action reroll of attacks, crit confirmations, miss chances or damage, gaining uses with level	
 fighter|Weapon Master|Mirror Move (Ex)	Weapon training bonus becomes an insight bonus to AC against the chosen weapon	
@@ -1263,7 +1263,7 @@ gunslinger|Bolt Ace|Grit (Ex)	Regains grit from critical hits and killing blows 
 gunslinger|Bolt Ace|Deeds	Performs most deeds with crossbows and swaps in a few crossbow-specific deeds	
 gunslinger|Bolt Ace|Crossbow Training (Ex)	Choose a crossbow type for Dexterity damage and better crit multiplier, picking more types every four levels	
 gunslinger|Buccaneer|	Seafaring gunslinger who draws grit from Charisma and swaps deeds for pirate tricks and grog	
-gunslinger|Buccaneer|Deeds	Swaps four deeds for sailor tricks like ignoring difficult terrain and a jargon bonus to Bluff and Intimidate	
+gunslinger|Buccaneer|Deeds	Swaps four deeds for sailor tricks like ignoring difficult terrain and a jargon bonus to Bluff and Intimidate	skill.bluff +2*min(1,floor(L/3)) untyped ; skill.intimidate +2*min(1,floor(L/3)) untyped
 gunslinger|Buccaneer|Grit (Ex)	Grit points come from Charisma instead of Wisdom	
 gunslinger|Buccaneer|Liquid Courage (Ex)	Drinking grog gives points usable in place of grit, up to Constitution modifier per day	
 gunslinger|Buccaneer|Bonus Feat	Can pick certain vehicle and siege feats as bonus feats	
@@ -1287,11 +1287,11 @@ gunslinger|Experimental Gunsmith|Innovations (Ex)	Choose radical firearm modific
 gunslinger|Gulch Gunner|	Close-quarters gunslinger from tight tunnels who favors point-blank shots and new grit triggers	
 gunslinger|Gulch Gunner|Class Skills	Swaps class skills toward traps, escapes and dungeon lore, dropping local, ride and swim	cs +disable +escape +k_dungeoneering -k_local -ride -swim
 gunslinger|Gulch Gunner|Grit (Ex)	Grit comes back from daring point-blank shots against adjacent foes	
-gunslinger|Gulch Gunner|Deeds	Replaces some deeds with close-range tricks that rattle and hinder adjacent foes	
+gunslinger|Gulch Gunner|Deeds	Replaces some deeds with close-range tricks that rattle and hinder adjacent foes	sw(Close-range deed) ac +4 circumstance
 gunslinger|Gulch Gunner|Belly Shot (Ex)	Pressing the gun against an adjacent foe adds bonus damage that grows to 3d6	
 gunslinger|Gun Tank|	Armored gunslinger who ditches evasive deeds to wear any armor and shrug off hits	
 gunslinger|Gun Tank|Armor Proficiency	Trained with every armor and shield, tower shields included	
-gunslinger|Gun Tank|Deeds	Swaps deeds for armored tricks, including spending grit to negate a critical hit or sneak attack	
+gunslinger|Gun Tank|Deeds	Swaps deeds for armored tricks, including spending grit to negate a critical hit or sneak attack	sw(Vs fear and mind-affecting) save +2 untyped
 gunslinger|Gun Tank|Bullet Defection (Ex)	Medium or heavy armor grants a deflection bonus against firearm and splash attacks	
 gunslinger|Gun Tank|Armor Training (Ex)	Armor check penalty shrinks and maximum Dexterity bonus rises as levels climb	
 gunslinger|Maverick|	Brawling gambler gunslinger with luck-based deeds for cheating at cards and fighting dirty	
@@ -1408,7 +1408,7 @@ inquisitor|Exorcist|Verdict of Exile (Su)	Ends a judgment to daze a creature and
 inquisitor|Exorcist|Closed Mind (Su)	Possession and compulsion effects can no longer touch her	
 inquisitor|Exorcist|Verdict of Anathema (Su)	Ends a judgment to apply the exorcism verdict to all enemies within 10 feet	
 inquisitor|Faith Hunter|	Inquisitor who hunts foes of one specific opposed alignment, trading domain and some judgments	
-inquisitor|Faith Hunter|Sworn Enemy (Sp, Su)	Chooses an opposed alignment as a sworn enemy and can sense it	
+inquisitor|Faith Hunter|Sworn Enemy (Sp, Su)	Chooses an opposed alignment as a sworn enemy and can sense it	sw(Vs your sworn enemy) attack +4 sacred & damage +floor(L/2) sacred
 inquisitor|Faith Hunter|Enemy Revealed (Su)	Can reveal a creature's alignment aura so it glows to everyone	
 inquisitor|Faith Hunter|Hateful Bane (Su)	Bane works only on creatures of both the chosen type and sworn enemy alignment	
 inquisitor|Green Faith Marshal|	Nature-focused inquisitor with animal or terrain domain, wild lore and terrain-ignoring movement	
@@ -1479,7 +1479,7 @@ inquisitor|Traceless Operative|Improved Uncanny Dodge (Ex)	Can no longer be flan
 inquisitor|Umbral Stalker|	Shadowy inquisitor who ambushes unaware foes and gains darkness magic and stalking judgment	
 inquisitor|Umbral Stalker|Class Skills	Adds Acrobatics as a class skill instead of Diplomacy	cs +acrobatics -diplomacy
 inquisitor|Umbral Stalker|Dark Descent (Su)	Night subdomain of the Darkness domain is hers regardless of deity	
-inquisitor|Umbral Stalker|Judgment	Adds a stalking judgment giving attack bonuses against creatures unaware of her	
+inquisitor|Umbral Stalker|Judgment	Adds a stalking judgment giving attack bonuses against creatures unaware of her	sw(Judgment: Stalking) attack +2+2*floor(L/5) sacred
 inquisitor|Umbral Stalker|Swift and Silent (Ex)	Morale bonus on Acrobatics and Stealth equal to half level	skill.acrobatics +max(1,floor(L/2)) morale ; skill.stealth +max(1,floor(L/2)) morale
 inquisitor|Umbral Stalker|Deadly Efficiency (Ex)	Critical hits against unaware foes ignore damage reduction and add Wisdom to damage	
 inquisitor|Vigilant Defender|	Protector inquisitor who shares judgment benefits with allies instead of keeping them herself	
@@ -1512,7 +1512,7 @@ investigator|Empiricist|Unfailing Logic (Ex)	Insight bonus on Will saves to disb
 investigator|Empiricist|Master Intellect (Ex)	Can use inspiration on all skills and ability checks, even untrained	
 investigator|Forensic Physician|	Crime-scene medic investigator who analyzes diseases, blood and wounds	
 investigator|Forensic Physician|Medical Expertise (Ex)	Free inspiration on Heal checks if trained	
-investigator|Forensic Physician|Disease Lore (Ex)	Identifies diseases quickly and can disinfect objects, with bonuses against disease	
+investigator|Forensic Physician|Disease Lore (Ex)	Identifies diseases quickly and can disinfect objects, with bonuses against disease	sw(Vs disease) save +2*floor(L/3) untyped
 investigator|Forensic Physician|Blood Lore (Ex)	Learns details about a creature from a blood sample using Heal	
 investigator|Hallucinist|	Drug-using investigator who gains psychedelic perception and extra study targets	
 investigator|Hallucinist|Psychedelic Perception (Su)	Imbibes a magical hallucinogen to gain psychedelic senses	
@@ -1542,7 +1542,7 @@ investigator|Natural Philosopher|Track (Ex)	Adds half level to Survival checks m
 investigator|Natural Philosopher|Herbalism (Su)	Gains infusion discovery, uses Knowledge (nature) for alchemy, and bonuses with herbal crafts	
 investigator|Sleuth|	Luck-based investigator who swaps alchemy for a pool of luck points and deeds	
 investigator|Sleuth|Sleuth’s Luck (Ex)	Gains a daily luck point pool based on Charisma, rising and falling during the day	
-investigator|Sleuth|Deeds	Spends luck points on deeds like daring feats that give momentary bonuses	
+investigator|Sleuth|Deeds	Spends luck points on deeds like daring feats that give momentary bonuses	sw(At least 1 luck point) init +2 untyped
 investigator|Sleuth|Investigator Talents	Lists investigator talents that fit a luck-driven sleuth	
 investigator|Sleuth|Grit, Luck, and Panache	Explains how grit, luck and panache pool together into one heroic pool	
 investigator|Spiritualist|	Investigator who gets answers from the dead and the spirit world instead of alchemy	
@@ -1720,7 +1720,7 @@ monk|Martial Artist|	Pure martial artist who can be any alignment, trading ki an
 monk|Martial Artist|Alignment	May be of any alignment	
 monk|Martial Artist|Pain Points (Ex)	Bonus to critical confirmation and higher DCs for stunning fist and quivering palm	
 monk|Martial Artist|Martial Arts Master (Ex)	Uses monk level to qualify for fighter-level feat prerequisites with unarmed or monk weapons	
-monk|Martial Artist|Exploit Weakness (Ex)	Swift-action Wisdom check to find a weak point and exploit it	
+monk|Martial Artist|Exploit Weakness (Ex)	Swift-action Wisdom check to find a weak point and exploit it	sw(Exploit weakness) attack +2 untyped
 monk|Martial Artist|Extreme Endurance (Ex)	Gains immunity to fatigue, then exhaustion, stunning, death effects and energy drain at set levels	
 monk|Martial Artist|Physical Resistance (Ex)	Reduces ability damage, drain and penalties, increasing every three levels	
 monk|Martial Artist|Bonus Feats	Gains an extra monk bonus feat at 12th level	feat 1
@@ -1795,7 +1795,7 @@ monk|Sohei|Ki Weapon (Su)	Spends ki to give a weapon an enhancement bonus that g
 monk|Sohei|Weapon Training (Ex)	Gains fighter-style weapon training in chosen groups, adding more every six levels	
 monk|Student of Stone|	Resilient monk who trades mobility for stoneskin, earth strength and damage reduction	
 monk|Student of Stone|Hard as Stone (Ex)	Opponents confirming critical hits against him treat his AC as 4 higher	
-monk|Student of Stone|Strength of Stone (Ex)	Gains bonuses while both he and his foe touch the ground	
+monk|Student of Stone|Strength of Stone (Ex)	Gains bonuses while both he and his foe touch the ground	sw(You and the foe on the ground) attack +1 untyped & damage +1 untyped
 monk|Student of Stone|Bonus Feat	Adds Elemental Fist and later Shaitan Style to his bonus feat options	
 monk|Student of Stone|Bones of Stone (Su)	Spends ki for temporary damage reduction against magic, chaotic and other types	
 monk|Student of Stone|Body of Stone (Ex)	Stone-hardened body that sometimes turns aside critical hits and sneak attacks, in place of improved evasion	
@@ -1820,7 +1820,7 @@ monk|Underfoot Adept|Improved Underfoot Grace (Ex)	Acrobatics movement past thre
 monk|Wanderer|	Humble traveling monk who gains social and travel skills and utility magic in place of several monk tricks	
 monk|Wanderer|Class Skills	Adds Diplomacy, Geography, Local, Linguistics and Survival to class skills	cs +diplomacy +k_geography +k_local +linguistics +survival
 monk|Wanderer|Far Traveler (Ex)	Gains an extra language or an exotic or martial weapon proficiency, re-choosable every four levels	
-monk|Wanderer|Long Walk (Ex)	Free Endurance, double its bonus on forced march checks, and resists fatigue and exhaustion effects	
+monk|Wanderer|Long Walk (Ex)	Free Endurance, double its bonus on forced march checks, and resists fatigue and exhaustion effects	sw(Vs fatigue and exhaustion) save +2 untyped
 monk|Wanderer|Light Step (Su)	Leaves no trail and can spend ki to cast travel utility spells such as pass without trace	
 monk|Wanderer|Inscrutable (Su)	Harder to learn about by social or lore checks, and ki grants a long nondetection	
 monk|Wanderer|Wanderer’s Wisdom (Ex)	Spend ki to give an ally bardic inspire courage or competence for Wisdom-modifier rounds	
@@ -1849,7 +1849,7 @@ monk|Weapon Adept|Uncanny Initiative (Ex)	Never rolls initiative, choosing any r
 monk|Weapon Adept|Pure Power	Capstone: flat +2 to Strength, Dexterity and Wisdom	str +2 untyped ; dex +2 untyped ; wis +2 untyped
 monk|Wildcat|	Dirty fighter who trades calm and mobility features for brawling maneuvers and improvised weapon tricks	
 monk|Wildcat|Ready for Anything (Ex)	Better initiative and surprise-round Perception	init +2 untyped
-monk|Wildcat|Brawler Maneuver Training (Ex)	Cumulative bonuses to chosen combat maneuvers' checks and CMD, starting with dirty trick	
+monk|Wildcat|Brawler Maneuver Training (Ex)	Cumulative bonuses to chosen combat maneuvers' checks and CMD, starting with dirty trick	sw(Your first trained maneuver) cmb +1+min(1,floor(L/7))+min(1,floor(L/10))+floor(L/16) untyped & cmd +1+min(1,floor(L/7))+min(1,floor(L/10))+floor(L/16) untyped
 monk|Wildcat|Improvised Weapon Mastery (Ex)	Improvised weapons deal damage as monk unarmed strikes four levels lower when that is better	
 monk|Wildcat|Bonus Feat	Adds dirty trick, reposition and steal feats to the monk bonus feat list	
 monk|Wildcat|Knockout (Ex)	Once per day strike that can knock a foe unconscious on a failed Fortitude save	uses 1 + 0/level
@@ -1976,7 +1976,7 @@ paladin|Divine Hunter|Hunter’s Blessing (Su)	Spend a smite for a swift action 
 paladin|Divine Hunter|Righteous Hunter (Su)	Her ranged attacks, and nearby allies', count as good-aligned for bypassing damage reduction	
 paladin|Empyreal Knight|	Celestial-served paladin who trades healing and grace for angelic defenses and summoned allies	
 paladin|Empyreal Knight|Voices of the Spheres	Learns to speak and read Celestial	
-paladin|Empyreal Knight|Celestial Heart (Su)	Growing angelic defenses: energy resistance, poison save bonus, petrification immunity	
+paladin|Empyreal Knight|Celestial Heart (Su)	Growing angelic defenses: energy resistance, poison save bonus, petrification immunity	sw(Vs poison) save +4 racial ; sw(Vs effects of evil creatures) ac +4 deflection & save +4 resistance
 paladin|Empyreal Knight|Celestial Ally (Sp)	Summons celestial creatures as summon monster, with spell level rising each two levels	
 paladin|Empyreal Knight|Divine Bond (Su)	Bonds with a mount that becomes celestial and winged at higher levels	
 paladin|Empyreal Knight|Empyreal Champion	Capstone: DR 10/evil, outsider traits, darkvision, low-light vision and wings	
@@ -1985,7 +1985,7 @@ paladin|Forest Preserver|Class Skills	Adds Climb, Nature and Survival, loses Dip
 paladin|Forest Preserver|Favored Terrain (Ex)	Ranger-style favored terrain limited to forest or jungle, with bonuses growing every five levels	
 paladin|Forest Preserver|Woodland Stride (Ex)	Woodland stride for her and her bonded creature	
 paladin|Forest Preserver|Sacred Botany (Ex)	Adds woodland-themed spells to her paladin spell list	
-paladin|Forest Preserver|Fireproof Aura (Su)	Aura giving nearby creatures fire save bonus and resistance, stronger for plants, can counter fire spells	
+paladin|Forest Preserver|Fireproof Aura (Su)	Aura giving nearby creatures fire save bonus and resistance, stronger for plants, can counter fire spells	sw(Vs fire) save +2 untyped
 paladin|Forest Preserver|Sacred Grove (Su)	Spend smite uses to consecrate a grove that boosts allied animals, fey and plants	
 paladin|Forest Preserver|Aura of Preservation (Su)	Nearby animals and plants gain spell resistance based on her level	
 paladin|Gray Paladin|	Looser paladin with relaxed alignment and code, trading smite, grace and many auras for subtler tools	
@@ -1993,9 +1993,9 @@ paladin|Gray Paladin|Alignment	Alignment can be neutral good, lawful neutral or 
 paladin|Gray Paladin|Class Skills	Adds Bluff, Disguise and Intimidate to class skills	cs +bluff +disguise +intimidate
 paladin|Gray Paladin|Weakened Grace	First smite arrives at 2nd level, with no aura of good or divine grace and weaker auras	
 paladin|Gray Paladin|Code of Conduct	Only evil acts break the code, with no penalty for other lapses	
-paladin|Gray Paladin|Enhanced Health (Ex)	Sacred bonus on saves against poison and disease	
+paladin|Gray Paladin|Enhanced Health (Ex)	Sacred bonus on saves against poison and disease	sw(Vs poison and disease) save +4 sacred
 paladin|Gray Paladin|Smite Foe (Su)	Spend two smites to strike a nongood, nonevil foe with full smite benefits	
-paladin|Gray Paladin|Aura of Subtlety (Sp, Su)	She and nearby allies gain morale bonus against divination and resist being scried	
+paladin|Gray Paladin|Aura of Subtlety (Sp, Su)	She and nearby allies gain morale bonus against divination and resist being scried	sw(Vs divination) save +4 morale
 paladin|Holy Guide|	Road-guarding paladin gaining terrain skill and sharing teamwork feats instead of some mercies	
 paladin|Holy Guide|Class Skills	Adds Geography and Survival to class skills	cs +k_geography +survival
 paladin|Holy Guide|Favored Terrain (Ex)	Ranger-style favored terrain taking the place of mercies, and can be improved in place of new mercies	
@@ -2008,7 +2008,7 @@ paladin|Holy Gun|Divine Bond	Bond must be a firearm, with extra options such as 
 paladin|Holy Gun|Holy Grit (Ex)	Gains Charisma-based grit and gunslinger deeds that increase from 14th level	
 paladin|Holy Gun|Holy Slinger (Ex)	Smiting shot can banish evil outsiders as the holy champion ability does	
 paladin|Holy Tactician|	Battlefield-leading paladin who grants allies teamwork feats instead of smite and many auras	
-paladin|Holy Tactician|Weal’s Champion (Su)	Once per day swift action adding Charisma to attacks and extra damage against evil, lasting rounds by level	uses 1 + 0/level
+paladin|Holy Tactician|Weal’s Champion (Su)	Once per day swift action adding Charisma to attacks and extra damage against evil, lasting rounds by level	uses 1 + 0/level ; sw(Weal's champion vs evil) attack +0+cha untyped & damage +floor(L/2) untyped
 paladin|Holy Tactician|Tactical Acumen (Ex)	Teamwork bonus feats at 3rd level and every four levels after	feat 1
 paladin|Holy Tactician|Battlefield Presence (Su)	Standard action granting all nearby allies one of her teamwork feats, prerequisites waived	
 paladin|Holy Tactician|Guide the Battle (Ex)	Direct allies to shift position free once per round, later ignoring difficult terrain	
@@ -2048,7 +2048,7 @@ paladin|Shining Knight|Skilled Rider (Ex and Su)	No armor check penalty on Ride,
 paladin|Shining Knight|Divine Bond (Su)	Must bond with a mount at 5th level	
 paladin|Shining Knight|Knight’s Charge (Su)	Mounted charge avoids opportunity attacks and can panic her smite target on a hit	
 paladin|Stonelord|	Dwarven earth-guardian paladin with stone strikes, rocky skin and an earth elemental servant	
-paladin|Stonelord|Stonestrike (Su)	Swift action stone strike makes melee attacks magical and adamantine with a small bonus, uses daily per level	uses 0 + 1/level
+paladin|Stonelord|Stonestrike (Su)	Swift action stone strike makes melee attacks magical and adamantine with a small bonus, uses daily per level	uses 0 + 1/level ; sw(Stonestrike) attack +1 untyped & damage +1 untyped & cmb +1 untyped
 paladin|Stonelord|Heartstone (Ex)	Rocky flesh grants natural armor and adamantine DR, growing with level, halved off the ground	ac 1+floor((L-2)/4) natural
 paladin|Stonelord|Stoneblood (Ex)	Adds level to stabilization checks, gains crit and precision immunity chance, later petrification immunity	
 paladin|Stonelord|Defensive Stance (Ex)	Gains stalwart defender stance with defensive powers chosen as levels rise	
@@ -2074,11 +2074,11 @@ paladin|Undead Scourge|Smite Evil (Su)	Smite deals level-based bonus damage agai
 paladin|Undead Scourge|Aura of Life (Su)	Aura penalizes undead Will saves against positive energy and stops negative energy healing	
 paladin|Undead Scourge|Undead Annihilation (Su)	Spend a smite on a melee attack that can destroy an undead outright on a failed Will save	
 paladin|Warrior of the Holy Light|	Gives up spells for holy light powers that shield her and blind evil foes	
-paladin|Warrior of the Holy Light|Power of Faith (Su)	Replaces spellcasting with faith-based defensive and supportive powers from 4th level	
-paladin|Warrior of the Holy Light|Shining Light (Su)	Burst of white light that damages and blinds evil creatures	
+paladin|Warrior of the Holy Light|Power of Faith (Su)	Replaces spellcasting with faith-based defensive and supportive powers from 4th level	sw(Power of faith) ac +1 morale & attack +1 morale & damage +1 morale
+paladin|Warrior of the Holy Light|Shining Light (Su)	Burst of white light that damages and blinds evil creatures	sw(Shining light) attack +2 sacred & save +2 sacred & skill +2 sacred
 paladin|Wilderness Warden|	Nature-guardian paladin using terrain, druid spells and elemental defense instead of grace and smite	
 paladin|Wilderness Warden|Class Skills	Adds Climb, Geography, Nature, Survival and Swim, loses Diplomacy, Heal, Nobility and Spellcraft	cs +climb +k_geography +k_nature +survival +swim -diplomacy -heal -k_nobility -spellcraft
-paladin|Wilderness Warden|Natural Defense (Su)	Daily boost of energy resistance and insight bonus to CMD for minutes per level, improving every five levels	uses 1 + 0/level
+paladin|Wilderness Warden|Natural Defense (Su)	Daily boost of energy resistance and insight bonus to CMD for minutes per level, improving every five levels	uses 1 + 0/level ; sw(Natural defense) cmd +2+floor(L/5) insight
 paladin|Wilderness Warden|Smite Evil (Su)	Smite arrives at 4th level at reduced strength, trades uses for extra natural defense uses	
 paladin|Wilderness Warden|Aura of Comfort (Ex)	Constant endure elements, and she and nearby allies resist fatigue, hunger and harsh climate	
 paladin|Wilderness Warden|Favored Terrain (Ex)	Ranger-style favored terrain, gaining another every six levels and improving older ones	
@@ -2089,7 +2089,7 @@ ranger|Battle Scout|	Army scout ranger who studies terrain to buff allies, tradi
 ranger|Battle Scout|Hunter’s Bond (Ex)	Hunter's bond must be with his companions, never an animal	
 ranger|Battle Scout|Advantageous Terrain (Ex)	Studies nearby favored terrain for up to three rounds to gain area benefits	
 ranger|Battle Scout|Infiltration (Ex)	Once daily treats a chosen terrain as favored for an hour per level	uses 1 + 0/level
-ranger|Battle Scout|Superior Tactics (Ex)	Once daily rearranges initiative order for his side, with a bonus if scouting was done	uses 1 + 0/level
+ranger|Battle Scout|Superior Tactics (Ex)	Once daily rearranges initiative order for his side, with a bonus if scouting was done	uses 1 + 0/level ; sw(Superior tactics) init +2 untyped
 ranger|Battle Scout|Perfect Advantage (Ex)	Capstone: advantageous terrain works in one round over a mile-wide area	
 ranger|Beast Master|	Ranger who bonds with several animal companions instead of hunter's bond and camouflage	
 ranger|Beast Master|Class Skills	Different class skill list, adding Acrobatics and Escape Artist, losing several ranger skills	cs +acrobatics +escape -k_dungeoneering -k_geography -profession -spellcraft
@@ -2102,15 +2102,15 @@ ranger|Code Runner|Mnemonic Genius (Ex)	Can memorize long passages verbatim with
 ranger|Code Runner|Resist Interrogation (Ex)	Half ranger level bonus on saves against divination, later hiding that he resisted	
 ranger|Dandy|	Court-savvy ranger who trades wilderness lore for etiquette, rumors and bard-style spellcasting	
 ranger|Dandy|Class Skills	Adds Bluff, Diplomacy, Local, Nobility and Sense Motive, replacing several wilderness skills	cs +bluff +diplomacy +k_local +k_nobility +sense -handle -k_dungeoneering -k_geography -k_nature -survival
-ranger|Dandy|Favored Nation (Ex)	Favored enemy becomes a nation, giving bonuses on social and attack rolls against its nobility	
+ranger|Dandy|Favored Nation (Ex)	Favored enemy becomes a nation, giving bonuses on social and attack rolls against its nobility	sw(Vs your favored nation's gentry) attack +2 untyped & damage +2 untyped & skill.bluff +2 untyped & skill.diplomacy +2 untyped & skill.knowledge +2 untyped & skill.perception +2 untyped & skill.sense +2 untyped & skill.survival +2 untyped
 ranger|Dandy|Rumor Empathy (Ex)	Sways the tone of rumors over a day's work, like wild empathy for gossip	
 ranger|Dandy|Favored Terrain (Ex)	Gets only urban favored terrain, with bonuses larger at parties and courtly functions	
 ranger|Dandy|Hobnob (Ex)	Bonds with allies, and can share half his favored nation skill bonuses by hobnobbing at events	
 ranger|Dandy|Dandy Spells (Su)	Spontaneous bard-list spellcasting based on Charisma, as a medium caster	
 ranger|Dandy|Party Crasher (Ex)	Talks his way into exclusive parties with a hard Diplomacy check	
 ranger|Deep Walker|	Underground specialist trading terrain and camouflage perks for cave and dungeon skills	
-ranger|Deep Walker|Deep Knowledge (Ex)	Bonuses to initiative and key skills while underground, growing every five levels	
-ranger|Deep Walker|Rock Hopper (Ex)	Strong Acrobatics and Climb bonus underground, and ignores underground difficult terrain	
+ranger|Deep Walker|Deep Knowledge (Ex)	Bonuses to initiative and key skills while underground, growing every five levels	sw(Underground) init +2 untyped & skill.k_dungeoneering +2 untyped & skill.perception +2 untyped & skill.stealth +2 untyped & skill.survival +2 untyped
+ranger|Deep Walker|Rock Hopper (Ex)	Strong Acrobatics and Climb bonus underground, and ignores underground difficult terrain	sw(Crossing underground terrain) skill.acrobatics +5 untyped & skill.climb +5 untyped
 ranger|Deep Walker|Deep Walker Camouflage (Ex)	Can hide with Stealth in underground areas without cover or concealment	
 ranger|Deep Walker|One with the Stone (Ex)	Can hide while observed when underground	
 ranger|Divine Tracker|	Divine hunter whose favored weapon and blessings come from his deity, replacing empathy and bond	
@@ -2133,10 +2133,10 @@ ranger|Flamewarden|Stoking the Embers (Sp)	Once a day touches a freshly dead cre
 ranger|Flamewarden|Burning Renewal (Su)	Takes fire damage to shed shaken, sickened, fatigued or ability damage	
 ranger|Flamewarden|Phoenix Rising (Su)	When he dies he explodes in fire that burns enemies and heals allies	
 ranger|Guide|	Wilderness guide who shares luck and tactical help with allies instead of favored enemy and quarry	
-ranger|Guide|Ranger’s Focus (Ex)	Swift action to focus on one enemy for attack and damage bonuses, improving with level	
+ranger|Guide|Ranger’s Focus (Ex)	Swift action to focus on one enemy for attack and damage bonuses, improving with level	sw(Vs your focus target) attack +2+2*floor(L/5) untyped & damage +2+2*floor(L/5) untyped
 ranger|Guide|Terrain Bond (Ex)	In favored terrain, allies get initiative and skill bonuses and leave no trail	
 ranger|Guide|Ranger’s Luck (Ex)	Reroll an attack of his own or force an enemy's hit to reroll, with extra uses at higher level	
-ranger|Guide|Inspired Moment (Ex)	Once a day free action burst of speed, extra action, bonuses and automatic crit confirmation	uses 1 + 0/level
+ranger|Guide|Inspired Moment (Ex)	Once a day free action burst of speed, extra action, bonuses and automatic crit confirmation	uses 1 + 0/level ; sw(Inspired moment) ac +4 untyped & attack +4 untyped & skill +4 untyped
 ranger|Guide|Improved Ranger’s Luck (Ex)	Ranger's luck rerolls gain a bonus or impose a penalty of four	
 ranger|Guildbreaker|	Organization-hunting ranger who targets guilds instead of creature types	
 ranger|Guildbreaker|Class Skills	Adds Bluff, Disguise and Local, losing Handle Animal, Heal and Geography	cs +bluff +disguise +k_local -handle -heal -k_geography
@@ -2146,11 +2146,11 @@ ranger|Guildbreaker|Deep Cover (Ex, Su)	Gets circumstance bonus on Bluff and Dis
 ranger|Guildbreaker|Crowd Stride (Ex)	Not slowed when moving through crowds	
 ranger|Hooded Champion|	Bow-wielding outlaw hero who gains swashbuckler panache and deeds instead of evasion and endurance	
 ranger|Hooded Champion|Panache (Ex)	Gains swashbuckler panache, regained by crits and kills with bows	
-ranger|Hooded Champion|Deeds	Gets derring-do, dodging and archery-flavored deeds like dead aim, using ranger level	
+ranger|Hooded Champion|Deeds	Gets derring-do, dodging and archery-flavored deeds like dead aim, using ranger level	sw(At least 1 panache point) init +2*min(1,floor(L/3)) untyped
 ranger|Hooded Champion|Combat Style	Must take the archery style, and gains more swashbuckler deeds at 9th and 16th level	
 ranger|Horse Lord|	Mounted ranger who bonds with a riding beast and fights from the saddle	
 ranger|Horse Lord|Combat Style Feat (Ex)	Must take the mounted combat style	
-ranger|Horse Lord|Mounted Bond (Ex)	Gets a mount as animal companion, with size-based animal choices and a reduced effective druid level	
+ranger|Horse Lord|Mounted Bond (Ex)	Gets a mount as animal companion, with size-based animal choices and a reduced effective druid level	sw(With your mount) skill.handle +2 untyped & skill.ride +2 untyped
 ranger|Horse Lord|Strong Bond (Ex)	Mount's effective druid level rises to full ranger level	
 ranger|Horse Lord|Spiritual Bond (Su)	Once a day grants his mount temporary hit points and can share its damage	uses 1 + 0/level
 ranger|Infiltrator|	Ranger who copies abilities of his favored enemies instead of favored terrain	
@@ -2162,9 +2162,9 @@ ranger|Sentinel|Sense Intruder (Su)	Spends a minute setting a watch that senses 
 ranger|Sentinel|Mugshot Quarry (Ex)	Quarry can target memorized creatures even out of sight	
 ranger|Shapeshifter|	Wild-blooded ranger who transforms with natural weapon style instead of terrain and camouflage	
 ranger|Shapeshifter|Combat Style Feat (Ex)	Must take the natural weapon combat style	
-ranger|Shapeshifter|Shifter’s Blessing (Su)	Once a day swift action takes a chosen wild form for rounds based on level and Wisdom	uses 1 + 0/level
+ranger|Shapeshifter|Shifter’s Blessing (Su)	Once a day swift action takes a chosen wild form for rounds based on level and Wisdom	uses 1 + 0/level ; sw(Shifter's blessing: strength) str +4 enhancement ; sw(Shifter's blessing: speed) skill.acrobatics +4 untyped & skill.climb +4 untyped ; sw(Shifter's blessing: armor) ac +2 natural
 ranger|Shapeshifter|Dual Form Shifter (Ex)	Can blend two shifter forms at once and take both sets of bonuses	
-ranger|Shapeshifter|Master Shifter (Su)	Capstone: shifter forms become stronger true beast forms	
+ranger|Shapeshifter|Master Shifter (Su)	Capstone: shifter forms become stronger true beast forms	sw(Master shifter: strength) str +8 enhancement ; sw(Master shifter: speed) skill.acrobatics +10 untyped & skill.climb +10 untyped ; sw(Master shifter: armor) ac +4 natural
 ranger|Skirmisher|	Spell-free ranger relying on instinct, gaining hunter's tricks instead of spellcasting	
 ranger|Skirmisher|Hunter’s Tricks	Learns situational hunter's tricks granting boons to himself or allies, usable several times daily	
 ranger|Spirit Ranger|	Nature-attuned ranger who foretells the future instead of keeping a companion or camouflage	
@@ -2178,8 +2178,8 @@ ranger|Stormwalker|Flash Step (Su)	Full-round lightning dash up to 60 feet witho
 ranger|Stormwalker|Control Weather (Sp)	Casts control weather once per day	uses 1 + 0/level
 ranger|Stormwalker|Flash Shot (Su)	Flash step allows ranged attacks both before and after moving at best attack bonus	
 ranger|Summit Sentinel|	Mountain-themed ranger who stands firm in a defensive stance and harnesses earth powers	
-ranger|Summit Sentinel|Roots of the Mountain (Su)	Free Toughness and a defensive stance with natural armor bonus and CMD boost, but very slow	
-ranger|Summit Sentinel|Mountain Mastery (Ex)	Mountains are her favored terrain, with extra strength when touching the ground at higher level	
+ranger|Summit Sentinel|Roots of the Mountain (Su)	Free Toughness and a defensive stance with natural armor bonus and CMD boost, but very slow	sw(Roots of the mountain) ac +2+floor((L-2)/4) naturalEnh & cmd +2 untyped
+ranger|Summit Sentinel|Mountain Mastery (Ex)	Mountains are her favored terrain, with extra strength when touching the ground at higher level	sw(You and the target on the ground) attack +1+floor(L/18) untyped & damage +1+floor(L/18) untyped
 ranger|Summit Sentinel|Spells	Ranger spells include stoneskin, at 4th level	
 ranger|Summit Sentinel|Rockslide (Su)	Once daily creates a cone of rushing earth and stone	uses 1 + 0/level
 ranger|Summit Sentinel|Invincible (Su)	In her defensive stance she is immune to crits and precision damage	
@@ -2198,7 +2198,7 @@ ranger|Toxic Herbalist|Potent Venom (Ex)	Poisons used on favored enemies get a h
 ranger|Toxic Herbalist|Poisonous Reaper (Ex)	A single poison dose lasts through a whole full attack	
 ranger|Transporter|	Smuggler-guide ranger who hides his trail and plots secret routes for his group	
 ranger|Transporter|Trailbreaker (Ex)	Raises Survival DC to track him or his group by half ranger level	
-ranger|Transporter|Plot Course (Ex)	Plots a smuggling route with Geography, then gains bonuses along it	
+ranger|Transporter|Plot Course (Ex)	Plots a smuggling route with Geography, then gains bonuses along it	sw(Along your plotted course) init +2 untyped & skill.k_geography +2 untyped & skill.perception +2 untyped & skill.stealth +2 untyped & skill.survival +2 untyped
 ranger|Transporter|Smuggler’s Bond (Ex)	Bond must be with allies, who constantly share the plot course bonus	
 ranger|Transporter|Hideaway (Ex)	Builds a hidden shelter with Survival that hides him and others from patrols	
 ranger|Trapper|	Trap-focused ranger who gains traps and trapfinding instead of spells	
@@ -2207,7 +2207,7 @@ ranger|Trapper|Trapfinding	Half-level bonus on Disable Device and on Perception 
 ranger|Trapper|Trap	Learns a snare and other ranger traps, usable daily based on half level and Wisdom	uses 0 + 0.5/level + wis
 ranger|Trapper|Launch Trap	Can attach a magic trap to a projectile and set it remotely	
 ranger|Trophy Hunter|	Big-game ranger using firearms and tracking skill instead of animal bond and combat style	
-ranger|Trophy Hunter|Improved Tracking (Ex)	Bonus to tracking checks and can learn about tracked animals with a Nature check	
+ranger|Trophy Hunter|Improved Tracking (Ex)	Bonus to tracking checks and can learn about tracked animals with a Nature check	sw(Tracking) skill.survival +2 untyped
 ranger|Trophy Hunter|Firearm Style	Gets firearm proficiency, Amateur Gunslinger and gunslinger deeds in place of combat style feats	
 ranger|Trophy Hunter|Hunter’s Aim (Ex)	Can target touch AC with firearms against favored enemies in the first two range increments	
 ranger|Urban Ranger|	City ranger who finds and disarms traps and moves smoothly through crowds	
@@ -2242,7 +2242,7 @@ ranger|Wild Shadow|Wild Stalker (Ex)	Cover in favored terrain gives slightly bet
 ranger|Wild Shadow|Master of Terrain (Ex)	Harrying attack works on any creature, or two favored enemies at once	
 ranger|Wild Soul|	Primitive-oath ranger who refuses advanced tech and arcane magic and hunts those who rely on them	
 ranger|Wild Soul|Unfettered Soul	Oath to avoid technology, alchemy, arcane magic and firearms, or lose abilities	
-ranger|Wild Soul|Nemesis (Ex)	Bonus on several checks against users of advanced tech, alchemy, firearms and arcane spells	
+ranger|Wild Soul|Nemesis (Ex)	Bonus on several checks against users of advanced tech, alchemy, firearms and arcane spells	sw(Vs tech users and arcane casters) attack +2 untyped & damage +2 untyped & skill.intimidate +2 untyped & skill.knowledge +2 untyped & skill.perception +2 untyped & skill.sense +2 untyped & skill.spellcraft +2 untyped & skill.survival +2 untyped
 ranger|Wild Soul|Nemesis Defense (Ex)	Adds nemesis bonus to saves and AC against technology, alchemy and arcane effects	
 ranger|Wild Soul|Break the Interloper (Su)	Hits strip spell slots, extracts or grit from casters and grant temporary hit points	
 ranger|Wild Soul|Dizzying Onslaught (Ex)	Critical hits on nemeses make spellcasting harder for a minute	
@@ -2256,12 +2256,12 @@ ranger|Wild Stalker|Wild Talents (Ex)	Every five levels from 6th, chooses a rage
 ranger|Wilderness Explorer|	Peaceful contact ranger who talks with strangers and gains spirit protections in favored terrain	
 ranger|Wilderness Explorer|Class Skills (Ex)	Adds Diplomacy and Local, loses Intimidate and Dungeoneering	cs +diplomacy +k_local -intimidate -k_dungeoneering
 ranger|Wilderness Explorer|Cultural Contact (Ex)	Can communicate basic ideas with creatures that share no language	
-ranger|Wilderness Explorer|Hazard Sense (Ex)	Small bonuses on Reflex saves and AC against natural hazards and wilderness traps, growing with level	
+ranger|Wilderness Explorer|Hazard Sense (Ex)	Small bonuses on Reflex saves and AC against natural hazards and wilderness traps, growing with level	sw(Vs natural hazards and wilderness traps) save.ref +1+floor((L-4)/4) untyped & ac +1+floor((L-4)/4) dodge
 ranger|Wilderness Explorer|Indigenous Spirit (Su)	Gains uncanny dodge while in favored terrain	
 ranger|Wilderness Explorer|Guardian Spirit (Su)	Gains improved uncanny dodge while in favored terrain	
 ranger|Wilderness Explorer|Manifest Spirit (Su)	Gains spell resistance 11 plus level while in favored terrain	
 rogue|Acrobat|	Agile rogue who swaps trapfinding and trap sense for acrobatic mastery	
-rogue|Acrobat|Expert Acrobat (Ex)	Light armor no longer penalizes athletic skills, and unarmored gets a bonus to Acrobatics and Fly	
+rogue|Acrobat|Expert Acrobat (Ex)	Light armor no longer penalizes athletic skills, and unarmored gets a bonus to Acrobatics and Fly	sw(No armor) skill.acrobatics +2 competence & skill.fly +2 competence
 rogue|Acrobat|Second Chance (Ex)	Can reroll a failed Acrobatics, Climb or Fly check at a penalty, with a few uses daily	
 rogue|Acrobat|Rogue Talents	Talents that fit: expert leaper, ledge walker, nimble climber, peerless maneuver, rogue crawl, stand up	
 rogue|Acrobat|Advanced Talents	Advanced talents that fit: defensive roll, fast getaway, fast tumble, improved evasion	
@@ -2332,7 +2332,7 @@ rogue|Eldritch Raider|	Arcane-minded relic hunter with magic skills and detect m
 rogue|Eldritch Raider|Class Skills	Gains Knowledge (arcana), Knowledge (history) and Spellcraft; loses Sleight of Hand, Perform and Disguise	cs +k_arcana +k_history +spellcraft -disguise -perform -sleight
 rogue|Eldritch Raider|Skill Ranks per Level	Six skill ranks per level plus Intelligence	ranks 6
 rogue|Eldritch Raider|Detect Magic (Sp)	Casts detect magic at will, counting as the minor magic talent	
-rogue|Eldritch Raider|Eldritch Intuition (Ex)	Bonus to Use Magic Device with arcane completion and trigger items, growing every three levels	
+rogue|Eldritch Raider|Eldritch Intuition (Ex)	Bonus to Use Magic Device with arcane completion and trigger items, growing every three levels	sw(Activating an item blindly) skill.umd +floor(L/3) untyped
 rogue|Eldritch Raider|New Talents	New advanced talents granting spell-like abilities such as a 3rd-level arcane spell twice daily	
 rogue|Eldritch Raider|Rogue Talents	Talents that fit: major magic, minor magic, quick disable, trap spotter, fast picks, esoteric scholar	
 rogue|Eldritch Raider|Advanced Talents	Advanced talents that fit: dispelling attack, improved evasion, slippery mind, eldritch magic, familiar	
@@ -2375,7 +2375,7 @@ rogue|Kitsune Trickster|Advanced Talents	Advanced talents that fit: skill master
 rogue|Knife Master|	Dagger specialist rogue trading sneak attack breadth for deadly sneak stabs with light blades	
 rogue|Knife Master|Hidden Blade	Half-level bonus on Sleight of Hand checks to conceal a light blade	
 rogue|Knife Master|Sneak Stab (Ex)	Sneak attack dice with daggers and similar blades are bigger, but weaker with other weapons	
-rogue|Knife Master|Blade Sense (Ex)	Dodge bonus to AC against light blade attacks, growing every three levels	
+rogue|Knife Master|Blade Sense (Ex)	Dodge bonus to AC against light blade attacks, growing every three levels	sw(Vs light blades) ac +floor(L/3) dodge
 rogue|Knife Master|Rogue Talents	Talents that fit: befuddling strike, combat trick, offensive defense, surprise attack, weapon training	
 rogue|Knife Master|Advanced Talents	Advanced talents that fit: another day, confounding blades, deadly sneak, entanglement of blades, unwitting ally	
 rogue|Master of Disguise|	Identity-hiding rogue who is superb at disguise and keeps his true self secret	
@@ -2393,7 +2393,7 @@ rogue|Phantom Thief|Advanced Talents	Advanced talents that fit: feat, hidden min
 rogue|Pirate|	Seagoing rogue who fights on ships and trades trapfinding for nautical skills	
 rogue|Pirate|Sea Legs (Ex)	Free Sea Legs feat with prerequisites waived	
 rogue|Pirate|Swinging Reposition (Ex)	Swings through rigging and masts in combat in light or no armor	
-rogue|Pirate|Unflinching (Ex)	Bonus on saves against fear and mind-affecting effects, growing every three levels	
+rogue|Pirate|Unflinching (Ex)	Bonus on saves against fear and mind-affecting effects, growing every three levels	sw(Vs fear and mind-affecting) save +floor(L/3) untyped
 rogue|Pirate|Rogue Talents	Talents that fit: black market connections, combat trick, finesse rogue, firearm training, hold breath, rope master	
 rogue|Pirate|Advanced Talents	Advanced talents that fit: getaway master, hard to fool, unwitting ally	
 rogue|Poisoner|	Rogue who treats poison as a trusted weapon, trading trapfinding and trap sense	
@@ -2409,7 +2409,7 @@ rogue|Rake|Advanced Talents	Fits: skill mastery, redirect attack, another day
 rogue|River Rat|	Swamp and river ambusher who swaps trapfinding and trap sense for water mobility and resistance to river hazards	
 rogue|River Rat|Class Skills	Knowledge (nature) becomes a class skill in place of Knowledge (dungeoneering)	cs +k_nature -k_dungeoneering
 rogue|River Rat|Swamper (Ex)	Swim bonus of half level, plus easier movement through bog and undergrowth	skill.swim max(1,floor(L/2)) untyped
-rogue|River Rat|Rat’s Resilience (Ex)	Growing bonus on saves against disease and poison from resisting river hazards	
+rogue|River Rat|Rat’s Resilience (Ex)	Growing bonus on saves against disease and poison from resisting river hazards	sw(Vs disease and poison) save +floor(L/3) untyped
 rogue|River Rat|Rogue Talents	Fits: survivalist, strong stroke, stand up, rogue crawl, hold breath, camouflage	
 rogue|River Rat|Advanced Talents	Fits: stealthy sniper, skill mastery, opportunist, hide in plain sight	
 rogue|Roof Runner|	Urban acrobat who gives up trapfinding and trap sense to run, leap and balance across rooftops	
@@ -2461,7 +2461,7 @@ rogue|Sniper|Advanced Talents	Fits: stealthy sniper, master of disguise, defensi
 rogue|Snoop|	Underworld detective who trades evasion and uncanny dodge for inspiration and investigation talents	
 rogue|Snoop|Inspiration (Ex)	Inspiration pool of half level plus Int to boost checks, like the investigator's ability	
 rogue|Snoop|Investigator Talents (Ex)	May pick investigator talents in place of rogue talents	
-rogue|Snoop|Uncanny Snoop (Ex)	Bonuses to extract information and to read people with Sense Motive	
+rogue|Snoop|Uncanny Snoop (Ex)	Bonuses to extract information and to read people with Sense Motive	sw(Prying for information) skill.intimidate +2+2*floor(L/8) untyped & skill.sense +2+2*floor(L/8) untyped
 rogue|Snoop|Master of Whispers (Ex)	Gains the rumormonger advanced talent in place of her 8th-level talent	
 rogue|Snoop|Rogue Talents	Snoop-friendly rogue talents: black market connections, coax information, fast stealth, follow clues and strong impression	
 rogue|Snoop|Advanced Talents	Fits: thoughtful re-examining, skill mastery, hidden mind, hard minded	
@@ -2482,7 +2482,7 @@ rogue|Swashbuckler|Rogue Talents	Fits: weapon training, powerful sneak, position
 rogue|Swashbuckler|Advanced Talents	Fits: redirect attack, entanglement of blades, crippling strike	
 rogue|Swordmaster|	Meditative blade master who trades trap sense for six martial trances	
 rogue|Swordmaster|Class Skills	Adds Knowledge (nature) and Survival, removes Disguise and Knowledge (dungeoneering)	cs +k_nature +survival -disguise -k_dungeoneering
-rogue|Swordmaster|Trance (Ex)	Enters a meditative trance as a full-round action to fuel the swordmaster's martial feats	
+rogue|Swordmaster|Trance (Ex)	Enters a meditative trance as a full-round action to fuel the swordmaster's martial feats	sw(Trance, feinting) skill.bluff +4 untyped
 rogue|Swordmaster|Rogue Talents	Fits: positioning strike, befuddling strike, weapon training, surprise attack, stand up, combat trick	
 rogue|Swordmaster|Advanced Talents	Fits: confounding blade, redirect attack, hunter's surprise, defensive roll, crippling strike	
 rogue|Sylvan Trickster|	Fey-style rogue who trades class skills, trapfinding and uncanny dodge for nature magic and fey resilience	
@@ -2525,10 +2525,10 @@ shaman|Speaker for the Past|	Shaman who channels her people's ancestors, trading
 shaman|Speaker for the Past|Mysteries of the Past	Gains history and perception class skills and adds ancestor and time mystery spells	cs +k_history +k_local +perception +linguistics +umd
 shaman|Speaker for the Past|Revelations of the Past	Picks oracle revelations from the ancestor or time mysteries at several levels	
 shaman|Spirit Warden|	Shaman who hunts hostile spirits, trading class skills, spirit magic spells and hexes for undead-fighting powers	
-shaman|Spirit Warden|Unnatural Mien (Ex)	Loses Diplomacy and Handle Animal as class skills, gains Intimidate and a +2 on demoralizing	cs +intimidate -diplomacy -handle
+shaman|Spirit Warden|Unnatural Mien (Ex)	Loses Diplomacy and Handle Animal as class skills, gains Intimidate and a +2 on demoralizing	cs +intimidate -diplomacy -handle ; sw(Demoralizing) skill.intimidate +2 untyped
 shaman|Spirit Warden|Restless Magic (Su)	Adds undead-control and death-warding spells to the spirit magic list	
 shaman|Spirit Warden|Rebuke Spirits (Su)	Channels positive energy as a cleric, but only to harm undead, 3 plus Cha times per day	uses 3 + cha
-shaman|Spirit Warden|Laugh at Death (Su)	+4 insight to resist death effects and to shed or avoid negative levels	
+shaman|Spirit Warden|Laugh at Death (Su)	+4 insight to resist death effects and to shed or avoid negative levels	sw(Vs death effects and negative levels) save +4 insight
 shaman|Unsworn Shaman|	Shaman with no fixed patron who picks a temporary spirit and hex each day	
 shaman|Unsworn Shaman|Minor Spirit (Su)	Daily bond with a minor spirit grants a chosen shaman or witch hex, not a major or grand hex	
 shaman|Unsworn Shaman|Spirit Animal	Spirit animal gets the bonus of one wandering spirit, switchable daily when preparing spells	
@@ -2556,7 +2556,7 @@ shifter|Fiendflesh Shifter|	Evil shifter who draws on fiendish pacts, trading cl
 shifter|Fiendflesh Shifter|Alignment	Must be evil, or loses the archetype's powers	
 shifter|Fiendflesh Shifter|Infernal Claws (Ex)	Claws count as evil weapons for overcoming damage reduction	
 shifter|Fiendflesh Shifter|Fiendish Aspect (Su)	Swift action to take a fiendish form with darkvision and other fiendish traits	
-shifter|Fiendflesh Shifter|Fiendish Resilience (Su)	Natural armor bonus and fire and electricity resistance while unencumbered and lightly armored with nonmetal armor	
+shifter|Fiendflesh Shifter|Fiendish Resilience (Su)	Natural armor bonus and fire and electricity resistance while unencumbered and lightly armored with nonmetal armor	sw(Unencumbered, light nonmetal armor) ac +1+min(1,floor(L/4))+min(1,floor(L/12))+floor(L/20) natural
 shifter|Fiendflesh Shifter|Chimeric Fiend (Su)	Fiendish aspect gains an extra ability chosen from daemon, demon, devil and other fiend types	
 shifter|Fiendflesh Shifter|Greater Chimeric Fiend (Su)	Chimeric fiend gains stronger bonuses, such as a +4 enhancement to Constitution for the daemon form	
 shifter|Leafshifter|	Shifter who becomes a plant-animal hybrid, swapping claws and aspects for bark-covered slams	
@@ -2574,18 +2574,18 @@ shifter|Rageshaper|	Raging shifter who trades claws, wild shape and aspects for 
 shifter|Rageshaper|Alignment	May be any nonlawful alignment	
 shifter|Rageshaper|Devastating Form (Su)	Enters a rage-like devastating form as a full-round action, with barbarian-style rage benefits	
 shifter|Rageshaper|Terrible Slam (Su)	Natural weapons count as slams in place of claws	
-shifter|Rageshaper|Invulnerable Defenses (Ex)	Natural armor bonus while in devastating form when unencumbered and in light or no nonmetal armor	
+shifter|Rageshaper|Invulnerable Defenses (Ex)	Natural armor bonus while in devastating form when unencumbered and in light or no nonmetal armor	sw(Devastating form) ac +2 natural
 shifter|Rageshaper|Unrestrained Stride (Ex)	In devastating form ignores difficult terrain penalties and cannot be entangled	
 shifter|Rageshaper|Terrible Leap (Ex)	In devastating form leaps up to her speed as a move action with no Acrobatics check	
 shifter|Verdant Shifter|	Plant-affinity shifter who trades animal powers for a plantlike body and growing natural armor	
 shifter|Verdant Shifter|Speak with Plants (Sp)	Speak with plants usable 3 plus Cha modifier times daily, as a spell-like ability	uses 3 + cha
-shifter|Verdant Shifter|Verdant Body (Su)	Counts as a plant as well as her normal type for certain effects, with vine and bark features	
-shifter|Verdant Shifter|Wild Armor (Ex)	Natural armor bonus that grows every 4 levels, in light or medium nonmetal armor or none	
+shifter|Verdant Shifter|Verdant Body (Su)	Counts as a plant as well as her normal type for certain effects, with vine and bark features	con +2*min(1,floor(L/5))+2*min(1,floor(L/8))+2*floor(L/15) enhancement
+shifter|Verdant Shifter|Wild Armor (Ex)	Natural armor bonus that grows every 4 levels, in light or medium nonmetal armor or none	sw(Unencumbered, light nonmetal armor) ac +2+floor(L/4) natural
 shifter|Verdant Shifter|Plant Shape (Su)	Wild shape becomes plant shape, improving at 12th level, for rounds per day equal to shifter level	
 shifter|Weretouched|	Shifter with a lycanthrope's animal and hybrid forms instead of normal aspects and wild shape	
 shifter|Weretouched|Lycanthrope Aspect (Su)	Gains the shifter aspect for a single animal type only	
 shifter|Weretouched|Lycanthropic Empathy (Ex)	Wild empathy with a +4 bonus, but only for her lycanthrope's animal type	
-shifter|Weretouched|Lycanthropic Wild Shape (Su)	Wild shape limited to her lycanthrope's animal type, with a hybrid form available	
+shifter|Weretouched|Lycanthropic Wild Shape (Su)	Wild shape limited to her lycanthrope's animal type, with a hybrid form available	sw(Hybrid form) str +2 size & ac +2 natural
 skald|Bacchanal|	Ecstatic skald who sways listeners' primal instincts with dancing, drink and ribald song	
 skald|Bacchanal|Fermented Fruit (Sp)	Adds goodberry, castable once per day, whose berries ferment	
 skald|Bacchanal|Drunken Dancer (Su)	While raging song is active, she can quickly consume berries, potions or drinks for extra effects	
@@ -2604,7 +2604,7 @@ skald|Boaster|Greater Endurance	Free feat that requires Endurance, e.g. Diehard 
 skald|Boaster|Rage Powers	Fits: sprint, strength surge, raging leaper, fearless rage, come and get me, boasting taunt	
 skald|Bold Schemer|	Sneaky strategist skald who trades knowledge and defenses for infiltration planning	
 skald|Bold Schemer|Skills	Stealth, Sleight of Hand and Disable Device displace Knowledge (arcana, dungeoneering, planes)	cs +disable +sleight +stealth -k_arcana -k_dungeoneering -k_planes
-skald|Bold Schemer|Skald of Twists and Turns (Su)	Observes a site for 8 hours to gain insight bonuses to Stealth and other checks while inside it	
+skald|Bold Schemer|Skald of Twists and Turns (Su)	Observes a site for 8 hours to gain insight bonuses to Stealth and other checks while inside it	sw(In the studied location) skill.bluff +2+2*max(0,floor((L-4)/4)) insight & skill.disable +2+2*max(0,floor((L-4)/4)) insight & skill.disguise +2+2*max(0,floor((L-4)/4)) insight & skill.sleight +2+2*max(0,floor((L-4)/4)) insight & skill.stealth +2+2*max(0,floor((L-4)/4)) insight
 skald|Bold Schemer|Bold Strategy (Su)	Allies in an observed location share half her insight bonus	
 skald|Fated Champion|	Fate-seeing skald who trades well-versed and spell kenning for foresight and defiance of destiny	
 skald|Fated Champion|Watcher of the Weave (Ex)	Insight bonus on initiative equal to half skald level	init +floor(L/2) insight
@@ -2619,7 +2619,7 @@ skald|Herald of the Horn|Horn Call (Su)	Sonic skald spells cast through the horn
 skald|Herald of the Horn|Crumbling Blast (Su)	Once per day sounds a blast like a horn of blasting	
 skald|Herald of the Horn|Rage Powers	Herald of the horn rage powers: battle roar, energy absorption, fearless rage, knockback, smasher and swift foot	
 skald|Hunt Caller|	Skald who draws allies into animal senses and instincts through song	
-skald|Hunt Caller|Raging Song (Su)	Gains raging songs such as song of the senses, giving allies animal senses	
+skald|Hunt Caller|Raging Song (Su)	Gains raging songs such as song of the senses, giving allies animal senses	sw(Hunting song) skill.perception +2 competence & skill.survival +2 competence
 skald|Hunt Caller|Wilderness Magic (Su)	Adds two druid spells to her spell list at 5th, 11th and 17th levels	
 skald|Hunt Caller|Inspire Scent (Ex)	Gains the scent rage power, and her songs can grant scent to allies	
 skald|Hunt Caller|Rage Powers	Fits: sprint, primal scent, no escape, low-light vision, beast totem, battle roar, animal fury	
@@ -2640,12 +2640,12 @@ skald|Totemic Skald|Wild Shape (Su)	Wild shape into a Small or Medium totem anim
 skald|Totemic Skald|Rage Powers	Totemic skald rage powers: animal fury, beast totem, knockback, low-light vision, scent, sprint and swift foot	
 skald|Warlord|	Commanding skald who trades knowledge and spell kenning for fear-based leadership	
 skald|Warlord|Intimidating Prowess	Intimidating Prowess arrives free as a bonus feat	feat 1
-skald|Warlord|Unshakable (Ex)	Bonus on saves against fear effects	
+skald|Warlord|Unshakable (Ex)	Bonus on saves against fear effects	sw(Vs fear) save +2 untyped
 skald|Warlord|Raging Song (Su)	Fear me raging song makes allies fear failing him more than the enemy	
 skald|Warlord|Minions (Ex)	Gains Leadership as a bonus feat, attracting followers	feat 1
 skald|Warlord|Intimidated Push (Ex)	Inspired rage gives his cohort +1 and followers +2 extra morale bonus on Will saves	
 slayer|Avalancher|	Ambush slayer who drops onto foes from cliffs and heights, trading tracking features for falling attacks	
-slayer|Avalancher|Falling Strike (Ex)	Small bonus to Stealth, attack and damage after falling at least 10 feet before attacking	
+slayer|Avalancher|Falling Strike (Ex)	Small bonus to Stealth, attack and damage after falling at least 10 feet before attacking	sw(After falling 10 ft) skill.stealth +1+floor(L/5) untyped & attack +1+floor(L/5) untyped & damage +1+floor(L/5) untyped
 slayer|Avalancher|Cliff Jumper (Ex)	Acrobatics bonus of half level to jump or soften a fall, and reduced fall damage	
 slayer|Avalancher|Falling Dodge (Ex)	Falling strike AC bonus also applies when a jump or fall takes him through threatened squares	
 slayer|Avalancher|Fall-By Attack (Ex)	Attacks during a long downward jump as if making a full attack	
@@ -2659,7 +2659,7 @@ slayer|Bounty Hunter|Slayer Talents	Bounty hunter slayer talents: camouflage, fa
 slayer|Bounty Hunter|Advanced Slayer Talents	Bounty hunter advanced talents: hunter's surprise, knock-out blow, master of disguise and woodland stride	
 slayer|Cleaner|	Crime-scene slayer who destroys evidence and eliminates witnesses, trading tracking for deception	
 slayer|Cleaner|Deceitful	Gains Deceitful as a bonus feat	feat 1
-slayer|Cleaner|Without a Trace (Ex)	Studies a location to hide evidence and leave it quickly, with a Disguise check to conceal his work	
+slayer|Cleaner|Without a Trace (Ex)	Studies a location to hide evidence and leave it quickly, with a Disguise check to conceal his work	sw(At the scene) skill.sleight +4 untyped & skill.stealth +4 untyped
 slayer|Cleaner|Mislead (Sp)	Casts misdirection on himself at will	
 slayer|Cleaner|Slayer Talents	Fits: terrain mastery, surprise attack, rogue crawl, foil scrutiny, fast stealth, camouflage	
 slayer|Cleaner|Advanced Slayer Talents	Cleaner advanced talents: assassinate, knock-out blow, master of disguise and slayer camouflage	
@@ -2672,7 +2672,7 @@ slayer|Cutthroat|Slayer Talents	Fits: terrain mastery, surprise attack, slowing 
 slayer|Cutthroat|Advanced Slayer Talents	Cutthroat advanced talents: assassinate, knock-out blow, opportunist and slayer camouflage	
 slayer|Deliverer|	Divine assassin who punishes enemies of his god, trading proficiencies and some talents for zeal	
 slayer|Deliverer|Weapon and Armor Proficiency	His deity's favored weapon becomes a proficiency	
-slayer|Deliverer|Determined Zeal (Ex)	Resists control and death effects from foes of opposed alignment, gaining protection in rounds he attacks them	
+slayer|Deliverer|Determined Zeal (Ex)	Resists control and death effects from foes of opposed alignment, gaining protection in rounds he attacks them	sw(Vs a foe two alignment steps away) save.will +2 untyped
 slayer|Deliverer|True Believer (Ex)	While benefiting from Diehard and attacking an opposed-alignment foe, mortal wounds do not stop him	
 slayer|Deliverer|Divine Anathema (Ex)	Declares a studied target his divine anathema, dealing extra damage to it	
 slayer|Deliverer|Slayer Talents	Fits: trapfinding, trap spotter, terrain mastery, foil scrutiny, finesse rogue, combat trick	
@@ -2680,7 +2680,7 @@ slayer|Deliverer|Advanced Slayer Talents	Deliverer advanced talents: assassinate
 slayer|Deliverer|Ex-Deliverers	Loses archetype features, except proficiencies, if he grossly violates his deity's code	
 slayer|Dune Rider|	Desert mounted raider who trades tracking and studied target for terrain skills and mounted fighting	
 slayer|Dune Rider|Sand Foot (Ex)	Ride bonus of half level in warm terrain, and at 11th level ignores sand and rock difficulty with a speed boost	
-slayer|Dune Rider|Desert Skirmisher (Ex)	Initiative, Perception, Stealth and combat bonuses in warm deserts, hills and mountains, growing every 5 levels	
+slayer|Dune Rider|Desert Skirmisher (Ex)	Initiative, Perception, Stealth and combat bonuses in warm deserts, hills and mountains, growing every 5 levels	sw(In desert terrain) init +2+2*floor(L/5) untyped & skill.perception +2+2*floor(L/5) untyped & skill.stealth +2+2*floor(L/5) untyped & attack +1+floor(L/5) untyped & damage +1+floor(L/5) untyped
 slayer|Dune Rider|Galloping Fire (Ex)	Reduces penalties on mounted ranged attacks by 2, and by 2 more at 7th level	
 slayer|Dune Rider|Dust Vision (Ex)	Comfortable in intense heat up to 140 degrees, with gear protected and no sandstorm Perception penalties	
 slayer|Dune Rider|Dunes of Death (Su)	Standard action attack at full bonus in the desert with a deadly effect such as killing the target	
@@ -2822,11 +2822,11 @@ swashbuckler|Daring Infiltrator|	Stealthy infiltrator swashbuckler who trades cl
 swashbuckler|Daring Infiltrator|Class Skills	Disguise and Stealth added as class skills; Diplomacy, Perform and Profession removed	cs +disguise +stealth -diplomacy -perform -profession
 swashbuckler|Daring Infiltrator|Bonus Feats	Bonus feats can also come from social and skill feats like Alertness, Deceitful and Cosmopolitan	
 swashbuckler|Daring Infiltrator|Quick-Tongued (Ex)	Bluff bonus that starts at +1 and grows every 4 levels	skill.bluff 1+floor((L-2)/4) untyped
-swashbuckler|Daring Infiltrator|Deeds	Gains replacement deeds such as clandestine expertise, a Disguise bonus while she has panache	
+swashbuckler|Daring Infiltrator|Deeds	Gains replacement deeds such as clandestine expertise, a Disguise bonus while she has panache	sw(At least 1 panache point) skill.disguise +2*min(1,floor(L/3)) untyped & skill.stealth +2*min(1,floor(L/3)) untyped
 swashbuckler|Flying Blade|	Thrown-blade swashbuckler who regains panache with daggers and starknives	
 swashbuckler|Flying Blade|Panache	Regains panache only with a critical hit or killing blow using a dagger or starknife	
 swashbuckler|Flying Blade|Deeds	Gains replacement deeds such as subtle throw, spending panache on dagger and starknife attacks	
-swashbuckler|Flying Blade|Flying Blade Training (Ex)	Small attack and damage bonus with daggers and starknives, plus weapon training benefits	
+swashbuckler|Flying Blade|Flying Blade Training (Ex)	Small attack and damage bonus with daggers and starknives, plus weapon training benefits	sw(Daggers or starknives) attack +1+floor((L-5)/4) untyped & damage +1+floor((L-5)/4) untyped
 swashbuckler|Flying Blade|Flying Blade Mastery (Ex)	Critical threats with daggers and starknives are automatically confirmed, with a better critical multiplier	
 swashbuckler|Guiding Blade|	Team-minded swashbuckler who spends panache to give allies teamwork and protection	
 swashbuckler|Guiding Blade|Daring Teamwork (Ex)	Gains a bonus teamwork feat and more as she levels, sharing her panache with allies	
@@ -2837,7 +2837,7 @@ swashbuckler|Inspired Blade|	Brainy rapier duelist who draws panache from Int as
 swashbuckler|Inspired Blade|Inspired Panache (Ex)	Daily panache equals her Charisma and Intelligence modifiers, each minimum 1	
 swashbuckler|Inspired Blade|Inspired Finesse (Ex)	Gains Weapon Finesse with the rapier and counts as having the feat for prerequisites	
 swashbuckler|Inspired Blade|Deeds	Gains replacement deeds such as inspired strike, spending panache for a rapier attack bonus	
-swashbuckler|Inspired Blade|Rapier Training (Ex)	Attack and damage bonuses with rapiers, plus Improved Critical benefits while wielding one	
+swashbuckler|Inspired Blade|Rapier Training (Ex)	Attack and damage bonuses with rapiers, plus Improved Critical benefits while wielding one	sw(With a rapier) attack.melee +1+floor((L-5)/4) untyped & damage.melee +2+floor((L-5)/4) untyped
 swashbuckler|Inspired Blade|Rapier Weapon Mastery (Ex)	Rapier critical threats are automatically confirmed, with a larger threat range	
 swashbuckler|Mouser|	Small swashbuckler who turns size to her advantage against bigger foes with replacement deeds	
 swashbuckler|Mouser|Deeds	Gains replacement deeds such as underfoot assault, a punish for larger foes who miss her	
@@ -2850,12 +2850,12 @@ swashbuckler|Mysterious Avenger|Alignment	Must be good in alignment and protect 
 swashbuckler|Mysterious Avenger|Class Skills	Adds Disguise as a class skill	cs +disguise
 swashbuckler|Mysterious Avenger|Weapon and Armor Proficiency	Loses buckler proficiency and gains the whip as a weapon proficiency	prof whip
 swashbuckler|Mysterious Avenger|Avenger Finesse (Ex)	Gains swashbuckler finesse and can use a whip in place of piercing weapons for her class features	
-swashbuckler|Mysterious Avenger|Secret Identity (Su)	Keeps her true identity hidden from magical prying, with a bonus on Disguise checks	
+swashbuckler|Mysterious Avenger|Secret Identity (Su)	Keeps her true identity hidden from magical prying, with a bonus on Disguise checks	sw(In your chosen disguise) skill.disguise +4 untyped ; sw(Vs divination) save +4 untyped
 swashbuckler|Mysterious Avenger|Greater Charmed Life (Ex)	Three more charmed life uses; immediate action adds Charisma modifier to AC (min 1)	
 swashbuckler|Mysterious Avenger|Avenger’s Target (Ex)	Small attack and damage bonus with light or one-handed piercing weapons and whips, plus a study option	
 swashbuckler|Noble Fencer|	Upper-class duelist who uses social grace and discipline instead of dodging and luck	
 swashbuckler|Noble Fencer|Deeds	Gains social deeds such as social panache, spending panache for a bonus die on social checks	
-swashbuckler|Noble Fencer|Aristocratic Discipline (Ex)	Training grants +1 to resist mind-affecting effects with Will saves, rising at 6th and every 4 levels	
+swashbuckler|Noble Fencer|Aristocratic Discipline (Ex)	Training grants +1 to resist mind-affecting effects with Will saves, rising at 6th and every 4 levels	sw(Vs mind-affecting) save.will +1+floor((L-2)/4) untyped
 swashbuckler|Picaroon|	Pirate-style swashbuckler who fights with finesse weapons and a one-handed firearm	
 swashbuckler|Picaroon|Weapon Proficiency	Proficient with simple and martial weapons and one-handed firearms	wp simple martial
 swashbuckler|Picaroon|Panache	Regains panache on a critical hit or killing blow with a light or piercing weapon or one-handed firearm	
@@ -2893,9 +2893,9 @@ vigilante|Cabalist|Bloody Horror (Ex)	Free Intimidate check to demoralize when a
 vigilante|Cabalist|Shadowy Appearance (Sp)	Cloaked in shadow in vigilante identity with a 20 percent miss chance as blur	
 vigilante|Gunmaster|	Firearm vigilante who uses guns to strike fear into foes in place of other specializations	
 vigilante|Gunmaster|Weapon and Armor Proficiencies	Proficient with all firearms but not martial weapons or medium armor	
-vigilante|Gunmaster|Gunmaster	Gains the gunslinger's gunsmith ability, including repairing his first firearm	
+vigilante|Gunmaster|Gunmaster	Gains the gunslinger's gunsmith ability, including repairing his first firearm	sw(With firearms) attack.ranged +floor((L-1)/4) untyped & damage.ranged +floor((L-1)/4) untyped
 vigilante|Gunmaster|Gunmaster Talents	Gunmaster talents such as deadeye, adding to the vigilante talent list	
-vigilante|Gunmaster|Nimble (Ex)	Dodge bonus to AC in light or no armor, lost whenever he loses Dexterity bonus	
+vigilante|Gunmaster|Nimble (Ex)	Dodge bonus to AC in light or no armor, lost whenever he loses Dexterity bonus	sw(Light or no armor) ac +1+floor((L-4)/6) dodge
 vigilante|Magical Child|	Childlike wonder vigilante who casts summoner spells and gains a familiar	
 vigilante|Magical Child|Class Skills	Spellcraft, Knowledge (planes) and Knowledge (arcana) join; four other class skills are dropped	cs +k_arcana +k_planes +spellcraft -disable -k_engineering -perception -survival
 vigilante|Magical Child|Skill Ranks per Level	Skill ranks per level become 4 plus Int	ranks 4
@@ -2908,7 +2908,7 @@ vigilante|Mounted Fury|	Steed-bonded vigilante who trades specializations and ve
 vigilante|Mounted Fury|Class Skills	Adds Handle Animal, drops Swim and Use Magic Device as class skills	cs +handle -swim -umd
 vigilante|Mounted Fury|Thorough Change	Must carefully separate his mount from his social identity when changing identities	
 vigilante|Mounted Fury|Mount (Ex)	Gains a loyal steed that works as a druid's animal companion at his vigilante level	
-vigilante|Mounted Fury|Furious Charge (Ex)	Bonus on melee attack rolls when charging while mounted, for him and his mount	
+vigilante|Mounted Fury|Furious Charge (Ex)	Bonus on melee attack rolls when charging while mounted, for him and his mount	sw(Mounted charge) attack.melee +2 untyped
 vigilante|Mounted Fury|Mighty Charge (Ex)	Doubles the critical threat range of weapons wielded during a mounted charge	
 vigilante|Mounted Fury|Vengeance Strike (Ex)	May study a vengeance strike target while unmounted, but must be mounted to make the strike	
 vigilante|Psychometrist|	Item-reading vigilante who uses occult implements and mental focus	
@@ -3055,7 +3055,7 @@ witch|Mountain Witch|Grand Hexes	Grand hexes that fit the archetype: eternal slu
 witch|Scarred Witch Doctor|	Pain-fueled witch who scars herself for power and uses a fetish mask in place of a familiar	
 witch|Scarred Witch Doctor|Fierce Intelligence	Counts Intelligence as 2 higher for spell level, spells per day, DCs and hexes	
 witch|Scarred Witch Doctor|Hex Scar	Each learned hex requires a permanent scar or brand on her body	
-witch|Scarred Witch Doctor|Fetish Mask (Su)	Wooden mask works as a familiar for spells, giving bonuses on Heal, Intimidate and pain-related saves	
+witch|Scarred Witch Doctor|Fetish Mask (Su)	Wooden mask works as a familiar for spells, giving bonuses on Heal, Intimidate and pain-related saves	sw(Wearing your fetish mask) skill.heal +2 circumstance & skill.intimidate +2 circumstance
 witch|Scarred Witch Doctor|Scarshield (Su)	Hardens skin for a natural armor enhancement of half level (minimum +1), for minutes per day	sw(Scarshield) ac max(1,floor(L/2)) enhancement
 witch|Scarred Witch Doctor|Hexes	Hexes that fit the archetype: evil eye, misfortune, scar, unnerve beasts	
 witch|Scarred Witch Doctor|Major Hexes	Major hexes that fit the archetype: agony, nightmare, cook people, infected wounds	

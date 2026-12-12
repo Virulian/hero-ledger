@@ -683,6 +683,25 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('…but one whose numbers you changed is left alone', [t.base, R.trackerMax(t, h)], [3, 4]);
     eq('A step-up list typed as text counts too ("7, 15")', R.trackerMax({ base: 1, at: '7, 15', perLevel: 0 }, mk('fighter', 15)), 3);
     eq('The counter editor has the step-up field', /One more at levels/.test(app), true); }
+  // Class and archetype feature bonuses from the rules text (0.76)
+  { const AR = (await import('./data/archetypes.js')).default;
+    const mk = (cls, level, arch) => { const h = R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass(cls), level, arch: arch ? [R.archFromEntry(AR.find((a) => a.k === arch))] : [] }] }); R.syncClasses(h); return h; };
+    const sw = (h, n) => h.buffs.find((b) => b.fromClass && b.name === n);
+    const sl = mk('slayer', 5), st = sw(sl, 'Vs your studied target');
+    eq('Slayer 5: a studied-target switch, +2 at 5th, off to start', [st?.effects.find((e) => e.target === 'attack').value, st?.active, !!sw(sl, 'Vs your quarry')], [2, false, false]);
+    const al = mk('alchemist', 3), ms = al.buffs.filter((b) => b.fromClass && /^Mutagen/.test(b.name)).map((b) => b.name), str0 = R.compute(al).abilities.str.score, ac0 = R.compute(al).ac.total;
+    sw(al, 'Mutagen: Str').active = true;
+    eq('Alchemist: a mutagen switch for each physical score; Str gives +4 Str, −2 Int, +2 natural armor',
+      [ms, R.compute(al).abilities.str.score - str0, R.compute(al).ac.total - ac0], [['Mutagen: Str', 'Mutagen: Dex', 'Mutagen: Con'], 4, 2]);
+    const mo = mk('monk', 4);
+    eq('Monk: ki can buy +4 dodge AC (a switch beside the ki counter)', sw(mo, 'Ki: dodge')?.effects, [{ target: 'ac', value: 4, type: 'dodge' }]);
+    const pr = mk('rogue', 9, 'rogue|Pirate');
+    eq('Pirate 9: +3 on saves vs fear and mind-affecting, as a switch', sw(pr, 'Vs fear and mind-affecting')?.effects, [{ target: 'save', value: 3, type: 'untyped' }]);
+    const vs = mk('shifter', 8, 'shifter|Verdant Shifter'), vb = mk('shifter', 8);
+    eq('Verdant Shifter 8: +4 Con always on', R.compute(vs).abilities.con.score - R.compute(vb).abilities.con.score, 4);
+    const su = mk('summoner', 12), a = sw(su, 'Within eidolon reach');
+    eq('Shield ally grows to +4 at 12th (greater shield ally) in the same switch', [a?.effects.map((e) => e.value), su.buffs.filter((b) => /eidolon reach/.test(b.name)).length], [[4, 4], 1]);
+    eq('New bonus types are listed: cover', R.BONUS_TYPES.includes('cover'), true); }
   // Feat bonuses from the rules text (0.75)
   { const FX = (await import('./data/feat_fx.js')).default;
     const mk = (...feats) => { const h = R.normalize(R.newCharacter('T')); h.classes = [{ ...R.newClass('fighter'), level: 5 }]; R.syncClasses(h);
@@ -1162,9 +1181,9 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   const bard = mk('bard', 5, { trackers: [R.newTracker(null, 'performance')], buffs: [{ ...R.buffFromPreset('inspireCourage'), active: false }] });
   eq('Bard: own performance counter is taken over, not doubled', bard.trackers.filter((t) => /performance/i.test(t.name)).length, 1);
   eq('Bard: own Inspire Courage keeps the class from adding another', bard.buffs.filter((b) => /inspire courage/i.test(b.name)).length, 1);
-  eq('Class switches arrive with level', bard.buffs.filter((b) => b.fromClass).map((b) => b.name), []);
+  eq('Class switches arrive with level', bard.buffs.filter((b) => b.fromClass).map((b) => b.name), ['Vs performance, sonic or language effects']);
   bard.classes[0].level = 15; R.syncClasses(bard);
-  eq('Inspire greatness and heroics at 15th', bard.buffs.filter((b) => b.fromClass).map((b) => b.name).sort(), ['Inspire Greatness', 'Inspire Heroics']);
+  eq('Inspire greatness and heroics at 15th', bard.buffs.filter((b) => b.fromClass).map((b) => b.name).sort(), ['Inspire Greatness', 'Inspire Heroics', 'Vs performance, sonic or language effects']);
   bard.classes = [R.newClass('fighter')]; R.syncClasses(bard);
   eq('Dropping the class keeps a counter the player made', [bard.trackers.length, bard.trackers[0].fromClass, bard.buffs.filter((b) => b.fromClass).length], [1, undefined, 0]);
 

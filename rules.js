@@ -44,7 +44,7 @@ export function fromOffBook(c, e) {
 export const BONUS_TYPES = [
   'untyped', 'alchemical', 'armor', 'circumstance', 'competence', 'deflection', 'dodge',
   'enhancement', 'naturalEnh', 'inherent', 'insight', 'luck', 'morale', 'natural', 'profane', 'racial',
-  'resistance', 'sacred', 'shield', 'size', 'trait',
+  'resistance', 'sacred', 'shield', 'size', 'trait', 'cover',
 ];
 export const typeLabel = (t) => (t === 'naturalEnh' ? 'natural armor enhancement' : t);
 const ALWAYS_STACK = new Set(['base', 'untyped', 'dodge', 'circumstance']);

@@ -25,7 +25,7 @@ KNOW = ['arcana', 'dungeoneering', 'engineering', 'geography', 'history', 'local
 ABS = {'strength': 'str', 'dexterity': 'dex', 'constitution': 'con', 'intelligence': 'int', 'wisdom': 'wis', 'charisma': 'cha'}
 SKILLS = list(SKILL.values()) + ['k_' + k for k in KNOW]
 TARGETS = set('str dex con int wis cha ac attack attack.melee attack.ranged damage damage.melee damage.ranged save save.fort save.ref save.will init cmb cmd hp speed skill'.split()) | {'skill.' + k for k in SKILLS}
-TYPES = set('racial dodge natural untyped luck morale competence insight sacred profane deflection enhancement armor shield'.split())
+TYPES = set('racial dodge natural untyped luck morale competence insight sacred profane deflection enhancement armor shield alchemical circumstance cover size resistance naturalEnh'.split())
 bad = []
 
 def skills_of(t):

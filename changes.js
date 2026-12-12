@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.76.0', date: '2026-12-11', title: 'Class feature bonuses count', notes: [
+    'About 150 more class and archetype features now count on your sheet. Most are switches on the Combat tab, like a slayer’s studied target (+1, growing every 5 levels), a pirate’s Unflinching or a bard’s Well-Versed. Save and AC ones sit beside their rows.',
+    'An alchemist gets a mutagen switch for each physical score. Each one adds the ability bonus, the −2 to the paired mental score and the natural armor.',
+    'Monks and ninjas can switch on what a ki point buys: +4 dodge AC or +4 Stealth.',
+    'A summoner’s shield ally switch now goes up to +4 at 12th instead of needing a second one.',
+    'Bonuses that depend on what you pick (weapon training groups, favored enemies and terrains) come with the class choices next.',
+  ] },
   { v: '0.75.0', date: '2026-12-11', title: 'Feat bonuses count', notes: [
     '170 more feats now count on your sheet. Bonuses that always apply are added for you: Sea Legs gives +2 Acrobatics, Climb and Swim; Street Smarts +2 Knowledge (local) and Sense Motive, +4 with 10 ranks.',
     'Bonuses that only count sometimes become switches on the Combat tab. A save or AC bonus (Steel Soul’s +4 against spells) shows beside its row, like a racial trait’s. Tap it to count it.',
