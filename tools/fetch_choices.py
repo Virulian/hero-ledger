@@ -12,7 +12,9 @@ LISTS = ['AlchemistDiscoveries', 'ArcanistExploits', 'BarbarianRagePowers', 'Bar
          'HunterAnimalFocus', 'Inquisitions', 'InvestigatorTalents', 'MagusArcana', 'MonkVows', 'NinjaTricks', 'OracleCurses', 'OracleMysteries',
          'PaladinMercies', 'PaladinOaths', 'RangerTraps', 'RogueTalents', 'ShamanHexes', 'ShamanSpirits', 'ShifterAspects', 'SkaldSagas',
          'SlayerTalents', 'SorcererBloodlines', 'UniquePatrons', 'VigilanteTalents', 'WarpriestBlessings', 'Wildblooded', 'WitchHexes',
-         'WitchPatrons', 'WizardArcaneDiscoveries', 'WizardSchools']
+         'WitchPatrons', 'WizardArcaneDiscoveries', 'WizardSchools',
+         # Pathfinder Unchained: the unchained barbarian, monk and rogue have lists of their own; rogue's edge uses skill unlocks.
+         'BarbarianUnchainedRagePowers', 'MonkUCKiPowers', 'MonkUCStyleStrikes', 'RogueUnchainedTalents', 'SkillUnlocks']
 # Antipaladin cruelties have no page of their own (AntipaladinCruelties.aspx is missing): they are in the class text.
 # Ranger: favored enemy and terrain tables. Bard: versatile performance.
 CLASSES = ['Antipaladin', 'Ranger', 'Bard']
@@ -21,7 +23,7 @@ CLASSES = ['Antipaladin', 'Ranger', 'Bard']
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books  # tools/books.json: the one book list
 BOOKS = books.NAMES
 # Linked pages we need: one page per bloodline, domain, mystery, order ...; followed from list pages and from those pages.
-FOLLOW = re.compile(r'^(BarbarianRagePowers\.aspx\?Type|ShifterAspects\.aspx\?ItemName|CavalierOrders\.aspx\?ItemName|DomainDisplay\.aspx\?ItemName|'
+FOLLOW = re.compile(r'^(BarbarianRagePowers\.aspx\?Type|BarbarianUnchainedRagePowers\.aspx\?Type|ShifterAspects\.aspx\?ItemName|CavalierOrders\.aspx\?ItemName|DomainDisplay\.aspx\?ItemName|'
                     r'MysteryDisplay\.aspx\?ItemName|OathDisplay\.aspx\?FixedName|ShamanSpiritDisplay\.aspx\?ItemName|BloodlineDisplay\.aspx\?ItemName|'
                     r'BloodragerBloodlineDisplay\.aspx\?ItemName|WildbloodedDisplay\.aspx\?FixedName|WarpriestBlessingDisplay\.aspx\?ItemName|'
                     r'SchoolDisplay\.aspx\?ItemName|UniquePatronDisplay\.aspx\?ItemName)=([^&]+)$')

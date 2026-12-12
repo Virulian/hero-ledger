@@ -675,3 +675,87 @@ Stalwart Defender|Damage Reduction (Ex)	Gains DR 1/− at 5th, 3/− at 7th and 
 Stalwart Defender|Improved Uncanny Dodge (Ex)	Cannot be flanked except by rogues four or more levels above him, stacking with other uncanny dodge classes	
 Stalwart Defender|Mobile Defense (Ex)	A single 5-foot step per round no longer breaks the defensive stance	
 Stalwart Defender|Last Word (Ex)	Daily, in stance, answers a would-be killing blow with a melee attack dealing doubled damage dice	
+Barbarian (Unchained)|Fast Movement (Ex)	+10 ft land speed in no, light or medium armor and not a heavy load	speed +10 untyped
+Barbarian (Unchained)|Rage (Ex)	Rage for 4 + Con rounds, +2 per level: +2 morale on melee attacks, melee and thrown damage and Will saves, −2 AC, 2 temp HP per HD (add them by hand); +3 at 11th, +4 at 20th	uses 2 + 2/level + con rounds ; sw(Raging) attack.melee +2+min(1,floor(L/11))+floor(L/20) morale & damage.melee +2+min(1,floor(L/11))+floor(L/20) morale & save.will +2+min(1,floor(L/11))+floor(L/20) morale & ac -2 untyped
+Barbarian (Unchained)|Rage Powers (Ex)	Gain an unchained rage power at 2nd and every two levels after; stance powers take a move action, one stance at a time	
+Barbarian (Unchained)|Uncanny Dodge (Ex)	Cannot be caught flat-footed or lose Dex to AC against unseen attackers	
+Barbarian (Unchained)|Danger Sense (Ex)	+1 on Reflex saves and dodge AC against traps and on Perception to avoid surprise at 3rd; +1 more every three levels	sw(Vs traps) save.ref +floor(L/3) untyped & ac +floor(L/3) dodge ; sw(Vs surprise) skill.perception +floor(L/3) untyped
+Barbarian (Unchained)|Improved Uncanny Dodge (Ex)	Cannot be flanked; sneak-attacking by flanking requires four more rogue levels than your barbarian level	
+Barbarian (Unchained)|Damage Reduction (Ex)	DR 1/− at 7th, rising by 1 every three levels after (5/− at 19th)	
+Barbarian (Unchained)|Greater Rage (Ex)	Rage bonuses rise to +3 and temp HP to 3 per HD (folded into the Rage code)	
+Barbarian (Unchained)|Indomitable Will (Ex)	+4 on Will saves against enchantment spells while raging	sw(Raging, vs enchantment) save.will +4 untyped
+Barbarian (Unchained)|Tireless Rage (Ex)	No longer fatigued after rage ends	
+Barbarian (Unchained)|Mighty Rage (Ex)	Rage bonuses rise to +4 and temp HP to 4 per HD (folded into the Rage code)	
+Monk (Unchained)|AC Bonus (Ex)	Add Wis bonus to AC and CMD when unarmored and unencumbered; +1 at 4th and +1 more every 4 levels	sw(Unarmored) ac +floor(L/4)+wis untyped & cmd +floor(L/4)+wis untyped
+Monk (Unchained)|Bonus Feat	Bonus feat from the monk list at 1st, 2nd, then every 4 levels; no prerequisites needed	feat 1
+Monk (Unchained)|Flurry of Blows (Ex)	Full attack with one extra attack at your highest bonus (two at 11th), no penalty; unarmed strikes and monk weapons	
+Monk (Unchained)|Stunning Fist (Ex)	Stunning Fist for free; more effects to pick from at 4th and each fourth level after	
+Monk (Unchained)|Unarmed Strike (Ex)	Improved Unarmed Strike for free; full Str to damage on every unarmed strike; damage dice grow with level	
+Monk (Unchained)|Evasion (Ex)	Successful Reflex save against half-damage effects means no damage	
+Monk (Unchained)|Fast Movement (Ex)	Enhancement bonus to speed, +10 ft per 3 levels from 3rd, lost in armor or a medium or heavy load	sw(No armor) speed min(60,10*floor(L/3)) enhancement
+Monk (Unchained)|Ki Pool (Su)	Half level + Wis ki points from 3rd: 1 ki for an extra flurry attack; unarmed strikes beat more DR at 3rd, 7th, 10th, 16th	uses 0 + 0.5/level + wis ; from 3
+Monk (Unchained)|Ki Powers (Su)	Pick a ki power at 4th and every 2 levels after (Class choices); some need a higher level	
+Monk (Unchained)|Still Mind (Ex)	+2 on saves against enchantment spells and effects	sw(Vs enchantment) save +2 untyped
+Monk (Unchained)|Purity of Body (Ex)	Immune to all diseases	
+Monk (Unchained)|Style Strike (Ex)	In a flurry, one unarmed strike can be a style strike you know: one at 5th, more at 9th, 13th, 17th; two per round at 15th	
+Monk (Unchained)|Improved Evasion (Ex)	Evasion plus only half damage on a failed Reflex save	
+Monk (Unchained)|Tongue of the Sun and Moon (Ex)	Can speak with any living creature	
+Monk (Unchained)|Timeless Body (Ex)	No aging penalties to ability scores and cannot be magically aged	
+Monk (Unchained)|Flawless Mind	Roll Will saves twice and take the better; new save each hour against long effects	
+Monk (Unchained)|Perfect Self	Becomes an outsider for magic, DR 10/chaotic, and can meditate to regain ki	
+Rogue (Unchained)|Sneak Attack	Extra precision damage vs flat-footed or flanked foes: +1d6 at 1st, +1d6 every 2 levels	
+Rogue (Unchained)|Trapfinding	Half level (min 1) added to Perception to find traps and Disable Device; can disarm magic traps	
+Rogue (Unchained)|Finesse Training (Ex)	Weapon Finesse for free; from 3rd, Dex to damage with one chosen finesse weapon (set its damage ability to Dex), more at 11th and 19th	
+Rogue (Unchained)|Evasion (Ex)	Successful Reflex save vs half-damage effects means no damage	
+Rogue (Unchained)|Rogue Talents	Choose an unchained rogue talent at 2nd and every 2 levels after	
+Rogue (Unchained)|Danger Sense (Ex)	+1 on Reflex saves and dodge AC against traps and on Perception to avoid surprise at 3rd; +1 more every three levels	sw(Vs traps) save.ref +floor(L/3) untyped & ac +floor(L/3) dodge ; sw(Vs surprise) skill.perception +floor(L/3) untyped
+Rogue (Unchained)|Debilitating Injury (Ex)	Sneak attack damage also debilitates the foe for 1 round: bewildered, disoriented or hampered (one at a time; healing ends it)	
+Rogue (Unchained)|Bewildered	Target −2 AC, and −2 more against you (−4 more at 10th, −6 at 16th)	opt
+Rogue (Unchained)|Disoriented	Target −2 on attacks, and −2 more against you (−4 more at 10th, −6 at 16th)	opt
+Rogue (Unchained)|Hampered	Target’s speeds are halved and it cannot take a 5-foot step	opt
+Rogue (Unchained)|Uncanny Dodge (Ex)	Can’t be caught flat-footed and keeps Dex to AC against unseen attackers	
+Rogue (Unchained)|Rogue’s Edge (Ex)	Pick a skill at 5th and another at 10th, 15th and 20th; gain its skill unlocks as your ranks reach 5, 10, 15 and 20	
+Rogue (Unchained)|Improved Uncanny Dodge (Ex)	Can’t be flanked except by attackers with 4+ more rogue levels	
+Rogue (Unchained)|Advanced Talents	From 10th level, may take an advanced talent in place of a rogue talent	
+Rogue (Unchained)|Master Strike (Ex)	Each sneak attack can also put the target to sleep, paralyze it or kill it unless it makes a Fort save (DC 10 + ½ level + Dex)	
+Monk (Unchained)|Abundant Step (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Cobra Breath (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Diamond Body (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Diamond Mind (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Diamond Resilience (Ex)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Diamond Soul (Ex)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Elemental Fury (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Elemental Burst (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Empty Body (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Feather Balance (Ex)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Formless Mastery (Ex)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Furious Defense (Ex)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|High Jump (Ex)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Insightful Wisdom (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Ki Blocker (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Ki Guardian (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Ki Hurricane (Ex)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Ki Metabolism (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Ki Mount (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Ki Range (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Ki Visions (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Ki Volley (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Light Steps (Ex)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|One Touch (Ex)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Qinggong Power (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Quivering Palm (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Slow Fall (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Sudden Speed (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Water Sprint (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Wind Jump (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Wholeness of Body (Su)	One of the ki powers; pick it in Class choices	opt
+Monk (Unchained)|Defensive Spin	One of the style strikes; pick it in Class choices	opt
+Monk (Unchained)|Elbow Smash	One of the style strikes; pick it in Class choices	opt
+Monk (Unchained)|Flying Kick	One of the style strikes; pick it in Class choices	opt
+Monk (Unchained)|Foot Stomp	One of the style strikes; pick it in Class choices	opt
+Monk (Unchained)|Hammerblow	One of the style strikes; pick it in Class choices	opt
+Monk (Unchained)|Head-Butt	One of the style strikes; pick it in Class choices	opt
+Monk (Unchained)|Knockback Kick	One of the style strikes; pick it in Class choices	opt
+Monk (Unchained)|Leg Sweep	One of the style strikes; pick it in Class choices	opt
+Monk (Unchained)|Shattering Punch	One of the style strikes; pick it in Class choices	opt
+Monk (Unchained)|Spin Kick	One of the style strikes; pick it in Class choices	opt

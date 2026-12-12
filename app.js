@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.84.1';
+const APP_VERSION = '0.85.0';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Menu → Report a problem.
@@ -1283,7 +1283,8 @@ function archBlock(cl) {
     <button class="btn small" data-act="arch-pick" data-id="${cl.id}">+ ${arch.length ? 'Another' : 'Add an'} archetype</button></div>
     ${arch.some((a) => a.repText?.length) ? `<p class="hint">Also changes: ${esc([...new Set(arch.flatMap((a) => a.repText || []))].join(', '))}. See each archetype’s full rules.</p>` : ''}
     ${Object.entries(clashes.reduce((m, x) => { const k = x.a.join(' and '); (m[k] = m[k] || []).push(x.n.replace(/\s*\((ex|su|sp)\)/i, '')); return m; }, {}))
-      .map(([who, what]) => `<p class="clash">▲ <b>${esc(who)}</b> both change <b>${esc(what.join(', '))}</b>. They don’t normally stack; keep both only if your GM agrees.</p>`).join('')}`;
+      .map(([who, what]) => `<p class="clash">▲ <b>${esc(who)}</b> both change <b>${esc(what.join(', '))}</b>. They don’t normally stack; keep both only if your GM agrees.</p>`).join('')}
+    ${arch.map((a) => [a, R.archMissing(cl, a)]).filter(([, m]) => m.length).map(([a, m]) => `<p class="clash">▲ <b>${esc(a.n)}</b> changes <b>${esc(m.map((n) => n.replace(/\s*\((ex|su|sp)\)/i, '')).join(', '))}</b>, which the unchained class doesn’t have. Keep it only if your GM agrees.</p>`).join('')}`;
 }
 const isPr = (k) => !!R.CLASSES[k]?.list?.pr;
 const PRESET_LIST = [...Object.entries(R.CLASSES).filter(([k]) => !isPr(k)).map(([k, v]) => [k, v.name]).sort((a, b) => a[1].localeCompare(b[1])),
@@ -4021,7 +4022,7 @@ function castFromDrawer(ds) {
 // ---------- Rules lists (weapons and feats now; gear and magic items later) ----------
 const DB = {};
 const BOOK_NAMES = { Core: 'Core Rulebook', APG: 'Advanced Player’s Guide', ACG: 'Advanced Class Guide', UC: 'Ultimate Combat', UM: 'Ultimate Magic',
-  UE: 'Ultimate Equipment', UCa: 'Ultimate Campaign', UI: 'Ultimate Intrigue', UW: 'Ultimate Wilderness', ARG: 'Advanced Race Guide', DTT: 'Dirty Tactics Toolbox' };
+  UE: 'Ultimate Equipment', UCa: 'Ultimate Campaign', UI: 'Ultimate Intrigue', UW: 'Ultimate Wilderness', ARG: 'Advanced Race Guide', PU: 'Pathfinder Unchained', DTT: 'Dirty Tactics Toolbox' };
 const featType = (t) => (e) => e.t.includes(t);
 const traitCat = (k) => (e) => e.c === k;
 const traitCounted = (e) => !!(e.fx?.length || e.sw?.length || e.uses || e.cs?.length || e.prof?.length || (e.ch && e.ch.k !== 'text'));
@@ -4567,16 +4568,17 @@ function racePickRow(e, i, open) {
 }
 const targetClass = (t) => char().classes.find((x) => x.id === t?.cls) || null;
 // The class an archetype goes on: the picker's class, or in the compendium the character's class of that kind.
-const archClass = (e) => (drawerState?.then === 'comp' ? char().classes.find((x) => x.preset === e.c) || null : targetClass(drawerState?.target));
+const archClass = (e) => (drawerState?.then === 'comp' ? char().classes.find((x) => R.baseClass(x.preset) === e.c) || null : targetClass(drawerState?.target));
 function archPickRow(e, i, open) {
-  const comp = drawerState.then === 'comp', cl = archClass(e), have = (cl?.arch || []).some((a) => a.k === e.k), clash = have ? [] : R.archClashWith(cl, e);
+  const comp = drawerState.then === 'comp', cl = archClass(e), have = (cl?.arch || []).some((a) => a.k === e.k), clash = have ? [] : R.archClashWith(cl, e), miss = R.archMissing(cl, e);
   const books = e.src.map((x) => { const [b, pg] = x.split(' '); return `${BOOK_NAMES[b] || b}${pg ? ' p. ' + pg : ''}`; }).join(' · ');
   const reps = (e.rep || []).map((r) => `${r.n.replace(/\s*\((ex|su|sp)\)/i, '')}${r.at ? ` (${r.at.map(ordinal).join(', ')})` : ''}${r.alt ? ' (changed)' : ''}`);
   return `<div class="pick-row ${open ? 'open' : ''}">
     <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
-      <small>${esc((comp ? cap(e.c) + ' · ' : '') + (e.s || (reps.length ? 'Replaces ' + reps.join(', ') : '')))}</small></span>${have ? '<span class="tag">✓ yours</span>' : clash.length ? '<span class="tag warn">▲ clash</span>' : ''}</button>
+      <small>${esc((comp ? cap(e.c) + ' · ' : '') + (e.s || (reps.length ? 'Replaces ' + reps.join(', ') : '')))}</small></span>${have ? '<span class="tag">✓ yours</span>' : clash.length ? '<span class="tag warn">▲ clash</span>' : miss.length ? '<span class="tag warn">▲ unchained</span>' : ''}</button>
     ${open ? `<div class="pick-body">
       <p>${reps.length || e.repText?.length ? `Replaces or changes <b>${esc([...reps, ...(e.repText || [])].join(', '))}</b>` : 'Replaces nothing'}</p>
+      ${miss.length ? `<p class="clash">▲ Written for the original ${esc(cap(e.c))}: the unchained class has no ${esc(miss.map((n) => n.replace(/\s*\((ex|su|sp)\)/i, '')).join(', '))}. Allowed here, but check with your GM.</p>` : ''}
       ${clash.map((x) => `<p class="clash">▲ Clashes with your ${esc(x.a)} over ${esc(x.n.map((n) => n.replace(/\s*\((ex|su|sp)\)/i, '')).join(', '))}. Allowed here, but check with your GM.</p>`).join('')}
       ${(e.features || []).map((f) => `<div><b>${esc(f.n)}</b> <span class="muted">${ordinal(f.lv?.[0] || 1)}${f.s ? ' · ' + esc(f.s) : ''}</span></div>`).join('')}
       <p class="muted">${esc(books)}</p>
@@ -5038,7 +5040,9 @@ const KIND_CLASS = { 'discovery': 'Alchemist', 'grand discovery': 'Alchemist', '
   'ranger trap': 'Ranger', 'rogue talent': 'Rogue', 'advanced rogue talent': 'Rogue', 'spirit': 'Shaman', 'shaman hex': 'Shaman', 'shifter aspect': 'Shifter',
   'slayer talent': 'Slayer', 'advanced slayer talent': 'Slayer', 'social talent': 'Vigilante', 'vigilante talent': 'Vigilante', 'blessing': 'Warpriest',
   'hex': 'Witch', 'major hex': 'Witch', 'grand hex': 'Witch', 'patron': 'Witch', 'school': 'Wizard', 'arcane discovery': 'Wizard', 'masterpiece': 'Bard',
-  'versatile performance': 'Bard, Skald', 'vow': 'Monk', 'dare': 'Gunslinger, Swashbuckler' };
+  'versatile performance': 'Bard, Skald', 'vow': 'Monk', 'dare': 'Gunslinger, Swashbuckler',
+  'unchained rage power': 'Barbarian (Unchained)', 'ki power': 'Monk (Unchained)', 'style strike': 'Monk (Unchained)', 'unchained rogue talent': 'Rogue (Unchained)',
+  'unchained advanced rogue talent': 'Rogue (Unchained)', 'skill unlock': 'Rogue (Unchained)' };
 const kindLabel = (k) => `${R.choiceName(k, true)}${KIND_CLASS[k] ? ' · ' + KIND_CLASS[k] : ''}`;
 const CHOICE_PARENT_KINDS = { 'revelation': ['mystery'], 'shaman hex': ['spirit'] };
 function choiceParents(slot) {
@@ -5130,7 +5134,7 @@ function pickMatches() {
     && (st.list !== 'feats' || !st.featOnly || slotFits(st.fslot, e))
     && (st.list !== 'choices' || (st.cslot ? st.cslot.kinds.includes(e.k) && (!st.parentOnly || R.choiceFits(char(), st.cslot, e)) : !st.kind || e.k === st.kind))
     && (st.list !== 'racealt' || !st.target?.trait || replacesTrait(e, st.target.trait))
-    && (st.list !== 'archetypes' || st.then === 'comp' || e.c === targetClass(st.target)?.preset);
+    && (st.list !== 'archetypes' || st.then === 'comp' || e.c === R.baseClass(targetClass(st.target)?.preset));
   const rf = RULE_FILTERS.filter(([k]) => st.filters.includes(k)), full = st.filters.includes('r-text');
   const hay = (e) => (full ? `${text(e)} ${rulesPlain(st.list, e).toLowerCase()}` : text(e));
   const found = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && rf.every(([, , f]) => ruleHas(st.list, e, f)) && (!words.length || ((h) => words.every((w) => h.includes(w)))(hay(e))));

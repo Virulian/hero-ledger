@@ -145,7 +145,10 @@ def weapons_of(t):
 #   Prestige|Requirement label <TAB> checks, separated by " ; ":  bab N | ranks Skill name N | ranks2 knowledge N (any two) |
 #   feat Name [or Name] | cast arcane|divine|alchemist|any N (spell level) | prof martial | feature name | lang Name | race a, b
 #   (none = shown, not checked)
-pages = [(os.path.join(src_dir, f), f[6:-5].replace('_', ' '), False) for f in sorted(os.listdir(src_dir)) if f.startswith('class_')]
+# File names drop the brackets: class_Monk_Unchained_.html is Monk (Unchained). The unchained summoner waits for its eidolon (0.86).
+LATER = {'Summoner (Unchained)'}
+pages = [(os.path.join(src_dir, f), re.sub(r' Unchained $', ' (Unchained)', f[6:-5].replace('_', ' ')), False) for f in sorted(os.listdir(src_dir)) if f.startswith('class_')]
+pages = [p_ for p_ in pages if p_[1] not in LATER]
 reqs = {}
 if '--prestige' in sys.argv:
     pdir, rqp = sys.argv[sys.argv.index('--prestige') + 1:sys.argv.index('--prestige') + 3]

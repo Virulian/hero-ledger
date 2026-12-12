@@ -708,7 +708,39 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Battle herald commands aren’t listed as plain options any more', R.classOptions(R.newClass('battle herald')).length, 0);
     eq('The service worker keeps the ally table for offline use', (await (await fetch('./sw.js', { cache: 'reload' })).text()).includes("'./data/ally_fx.js'"), true); }
 
-  // Party at the table (0.85)
+  // Pathfinder Unchained: barbarian, monk and rogue (0.85)
+  { const CH = (await import('./data/choices.js')).default;
+    const one = (preset, level, set) => { const h = R.normalize({ ...R.newCharacter('U'), classes: [{ ...R.newClass(preset), level }] }); if (set) set(h); R.syncClasses(h); return h; };
+    const sw = (h, n) => h.buffs.find((b) => b.fromClass && b.name === n)?.effects.map((e) => [e.target, e.value]);
+    eq('Three unchained classes are in; the unchained summoner waits for its eidolon', ['barbarian (unchained)', 'monk (unchained)', 'rogue (unchained)', 'summoner (unchained)'].map((k) => !!R.CLASSES[k]), [true, true, true, false]);
+    eq('Hit die and saves: barbarian d12 good Fort; monk d10 full BAB, good Fort and Ref; rogue d8 good Ref', ['barbarian (unchained)', 'monk (unchained)', 'rogue (unchained)'].map((k) => { const x = R.CLASSES[k]; return [x.hd, x.bab, x.fort, x.ref, x.will].join(' '); }),
+      ['12 full good poor poor', '10 full good good poor', '8 3/4 poor good poor']);
+    const b11 = one('barbarian (unchained)', 11);
+    eq('Unchained rage at 11th: +3 morale on melee attacks, melee damage and Will, −2 AC; no Str or Con bonus', sw(b11, 'Raging'), [['attack.melee', 3], ['damage.melee', 3], ['save.will', 3], ['ac', -2]]);
+    eq('At 1st and 20th: +2, then +4', [sw(one('barbarian (unchained)', 1), 'Raging')[0][1], sw(one('barbarian (unchained)', 20), 'Raging')[0][1]], [2, 4]);
+    const b3 = one('barbarian (unchained)', 3, (h) => { h.abilities.con.base = 14; });
+    eq('Rage rounds: 4 + Con mod + 2 per level after 1st (3rd level, Con 14: 10)', R.trackerMax(b3.trackers.find((t) => /^rage/i.test(t.name)), b3), 10);
+    eq('Danger sense: traps and surprise switches, +1 at 3rd', [sw(b3, 'Vs traps'), sw(b3, 'Vs surprise')], [[['save.ref', 1], ['ac', 1]], [['skill.perception', 1]]]);
+    eq('The rage counter preset finds an unchained barbarian', R.newTracker(b3, 'rage').classId, b3.classes[0].id);
+    eq('Unchained classes use the original’s weapons', [R.CLASSES['monk (unchained)'].weapons, R.CLASSES['rogue (unchained)'].weapons], [R.CLASSES.monk.weapons, R.CLASSES.rogue.weapons]);
+    const m6 = one('monk (unchained)', 6, (h) => { h.abilities.wis.base = 16; });
+    eq('Unchained monk 6: BAB +6, ki pool 3 + Wis 3, unarmored AC and CMD +1 + Wis 3', [R.compute(m6).bab.total, R.trackerMax(m6.trackers.find((t) => /^ki pool/i.test(t.name)), m6), sw(m6, 'Unarmored')], [6, 6, [['ac', 4], ['cmd', 4]]]);
+    eq('Its ki powers and style strikes are picked, not listed as plain options', R.classOptions(m6.classes[0]).length, 0);
+    const kinds = (h) => R.classFeatures(h.classes[0]).flatMap((f) => (f.ch || []).map((g) => `${g.k.join('+')}@${g.lv.join(',')}`));
+    eq('Picks: unchained rage powers every 2 levels; ki powers from 4th; style strikes 5, 9, 13, 17', [kinds(one('barbarian (unchained)', 20))[0], ...kinds(one('monk (unchained)', 20))],
+      ['unchained rage power@2,4,6,8,10,12,14,16,18,20', 'ki power@4,6,8,10,12,14,16,18,20', 'style strike@5,9,13,17']);
+    eq('Rogue: unchained talents (advanced from 10th) and rogue’s edge skills at 5, 10, 15, 20', [...kinds(one('rogue (unchained)', 20)), R.KIND_FROM['unchained advanced rogue talent']],
+      ['unchained rogue talent+unchained advanced rogue talent@2,4,6,8,10,12,14,16,18,20', 'skill unlock@5,10,15,20', 10]);
+    eq('The lists: unchained rage powers, ki powers, style strikes, talents, 26 skills to unlock', ['unchained rage power', 'ki power', 'style strike', 'unchained rogue talent', 'skill unlock'].map((k) => CH.filter((e) => e.k === k).length >= (k === 'skill unlock' ? 26 : 10)), [true, true, true, true, true]);
+    const r5 = one('rogue (unchained)', 5);
+    eq('Finesse training: Weapon Finesse as a bonus feat; debilitating injury lists its three effects', [R.classFeatures(r5.classes[0]).some((f) => (f.fg || []).some((g) => g.named === 'Weapon Finesse')), R.classOptions(r5.classes[0]).map((f) => f.n)],
+      [true, ['Bewildered', 'Disoriented', 'Hampered']]);
+    const fake = { rep: [{ n: 'Maneuver Training (Ex)' }, { n: 'Flurry of Blows (Ex)' }, { n: 'Slow Fall (Ex)' }] };
+    eq('An original monk archetype on the unchained monk: ▲ for the features it no longer has', R.archMissing(m6.classes[0], fake), ['Maneuver Training (Ex)', 'Slow Fall (Ex)']);
+    eq('Danger sense counts as trap sense; the original classes are never flagged', [R.archMissing(r5.classes[0], { rep: [{ n: 'Trap Sense (Ex)' }] }), R.archMissing(one('monk', 6).classes[0], fake)], [[], []]);
+    eq('The archetype list for an unchained class is its original class’s', /e\.c === R\.baseClass\(targetClass\(st\.target\)\?\.preset\)/.test(app), true);
+    eq('Unchained classes get their original’s crest', I.crestLook({ classes: [{ preset: 'monk (unchained)', level: 3 }] }).family, 'ki'); }
+  // Party at the table (0.84.1)
   { const P = await import('./party.js');
     const one = (preset, level) => { const h = R.normalize({ ...R.newCharacter('A'), classes: [{ ...R.newClass(preset), level }] }); R.syncClasses(h); return h; };
     eq('Party codes: 4 characters, none easy to misread (0, O, 1, I)', [P.newCode().length, /[01OI]/.test(Array.from({ length: 50 }, P.newCode).join(''))], [4, false]);
@@ -827,7 +859,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     const sw = (h, n) => h.buffs.find((b) => b.fromClass && b.name === n);
     const val = (b, t) => b?.effects.find((e) => e.target === t)?.value;
     const sk = (h, k) => R.compute(h).skills.find((s) => s.key === k).total;
-    eq('154 choices and powers have bonus codes', Object.keys(CF).length, 154);
+    eq('175 choices and powers have bonus codes', Object.keys(CF).length, 175);
     const ab = (L) => mk('sorcerer', L, [{ slot: '', k: 'bloodline', n: 'Abyssal' }]), s3 = ab(3), s9 = ab(9), s0 = mk('sorcerer', 9, []);
     eq('Abyssal sorcerer: +2 vs poison at 3rd (a switch), +4 at 9th with +2 Str from Strength of the Abyss',
       [val(sw(s3, 'Vs poison'), 'save'), R.compute(s3).abilities.str.score - R.compute(mk('sorcerer', 3, [])).abilities.str.score,
@@ -1335,7 +1367,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
 
 // Classes: the class list, features, spells per day from the tables, favored class bonuses
 {
-  eq('Every class from the books is in the list (34 classes, 18 prestige)', [Object.values(R.CLASSES).filter((x) => !x.list.pr).length, Object.values(R.CLASSES).filter((x) => x.list.pr).length], [34, 18]);
+  eq('Every class from the books is in the list (37 classes with three unchained, 18 prestige)', [Object.values(R.CLASSES).filter((x) => !x.list.pr).length, Object.values(R.CLASSES).filter((x) => x.list.pr).length], [37, 18]);
   eq('Skald from the list', ['hd', 'bab', 'fort', 'ref', 'will', 'ranks'].map((k) => R.CLASSES.skald[k]), [8, '3/4', 'good', 'poor', 'good', 4]);
   eq('Inquisitor class skills include Knowledge (arcana)', R.CLASSES.inquisitor.skills.includes('k_arcana'), true);
   const mk = (preset, level, extra = {}) => R.normalize({ ...R.newCharacter('T'), classes: [{ ...R.newClass(preset), level }], ...extra });
@@ -1772,7 +1804,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('A pick whose box went with a level stays, out of a box', cl0(bb).picks.map((x) => [x.n, !!x.slot]), [['Lesser Beast Totem', true], ['Moment of Clarity', false]]);
   eq('Picks survive a reload', R.normalize(JSON.parse(JSON.stringify(bb))).classes[0].picks.length, 2);
   const CH = (await import('./data/choices.js')).default, CL = (await import('./data/classes.js')).default;
-  const kinds = new Set(CH.map((e) => e.k)), books = ['Core', 'APG', 'ACG', 'UC', 'UM', 'UE', 'UCa', 'UI', 'UW', 'ARG'];
+  const kinds = new Set(CH.map((e) => e.k)), books = ['Core', 'APG', 'ACG', 'UC', 'UM', 'UE', 'UCa', 'UI', 'UW', 'ARG', 'PU'];
   const handed = [...new Set(CL.flatMap((e) => e.features.flatMap((f) => (f.ch || []).flatMap((g) => g.k))))];
   eq('Every choice has a summary and a book of ours; every kind a class hands out is in the list',
     [CH.filter((e) => !e.s || !e.src.length || !e.src.every((x) => books.includes(x.split(' ')[0]))).map((e) => e.n), handed.filter((k) => !kinds.has(k)), handed.filter((k) => !R.CHOICE_NAMES[k])], [[], [], []]);

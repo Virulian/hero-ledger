@@ -50,5 +50,10 @@
   "Wizard|Arcane Bond (Ex or Sp)": [{"k": ["arcane discovery"], "lv": [], "opt": 1, "note": "Taken in place of a feat or a wizard bonus feat"}],
   "Gunslinger|Deeds": [{"k": ["dare"], "lv": [], "opt": 1, "note": "Taken in place of a bonus feat at 4th, 8th, 12th…"}],
   "Swashbuckler|Deeds": [{"k": ["dare"], "lv": [], "opt": 1, "note": "Taken in place of a bonus feat at 4th, 8th, 12th…"}],
-  "ranger|Trapper|Trap": [{"k": ["ranger trap"], "lv": [5, 7, 9, 11, 13, 15, 17, 19]}]
+  "ranger|Trapper|Trap": [{"k": ["ranger trap"], "lv": [5, 7, 9, 11, 13, 15, 17, 19]}],
+  "Barbarian (Unchained)|Rage Powers (Ex)": [{"k": ["unchained rage power"], "lv": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20]}],
+  "Monk (Unchained)|Ki Powers (Su)": [{"k": ["ki power"], "lv": [4, 6, 8, 10, 12, 14, 16, 18, 20]}],
+  "Monk (Unchained)|Style Strike (Ex)": [{"k": ["style strike"], "lv": [5, 9, 13, 17]}],
+  "Rogue (Unchained)|Rogue Talents": [{"k": ["unchained rogue talent", "unchained advanced rogue talent"], "lv": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20]}],
+  "Rogue (Unchained)|Rogue’s Edge (Ex)": [{"k": ["skill unlock"], "lv": [5, 10, 15, 20]}]
 }

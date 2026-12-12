@@ -309,6 +309,14 @@ list_page(P('BardMasterpieces.html'), lambda h1, h2: 'masterpiece', G2, special=
 for typ in sorted(os.listdir(P('BarbarianRagePowers'))):
     list_page(P('BarbarianRagePowers/' + typ), lambda h1, h2: 'rage power' if h1.startswith('Skald') else None,
               lambda h1, h2: re.sub(r'\s*Rage Powers$', '', h2))
+# Pathfinder Unchained (0.85): the unchained barbarian, monk and rogue choose from lists of their own, and rogue's edge
+# picks skills whose unlocks she gains (one entry per skill, its four rank steps in the text).
+for typ in sorted(os.listdir(P('BarbarianUnchainedRagePowers'))):
+    list_page(P('BarbarianUnchainedRagePowers/' + typ), lambda h1, h2: 'unchained rage power', lambda h1, h2: re.sub(r'\s*Rage Powers$', '', h2))
+list_page(P('MonkUCKiPowers.html'), lambda h1, h2: 'ki power', G2)
+list_page(P('MonkUCStyleStrikes.html'), lambda h1, h2: 'style strike', G2)
+list_page(P('RogueUnchainedTalents.html'), hk({'Advanced Rogue': 'unchained advanced rogue talent'}, 'unchained rogue talent'), G2)
+list_page(P('SkillUnlocks.html'), lambda h1, h2: 'skill unlock', lambda h1, h2: '')
 # Out of our books (checked, nothing kept): sagas, banners, bloodline mutations.
 list_page(P('SkaldSagas.html'), lambda h1, h2: 'saga', G2)
 list_page(P('CavalierBanners.html'), lambda h1, h2: 'banner', G2)

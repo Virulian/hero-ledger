@@ -14,10 +14,10 @@ def get(url):
     print('FAILED', url, flush=True)
 t = get('https://aonprd.com/Classes.aspx') or ''
 open(os.path.join(out, 'list.html'), 'w', encoding='utf-8').write(t)
-# NPC classes, companions and the unchained versions are left out.
+# NPC classes and companions are left out; the unchained versions (Pathfinder Unchained) come in as classes of their own.
 SKIP = {'Adept', 'Aristocrat', 'Commoner', 'Expert', 'Warrior', 'Companion', 'Drake', 'Eidolon', 'Familiar', 'Phantom'}
 names = [n for n in dict.fromkeys(html.unescape(n) for n in re.findall(r'ClassDisplay\.aspx\?ItemName=([^"&]+)"', t))
-         if n not in SKIP and '(' not in n]
+         if n not in SKIP and ('(' not in n or n.endswith(' (Unchained)')) and not n.startswith('Eidolon')]
 print('classes', len(names), flush=True)
 for n in names:
     f = os.path.join(out, 'class_' + re.sub(r'[^\w+-]+', '_', n) + '.html')

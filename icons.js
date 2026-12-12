@@ -139,7 +139,7 @@ const CLASS_LOOK = {
 // The look of a character's crest: its highest-level class decides (the first one on a tie). Companions get a paw.
 // A multiclass character gets a second colour (family2, tint2) for a split shield: the next class with at least 2 levels
 // whose family differs from the main one. A one-level dip, or two classes of one family, keeps a single colour.
-const lookOf = (cls) => CLASS_LOOK[cls?.preset] || CLASS_LOOK[String(cls?.name || '').trim().toLowerCase()] || ['martial', 'shield'];
+const lookOf = (cls) => CLASS_LOOK[cls?.preset] || CLASS_LOOK[String(cls?.preset || '').replace(/ \(unchained\)$/, '')] || CLASS_LOOK[String(cls?.name || '').trim().toLowerCase()] || ['martial', 'shield'];
 export function crestLook(c) {
   if (c?.pet) return { family: '', tint: '', icon: 'paw' };
   const ranked = [...(c?.classes || [])].filter((x) => Number(x.level) > 0).sort((a, b) => Number(b.level) - Number(a.level));

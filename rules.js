@@ -30,9 +30,9 @@ export const SIZES = [
 ];
 export const sizeOf = (key) => SIZES.find((s) => s.key === key) || SIZES[4];
 
-// The ten books the lists come from. A character can switch any off but the Core Rulebook (c.booksOff), and the lists
-// then leave out what only those books print. Homebrew, and reprints with one of their books still on, stay.
-export const BOOKS = ['Core', 'APG', 'ACG', 'UC', 'UM', 'UE', 'UCa', 'UI', 'UW', 'ARG'];
+// The books the lists come from (Pathfinder Unchained from 0.85). A character can switch any off but the Core Rulebook
+// (c.booksOff), and the lists then leave out what only those books print. Homebrew, and reprints with one of their books still on, stay.
+export const BOOKS = ['Core', 'APG', 'ACG', 'UC', 'UM', 'UE', 'UCa', 'UI', 'UW', 'ARG', 'PU'];
 export const entryBooks = (e) => [...new Set((Array.isArray(e?.src) ? e.src : e?.src ? [e.src] : []).map((x) => String(x).split(' ')[0]).filter(Boolean))];
 export function fromOffBook(c, e) {
   const off = c?.booksOff || [];
@@ -121,6 +121,11 @@ const WP = {
 };
 for (const [k, [groups, names = '']] of Object.entries(WP)) CLASSES[k].weapons = { groups: groups ? groups.split(' ') : [], names };
 for (const e of CLASS_LIST) if (e.pr) CLASSES[e.k].weapons = { groups: e.wp?.groups || [], names: e.wp?.names || '' };
+// Pathfinder Unchained classes (0.85) are their own list entries ('monk (unchained)'); where the rules name a class
+// (weapon lists, counter presets, prestige stacking, archetypes) they count as the class they rework.
+export const baseClass = (k) => String(k || '').replace(/ \(unchained\)$/, '');
+export const isUnchained = (k) => / \(unchained\)$/.test(String(k || ''));
+for (const e of CLASS_LIST) if (isUnchained(e.k) && CLASSES[baseClass(e.k)]?.weapons) CLASSES[e.k].weapons = CLASSES[baseClass(e.k)].weapons;
 
 export const mod = (score) => Math.floor((score - 10) / 2);
 export const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
@@ -637,7 +642,7 @@ export const TRACKER_PRESETS = {
 };
 export function newTracker(c, key = '') {
   const p = TRACKER_PRESETS[key] || { name: 'New counter', base: 3, ability: '', perLevel: 0, cls: '' };
-  const cls = p.cls ? (c?.classes || []).find((x) => x.preset === p.cls) : null;
+  const cls = p.cls ? (c?.classes || []).find((x) => baseClass(x.preset) === p.cls) : null;
   return { id: uid(), key: TRACKER_PRESETS[key] ? key : '', name: p.name, base: p.base, ability: p.ability, perLevel: p.perLevel, classId: cls ? cls.id : '',
     used: 0, reset: p.reset || 'day', notes: p.note || '' };
 }
@@ -1793,6 +1798,14 @@ export function archClashes(cl) {
   }
   return out;
 }
+// An archetype for the original class put on its unchained version (0.85): allowed, but flagged when it replaces or changes
+// a feature the unchained class doesn't have; the GM decides whether it still works. Danger sense counts as trap sense.
+const UNCHAINED_SAME = { 'trap sense': 'danger sense' };
+export function archMissing(cl, e) {
+  if (!isUnchained(cl?.preset)) return [];
+  const have = new Set((classEntry(cl)?.features || []).filter((f) => !f.opt).map((f) => featureKey(f.n)));
+  return [...new Set((e.rep || []).map((r) => r.n).filter((n) => { const k = featureKey(n); return !have.has(k) && !have.has(UNCHAINED_SAME[k]); }))];
+}
 // The archetype list entries this archetype would clash with on this class.
 export function archClashWith(cl, e) {
   const mine = new Map((e.rep || []).map((r) => [r.n, r]));
@@ -1883,13 +1896,13 @@ export function stackLevels(c, cl, name) {
   const k = featureKey(name);
   return (c.classes || []).reduce((t, pc) => t + (pc !== cl && isPrestige(pc) && classFeatures(pc).some((g) => (g.stack || []).some((s) => {
     const [cls, f] = s.split(':');
-    return (cls === '*' || cls === cl.preset) && k.startsWith(f);
+    return (cls === '*' || cls === baseClass(cl.preset)) && k.startsWith(f);
   })) ? num(pc.level) : 0), 0);
 }
 // The options a class chooses from (defensive powers, mutagen discoveries): opt features, kept out of the feature list.
 // A master chymist's advanced mutagens (0.83) and a battle herald's commands (0.84) are picked like other class choices,
 // so they aren't listed as options.
-export const classOptions = (cl) => (/^(master chymist|battle herald)$/.test(cl?.preset) ? [] : (classEntry(cl)?.features || []).filter((f) => f.opt));
+export const classOptions = (cl) => (/^(master chymist|battle herald|monk \(unchained\))$/.test(cl?.preset) ? [] : (classEntry(cl)?.features || []).filter((f) => f.opt));
 // Each requirement with ok / no / ? (the app can't check it, or can't tell) and what's missing.
 export function prestigeReqs(c, D, cl) {
   const e = classEntry(cl);
@@ -2621,9 +2634,13 @@ export const CHOICE_NAMES = {
   'arcane discovery': ['Arcane discovery', 'Arcane discoveries'], 'masterpiece': ['Masterpiece', 'Masterpieces'], 'vow': ['Vow', 'Vows'],
   'versatile performance': ['Performance', 'Versatile performances'],
   'dare': ['Dare', 'Dares'],
+  // Pathfinder Unchained (0.85)
+  'unchained rage power': ['Rage power', 'Rage powers (unchained)'], 'ki power': ['Ki power', 'Ki powers'], 'style strike': ['Style strike', 'Style strikes'],
+  'unchained rogue talent': ['Talent', 'Rogue talents (unchained)'], 'unchained advanced rogue talent': ['Advanced talent', 'Advanced talents (unchained)'],
+  'skill unlock': ['Skill', 'Rogue’s edge skills'],
 };
 // Kinds a slot only offers from a class level on (a rogue's advanced talents from 10th).
-export const KIND_FROM = { 'advanced rogue talent': 10, 'advanced slayer talent': 10, 'master trick': 10, 'greater exploit': 11, 'major hex': 10, 'grand hex': 18 };
+export const KIND_FROM = { 'advanced rogue talent': 10, 'unchained advanced rogue talent': 10, 'advanced slayer talent': 10, 'master trick': 10, 'greater exploit': 11, 'major hex': 10, 'grand hex': 18 };
 // Kinds whose entries hang off another pick: revelations off the mystery, a shaman's spirit hexes off a spirit.
 const CHOICE_PARENT = { 'revelation': ['mystery'], 'shaman hex': ['spirit'], 'subdomain': ['domain'] };
 export const choiceName = (k, many) => (CHOICE_NAMES[k] || [titleCase(k), titleCase(k)])[many ? 1 : 0];

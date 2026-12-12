@@ -1,6 +1,14 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.85.0', date: '2026-12-12', title: 'Pathfinder Unchained classes', notes: [
+    'Pathfinder Unchained joins the books. Its reworked barbarian, monk and rogue are in the class list next to the originals, marked “(Unchained)”; your GM decides which one your table uses.',
+    'The unchained barbarian’s rage gives +2 on melee attacks, melee damage and Will saves (+3 at 11th, +4 at 20th) instead of Strength and Constitution. Its own rage powers, stances included, are in Class choices.',
+    'The unchained monk has full base attack and good Fortitude and Reflex. It picks ki powers from 4th level and style strikes from 5th in Class choices.',
+    'The unchained rogue gets Weapon Finesse for free, debilitating injury, its own talent lists, and rogue’s edge: pick a skill at 5th, 10th, 15th and 20th and read its skill unlocks.',
+    'Archetypes for the original class can go on its unchained version. They get an orange ▲ when they change a feature the unchained class doesn’t have, so you can check with your GM.',
+    'The unchained summoner and its eidolon come next.',
+  ] },
   { v: '0.84.1', date: '2026-12-12', title: 'Behind the scenes', notes: [
     'The first pieces of party play are in: sharing buffs like Inspire Courage with your table, and a GM view. They stay switched off until the party server is ready, so nothing on your sheet changes yet.',
   ] },

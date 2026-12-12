@@ -1499,3 +1499,291 @@ Sound the Retreat	inspiring command	Allies get Lightning Stance; needs the scatt
 Stand Firm	inspiring command	Allies add your command bonus to CMD and Fortitude saves
 Teamwork	inspiring command	Allies add your command bonus to aid another, and their aid gives that much more
 Tuck and Roll	inspiring command	Allies add your command bonus to Reflex saves and Acrobatics
+Abyssal Blood	unchained rage power	1/day on entering rage, grow one size larger (as enlarge person)
+Abyssal Blood, Greater	unchained rage power	Gain resistance 5 to acid, cold and fire while raging
+Abyssal Blood, Lesser	unchained rage power	Two primary claw attacks (1d6, 1d4 if Small) at full BAB while raging
+Accurate Stance	unchained rage power	Stance: +1 competence on melee and thrown attack rolls, +1 more per 4 levels
+Animal Fury	unchained rage power	Bite attack (1d4) while raging, at −5 with weapons; a hit gives +2 on grapples that round
+Auspicious Mark	unchained rage power	1/day, swift action: add 1d6 (+1 per 4 levels) to a d20 roll you just made
+Autumn Rage	unchained rage power	+2 on reposition, trip and crit confirmation while raging; one season rage only
+Beast Totem	unchained rage power	+1 natural armor while raging, +1 more per 4 levels; needs lesser beast totem, level 6
+Beast Totem, Greater	unchained rage power	Pounce while raging; claws become 1d8 with ×3 crits; needs beast totem, level 10
+Beast Totem, Lesser	unchained rage power	Two primary claw attacks (1d6, 1d4 if Small) at full BAB while raging
+Bestial Flyer	unchained rage power	+10 ft fly speed and one better maneuverability while raging; needs raging flyer, level 6
+Bleeding Blow	unchained rage power	In powerful stance, 1 hit per round adds bleed equal to half the stance bonus; needs powerful stance, level 8
+Boasting Taunt	unchained rage power	Raging demoralize leaves the foe shaken until it attacks you; +2 per drink this rage; level 6
+Body Bludgeon	unchained rage power	Swing a pinned smaller foe as a two-handed weapon (1d8 if Small); it takes the same damage; level 10
+Brawler	unchained rage power	Count as having Improved Unarmed Strike while raging; if you already do, unarmed deals 1d6
+Brawler, Greater	unchained rage power	Count as having Two-Weapon Fighting for unarmed strikes while raging; needs brawler
+Calm Stance	unchained rage power	Stance: drop all rage bonuses, penalties and limits but keep temp HP; still spends rage rounds
+Celestial Blood	unchained rage power	Gain resistance 5 to acid and cold while you are raging
+Celestial Blood, Greater	unchained rage power	Once per rage, reroll an ability check, skill check or save you just made; keep the new roll
+Celestial Blood, Lesser	unchained rage power	Melee attacks count as good for DR while raging; +1d6 damage vs evil outsiders
+Chaos Totem	unchained rage power	+4 Escape Artist and 25% chance to negate crits and sneak attacks; needs lesser chaos totem, level 6
+Chaos Totem, Greater	unchained rage power	DR/lawful equal to half your level and chaotic weapons while raging; needs chaos totem, level 10
+Chaos Totem, Lesser	unchained rage power	+1 AC vs lawful foes and +1 on saves vs confusion, polymorph, lawful; +1 per chaos totem power
+Clear Mind	unchained rage power	Retry a failed Will save at the end of your next turn against the same DC; level 8
+Contagious Rage	unchained rage power	Willing animals and magical beasts within 30 ft gain the rage spell, fatigued after; level 6
+Crippling Blow	unchained rage power	1/day on a hit, deal 1 Str or Dex damage, +1 more per 4 levels; level 8
+Deadly Accuracy	unchained rage power	In accurate stance, double the stance bonus on crit confirmation; needs accurate stance, level 4
+Disruptive	unchained rage power	Gain Disruptive as a bonus feat while raging; needs superstition, level 8
+Dissipating Rage	unchained rage power	While raging, fog, smoke and similar effects give no concealment to you or those next to you
+Draconic Blood	unchained rage power	Resistance 5 to a chosen energy (acid, cold, electricity, fire) and +1 natural armor while raging
+Draconic Blood, Greater	unchained rage power	1/day while raging, breath weapon of 1d6 per 2 levels in your draconic energy, Reflex half
+Draconic Blood, Lesser	unchained rage power	Two primary claw attacks (1d6, 1d4 if Small) at full BAB while raging
+Dragon Totem	unchained rage power	+1 Perception and vs fear, paralysis, sleep (+1 per dragon power); needs animal fury, intimidating glare, level 6
+Dragon Totem Resilience	unchained rage power	Resist your dragon's energy at twice your DR, +2 per dragon totem power; needs dragon totem, level 8
+Eater of Magic	unchained rage power	Saving vs a spell or supernatural effect gives temp HP (spell level or half CR); needs superstition, level 10
+Eclipsing Rage	unchained rage power	While raging, light within 10 ft drops one step (not below darkness); level 6
+Eclipsing Rage, Greater	unchained rage power	Eclipsing rage reaches 20 ft and drops light two steps; needs eclipsing rage, level 10
+Elemental Blood	unchained rage power	Resistance 10 to your lesser elemental blood energy type while raging
+Elemental Blood, Greater	unchained rage power	While raging, gain movement by element: burrow 30, swim 60, +30 land speed or fly 60
+Elemental Blood, Lesser	unchained rage power	3/day, swift action: melee attacks deal +1d6 of a chosen energy for 1 round while raging
+Elemental Stance	unchained rage power	Stance: melee deals +1 energy damage, 1d6 at level 8, crits add 1d10 or more at level 12; level 4
+Energy Absorption	unchained rage power	1/day, absorb an attack of your resisted energy, gaining half as temp HP; needs energy resistance, level 12
+Energy Resistance	unchained rage power	Resist one chosen energy equal to half your level; at 8th also absorb 2 per level as protection from energy
+Fearless Rage	unchained rage power	Immune to shaken and frightened while raging (not panicked); level 12
+Ferocious Mount	unchained rage power	Your mount rages too while you ride or stand beside it; costs an extra rage round each round
+Ferocious Mount, Greater	unchained rage power	Your mount also gets your always-on rage powers; needs ferocious mount, level 8
+Ferocious Trample	unchained rage power	Raging and mounted, your mount gains trample (1d8 if Medium, more if larger); needs ferocious mount, level 8
+Ferocious Trample, Greater	unchained rage power	Mount tramples foes up to its size and can overrun those who fail; needs ferocious trample, level 12
+Fey Blood	unchained rage power	While raging, ignore difficult terrain (even magical) when you charge
+Fey Blood, Greater	unchained rage power	While raging, move at least 10 ft in a turn to gain blur for 1 round
+Fey Blood, Lesser	unchained rage power	While raging, confirmed crits force a Will save or the target is confused for 1 round
+Fiend Totem	unchained rage power	While raging, foes who hit you in melee take 1d6 piercing; needs lesser fiend totem, level 6
+Fiend Totem, Greater	unchained rage power	Adjacent good foes are shaken and take 2d6 each turn, neutral ones just shaken; needs fiend totem, level 10
+Fiend Totem, Lesser	unchained rage power	Gore attack (1d8) while raging; secondary at −5 if you also attack with weapons
+Flesh Wound	unchained rage power	1/day, Fort save vs the damage to shrug off an attack; on a fail take half as nonlethal; level 10
+Ghost Rager	unchained rage power	Full damage to incorporeal foes; +3 morale to touch AC, +1 at 8th and every 4 levels; level 6
+Good for What Ails You	unchained rage power	While raging, a drink grants a new save vs a condition like shaken or sickened, or vs poison
+Ground Breaker	unchained rage power	Full-round: smash the floor into difficult terrain around you, DC 15 Reflex or prone; level 6
+Ground Breaker, Greater	unchained rage power	Ground breaker reaches 5 ft farther, up to 3 times; needs ground breaker, level 8
+Guarded Life	unchained rage power	While raging below 0 HP, turn 1 lethal damage per level into nonlethal and stabilize at once
+Guarded Life, Greater	unchained rage power	Guarded life converts 1 more damage per level (2 per level total); needs guarded life, level 6
+Guarded Stance	unchained rage power	Stance: +1 dodge bonus to AC, +1 more per 4 levels
+Hissing Rage	unchained rage power	1/hour, spit or bite venom: 1d2 Str damage per round for 6 rounds, Fort save, 2 saves cure
+Hive Totem	unchained rage power	Half swarm damage; +1 per 4 levels on Str checks and CMD vs bull rush, drag, trip; needs animal fury, level 4
+Hive Totem Resilience	unchained rage power	No damage from vermin swarms; +1 per 4 levels on grapple CMB and CMD; needs hive totem, level 6
+Hive Totem Toxicity	unchained rage power	Bite die one step bigger at only −2; once per rage a Con poison bite; needs both hive totems, level 8
+Hurling	unchained rage power	Hurled objects get 20 ft range or one size larger; needs lesser hurling, level 8
+Hurling Charge	unchained rage power	Throw a weapon mid-charge and still melee at the end, +2 on both; needs lesser hurling, level 6
+Hurling, Greater	unchained rage power	Hurled objects get 30 ft range or two sizes larger; needs hurling, level 12
+Hurling, Lesser	unchained rage power	Full-round: throw a big object as a ranged touch attack for falling-object damage, Reflex half
+Increased Damage Reduction	unchained rage power	+2 DR/— while raging; can be taken up to 3 times and stacks; level 8
+Infernal Blood	unchained rage power	Fire resistance 5 and +2 on saves vs poison while raging
+Infernal Blood, Greater	unchained rage power	+4 on saves vs enchantment and fear effects while raging
+Infernal Blood, Lesser	unchained rage power	3/day, swift action: melee attacks gain flaming for 1 round while raging
+Inspire Ferocity	unchained rage power	Willing allies within 30 ft share your reckless stance bonus and penalty; needs reckless stance
+Internal Fortitude	unchained rage power	Immune to sickened and nauseated while raging; level 8
+Intimidating Glare	unchained rage power	Use Str to demoralize, as a move action vs adjacent foes; their shaken lasts your whole rage
+Knockback	unchained rage power	1/round, swap a melee attack for a bull rush that deals Str damage and doesn't provoke
+Knockdown Stance	unchained rage power	Stance: 1/round, swap a melee attack for a trip that doesn't provoke
+Lethal Accuracy	unchained rage power	In accurate stance, crit multiplier +1; needs accurate stance, deadly accuracy, level 16
+Liquid Courage	unchained rage power	+1 to your rage morale bonus on saves vs mind-affecting per drink, max +1 per 4 levels
+Lizard Stride	unchained rage power	Run across water while charging or running in rage; sink if you end your turn on it
+Low-Light Vision	unchained rage power	Your senses sharpen while raging and you gain low-light vision
+Mighty Swing	unchained rage power	1/day, immediate action: automatically confirm a critical threat; level 12
+Night Vision	unchained rage power	Gain darkvision 60 ft, or +60 ft if you have it; needs low-light vision or darkvision
+No Escape	unchained rage power	Immediate action: move up to double speed to stay on an adjacent foe that withdraws
+Overbearing Advance	unchained rage power	Successful overruns while raging deal damage equal to your Str bonus
+Overbearing Onslaught	unchained rage power	Overrun several targets per round, −2 CMB per extra check; needs overbearing advance, level 6
+Pack Rage	unchained rage power	When you rage, other barbarians within 30 ft who have this power may rage too; level 6
+Perfect Clarity	unchained rage power	In calm stance, roll twice for miss chances and Will saves to disbelieve; needs calm stance
+Powerful Stance	unchained rage power	Stance: +1 on melee and thrown damage rolls, +1 more per 4 levels
+Primal Scent	unchained rage power	Add half your level to Survival to track by scent and Perception to pinpoint; needs scent, level 8
+Protect Vitals	unchained rage power	In guarded stance, +4 more dodge AC vs crit confirmation rolls; needs guarded stance, level 8
+Quick Reflexes	unchained rage power	Make one extra attack of opportunity per round while raging
+Raging Climber	unchained rage power	Climb speed of half your land speed (DC 20 max) and +8 enhancement on Climb while raging
+Raging Flyer	unchained rage power	Add your barbarian level as an enhancement bonus on Fly checks while raging
+Raging Leaper	unchained rage power	Always a running start and +8 on Acrobatics to jump; falls count half distance for damage
+Raging Swimmer	unchained rage power	Swim speed of half your land speed and +8 enhancement on Swim while raging
+Raging Whirlwind	unchained rage power	After confirming a melee crit, Fort save or target loses Dex to AC and lands prone; level 12
+Reckless Stance	unchained rage power	Stance: +1 on attack rolls and −1 AC, both grow by 1 at 4th and every 4 levels
+Reflexive Dodge	unchained rage power	In guarded stance, add its dodge bonus to Reflex saves; needs guarded stance, level 6
+Regenerative Stance	unchained rage power	Stance: regain 1 rage temp HP per 4 levels each turn, up to your rage max; level 4
+Renewed Vigor	unchained rage power	1/day, standard action: heal 1d8 + Con, +1d8 per 4 levels past 4th (max 5d8); level 4
+Renewed Vitality	unchained rage power	While raging, ignore 1 ability penalty or damage per 2 levels; at 6th, 1 negative level per 4
+Roaring Drunk	unchained rage power	+1 morale on Intimidate and your fear DCs per drink this rage, max +1 per 4 levels
+Roused Anger	unchained rage power	Rage while fatigued (clears it, but no temp HP); exhausted for 10 minutes afterward
+Scent	unchained rage power	Gain the scent ability while raging, helping you locate unseen foes
+Sharpened Accuracy	unchained rage power	In accurate stance, ignore concealment miss chance and most cover; needs accurate stance, level 8
+Shove Aside	unchained rage power	When charging, you can pass through one ally who isn't adjacent to the target
+Shove Aside, Greater	unchained rage power	Shove aside works on any number of allies; needs shove aside, level 8
+Smasher	unchained rage power	Ignore 1 hardness per level when sundering or attacking objects while raging
+Spirit Steed	unchained rage power	Raging and mounted, your mount gets DR/magic of half your level; needs ferocious mount, level 6
+Spirit Totem	unchained rage power	20% miss chance vs ranged and non-adjacent melee attacks; needs lesser spirit totem, level 6
+Spirit Totem, Greater	unchained rage power	Adjacent foes take 1d8 negative energy per turn; wisps reach 15 ft, slam 1d6; needs spirit totem, level 10
+Spirit Totem, Lesser	unchained rage power	Spirit wisps slam an adjacent foe each round (1d4 + Cha negative energy) while raging
+Spring Rage	unchained rage power	Ignore aging penalties and negative level penalties while raging; one season rage only
+Sprint	unchained rage power	Add half your speed to the distance you run or charge; needs swift foot, level 4
+Staggering Drunk	unchained rage power	+1 dodge AC vs attacks of opportunity per drink this rage, max +1 per 4 levels
+Strength Stance	unchained rage power	Stance: +1 competence on combat maneuvers and CMD, +1 per 4 levels; +8 on Str checks to lift or break
+Summer Rage	unchained rage power	Creatures in your reach are fatigued unless they make a Fort save; one season rage only
+Sunder Enchantment	unchained rage power	Sundering a magic item suppresses it 1 round, +1 per 5 over CMD; needs spell sunder, level 8
+Superstition	unchained rage power	+2 competence on saves vs spells and SLAs, +1 per 4 levels; can't accept helpful spells
+Swift Foot	unchained rage power	+10 ft enhancement bonus to base speed while raging; can be taken up to 3 times
+Taunting Stance	unchained rage power	Stance: foes get +4 attack and damage on you, but each attack provokes from you first; level 12
+Terrifying Howl	unchained rage power	Standard: shaken foes within 30 ft save or panic 1d4+1 rounds; needs intimidating glare, level 8
+Tyrant Totem	unchained rage power	Start a grapple as a free action vs anyone you hit with your bite while raging; level 8
+Tyrant Totem, Greater	unchained rage power	Gain the swallow whole monster ability while raging; level 12
+Tyrant Totem, Lesser	unchained rage power	Bite deals damage as if you were one size larger while raging; needs animal fury or a bite
+Undead Blood	unchained rage power	All of your melee attacks count as ghost touch while raging
+Undead Blood, Greater	unchained rage power	Cold resistance 10 and DR 10/— vs nonlethal damage while raging
+Undead Blood, Lesser	unchained rage power	Charge hits shake the target for half your level in rounds (min 1) while raging
+Unexpected Strike	unchained rage power	AoO vs a foe entering your reach, if no other foe is already in it; level 8
+Winter Rage	unchained rage power	Standard: 20-ft cone of icy air halves movement through it until your next turn; one season rage only
+Witch Hunter	unchained rage power	+1 damage vs spellcasters and SLA users, +1 per 4 levels; crits suppress a buff; needs superstition
+World Serpent Spirit	unchained rage power	Weapons beat alignment DR; +1 on saves vs outsiders, aberrations, alignment; needs world serpent totem, level 6
+World Serpent Totem	unchained rage power	+1 insight AC vs outsiders and aberrations while raging, +1 per other world serpent power
+World Serpent Totem Unity	unchained rage power	Double fast movement, can't be knocked prone, double totem AC vs their crits; needs serpent totem and spirit, level 10
+Acrobatics	skill unlock	5 ranks: tumble past foes at +5 DC (not +10), keep Dex on DC ≤20 checks; 10: Acrobatics −10 as CMD vs trip or as Reflex vs falling, shorter falls; 15: stand from prone without AoO; 20: double jump results, never land prone
+Appraise	skill unlock	5 ranks: DC 20 spots magic items, DC 25 + CL learns their powers, spot forgeries; 10: DC 20 standard action finds a creature's priciest item; 15: as a move action, Appraise −10 to disbelieve illusions; 20: +2 to steal or disarm it
+Bluff	skill unlock	5 ranks: halve the penalty for re-bluffing after failing by under 5; 10: no penalty at all; 15: lie, thought and alignment detection needs CL check vs 11 + ranks; 20: full-round suggestion within 30 ft (Will DC 15 + Cha)
+Climb	skill unlock	5 ranks: keep Dex bonus while climbing; 10: climb speed 10 ft on DC ≤20 surfaces; 15: climb speed = base speed on DC ≤20, 10 ft elsewhere; 20: climb speed = base speed everywhere, +8 with hands free
+Craft	skill unlock	5 ranks: double your check result for weekly progress; 10: only ruin materials when failing by 10+; 15: check result is daily progress in sp; 20: craft magic arms, armor, rings and wondrous items in your Craft
+Diplomacy	skill unlock	5 ranks: influence or gather info in half the time; 10: shift attitude in 1 round at −10, +Cha hours if you take 1 min; 15: 1 round with no penalty, lasts days, info in 10 min at −5; 20: lasts weeks, info in 1d4 min
+Disable Device	skill unlock	5 ranks: −5 per step to disarm faster, down to a swift action; 10: magic traps at −10 without trapfinding; 15: immediate check vs a trap's attack for half or no damage; 20: halved fast-disarm penalties, at −20 protect allies too
+Disguise	skill unlock	5 ranks: disguise in 1d3 minutes; 10: in 1d3 rounds, and no gender/race/age penalty if you take full time; 15: as a full-round action; 20: as a standard action, or full-round with a Bluff to hide
+Escape Artist	skill unlock	5 ranks: at −10 act twice as fast (grapple as move); 10: escape entangling as standard (DC save +10), bind foes as move; 15: entangles as move, suppress slow/paralysis (DC +20); 20: escape grapples as an immediate action
+Fly	skill unlock	5 ranks: DC 20 for a free 45° turn; 10: DC 30 to climb at 45° at full speed, shorter collision falls; 15: DC 30 free 90° turn, 1 size larger vs wind; 20: DC 35 to fly straight up at full speed, 2 sizes larger vs wind
+Handle Animal	skill unlock	5 ranks: trained animals +2 Will when adjacent; 10: +2 Will within 30 ft, teach a trick in 1 day at +20 DC; 15: train an animal to understand speech, faster tricks; 20: DC 30 to talk to any animal for 24 hours, tricks in 1 min
+Heal	skill unlock	Treat deadly wounds heals more: 5 ranks: a full day of rest (HP and ability damage); 10: a day of long-term care; 15: 3 days of rest; 20: 3 days of long-term care
+Intimidate	skill unlock	Demoralize by 10+: 5 ranks: frightened 1 round; 10: panicked 1 round or frightened 1d4; by 20+: 15: cowering 1 round or panicked 1d4; 20: cowering 1d4; Will DC 10 + ranks cuts it to shaken
+Knowledge	skill unlock	5 ranks: +1 fact per 5 ranks when identifying creatures; 10: +1 (more per 5 ranks) on checks vs that creature type for 1 min; 15: reroll failed checks at −10, bonus also on saves; 20: roll twice, take the better
+Linguistics	skill unlock	5 ranks: read secret messages, +1 per 5 ranks vs written magic traps; 10: beat DC by 10 for exact meaning, decode speech at DC 30–40; 15: read magic writing (DC 25 + CL); 20: decipher a page per round
+Perception	skill unlock	5 ranks: sleeping penalty halved, distance +1 DC per 20 ft; 10: +1 per 30 ft, +5 to notice invisible things; 15: no sleeping penalty, +1 per 40 ft; 20: +10 vs invisible, +1 per 60 ft
+Perform	skill unlock	5 ranks: DC 20 Perform for +2 on Bluff, Diplomacy, Handle Animal or Intimidate; 10: DC 25 for +1 DC on emotion/language spells; 15: DC 30 for +1 CL instead; 20: use Perform in place of one social skill
+Profession	skill unlock	5 ranks: earn gp equal to your check each week; 10: roll twice and take the better, take 10 on questions; 15: earn income daily; 20: or roll once and treat under 10 as 10, take 20 on questions
+Ride	skill unlock	5 ranks: mount +2 (more per 5 ranks) vs fatigue; 10: spurring gives +20 ft speed, +2 Reflex and AC; 15: use Ride as your or your mount's CMD vs trip, bull rush and similar; 20: spurring gives +30 ft, +4 Reflex and AC
+Sense Motive	skill unlock	5 ranks: if aware before combat, check for +1 initiative (more per 5 over DC); 10: read surface thoughts after 1 min at −20; 15: after 1 round, +2 AC vs an attacker on a check; 20: thoughts as standard, check negates that attack
+Sleight of Hand	skill unlock	5 ranks: check vs CMD for +2 on disarm or steal; 10: only −10 to use as a move action; 15: swift action at −20; 20: move action with no penalty, swift at −10
+Spellcraft	skill unlock	5 ranks: identify items in 1 round, learn spells in half time; 10: identify without detect magic at +10 DC; 15: identify as a standard action, learn spells in 1 min per level; 20: Spellcraft at −20 for +2 on caster level checks
+Stealth	skill unlock	5 ranks: sniping penalty reduced by 10; 10: penalties for moving fast while stealthy halved; 15: after a stealthy attack, target loses Dex vs you until end of turn; 20: until start of your next turn
+Survival	skill unlock	5 ranks: −1 damage per 5 ranks from heat, cold, hunger and thirst; 10: track trackless creatures at −20; 15: 1/day DC 30 for cold or fire resistance 5 for 24 hours; 20: track trackless creatures at only −10
+Swim	skill unlock	5 ranks: swim speed 10 ft in DC ≤15 water; 10: base speed in DC ≤15 water, 10 ft elsewhere; 15: no underwater penalty for slashing or bludgeoning; 20: swim speed = base speed everywhere, +8 with hands free
+Use Magic Device	skill unlock	5 ranks: aid another on UMD checks; 10: a natural 1 gives −10 with that item for 24 hours instead of a lockout; 15: emulate two races or alignments at once; 20: reroll a natural 1 at −10
+Another Day	unchained advanced rogue talent	1/day when a melee hit would drop you to 0 HP, 5-foot step out of reach to avoid it; staggered 1 round after
+Confounding Blades	unchained advanced rogue talent	Melee sneak attacks stop the target making attacks of opportunity for 1d4+1 rounds; needs slow reactions
+Crippling Strike	unchained advanced rogue talent	Your sneak attacks also deal 2 Strength damage
+Cutting Edge	unchained advanced rogue talent	Pick two more skills for rogue's edge; can be taken more than once
+Deadly Cocktail	unchained advanced rogue talent	Load two poison doses at once: two poisons both apply, or one poison gets +2 DC and 50% longer frequency
+Deadly Sneak	unchained advanced rogue talent	When using powerful sneak, reroll 1s and 2s on sneak attack dice (once per die); needs powerful sneak
+Defensive Roll	unchained advanced rogue talent	When a weapon blow would drop you to 0 HP, Reflex save (DC = damage) to take half; not if denied Dex
+Dispelling Attack	unchained advanced rogue talent	Sneak attacks hit the target with a targeted dispel magic (CL = rogue level) on its lowest spell; needs major magic
+Double Debilitation	unchained advanced rogue talent	Debilitating injury inflicts two penalties at once (max two per target); any healing ends both
+Familiar	unchained advanced rogue talent	Gain a familiar as a wizard of your rogue level −4; needs minor magic and major magic
+Fast Tumble	unchained advanced rogue talent	Tumbling past threatened squares at full speed doesn't add +10 to the Acrobatics DC
+Feat	unchained advanced rogue talent	Take any feat you qualify for in place of a rogue talent
+Frugal Trapsmith	unchained advanced rogue talent	Building mechanical traps costs you only 75% of the usual price
+Getaway Master	unchained advanced rogue talent	+10 bonus on all driving checks; needs getaway artist
+Hidden Mind	unchained advanced rogue talent	You're always under nondetection with caster level equal to your rogue level
+Hide in Plain Sight	unchained advanced rogue talent	Pick a favored terrain; there you can use Stealth even while watched; repeatable for new terrains
+Hunter's Surprise	unchained advanced rogue talent	1/day mark an adjacent foe; until end of next turn all your attacks on it add sneak attack damage
+Improved Evasion	unchained advanced rogue talent	Evasion that also halves damage when you fail the Reflex save; not while helpless
+Knock-Out Blow	unchained advanced rogue talent	1/day trade sneak attack dice for 1d4 rounds unconscious; Fort (DC 10 + ½ level + Int) means staggered 1 round
+Light Walker	unchained advanced rogue talent	Move at full speed through difficult terrain and 5-foot step into it; needs ledge walker
+Master of Disguise	unchained advanced rogue talent	1/day put on a disguise as a standard action and get +10 on Disguise checks with it; needs quick disguise
+Multitalented, Greater	unchained advanced rogue talent	Multitalented's extra uses can also go to once-per-day advanced talents; needs multitalented
+Opportunist	unchained advanced rogue talent	1/round make an attack of opportunity on a foe someone else just hit in melee
+Quick Shot	unchained advanced rogue talent	When you roll initiative, make one ranged attack as a swift action if your weapon is in hand and loaded
+Redirect Attack	unchained advanced rogue talent	1/day as a free action, turn a melee hit on you onto an adjacent creature the attacker can reach; new attack roll
+Rumormonger	unchained advanced rogue talent	Spread a rumor through a town with Bluff (DC 18–35 by size), Cha mod times per week; takes a week to spread
+Skill Mastery	unchained advanced rogue talent	Always take 10 with Int-mod chosen skills and your rogue's edge skills, even under stress; repeatable
+Slippery Mind	unchained advanced rogue talent	After failing a save vs an enchantment, get one more save at the same DC 1 round later
+Stalker Talent	unchained advanced rogue talent	Take one vigilante talent as a 10th-level stalker; sneak attack counts as a reduced hidden strike
+Stealthy Sniper	unchained advanced rogue talent	Sniping with Stealth costs only −10 instead of −20
+Terrain Mastery, Greater	unchained advanced rogue talent	One favored terrain's bonus rises to +4, then +6 at 13th and +8 at 18th level; needs terrain mastery
+Unwitting Ally	unchained advanced rogue talent	Swift action Bluff vs Sense Motive: a foe counts as your ally for flanking until your next turn; 1/day per foe
+Weapon Snatcher	unchained advanced rogue talent	Use Sleight of Hand instead of a combat maneuver check to disarm
+Assault Leader	unchained rogue talent	1/day when you miss a flanked foe, a flanking ally gets an immediate melee attack
+Black Market Connections	unchained rogue talent	Settlements count one size bigger for buying magic items; Diplomacy check makes it two and lets you fence loot
+Bleeding Attack	unchained rogue talent	Sneak attacks cause 1 bleed per sneak attack die; stopped by DC 15 Heal or any healing
+Camouflage	unchained rogue talent	Spend 1 minute making foliage camouflage: +4 Stealth in matching terrain for the rest of the day
+Canny Observer	unchained rogue talent	+4 Perception to overhear conversations or find secret doors, hidden objects and traps
+Certainty	unchained rogue talent	1/day reroll a check with one rogue's edge skill, +1 use at 10th and every 5 levels; repeatable; needs rogue's edge
+Coax Information	unchained rogue talent	Use Bluff or Diplomacy instead of Intimidate to make a foe friendly; no worse attitude afterward
+Combat Swipe	unchained rogue talent	Gain Improved Steal; at 6th level you count as meeting Greater Steal's prerequisites
+Combat Trick	unchained rogue talent	Gain a bonus combat feat
+Cunning Trigger	unchained rogue talent	Set off any trap you built within 30 ft as a swift action
+Deft Palm	unchained rogue talent	Use Sleight of Hand to hide a weapon you're holding in plain sight, even while watched
+Distracting Attack	unchained rogue talent	Skip melee sneak attack damage to make the target flat-footed vs one ally until your next turn
+Esoteric Scholar	unchained rogue talent	You can attempt any Knowledge check even if untrained
+Expert Leaper	unchained rogue talent	Jumps always count as running and add rogue level; DC 15 Acrobatics to ignore 20 ft of a deliberate fall
+Fast Getaway	unchained rogue talent	After a sneak attack or Sleight of Hand success, withdraw as a move action (up to your speed)
+Fast Stealth	unchained rogue talent	Move at full speed while using Stealth with no penalty
+Firearm Training	unchained rogue talent	Gain Exotic Weapon Proficiency (firearms)
+Follow Along	unchained rogue talent	When you save vs an enchantment you can fake failing it; the caster is flat-footed vs your first attack
+Follow Clues	unchained rogue talent	Use Perception instead of Survival to follow tracks
+Getaway Artist	unchained rogue talent	Fly, Handle Animal and Ride become class skills; +2 on driving checks
+Grit	unchained rogue talent	Gain Amateur Gunslinger and one grit feat you qualify for; needs firearm training
+Hold Breath	unchained rogue talent	You can hold your breath twice as long
+Iron Guts	unchained rogue talent	+1 on saves vs ingested poisons, +4 vs effects that nauseate or sicken
+Lasting Poison	unchained rogue talent	Poison lasts Dex mod (min 2) hits but saves get +2; full-round to apply (standard with swift poison)
+Ledge Walker	unchained rogue talent	Cross narrow or slippery surfaces at full speed with no penalty and keep your Dex to AC
+Major Magic	unchained rogue talent	Cast a 1st-level sorcerer/wizard spell 1/day per 2 rogue levels (DC 11 + Int); needs minor magic and Int 11
+Minor Magic	unchained rogue talent	Cast one 0-level sorcerer/wizard spell at will (DC 10 + Int, CL = rogue level); needs Int 10
+Multitalented	unchained rogue talent	Use a 1/day rogue talent one extra time per day, more at 10th and 18th (3 total); not advanced talents
+Nimble Climber	unchained rogue talent	Fail a Climb check by 5+ and you can catch yourself with a Reflex save at the same DC
+Ninja Trick	unchained rogue talent	Pick a ninja trick; ki-based ones need a ki pool; can be taken more than once
+Positioning Attack	unchained rogue talent	1/day after a melee hit, move up to 30 ft without provoking, ending adjacent to the target
+Powerful Sneak	unchained rogue talent	On a full attack, take −2 on attacks to reroll 1s on sneak attack dice
+Quick Disable	unchained rogue talent	Disable traps in half the time (min 1 round); full-round locks take a standard action
+Quick Disguise	unchained rogue talent	Disguises go much faster: minor details 1 full-round action, each bigger change adds 1 minute
+Quick Trapsmith	unchained rogue talent	Set a prepared simple trap (CR up to ½ rogue level) as a full-round action
+Resiliency	unchained rogue talent	1/day when dropped below 0 HP, gain 2 × rogue level temp HP for 1 minute as an immediate action
+Rogue Crawl	unchained rogue talent	Crawl at half speed and 5-foot step while prone; prone attack and AC penalties drop by 2
+Rope Master	unchained rogue talent	Climb a rope at full speed, take 10 on narrow-surface Acrobatics, +4 to the DC of your bonds
+Shades of Gray	unchained rogue talent	Undetectable alignment on yourself whenever you like, as long as you're conscious
+Slow Reactions	unchained rogue talent	Sneak attacks stop the target making attacks of opportunity for 1 round
+Stand Up	unchained rogue talent	Stand from prone as a swift action without provoking, or as a free action that provokes
+Strong Impression	unchained rogue talent	Gain Intimidating Prowess as a bonus feat
+Strong Stroke	unchained rogue talent	Roll Swim checks twice and take the better; +2 on both if you already roll twice
+Surprise Attack	unchained rogue talent	In the surprise round foes are always flat-footed to you; sneak attacks add ½ rogue level damage
+Survivalist	unchained rogue talent	Heal and Survival become class skills
+Swift Poison	unchained rogue talent	Apply poison to a weapon as a move action instead of a standard action
+Terrain Mastery	unchained rogue talent	Gain a ranger favored terrain at a fixed +2 that doesn't grow; repeatable for new terrains
+Trap Spotter	unchained rogue talent	Get an automatic secret Perception check whenever you come within 10 ft of a trap
+Underhanded	unchained rogue talent	+4 Sleight of Hand to hide weapons; a surprise-round sneak attack with one deals max damage; Cha mod/day
+Wall Scramble	unchained rogue talent	Roll Climb checks twice and take the better; +2 on both if you already roll twice
+Weapon Training	unchained rogue talent	Gain Weapon Focus as a bonus feat
+Abundant Step	ki power	2 ki, move: teleport as dimension door (CL = monk level), no passengers; 8th level
+Cobra Breath	ki power	When diamond body cures a poison, hurl it at a foe in 30 ft as a ranged touch (save at its DC); 12th level
+Diamond Body	ki power	1 ki: purge one poison from yourself as neutralize poison, caster level = monk level; 8th level
+Diamond Mind	ki power	1 ki, swift: shake off a fear effect as remove fear; 2 ki lets you use it while frightened or panicked; 6th level
+Diamond Resilience	ki power	1 ki, swift: DR 2/— for 1 minute, rising to DR 4/— at 16th and DR 6/— at 19th; 12th level
+Diamond Soul	ki power	2 ki, swift: spell resistance of monk level + 10 for 1 round per monk level; 12th level
+Elemental Burst	ki power	4 ki: 30-ft cone of 20d6 of your elemental fury energy, Reflex half (DC 10 + half level + Wis); 18th level
+Elemental Fury	ki power	Pick acid, cold, electricity or fire; 1 ki, swift: natural attacks add +1d6 of it for half-level rounds; 6th level
+Empty Body	ki power	3 ki, move: turn yourself ethereal for 1 minute as etherealness (you only)
+Feather Balance	ki power	1 ki, swift: for 1 minute, Acrobatics checks to balance count as a natural 20
+Formless Mastery	ki power	1 ki, immediate, no style feats: vs foes in a style stance get +4 dodge AC, +4 attack, +level damage; 7th level
+Furious Defense	ki power	1 ki, immediate: +4 dodge bonus to AC until the end of your next turn; 7th level
+High Jump	ki power	Add monk level to jump checks and always count as running; 1 ki, swift: +20 more on jumps for 1 round
+Insightful Wisdom	ki power	2 ki, immediate: an ally within 30 ft who hears you rerolls one attack or save and keeps the new roll; 8th level
+Ki Blocker	ki power	1 ki before an unarmed strike: if it damages, foe's ki costs +1 for 1 hour (2 ki: grit, panache, etc.); 10th level
+Ki Guardian	ki power	Immediate, 1 ki per adjacent ally: roll their saves vs a shared effect with your bonus; any failure hits you; 6th level
+Ki Hurricane	ki power	Full-round: move up to double speed, paying 1 ki per flurry attack to make it along the way; 10th level
+Ki Metabolism	ki power	With 1+ ki: eat 1/4 as often, sleep 2 hours, hold breath 1 hour per Con point; 1 ki, move: fake death trance
+Ki Mount	ki power	1 ki, standard: mount gets 2 temp HP per level for 1 hour/level and shares your AC bonus, evasion, etc.; 6th level
+Ki Range	ki power	1 ki, swift: +20 ft range increment on thrown monk weapons (added before Far Shot doubles it)
+Ki Visions	ki power	Get a divination from your dreams at night, paying 2 ki out of the next day's pool; 10th level
+Ki Volley	ki power	2 ki, immediate: a targeted spell stopped by your diamond soul SR is turned back on its caster; 16th level
+Light Steps	ki power	While feather balance is active, ignore difficult terrain and walk on any solid surface (not liquids); 8th level
+One Touch	ki power	With 1+ ki, standard: unarmed strike vs touch AC adding half level to damage; 1 ki doubles that bonus; 12th level
+Qinggong Power	ki power	Gain one qinggong monk ki power you meet the level for; take again for a different one
+Quivering Palm	ki power	4 ki, standard: if the hit damages, you can kill the foe within level days unless it makes a Fort save; 16th level
+Slow Fall	ki power	1 ki: take no falling damage as long as you fall alongside a wall, like feather fall
+Sudden Speed	ki power	1 ki, swift: +30 ft to your base land speed for 1 minute
+Water Sprint	ki power	1 ki, swift: walk on water as water walk for 1 minute per monk level; 6th level
+Wholeness of Body	ki power	2 ki, standard: heal yourself 1d8 + monk level hit points
+Wind Jump	ki power	1 ki, move: fly at your land speed (perfect) for 1 minute, but end each turn on solid footing; 8th level
+Defensive Spin	style strike	Fist; on a hit, +4 dodge AC against that target until the start of your next turn
+Elbow Smash	style strike	Fist; on a hit, make one extra attack at −5 that deals only nonlethal damage
+Flying Kick	style strike	Kick; first move up to your fast movement bonus as part of the flurry (provokes as normal)
+Foot Stomp	style strike	Kick; on a hit, foe must stay adjacent to you until your next turn or break free with a CMB check
+Hammerblow	style strike	Fist, both hands free; on a hit, roll unarmed damage dice twice (the extra isn't multiplied on a crit)
+Head-Butt	style strike	Head-butt; on a hit vs same size or one smaller, free CMB check to stagger 1 round (−8 vs other creature types)
+Knockback Kick	style strike	Kick; on a hit, free CMB check to push the foe 10 ft, +10 ft per 5 over CMD, max your fast movement bonus
+Leg Sweep	style strike	Kick; on a hit, make a free trip attempt that doesn't provoke
+Shattering Punch	style strike	Fist; on a hit, the attack ignores damage reduction and hardness
+Spin Kick	style strike	Kick; the attack targets flat-footed AC (not vs uncanny dodge)

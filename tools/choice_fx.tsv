@@ -156,3 +156,24 @@ advanced mutagen|Feral Mutagen	sw(Feral mutagen) skill.intimidate +2 competence
 advanced mutagen|Burly	sw(Mutagenic form) cmb floor(L/2) alchemical & cmd floor(L/2) alchemical & skill.climb floor(L/2) alchemical & skill.swim floor(L/2) alchemical
 advanced mutagen|Nimble	sw(Mutagenic form) cmd floor(L/2) alchemical & ac floor(L/2) natural & skill.acrobatics floor(L/2) alchemical & skill.disable floor(L/2) alchemical & skill.escape floor(L/2) alchemical & skill.fly floor(L/2) alchemical & skill.ride floor(L/2) alchemical & skill.sleight floor(L/2) alchemical & skill.stealth floor(L/2) alchemical
 advanced mutagen|Dual Mind	sw(Mutagenic form) save.will +2 untyped
+unchained rage power|Accurate Stance	sw(Stance: accurate) attack.melee +1+floor(L/4) competence
+unchained rage power|Autumn Rage	sw(Raging: autumn rage) confirm +2 untyped
+unchained rage power|Beast Totem	sw(Raging: beast totem) ac +1+floor(L/4) natural
+unchained rage power|Chaos Totem	sw(Raging: chaos totem) skill.escape +4 untyped
+unchained rage power|Deadly Accuracy	sw(Accurate stance: deadly accuracy) confirm +1+floor(L/4) untyped
+unchained rage power|Draconic Blood	sw(Raging: draconic blood) ac +1 natural
+unchained rage power|Guarded Stance	sw(Stance: guarded) ac +1+floor(L/4) dodge
+unchained rage power|Infernal Blood	sw(Raging, vs poison) save +2 untyped
+unchained rage power|Infernal Blood, Greater	sw(Raging, vs enchantment and fear) save +4 untyped
+unchained rage power|Powerful Stance	sw(Stance: powerful) damage.melee +1+floor(L/4) untyped
+unchained rage power|Raging Climber	sw(Raging: raging climber) skill.climb +8 enhancement
+unchained rage power|Raging Flyer	sw(Raging: raging flyer) skill.fly +L enhancement
+unchained rage power|Raging Swimmer	sw(Raging: raging swimmer) skill.swim +8 enhancement
+unchained rage power|Reckless Stance	sw(Stance: reckless) attack +1+floor(L/4) untyped & ac -1-floor(L/4) untyped
+unchained rage power|Reflexive Dodge	sw(Guarded stance: reflexive dodge) save.ref +1+floor(L/4) untyped
+unchained rage power|Strength Stance	sw(Stance: strength) cmb +1+floor(L/4) competence & cmd +1+floor(L/4) competence
+unchained rage power|Superstition	sw(Raging, vs spells and spell-like abilities) save +2+floor(L/4) competence
+unchained rage power|Swift Foot	sw(Raging: swift foot) speed +10 enhancement
+unchained rage power|Witch Hunter	sw(Vs creatures with spells or SLAs) damage +1+floor(L/4) untyped
+ki power|Furious Defense	sw(Ki: furious defense) ac +4 dodge
+ki power|Sudden Speed	sw(Ki: sudden speed) speed +30 untyped

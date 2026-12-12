@@ -391,3 +391,7 @@
 {"key": "wizard|Wind Listener|Abjuration Sense (Ex)", "grants": [], "modifies": [], "note": "Replaces the 5th-level wizard bonus feat; grants no feat."}
 {"key": "wizard|Wind Listener|Listening to the Wind (Sp)", "grants": [], "modifies": [], "note": "Replaces the 15th-level wizard bonus feat; grants no feat."}
 {"key": "wizard|Wind Listener|Wispy Form (Ex)", "grants": [], "modifies": [], "note": "Replaces the 10th-level wizard bonus feat; grants no feat."}
+{"key": "Monk (Unchained)|Bonus Feat", "grants": [{"lv": [1, 2, 6, 10, 14, 18], "choose": {"1": ["Catch Off-Guard", "Combat Reflexes", "Deflect Arrows", "Dodge", "Improved Grapple", "Scorpion Style", "Throw Anything"], "6": ["Gorgon's Fist", "Improved Bull Rush", "Improved Disarm", "Improved Feint", "Improved Trip", "Mobility"], "10": ["Improved Critical", "Medusa's Wrath", "Snatch Arrows", "Spring Attack"]}, "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "Monk (Unchained)|Stunning Fist (Ex)", "grants": [{"lv": [1], "named": "Stunning Fist", "noPrereq": true}], "modifies": [], "note": ""}
+{"key": "Monk (Unchained)|Unarmed Strike (Ex)", "grants": [{"lv": [1], "named": "Improved Unarmed Strike"}], "modifies": [], "note": ""}
+{"key": "Rogue (Unchained)|Finesse Training (Ex)", "grants": [{"lv": [1], "named": "Weapon Finesse"}], "modifies": [], "note": ""}
