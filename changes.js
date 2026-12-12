@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.82.0', date: '2026-12-11', title: 'Spiritual weapon attacks', notes: [
+    'Spiritual Weapon and Spiritual Ally now roll their own attack: your base attack bonus + Wisdom modifier, not your melee bonus. Your feats don’t change it, as the spell says.',
+    'Their damage adds +1 per three caster levels (up to +5): 1d8 for the weapon, 1d10 for the ally.',
+    'Cast it and you get one attack. Roll it again from the spell (its Roll button) on later rounds and you get every attack your base attack bonus allows, at −5 each. A chip switches between the two.',
+  ] },
   { v: '0.81.0', date: '2026-12-11', title: 'Metamagic uses its higher slot', notes: [
     'Prepared casters: in Edit spells, tick the metamagic feats you have under a spell. It moves to the slot it really uses (Empowered Fireball goes to your 5th-level slots), and keeps its own level for its DC. Its roll starts with that metamagic on.',
     'Heighten Spell lets you pick the level, and the DC goes up with it. Magical Lineage makes metamagic on its spell cost a level less.',

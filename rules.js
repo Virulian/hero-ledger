@@ -1493,7 +1493,8 @@ function spellPart(p, cl, intensified, key) {
   let groups = 1;
   if (p.per) groups = Math.max(1, p.from != null ? 1 + Math.floor((cl - p.from) / p.per) : Math.floor(cl / p.per));
   if (p.max) groups = Math.min(groups, p.max + (intensified && p.per ? Math.floor(5 / p.per) : 0));
-  const flat = num(p.plus) + (p.lvl ? Math.min(Math.floor(cl * num(p.lvl)), p.lvlMax ? num(p.lvlMax) : Infinity) : 0);
+  const flat = num(p.plus) + (p.lvl ? Math.min(Math.floor(cl * num(p.lvl)), p.lvlMax ? num(p.lvlMax) : Infinity) : 0)
+    + (p.lvlDiv ? Math.min(Math.floor(cl / num(p.lvlDiv)), p.lvlMax ? num(p.lvlMax) : Infinity) : 0);   // +1 per three levels (0.82)
   return { key, dice: d ? [[d[0] * groups, d[1]]] : [], flat, t: p.t || '', capped: !!(p.per && p.max && groups >= p.max) };
 }
 export function spellDice(r, cl, { intensified = false } = {}) {

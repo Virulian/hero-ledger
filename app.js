@@ -8,7 +8,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.81.0';
+const APP_VERSION = '0.82.0';
 const KEY = 'heroLedger.v1';
 // Keep the last few errors on this phone, for Menu → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
@@ -2322,22 +2322,29 @@ async function openSpellRoll(kId, spId, opts = {}) {
     ...Object.fromEntries(MM.filter(([, feat]) => s.mm.includes(feat)).map(([key]) => [key, true])) }, rolls: null, mine: null, how: 'app', logId: null, applied: false, srRoll: null, hits: null };
   if (st.chips.surp) ui.nextRoll.delete('sneak');
   // Rays and touch spells (0.51): an attack roll for each, like a weapon's; only hits deal damage, a confirmed 20 doubles it.
-  if (spellAtk(st)) st.hits = Array.from({ length: R.spellDice(r, st.cl).count }, () => ({ die: null, conf: null, res: null }));
+  if (spellAtk(st) === 'bw') { st.chips.all = !opts.cast || /ally/i.test(sp.name); st.hits = bwHits(st); }   // cast this round: one attack (a spiritual ally gets all of them)
+  else if (spellAtk(st)) st.hits = Array.from({ length: R.spellDice(r, st.cl).count }, () => ({ die: null, conf: null, res: null }));
   if (diceMode() === 'auto') { rollSpell(st); st.hits?.forEach((h, i) => { spellDie(st, h, rollDie()); logSpellAtk(st, i); }); logSpell(st); }
   else st.how = 'yours';
   openDrawer(st); render();
 }
 function spellParts(st) {
   const sd = R.spellDice(st.r, st.cl, { intensified: !!st.chips.int });
+  if (spellAtk(st) === 'bw') sd.count = st.hits?.length || 1;   // a spiritual weapon: one damage roll per attack it makes
   const surp = st.chips.surp && D.sneak && sd.k === 'dmg' ? [{ key: 'surp', dice: [[D.sneak, 6]], flat: 0, t: 'sneak attack' }] : [];
   return { ...sd, each: (i) => [...sd.parts, ...(i === 0 ? surp : [])] };
 }
 // The attack a spell needs, if it's one the sheet rolls: rays and ranged touch (Dex), melee touch (Str), normal attacks.
 // Healing spells only attack the unwilling, so they don't get rows.
 const spellAtk = (st) => (st.r.atk && st.r.k === 'dmg' ? st.r.atk : '');
-function spellAtkBonus(st) {
+// Spiritual weapon and spiritual ally (0.82): their own attack, your base attack bonus + Wisdom modifier, with an extra
+// attack at −5 for each +5 of base attack bonus past the first (not in the round it's cast). Your feats don't change it.
+const bwAttacks = () => Math.min(4, 1 + Math.floor(Math.max(0, D.bab.total - 1) / 5));
+const bwHits = (st) => Array.from({ length: st.chips.all ? bwAttacks() : 1 }, () => ({ die: null, conf: null, res: null }));
+function spellAtkBonus(st, i = 0) {
   if (st.abil?.key === 'bomb') return D.classRolls.bomb.atk;
   const a = spellAtk(st), c = char();
+  if (a === 'bw') return D.bab.total + D.abilities.wis.mod - 5 * i;
   const wf = a === 'rt' && (c.feats || []).some((f) => /^weapon focus/i.test(f.name) && /ray/i.test(f.choice || f.name)) ? 1 : 0;
   return (a === 'rt' || a === 'r' ? D.ranged.total : D.melee.total) + wf;
 }
@@ -2448,10 +2455,10 @@ function logSpell(st) {
   log.length = Math.min(log.length, 50); st.logId = e.id; save();
 }
 function logSpellAtk(st, i) {
-  const sp = spellOf(st), h = st.hits[i], bonus = spellAtkBonus(st);
+  const sp = spellOf(st), h = st.hits[i], bonus = spellAtkBonus(st, i), cf = spellAtk(st) === 'bw' ? 0 : D.confirm?.total || 0;
   if (!sp || h.die == null) return;
   const e = { id: h.logId || R.uid(), t: Date.now(), name: `${sp.name}${st.hits.length > 1 ? ` ${i + 1}` : ''} attack`, die: h.die, bonus, total: h.die + bonus, how: st.how, adds: [],
-    note: [h.conf != null ? `confirm ${h.conf} ${plusMinus(bonus + (D.confirm?.total || 0))} = ${h.conf + bonus + (D.confirm?.total || 0)}` : h.die === 20 ? 'threat' : '', h.res === 'miss' ? 'missed' : h.res || ''].filter(Boolean).join(', ') };
+    note: [h.conf != null ? `confirm ${h.conf} ${plusMinus(bonus + cf)} = ${h.conf + bonus + cf}` : h.die === 20 ? 'threat' : '', h.res === 'miss' ? 'missed' : h.res || ''].filter(Boolean).join(', ') };
   const log = rollLog(), k = log.findIndex((x) => x.id === e.id);
   if (k >= 0) log[k] = e; else log.unshift(e);
   log.length = Math.min(log.length, 50); h.logId = e.id; save();
@@ -2459,9 +2466,10 @@ function logSpellAtk(st, i) {
 // The next d20 your own dice fill in: an attack, then its confirmation on a 20.
 const spellBlank = (st) => { for (const [i, h] of (st.hits || []).entries()) { if (h.die == null) return { i, f: 'die' }; if (h.die === 20 && h.conf == null) return { i, f: 'conf' }; } return null; };
 function spellHitRows(st, sd, res, many, label, word) {
-  const bonus = spellAtkBonus(st), kind = { rt: 'ranged touch', mt: 'melee touch', r: 'ranged', m: 'melee' }[spellAtk(st)];
+  const bw = spellAtk(st) === 'bw', kind = { rt: 'ranged touch', mt: 'melee touch', r: 'ranged', m: 'melee', bw: 'its own' }[spellAtk(st)];
+  const conf = bw ? 0 : D.confirm?.total || 0;   // your feats don't help a spiritual weapon confirm
   const rows = st.hits.map((h, i) => {
-    const n = many ? `${label} ${i + 1}: ` : '';
+    const bonus = spellAtkBonus(st, i), n = many ? `${label} ${i + 1}: ` : '';
     if (h.die == null) return `<div class="atk-roll wait"><span class="ar-n">${n}${signed(bonus)}</span><span class="muted">waiting for your d20</span></div>`;
     const threat = h.die === 20, tot = h.die + bonus;
     const resLine = h.res ? `<div class="ar-res ${h.res}">${h.res === 'miss' ? (h.die === 1 ? 'Natural 1: a miss' : 'Missed') : h.res === 'crit' ? 'Critical hit' : 'Hit'}
@@ -2475,12 +2483,13 @@ function spellHitRows(st, sd, res, many, label, word) {
           <input type="number" inputmode="numeric" min="0" class="tiny-num" data-shit-in="${i}"><button class="btn small" data-sact="hit-mine" data-i="${i}">Add it up</button><button class="btn small ghost" data-sact="hit-roll" data-i="${i}">Roll for me</button></div>`) : '';
     return `<div class="atk-roll"><div class="ar-top"><span class="ar-n">${n}${signed(bonus)}</span>
         <span class="die mini ${h.die === 20 ? 'n20' : h.die === 1 ? 'n1' : ''}">${D20_SVG}<span>${h.die}</span></span><b class="ar-tot">${tot}</b>${natBadge('', h.die)}</div>
-      ${threat ? `<div class="threat">Critical threat${h.conf != null ? ` · confirm: ${h.conf} ${plusMinus(bonus + (D.confirm?.total || 0))} = <b>${h.conf + bonus + (D.confirm?.total || 0)}</b>` : ' · roll again to confirm'}</div>` : ''}
+      ${threat ? `<div class="threat">Critical threat${h.conf != null ? ` · confirm: ${h.conf} ${plusMinus(bonus + conf)} = <b>${h.conf + bonus + conf}</b>` : ' · roll again to confirm'}</div>` : ''}
       ${resLine}${dmg}</div>`;
   }).join('');
   const blank = spellBlank(st), pad = blank && st.how === 'yours';
   const hitN = res ? res.each.filter(Boolean).length : 0;
-  return `<p class="small-note" style="margin:0 0 6px">${esc(kind[0].toUpperCase() + kind.slice(1))} attack ${signed(bonus)} · crit on a 20 (×2)</p>
+  const bonus = spellAtkBonus(st);
+  return `<p class="small-note" style="margin:0 0 6px">${esc(kind[0].toUpperCase() + kind.slice(1))} attack ${signed(bonus)}${bw ? ` (base attack ${signed(D.bab.total)}, Wis ${signed(D.abilities.wis.mod)})` : ''} · crit on a 20 (×2)</p>
     <div class="atk-rolls">${rows}</div>
     ${hitN > 1 ? `<p class="small-note" style="margin:6px 0 0">${hitN === 2 ? 'Both hits' : `All ${hitN} hits`} at one target: <b>${res.sum}</b></p>` : ''}
     ${pad ? `<p class="hint" style="margin:8px 0 0">${blank.f === 'conf' ? 'Confirm the crit' : `${many ? `${label} ${blank.i + 1}: w` : 'W'}hich number did your d20 show?`}${blank.f === 'conf' ? ': which number did your d20 show?' : ''}</p>
@@ -2498,10 +2507,11 @@ function spellRollDrawer() {
   // A wand, scroll or potion's spell is set when it's made: your metamagic feats and Surprise Spells don't change it.
   const mmChips = st.abil ? abilChips(st) : st.item ? [] : MM.filter(([key, feat]) => R.hasFeat(c, feat) && (key !== 'int' || sd.canIntensify)).map(([key, , label, what, up]) =>
     `<button class="chip" data-schip="${key}" aria-pressed="${!!st.chips[key]}">${st.chips[key] ? '✓ ' : ''}${label}<small> ${what} · a ${lvlName(Math.min(9, st.L + up)).toLowerCase()} slot</small></button>`);
+  if (spellAtk(st) === 'bw' && bwAttacks() > 1 && !/ally/i.test(sp.name)) mmChips.push(`<button class="chip" data-schip="all" aria-pressed="${!!st.chips.all}">${st.chips.all ? '✓ ' : ''}A later round: ${bwAttacks()} attacks<small> · just one the round you cast it</small></button>`);
   if (!st.item && D.sneak && D.sneakInfo?.spells && sd.k === 'dmg') mmChips.push(`<button class="chip" data-schip="surp" aria-pressed="${!!st.chips.surp}">${st.chips.surp ? '✓ ' : ''}Surprise Spells +${D.sneak}d6<small> flat-footed targets</small></button>`);
   const chipRow = pill || mmChips.length ? `<div class="roll-chips">${pill}${mmChips.join('')}</div>` : '';
   const word = heal ? 'Heals' : temp ? 'Temporary HP' : 'Damage';
-  const many = sd.count > 1, label = st.r.n ? (/ray/i.test(sp.name + (d.area || '')) ? 'Ray' : 'Missile') : 'Hit';
+  const many = sd.count > 1, label = st.r.n ? (/ray/i.test(sp.name + (d.area || '')) ? 'Ray' : 'Missile') : spellAtk(st) === 'bw' ? 'Attack' : 'Hit';
   let body;
   if (st.hits) body = spellHitRows(st, sd, res, many, label, word);
   else if (!res) {
@@ -2812,7 +2822,14 @@ $('#drawer').addEventListener('click', (e) => {
   const sc = e.target.closest('[data-schip], [data-sact], [data-shit], [data-spad]');
   if (sc && drawerState?.type === 'spell') {
     const st = drawerState, c = char();
-    if (sc.dataset.schip) { const k = sc.dataset.schip; st.chips[k] = !st.chips[k]; if (st.rolls) { rollSpell(st, true); logSpell(st); } }
+    if (sc.dataset.schip) {
+      const k = sc.dataset.schip; st.chips[k] = !st.chips[k];
+      if (k === 'all') {   // a spiritual weapon's attacks this round (0.82): new rows, rolled if the app rolls
+        st.hits = bwHits(st); st.logId = null;
+        if (st.how === 'app' && diceMode() === 'auto') st.hits.forEach((h, i) => { spellDie(st, h, rollDie()); logSpellAtk(st, i); });
+      }
+      if (st.rolls) { rollSpell(st, true); logSpell(st); }
+    }
     else if (sc.dataset.shit != null) { const i = +sc.dataset.shit, h = st.hits[i]; h.res = sc.dataset.v || null; logSpellAtk(st, i); logSpell(st); }
     else if (sc.dataset.spad) { const b = spellBlank(st); if (b) { spellDie(st, st.hits[b.i], +sc.dataset.spad); logSpellAtk(st, b.i); } }
     else {
@@ -3291,7 +3308,7 @@ view.addEventListener('click', (e) => {
       const sp = c.casters.find((x) => x.id === b.dataset.k).spells.find((x) => x.id === b.dataset.id);
       sp.cast = R.num(sp.cast) + 1; touched(); render();
       toast(`Cast ${sp.name || 'spell'}.`, 'Undo', () => { sp.cast = Math.max(0, R.num(sp.cast) - 1); touched(); render(); });
-      if (diceMode() !== 'off' && spellR(sp)) openSpellRoll(b.dataset.k, sp.id);
+      if (diceMode() !== 'off' && spellR(sp)) openSpellRoll(b.dataset.k, sp.id, { cast: true });
       return;
     }
     case 'spell-roll': openSpellRoll(b.dataset.k, b.dataset.id); return;
@@ -3977,7 +3994,7 @@ function castFromDrawer(ds) {
   const buff = c.buffs.find((b) => !b.active && b.name && sp.name && b.name.toLowerCase() === sp.name.toLowerCase());
   closeDrawer(); touched(); render();
   toast(`Cast ${mmName}${L ? '' : ' (at will)'}${traded ? ` (${traded})` : ''}.${buff ? ' Switch its buff on from the Combat tab (Add effect).' : ''}`, 'Undo', () => restoreChar(before));
-  if (diceMode() !== 'off' && spellR(sp)) openSpellRoll(k.id, sp.id, pk ? { mm: pk.mm, hi: pk.hi } : {});
+  if (diceMode() !== 'off' && spellR(sp)) openSpellRoll(k.id, sp.id, { cast: true, ...(pk ? { mm: pk.mm, hi: pk.hi } : {}) });
 }
 
 // ---------- Rules lists (weapons and feats now; gear and magic items later) ----------

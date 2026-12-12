@@ -231,8 +231,8 @@ Spear of Purity	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"untyped","atk":"rt","n
 Spike Growth	{"k":"dmg","d":"1d4","t":"piercing","note":"per 5 feet moved through the area"}
 Spike Stones	{"k":"dmg","d":"1d8","t":"piercing","note":"per 5 feet moved through the area"}
 Spiked Pit	{"k":"dmg","d":"2d6","t":"piercing","note":"plus falling; 1d6 per round touching walls"}
-Spiritual Ally	{"k":"dmg","d":"1d10","t":"force","atk":"m","note":"+1 per three levels (max +5); attacks each round"}
-Spiritual Weapon	{"k":"dmg","d":"1d8","t":"force","atk":"m","note":"+1 per three levels (max +5); attacks each round"}
+Spiritual Ally	{"k":"dmg","d":"1d10","lvlDiv":3,"lvlMax":5,"t":"force","atk":"bw","note":"attacks each round"}
+Spiritual Weapon	{"k":"dmg","d":"1d8","lvlDiv":3,"lvlMax":5,"t":"force","atk":"bw","note":"attacks each round"}
 Spontaneous Immolation	{"k":"dmg","d":"3d6","t":"fire","note":"burning: 1d6 fire each round until saved"}
 Steal Breath	{"k":"dmg","d":"2d6","t":"untyped"}
 Stone Call	{"k":"dmg","d":"2d6","t":"bludgeoning"}

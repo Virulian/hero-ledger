@@ -600,7 +600,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Roll data: 280+ spells, every one with a kind and dice; cure spells flip on undead', [SP.filter((e) => e.r).length >= 280, SP.filter((e) => e.r).every((e) => /^(dmg|heal|temp)$/.test(e.r.k) && /^\d+d\d+$/.test(e.r.d)), r('Cure Light Wounds').undead], [true, true, true]);
     eq('Arcane Trickster 10 gets Surprise Spells', R.sneakInfo(R.normalize({ ...R.newCharacter('A'), classes: [{ ...R.newClass('rogue'), level: 3 }, { ...R.newClass('arcane trickster'), level: 10 }] })).spells, true);
     eq('Casting opens the roll; spell details have a Roll button; heal me changes HP with undo; Combat maneuver rolls CMB',
-      [/if \(diceMode\(\) !== 'off' && spellR\(sp\)\) openSpellRoll\(k\.id, sp\.id, pk \? \{ mm: pk\.mm, hi: pk\.hi \} : \{\}\);/.test(app), /data-act="spell-roll"/.test(app), /hp\.damage = Math\.max\(0, R\.num\(hp\.damage\) - res\.sum\)/.test(app), /if \(key === 'maneuver' && diceMode\(\) !== 'off'\) openRoll\('cmb'\);/.test(app)], [true, true, true, true]); }
+      [/if \(diceMode\(\) !== 'off' && spellR\(sp\)\) openSpellRoll\(k\.id, sp\.id, \{ cast: true, \.\.\.\(pk \? \{ mm: pk\.mm, hi: pk\.hi \} : \{\}\) \}\);/.test(app), /data-act="spell-roll"/.test(app), /hp\.damage = Math\.max\(0, R\.num\(hp\.damage\) - res\.sum\)/.test(app), /if \(key === 'maneuver' && diceMode\(\) !== 'off'\) openRoll\('cmb'\);/.test(app)], [true, true, true, true]); }
   // Spell attacks and concentration (0.51)
   { const SP = (await import('./data/spells.js')).default, r = (n) => SP.find((e) => e.n === n)?.r;
     eq('Rays and touch spells know their attack: scorching ray ranged touch, shocking grasp melee touch, cure light wounds heals (no attack row)',
@@ -683,6 +683,12 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('…but one whose numbers you changed is left alone', [t.base, R.trackerMax(t, h)], [3, 4]);
     eq('A step-up list typed as text counts too ("7, 15")', R.trackerMax({ base: 1, at: '7, 15', perLevel: 0 }, mk('fighter', 15)), 3);
     eq('The counter editor has the step-up field', /One more at levels/.test(app), true); }
+  // Spiritual weapon and spiritual ally attacks (0.82)
+  { const SP = (await import('./data/spells.js')).default, r = (n) => SP.find((e) => e.n === n)?.r, fl = (n, cl) => R.spellDice(r(n), cl).parts[0].flat;
+    eq('Spiritual weapon: 1d8 force +1 per three caster levels, up to +5', [r('Spiritual Weapon').d, fl('Spiritual Weapon', 2), fl('Spiritual Weapon', 9), fl('Spiritual Weapon', 20)], ['1d8', 0, 3, 5]);
+    eq('Spiritual ally: 1d10 +1 per three levels; both make their own attack (base attack + Wis)', [r('Spiritual Ally').d, fl('Spiritual Ally', 15), r('Spiritual Ally').atk, r('Spiritual Weapon').atk], ['1d10', 5, 'bw', 'bw']);
+    eq('Other per-level spells keep their numbers (cure light wounds at 9: +5)', fl('Cure Light Wounds', 9), 5);
+    eq('The roll uses base attack + Wis, −5 for each extra attack', [/if \(a === 'bw'\) return D\.bab\.total \+ D\.abilities\.wis\.mod - 5 \* i;/.test(app), /Math\.min\(4, 1 \+ Math\.floor\(Math\.max\(0, D\.bab\.total - 1\) \/ 5\)\)/.test(app)], [true, true]); }
   // Metamagic moves a prepared spell to a higher slot (0.81)
   { const TR = (await import('./data/traits.js')).default, FE = (await import('./data/feats.js')).default;
     const wiz = R.normalize({ ...R.newCharacter('W'), classes: [{ ...R.newClass('wizard'), level: 12 }] }); R.syncClasses(wiz);

@@ -16,8 +16,9 @@ comments. Spells whose dice are not damage or healing (durations, distances, ran
 | `plus` | flat number added (magic missile 1d4+1 → 1) |
 | `lvl` | add caster level × this (cure light wounds: 1) |
 | `lvlMax` | cap on the `lvl` part (cure light wounds: 5) |
+| `lvlDiv` | add caster level ÷ this, rounded down, capped by `lvlMax` (spiritual weapon: 3, max 5) |
 | `t` | damage type in plain words: `"fire"`, `"cold"`, `"acid"`, `"electricity"`, `"sonic"`, `"force"`, `"negative energy"`, `"positive energy"`, `"bludgeoning"`, `"untyped"`, `"fire and divine"`, `"nonlethal"` |
-| `atk` | needs an attack roll: `"rt"` ranged touch, `"mt"` melee touch, `"r"` normal ranged, `"m"` normal melee |
+| `atk` | needs an attack roll: `"rt"` ranged touch, `"mt"` melee touch, `"r"` normal ranged, `"m"` normal melee, `"bw"` its own attack of your base attack bonus + Wisdom modifier, with extra attacks at −5 each (spiritual weapon) |
 | `n` | several rays, missiles or strikes, each rolled on its own: `{"base": 1, "from": 1, "every": 2, "max": 5}` → count = min(max, base + floor((CL − from) / every)) at CL ≥ from (magic missile). Fixed count: `{"base": 3}` |
 | `undead` | `true` when the spell heals the living and harms undead, or the reverse (cure and inflict spells) |
 | `x` | extra parts rolled alongside, each `{d, per?, from?, max?, plus?, t}` (ice storm: 3d6 bludgeoning + x 2d6 cold) |
