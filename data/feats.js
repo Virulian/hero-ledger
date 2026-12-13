@@ -1048,6 +1048,7 @@ export default [
 {"n": "Siege Engineer", "t": ["Combat"], "pre": "Knowledge (engineering) 5 ranks or Profession (siege engineer) 5 ranks, proficiency with one siege engine.", "src": ["UC"], "s": "Proficient with all siege weapons"},
 {"n": "Siege Gunner", "t": ["Combat"], "pre": "Siege Engineer, Profession (siege engineer) 5 ranks", "src": ["UC"], "q": {"ranks": {"Profession (siege engineer)": 5}, "feats": ["Siege Engineer"]}, "s": "No size penalty aiming direct-fire siege weapons"},
 {"n": "Signature Deed", "t": ["Grit"], "pre": "Grit class feature, gunslinger level 11th", "src": ["UC"], "s": "Use one deed for 1 less grit"},
+{"n": "Signature Skill", "t": ["General"], "pre": "5 ranks in the chosen skill", "src": ["PU"], "s": "Pick a skill you have 5 ranks in: you gain its skill unlocks at 5, 10, 15 and 20 ranks, as rogue’s edge does (stacks with it)"},
 {"n": "Silent Kill", "t": ["Combat"], "pre": "Stealth 12 ranks; assassinate advanced slayer talent or ninja master trick", "src": ["ACG"], "q": {"ranks": {"Stealth": 12}}, "s": "Kill in the surprise round and slip away"},
 {"n": "Silent Spell", "t": ["Metamagic"], "src": ["Core"], "s": "Cast without verbal components (one slot higher)"},
 {"n": "Simple Weapon Proficiency", "t": ["Combat"], "src": ["Core"], "s": "Proficient with simple weapons"},

@@ -1285,6 +1285,7 @@ export const FEAT_RULES = {
   'self-sufficient': SKILL_FEAT('heal', 'survival'),
   'stealthy': SKILL_FEAT('escape', 'stealth'),
   'skill focus': { choice: 'skill', says: '+3 on the skill you pick (+6 with 10 ranks)' },
+  'signature skill': { choice: 'skill', says: 'The skill you pick gains its skill unlocks as your ranks grow' },
   'weapon focus': { choice: 'weapon', says: '+1 to hit with the weapon you pick' },
   'greater weapon focus': { choice: 'weapon', says: '+1 more to hit with the weapon you pick' },
   'weapon specialization': { choice: 'weapon', says: '+2 damage with the weapon you pick' },
@@ -1398,6 +1399,14 @@ export function casterLevel(c) {
 
 // Prerequisites a feat list entry checks against this character. Returns what's missing, in words.
 // Only the parts the list could read (q) are checked; the rest is shown to the player as text.
+// Signature Skill (Pathfinder Unchained, 0.87): the skill unlock entry it opens ("Knowledge" for any Knowledge skill),
+// the ranks in the picked skill, and the unlock tiers reached (5, 10, 15, 20). Null until a skill is picked.
+export function signatureSkill(c, f) {
+  const s = f?.choice ? skillByChoice(c, f.choice) : null;
+  if (!s) return null;
+  const def = SKILLS.find((d) => d.key === s.key), ranks = num(s.ranks);
+  return { unlock: s.key.startsWith('k_') ? 'Knowledge' : def?.name || s.key, ranks, tiers: [5, 10, 15, 20].filter((r) => ranks >= r) };
+}
 export function featUnmet(c, D, e) {
   const q = e.q || {}, out = [];
   for (const [a, need] of Object.entries(q.ab || {})) {
@@ -1801,6 +1810,10 @@ export function archClashes(cl) {
 // An archetype for the original class put on its unchained version (0.85): allowed, but flagged when it replaces or changes
 // a feature the unchained class doesn't have; the GM decides whether it still works. Danger sense counts as trap sense.
 const UNCHAINED_SAME = { 'trap sense': 'danger sense' };
+// Archetypes a class can take (0.87): its own, and for an unchained class the original class's too, unless the unchained
+// class has its own version (the unchained summoner's Leshy Caller). list: the whole archetype list.
+export const archFits = (e, preset, list) => e.c === preset
+  || (isUnchained(preset) && e.c === baseClass(preset) && !(list || []).some((x) => x.c === preset && x.n === e.n));
 export function archMissing(cl, e) {
   if (!isUnchained(cl?.preset)) return [];
   const have = new Set((classEntry(cl)?.features || []).filter((f) => !f.opt).map((f) => featureKey(f.n)));

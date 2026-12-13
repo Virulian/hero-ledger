@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.87.0', date: '2026-12-12', title: 'More from Pathfinder Unchained', notes: [
+    'New feat: Signature Skill. Pick a skill and its card shows the skill unlocks your ranks have reached (5, 10, 15 and 20), the same unlocks the unchained rogue gets from rogue’s edge. An orange ▲ shows if you have fewer than 5 ranks in it.',
+    'Four archetypes written for the unchained classes: Black Asp and Sage Counselor for the unchained monk, Fey Caller and Leshy Caller for the unchained summoner. The unchained summoner now sees its own version of Leshy Caller instead of the original summoner’s.',
+    'Pathfinder Unchained’s other feats belong to its optional systems (stamina, alignment and esoteric components), so they stay out with those systems.',
+  ] },
   { v: '0.86.0', date: '2026-12-12', title: 'The unchained summoner and its eidolon', notes: [
     'The unchained summoner from Pathfinder Unchained is in the class list, with its own revised spell list.',
     'Its eidolon starts with a subtype: agathion, angel, archon, azata, daemon, demon, devil, div, elemental, inevitable, protean or psychopomp. “+ Eidolon” lists each subtype with the forms it allows, and what it gains at each level.',

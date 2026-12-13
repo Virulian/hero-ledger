@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.86)
+## What it does (v0.87)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -299,8 +299,10 @@ Pathfinder Unchained (0.85): the eleventh book. Its barbarian, monk and rogue ar
 with their own rage powers, ki powers, style strikes, rogue talents and rogue's edge skill unlocks; archetypes of the
 original class can go on them, flagged ▲ when they change a feature the unchained class lacks. The unchained summoner
 (0.86) has its own eidolon: a subtype (angel, demon, protean…) that picks its base form's free evolutions and adds more
-by level, and the unchained evolution list. Its optional systems (stamina, skill unlocks for everyone, variant multiclassing and the
-rest) stay out for now. Left out for now: the occult classes; added book by book.
+by level, and the unchained evolution list. 0.87 adds its Signature Skill feat (skill unlocks for one skill) and the four
+archetypes written for the unchained monk and summoner in our books (Black Asp, Sage Counselor, Fey Caller, Leshy Caller).
+Its optional systems (stamina, alignment affirmations, esoteric components, skill unlocks for everyone, variant
+multiclassing and the rest) and the feats that belong to them stay out for now. Left out for now: the occult classes; added book by book.
 
 On hold: an opt-in dice roller for players who want one.
 

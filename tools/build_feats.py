@@ -12,10 +12,15 @@ if len(sys.argv) > 3 and os.path.exists(sys.argv[3]):
 def text(s): return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore, fxcode  # tools/books.json: the one book list; textstore: the rules-text store
 BOOKS = [(books.stem(b['aon']), b['short']) for b in books.BOOKS]
+# Pathfinder Unchained (0.87): its book page also links 467 feats from other books that have stamina combat tricks,
+# and most of its own 22 feats belong to optional systems we leave out (alignment affirmations, stamina, esoteric
+# components). Only the feats named here count as from it.
+ONLY = {'PU': {'Signature Skill'}}
 src = {}
 for f, short in BOOKS:
     t = open(os.path.join(d, f'src_{f}.html'), encoding='utf-8').read()
     for m in re.findall(r'FeatDisplay\.aspx\?ItemName=([^"]+)"', t):
+        if short in ONLY and html.unescape(m) not in ONLY[short]: continue
         src.setdefault(html.unescape(m), []).append(short)
 types = {}
 for f in os.listdir(d):

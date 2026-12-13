@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.86.0';
+const APP_VERSION = '0.87.0';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Menu → Report a problem.
@@ -4587,22 +4587,23 @@ function racePickRow(e, i, open) {
 }
 const targetClass = (t) => char().classes.find((x) => x.id === t?.cls) || null;
 // The class an archetype goes on: the picker's class, or in the compendium the character's class of that kind.
-const archClass = (e) => (drawerState?.then === 'comp' ? char().classes.find((x) => R.baseClass(x.preset) === e.c) || null : targetClass(drawerState?.target));
+const archClass = (e) => (drawerState?.then === 'comp' ? char().classes.find((x) => x.preset === e.c) || char().classes.find((x) => R.archFits(e, x.preset, DB.archetypes)) || null : targetClass(drawerState?.target));
+const archClassName = (k) => R.CLASSES[k]?.name || cap(k);
 function archPickRow(e, i, open) {
   const comp = drawerState.then === 'comp', cl = archClass(e), have = (cl?.arch || []).some((a) => a.k === e.k), clash = have ? [] : R.archClashWith(cl, e), miss = R.archMissing(cl, e);
   const books = e.src.map((x) => { const [b, pg] = x.split(' '); return `${BOOK_NAMES[b] || b}${pg ? ' p. ' + pg : ''}`; }).join(' · ');
   const reps = (e.rep || []).map((r) => `${r.n.replace(/\s*\((ex|su|sp)\)/i, '')}${r.at ? ` (${r.at.map(ordinal).join(', ')})` : ''}${r.alt ? ' (changed)' : ''}`);
   return `<div class="pick-row ${open ? 'open' : ''}">
     <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
-      <small>${esc((comp ? cap(e.c) + ' · ' : '') + (e.s || (reps.length ? 'Replaces ' + reps.join(', ') : '')))}</small></span>${have ? '<span class="tag">✓ yours</span>' : clash.length ? '<span class="tag warn">▲ clash</span>' : miss.length ? '<span class="tag warn">▲ unchained</span>' : ''}</button>
+      <small>${esc((comp ? archClassName(e.c) + ' · ' : '') + (e.s || (reps.length ? 'Replaces ' + reps.join(', ') : '')))}</small></span>${have ? '<span class="tag">✓ yours</span>' : clash.length ? '<span class="tag warn">▲ clash</span>' : miss.length ? '<span class="tag warn">▲ unchained</span>' : ''}</button>
     ${open ? `<div class="pick-body">
       <p>${reps.length || e.repText?.length ? `Replaces or changes <b>${esc([...reps, ...(e.repText || [])].join(', '))}</b>` : 'Replaces nothing'}</p>
-      ${miss.length ? `<p class="clash">▲ Written for the original ${esc(cap(e.c))}: the unchained class has no ${esc(miss.map((n) => n.replace(/\s*\((ex|su|sp)\)/i, '')).join(', '))}. Allowed here, but check with your GM.</p>` : ''}
+      ${miss.length ? `<p class="clash">▲ Written for the original ${esc(archClassName(e.c))}: the unchained class has no ${esc(miss.map((n) => n.replace(/\s*\((ex|su|sp)\)/i, '')).join(', '))}. Allowed here, but check with your GM.</p>` : ''}
       ${clash.map((x) => `<p class="clash">▲ Clashes with your ${esc(x.a)} over ${esc(x.n.map((n) => n.replace(/\s*\((ex|su|sp)\)/i, '')).join(', '))}. Allowed here, but check with your GM.</p>`).join('')}
       ${(e.features || []).map((f) => `<div><b>${esc(f.n)}</b> <span class="muted">${ordinal(f.lv?.[0] || 1)}${f.s ? ' · ' + esc(f.s) : ''}</span></div>`).join('')}
       <p class="muted">${esc(books)}</p>
       <div class="btn-row">${cl ? `<button class="btn small primary" data-pick-add="${i}">${have ? 'Take it off' : `Add to ${esc(cl.name || 'the class')}`}</button>`
-        : `<span class="hint">For ${esc(cap(e.c))}: ${esc(char().name || 'this character')} has no levels in it.</span>`}
+        : `<span class="hint">For ${esc(archClassName(e.c))}: ${esc(char().name || 'this character')} has no levels in it.</span>`}
         <a class="btn small" href="https://aonprd.com/${encodeURI(e.u)}" target="_blank" rel="noopener">Full rules ↗</a></div>
     </div>` : ''}</div>`;
 }
@@ -4935,8 +4936,8 @@ function featCard(c, f, slot, slots) {
           ? `<div class="grid gap-top">${selectIn(p('opt'), 'Which one?', { list: [['', 'Pick one'], ...fd.ch.opts.map((o) => [o.n, o.n])] })}</div>`
           : '';
   const says = R.featSays(c, f), unpicked = fd?.ch && !(fd.ch.k === 'skill' ? f.choice : f.opt);
-  const choiceWarn = rule?.choice === 'weapon' && f.choice && !c.attacks.some((w) => R.weaponFeatMods({ feats: [f] }, w).length)
-    ? '<p class="hint warn-note">▲ None of your weapons has that name yet.</p>' : '';
+  const choiceWarn = (rule && rule === R.FEAT_RULES['signature skill'] ? signatureNote(c, f) : '') + (rule?.choice === 'weapon' && f.choice && !c.attacks.some((w) => R.weaponFeatMods({ feats: [f] }, w).length)
+    ? '<p class="hint warn-note">▲ None of your weapons has that name yet.</p>' : '');
   return `<div class="sub-card feat-card slot-open">
     <div class="head feat-head${e ? ' named' : ''}">${e ? `<b class="grow">${esc(f.name)}</b>` : textIn(p('name'), 'Feat', 'e.g. a feat from another book')}
       ${fixed ? '' : `<button class="x" data-act="feat-remove" data-id="${f.id}" aria-label="Remove ${esc(f.name || 'feat')}">×</button>`}</div>
@@ -4971,6 +4972,15 @@ function featFlag(c, f, slot) {
 // Boxes like the feat slots, one per rage power, talent, hex, bloodline, domain and so on (rules.js choiceSlotList); a
 // pick lives on its class (cl.picks). Optional picks (masterpieces, vows) have no boxes of their own: + Add makes one.
 let choicesLoading = false;
+// Signature Skill (0.87): which of the picked skill's unlocks the ranks have reached, and the unlock text from the choices list.
+function signatureNote(c, f) {
+  const g = R.signatureSkill(c, f);
+  if (!g) return '';
+  if (!DB.choices && !choicesLoading) { choicesLoading = true; loadDb('choices').then(() => { choicesLoading = false; render(); }).catch(() => { choicesLoading = false; }); }
+  const e = choiceEntry('skill unlock', g.unlock);
+  return `${g.ranks < 5 ? `<p class="hint warn-note">▲ Needs 5 ranks in the skill (you have ${g.ranks}).</p>` : `<p class="auto-note">✓ ${esc(g.unlock)} unlocks reached: ${g.tiers.join(', ')} ranks (you have ${g.ranks})</p>`}
+    ${e?.s ? `<p class="hint">${esc(e.s)}</p>` : ''}`;
+}
 const choiceEntry = (k, n) => DB.choices?.find((e) => e.k === k && e.n === n) || null;
 const pickId = (x) => `${x.cl.id}|${x.i}`;
 function pickAt(c, id) {
@@ -5153,7 +5163,7 @@ function pickMatches() {
     && (st.list !== 'feats' || !st.featOnly || slotFits(st.fslot, e))
     && (st.list !== 'choices' || (st.cslot ? st.cslot.kinds.includes(e.k) && (!st.parentOnly || R.choiceFits(char(), st.cslot, e)) : !st.kind || e.k === st.kind))
     && (st.list !== 'racealt' || !st.target?.trait || replacesTrait(e, st.target.trait))
-    && (st.list !== 'archetypes' || st.then === 'comp' || e.c === R.baseClass(targetClass(st.target)?.preset));
+    && (st.list !== 'archetypes' || st.then === 'comp' || R.archFits(e, targetClass(st.target)?.preset, DB.archetypes));
   const rf = RULE_FILTERS.filter(([k]) => st.filters.includes(k)), full = st.filters.includes('r-text');
   const hay = (e) => (full ? `${text(e)} ${rulesPlain(st.list, e).toLowerCase()}` : text(e));
   const found = all.filter((e) => inSlot(e) && fs.every(([, , f]) => f(e)) && rf.every(([, , f]) => ruleHas(st.list, e, f)) && (!words.length || ((h) => words.every((w) => h.includes(w)))(hay(e))));

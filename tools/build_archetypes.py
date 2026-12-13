@@ -99,7 +99,7 @@ def ordinal_levels(s):
 lists = {}
 for f in sorted(os.listdir(src_dir)):
     if not f.startswith('list_'): continue
-    cls = f[5:-5].replace('_', ' ').lower()
+    cls = re.sub(r' unchained $', ' (unchained)', f[5:-5].replace('_', ' ').lower())   # list_Monk_Unchained_.html: monk (unchained)
     if cls not in CLS: continue
     t = open(os.path.join(src_dir, f), encoding='utf-8').read()
     for fixed, shown, rep in re.findall(r'FixedName=([^"&]+)">(?:<img[^>]*>)?\s*([^<]*)</a></td><td>(.*?)</td>', t):

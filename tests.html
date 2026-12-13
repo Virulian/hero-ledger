@@ -738,7 +738,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     const fake = { rep: [{ n: 'Maneuver Training (Ex)' }, { n: 'Flurry of Blows (Ex)' }, { n: 'Slow Fall (Ex)' }] };
     eq('An original monk archetype on the unchained monk: ▲ for the features it no longer has', R.archMissing(m6.classes[0], fake), ['Maneuver Training (Ex)', 'Slow Fall (Ex)']);
     eq('Danger sense counts as trap sense; the original classes are never flagged', [R.archMissing(r5.classes[0], { rep: [{ n: 'Trap Sense (Ex)' }] }), R.archMissing(one('monk', 6).classes[0], fake)], [[], []]);
-    eq('The archetype list for an unchained class is its original class’s', /e\.c === R\.baseClass\(targetClass\(st\.target\)\?\.preset\)/.test(app), true);
+    eq('The archetype list for an unchained class includes its original class’s (and its own since 0.87)', /R\.archFits\(e, targetClass\(st\.target\)\?\.preset, DB\.archetypes\)/.test(app), true);
     eq('Unchained classes get their original’s crest', I.crestLook({ classes: [{ preset: 'monk (unchained)', level: 3 }] }).family, 'ki'); }
   // Pathfinder Unchained: the summoner and its eidolon (0.86)
   { const usum = (lv) => { const m = R.newCharacter('U'); m.classes = [{ ...R.newClass('summoner (unchained)'), level: lv }]; R.syncClasses(m); return m; };
@@ -784,6 +784,27 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Constrict needs the serpentine form and grab', R.evolutionFlags(bi.pet, R.newEvolution('Constrict'), 8), ['only for the serpentine form', 'needs grab']);
     eq('Original eidolons keep the original rules', [R.isUcEidolon(R.newPet('eidolon', R.EIDOLON_FORMS[0]).pet), R.evolutionDef('Large').s.includes('+8 Str')], [false, true]);
     eq('An unchained summoner’s “+ Eidolon” opens the subtype list', /data-list="ucforms" data-then="pet"/.test(app), true); }
+  // Pathfinder Unchained: Signature Skill, the unchained classes' own archetypes, the book switch (0.87)
+  { const FE = (await import('./data/feats.js')).default, AR = (await import('./data/archetypes.js')).default;
+    eq('Signature Skill is the one feat from Pathfinder Unchained (its stamina, alignment and esoteric feats stay out)', FE.filter((f) => f.src.includes('PU')).map((f) => f.n), ['Signature Skill']);
+    eq('Feats with Unchained stamina tricks keep their own books', FE.find((f) => f.n === 'Power Attack').src, ['Core']);
+    const m = R.newCharacter('U'), sk = (k, r) => { m.skills.find((x) => x.key === k).ranks = r; };
+    sk('perception', 7); sk('k_local', 12);
+    eq('Signature Skill: the unlocks reached with the picked skill’s ranks; any Knowledge opens the Knowledge unlocks', [R.signatureSkill(m, { name: 'Signature Skill', choice: 'perception' }), R.signatureSkill(m, { name: 'Signature Skill', choice: 'k_local' }), R.signatureSkill(m, { name: 'Signature Skill' })],
+      [{ unlock: 'Perception', ranks: 7, tiers: [5] }, { unlock: 'Knowledge', ranks: 12, tiers: [5, 10] }, null]);
+    eq('It asks for a skill like Skill Focus and shows the unlocks on its card', [R.featRule('Signature Skill').choice, /signatureNote\(c, f\)/.test(app)], ['skill', true]);
+    eq('Four archetypes for the unchained classes from our books', AR.filter((e) => R.isUnchained(e.c)).map((e) => e.k).sort(),
+      ['monk (unchained)|Black Asp', 'monk (unchained)|Sage Counselor', 'summoner (unchained)|Fey Caller', 'summoner (unchained)|Leshy Caller']);
+    const a = (k) => AR.find((e) => e.k === k);
+    eq('An unchained class takes its own archetypes and the original class’s; the original class only its own', [R.archFits(a('monk (unchained)|Black Asp'), 'monk (unchained)', AR), R.archFits(a('monk|Zen Archer'), 'monk (unchained)', AR), R.archFits(a('monk (unchained)|Black Asp'), 'monk', AR)],
+      [true, true, false]);
+    eq('The unchained summoner sees only its own Leshy Caller; the original summoner keeps the original', [R.archFits(a('summoner|Leshy Caller'), 'summoner (unchained)', AR), R.archFits(a('summoner (unchained)|Leshy Caller'), 'summoner (unchained)', AR), R.archFits(a('summoner|Leshy Caller'), 'summoner', AR)],
+      [false, true, true]);
+    const sc = a('monk (unchained)|Sage Counselor').features.find((f) => f.n === 'Class Skills');
+    eq('Sage counselor swaps class skills', [sc.csAdd, sc.csRem], [['bluff', 'diplomacy', 'k_nobility'], ['climb', 'escape', 'perception']]);
+    eq('The new archetypes all have summaries', AR.filter((e) => R.isUnchained(e.c)).flatMap((e) => [e, ...e.features]).filter((x) => !x.s).map((x) => x.n), []);
+    eq('With Pathfinder Unchained switched off, its classes leave the class menu and level-up list', [R.fromOffBook({ booksOff: ['PU'] }, R.CLASSES['monk (unchained)'].list), R.fromOffBook({ booksOff: ['PU'] }, R.CLASSES.monk.list),
+      /PRESET_LIST\.filter\(\(\[k\]\) => k === cl\.preset \|\| !offBook\(R\.CLASSES\[k\]\?\.list\)\)/.test(app), /!offBook\(v\.list\)/.test(app)], [true, false, true, true]); }
   // Party at the table (0.84.1)
   { const P = await import('./party.js');
     const one = (preset, level) => { const h = R.normalize({ ...R.newCharacter('A'), classes: [{ ...R.newClass(preset), level }] }); R.syncClasses(h); return h; };

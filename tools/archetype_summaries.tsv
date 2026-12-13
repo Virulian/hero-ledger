@@ -3117,3 +3117,31 @@ wizard|Wind Listener|Spontaneous Divination (Su)	Converts prepared non-cantrip s
 wizard|Wind Listener|Abjuration Sense (Ex)	Bonus of half level to Perception to notice and Spellcraft to identify abjuration magic	
 wizard|Wind Listener|Wispy Form (Ex)	Becomes airy and translucent with DR 10/magic and greater invisibility for rounds per day equal to level	uses 0 + 1/level rounds
 wizard|Wind Listener|Listening to the Wind (Sp)	Calls on air spirits once per week to learn lore as legend lore while he does other things	
+monk (unchained)|Black Asp|	Assassin monk who trades stunning fist and still mind for poison training and secretive forbidden ki powers	
+monk (unchained)|Black Asp|Black Asp’s Path (Ex)	Never poisons himself by accident when applying poison or rolling a 1; Adder Strike as a bonus feat at 3rd level, ignoring prerequisites	
+monk (unchained)|Black Asp|Forbidden Powers (Su)	Can take forbidden ki powers: hidden magic, greater hidden magic (8th), shifting form (blur), black asp venom (12th, poison) and empty mind (16th, mind blank)	
+monk (unchained)|Sage Counselor|	Worldly monk adviser who trades bonus feats for feinting tricks and social skills	
+monk (unchained)|Sage Counselor|Class Skills	Gains Bluff, Diplomacy and Knowledge (nobility) as class skills in place of Climb, Escape Artist and Perception	cs +bluff +diplomacy +k_nobility -climb -escape -perception
+monk (unchained)|Sage Counselor|Cunning Fist (Ex)	Combat Expertise at 1st (and no Int prerequisite on feats that need it), Improved Feint at 2nd and Greater Feint at 6th, ignoring prerequisites	
+monk (unchained)|Sage Counselor|Feinting Flurry	From 4th, 1 ki during a flurry buys a swift-action feint instead of an extra attack; from 10th the first flurry attack can be a feint	
+monk (unchained)|Sage Counselor|Deceptive Ki (Su)	From 4th, 1 ki as a swift action gives +4 insight on the next Bluff check, in place of spending ki for +20 ft speed	
+summoner (unchained)|Fey Caller|	Summoner who bonds with a fey eidolon and calls creatures from the summon nature’s ally lists	
+summoner (unchained)|Fey Caller|Class Skills	Gains Bluff, Diplomacy, Disguise and Survival as class skills, and keeps only Knowledge (nature) and (planes) of the Knowledge skills	cs +bluff +diplomacy +disguise +survival -k_arcana -k_dungeoneering -k_engineering -k_geography -k_history -k_local -k_nobility -k_religion
+summoner (unchained)|Fey Caller|Nature’s Call	The summoning spell-like ability calls creatures from the summon nature’s ally list of the same level	
+summoner (unchained)|Fey Caller|Fey Eidolon	Eidolon also counts as fey and takes the fey subtype in place of a Pathfinder Unchained subtype	
+summoner (unchained)|Fey Caller|Alignment	Fey eidolons can be any alignment and have no alignment subtype	
+summoner (unchained)|Fey Caller|Base Form	Fey eidolons are bipeds (arm and leg limbs)	
+summoner (unchained)|Fey Caller|Base Evolutions	Fey class skills, low-light vision, skilled and an at-will cantrip; woodland stride at 4th; more spell-like abilities at 8th, 16th and 20th; wings (flight) and DR 5/cold iron at 12th, DR 10/cold iron at 20th	
+summoner (unchained)|Leshy Caller|	Summoner who bonds with a plant-like leshy eidolon from the First World instead of summoning monsters	
+summoner (unchained)|Leshy Caller|Leshy Eidolon	Eidolon is shaped from plant material and a leshy spirit, using the plant eidolon subtype in place of a Pathfinder Unchained subtype	
+summoner (unchained)|Leshy Caller|Type	Eidolon still counts as an outsider but also as a plant, without plant immunities	
+summoner (unchained)|Leshy Caller|Base Form	Picks a leshy base form and can switch it to match the environment by spending a daily use	
+summoner (unchained)|Leshy Caller|Size	Eidolon is Medium	
+summoner (unchained)|Leshy Caller|Speed	Eidolon base speed is 30 feet	
+summoner (unchained)|Leshy Caller|AC	Eidolon has a +2 natural armor bonus	
+summoner (unchained)|Leshy Caller|Saves	Eidolon has good Fortitude and Reflex saves and bad Will	
+summoner (unchained)|Leshy Caller|Attack	Leshy eidolon's natural attack is a sting for 1d4	
+summoner (unchained)|Leshy Caller|Ability Scores	Leshy eidolon base ability scores: Str 14, Dex 14, Con 13, Int 7, Wis 10, Cha 11	
+summoner (unchained)|Leshy Caller|Free Evolutions	Leshy eidolon's free evolutions are arm and leg limbs and a sting	
+summoner (unchained)|Leshy Caller|Free	Conifer leshy eidolon's free evolutions are claws and arm and leg limbs	
+summoner (unchained)|Leshy Caller|Summon Nature’s Ally (Sp)	Spell-like summon nature's ally, usable 3 + Cha modifier times per day	uses 3 + cha

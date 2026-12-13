@@ -13,7 +13,8 @@ def get(url):
             print('retry', url, e, flush=True); time.sleep(3)
     print('FAILED', url, flush=True)
 safe = lambda n: re.sub(r'[^\w+-]+', '_', n)
-classes = sorted(f[6:-5].replace('_', ' ') for f in os.listdir(cls_dir) if f.startswith('class_'))
+# class_Monk_Unchained_.html is Monk (Unchained) (0.87: its archetypes were left out before).
+classes = sorted(re.sub(r' Unchained $', ' (Unchained)', f[6:-5].replace('_', ' ')) for f in os.listdir(cls_dir) if f.startswith('class_'))
 names = []
 for c in classes:
     f = os.path.join(out, 'list_' + safe(c) + '.html')
