@@ -19,6 +19,22 @@ ALT_FIX = {'rogue|Knife Master': ['Sneak Attack']}   # Sneak Stab supplements sn
 SKILLS = 'acrobatics appraise bluff climb craft diplomacy disable disguise escape fly handle heal intimidate linguistics perception perform profession ride sense sleight spellcraft stealth survival swim umd'.split() + ['k_' + k for k in KNOW]
 TARGETS = set('str dex con int wis cha ac attack attack.melee attack.ranged damage damage.melee damage.ranged save save.fort save.ref save.will init cmb cmd hp speed skill concentration channel confirm'.split()) | {'skill.' + k for k in SKILLS}
 TYPES = set('racial dodge natural untyped luck morale competence insight sacred profane deflection enhancement armor shield alchemical circumstance cover size resistance naturalEnh'.split())
+# A racial archetype sits in its race's chapter of the Advanced Race Guide (or Ultimate Wilderness): the race whose chapter
+# starts last at or before the archetype's page. Past the last race (ARG 212 on: the race builder) nothing is racial.
+_r = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'races.js'), encoding='utf-8').read()
+RACE_PAGES = {}
+for _x in json.loads(_r[_r.index('export default ') + 15:].rstrip().rstrip(';')):
+    for _s in _x['src']:
+        _b, _, _pg = _s.rpartition(' ')
+        if _b in ('ARG', 'UW'): RACE_PAGES.setdefault(_b, []).append((int(_pg), _x['n'].lower()))
+RACE_END = {'ARG': 212, 'UW': 26}
+def race_of(src):
+    for s in src:
+        b, _, pg = s.rpartition(' ')
+        if b in RACE_PAGES and pg.isdigit() and int(pg) < RACE_END[b]:
+            hits = [r for p0, r in sorted(RACE_PAGES[b]) if p0 <= int(pg)]
+            if hits: return hits[-1]
+    return None
 CLS = {e['k']: e for e in (json.loads(l.rstrip().rstrip(',')) for l in open(classes_js, encoding='utf-8') if l.startswith('{'))}
 sums = {}
 if os.path.exists(sump):
@@ -174,6 +190,7 @@ for fixed, where in sorted(lists.items()):
     for cls, shown, rep in where:
         key = f'{cls}|{shown}'
         e = {'k': key, 'n': shown, 'c': cls, 'src': src, 'u': 'ArchetypeDisplay.aspx?FixedName=' + fixed}
+        if race_of(src): e['race'] = race_of(src)
         reps, unknown = [], []
         for r in [x.strip() for x in re.split(r';', rep) if x.strip()]:
             m = match_feature(r, cls)

@@ -529,6 +529,8 @@ button.slot-item[aria-pressed="true"] { background: var(--blue-soft); box-shadow
 .pick-body { padding: 0 2px 10px; font-size: 14px; }
 .pick-body p { margin: 2px 0 6px; }
 .warn-note { color: var(--orange); }
+.sk-over { margin: 6px 0 0; }
+.sk-over[hidden] { display: none; }
 
 /* Feats */
 .feat-card .feat-sum { margin: 6px 0 0; }

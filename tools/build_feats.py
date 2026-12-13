@@ -41,7 +41,16 @@ for tr in re.findall(r'<tr[^>]*>(.*?)</tr>', t, re.S):
 ABIL = {'str': 'str', 'dex': 'dex', 'con': 'con', 'int': 'int', 'wis': 'wis', 'cha': 'cha'}
 names = set(src)
 _r = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'races.js'), encoding='utf-8').read()
-RACES = {r['n'].lower() for r in json.loads(_r[_r.index('export default ') + 15:].rstrip().rstrip(';'))}
+_RL = json.loads(_r[_r.index('export default ') + 15:].rstrip().rstrip(';'))
+RACES = {r['n'].lower() for r in _RL}
+# Racial trait names, written the way prerequisites are matched: lower case, no (Ex), hyphens as spaces.
+def norm_tr(x):
+    x = re.sub(r'\s*\((ex|su|sp)\)', '', x.strip().lower()).replace('-', ' ').replace('\u2019', "'")
+    x = re.sub(r'^(?:the|a|an)\s+', '', x).rstrip('. ')
+    return {'adaptive luck': 'adaptable luck'}.get(x, x)   # some feats misprint Adaptable Luck
+TRAIT_NAMES = {norm_tr(t['n']) for r in _RL for t in r['traits'] + r.get('alt', [])}
+TRAIT_SPECIAL = {'darkvision', 'low light vision', 'slow and steady'}   # read from what the race's traits do, not their names
+CREATURE_RACES = {'naga', 'serpentfolk'}   # creatures a feat may require that are not player races on our list
 def parse_pre(p):
     # The parts the app can check; anything else stays as text for the player.
     # A part with "or" in it (Str 13 or Dex 13) has choices, so the app leaves it to the player.
@@ -50,6 +59,42 @@ def parse_pre(p):
     for x in re.split(r',|;', p):
         opts = [o.strip().lower() for o in re.split(r'\s+or\s+', x.strip())]
         if opts and all(o in RACES for o in opts): q['race'] = opts
+        # "gnome magic racial trait": only that race has it
+        m = re.fullmatch(r'\s*([a-z-]+) magic racial trait\s*', x, re.I)
+        if m and m.group(1).lower() in RACES: q['race'] = [m.group(1).lower()]
+    # A whole ;-part listing creatures ("naga, serpentfolk, or creature that has the constrict special attack"): the
+    # named ones are the races that qualify. Monster kinds no player race on the list can be count as races here too.
+    # A run of comma parts that are all races, the last starting with "or" ("ifrit, oread, sylph, or undine").
+    parts = [re.sub(r'\s*\(see special\)$', '', x.strip(), flags=re.I).lower() for x in re.split(r'[,;]', p)]
+    for i in range(len(parts)):
+        j = i
+        while j < len(parts) and re.sub(r'^or\s+', '', parts[j]) in RACES: j += 1
+        if j - i >= 2 and parts[j - 1].startswith('or '):
+            q['race'] = [re.sub(r'^or\s+', '', x) for x in parts[i:j]]
+            break
+    if ';' in p:
+        for x in p.split(';'):
+            opts = [o.strip().lower() for o in re.split(r',\s*(?:or\s+)?|\s+or\s+', x.strip()) if o.strip()]
+            named = [o for o in opts if o in RACES or o in CREATURE_RACES]
+            if len(opts) > 1 and named and all(o in named or o.startswith('creature ') for o in opts): q['race'] = named
+    # Racial traits it needs (0.89.2): [[a or b], [c]] means (a or b) and c. "X racial trait or Y racial trait" is one group.
+    groups = []
+    for x in re.split(r'[,;]', p):
+        if not re.search(r'racial (?:traits?|ability)', x, re.I): continue
+        x = re.sub(r'\s*racial (?:traits?|ability)', '', x, flags=re.I).strip()
+        if re.match(r'(?:or\s+)?creature\b', x, re.I): continue   # "creature that has constrict as a racial ability" (Final Embrace)
+        whole = norm_tr(x)
+        if whole in TRAIT_NAMES or whole in TRAIT_SPECIAL: groups.append([whole])
+        elif re.search(r'\band\b', x): groups += [[norm_tr(y)] for y in re.split(r'\s+and\s+', x)]
+        else: groups.append([norm_tr(re.sub(r'\s*\([^)]*\)', '', y)) for y in re.split(r'\s+or\s+', x)])
+    for g in groups:
+        for n in g:
+            if n not in TRAIT_NAMES and n not in TRAIT_SPECIAL and n not in {x.lower() for x in names}: print('  racial trait not in the race list:', n, file=sys.stderr)
+    if groups: q['rtr'] = groups
+    # "leshy subtype": the races with that word in their name
+    for sub in re.findall(r'\b(\w+) subtype', p, re.I):
+        rs = sorted(r for r in RACES if sub.lower() in r.split())
+        if rs: q['race'] = rs
     p = ', '.join(x for x in re.split(r',|;', p) if not re.search(r'\bor\b', x))
     for a, v in re.findall(r'\b(Str|Dex|Con|Int|Wis|Cha)\s+(\d+)', p): q.setdefault('ab', {})[a.lower()] = int(v)
     m = re.search(r'base attack bonus \+(\d+)', p, re.I)

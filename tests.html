@@ -844,6 +844,34 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Typed alignments turn into their short form; anything else stays as typed', ['Neutral Good', 'ng', 'True Neutral', 'n', 'Chaotic Evil', 'LG', '', 'Any'].map(R.alignKey),
     ['NG', 'NG', 'N', 'N', 'CE', 'LG', '', 'Any']);
   eq('Every listed alignment reads back to itself, and old sheets are converted', [R.ALIGNMENTS.every(([k]) => R.alignKey(k) === k), R.normalize({ ...R.newCharacter('A'), alignment: 'lawful neutral' }).alignment], [true, 'LN']);
+  // Over-max ranks warn in the rank editor too (0.89.2)
+  eq('Rank editor rows warn about more ranks than your level, live', [/data-over="\$\{s\.id\}" \$\{s\.overMax \? '' : 'hidden'\}/.test(app), /querySelectorAll\('\[data-over\]'\)/.test(app),
+    (() => { const h = R.normalize(R.newCharacter('S')); h.skills[0].ranks = 2; return R.compute(h).skills[0].overMax; })()], [true, true, true]);
+  // Race-only feats (0.89.2): creature lists and racial-trait races are read, and the feat list leaves other races' feats out
+  { const FD = (await import('./data/feats.js')).default, fe = (n) => FD.find((e) => e.n === n);
+    eq('Race lists in feat prerequisites are read whole', ['Final Embrace', 'Haunted Gnome', 'Ironguts', 'Elemental Jaunt', 'Pass For Human'].map((n) => fe(n).q.race),
+      [['naga', 'serpentfolk'], ['gnome'], ['dwarf', 'half-orc', 'orc'], ['ifrit', 'oread', 'sylph', 'undine'], ['half-elf', 'half-orc', 'halfling']]);
+    const hu = R.normalize({ ...R.newCharacter('H'), race: 'Human' }), dw = R.normalize({ ...R.newCharacter('D'), race: 'Dwarf' });
+    eq('Final Embrace is for nagas and serpentfolk only; Ironguts fits a dwarf', [R.featOtherRace(hu, fe('Final Embrace')), R.featUnmet(hu, R.compute(hu), fe('Final Embrace')).includes('Naga or Serpentfolk'),
+      R.featOtherRace(dw, fe('Ironguts')), R.featOtherRace(R.normalize(R.newCharacter('N')), fe('Final Embrace'))], [true, true, false, false]);
+    eq('The feat list hides other races’ feats only for a race from the list, with a button to show them', [/st\.list === 'feats' && c0\.raceInfo \? found\.filter\(\(e\) => R\.featOtherRace\(c0, e\)\)/.test(app), /data-pick-race/.test(app)], [true, true]);
+    // Racial traits a feat needs (0.89.2): checked against the race's traits, so an alternate trait that swapped one out shows
+    eq('Racial traits and subtypes in feat prerequisites are read', [fe('Eagle Eyes').q.rtr, fe('Moonlight Stalker').q.rtr, fe('Half-Drow Paragon').q.rtr, fe('Claw Pounce').q.rtr, fe('Photosynthetic Healing').q.race],
+      [[['keen senses']], [['darkvision', 'low light vision']], [['drow blooded'], ['drow magic']], [["cat's claws", 'aspect of the beast']], ['vine leshy']]);
+    const RD = (await import('./data/races.js')).default, mk = (n) => { const h = R.normalize(R.newCharacter(n)); R.setRace(h, R.raceFromEntry(RD.find((r) => r.n === n))); return h; };
+    const elf = mk('Elf'), elfNo = mk('Elf'), hum = mk('Human'), ten = mk('Tengu'), ho = mk('Half-Orc'), du = mk('Duergar');
+    elfNo.raceInfo.traits.find((t) => t.n === 'Keen Senses').off = true;
+    const miss = (h, n) => R.featTraitsMissing(h, fe(n)).length;
+    eq('A racial trait counts only while the race still has it; senses and Slow and Steady are read from what traits do',
+      [miss(elf, 'Eagle Eyes'), miss(elfNo, 'Eagle Eyes'), R.featUnmet(elfNo, R.compute(elfNo), fe('Eagle Eyes')).includes('Keen Senses racial trait'), miss(hum, 'Moonlight Stalker'),
+        miss(ten, 'Moonlight Stalker'), miss(ho, 'Ferocious Tenacity'), miss(du, 'Giant Steps'), miss(R.normalize({ ...R.newCharacter('T'), race: 'Elf' }), 'Eagle Eyes')],
+      [0, 1, true, 1, 0, 0, 0, 0]); }
+  // Racial archetypes (0.89.2): each Advanced Race Guide archetype knows its race, and a character of another race is warned
+  { const AR = (await import('./data/archetypes.js')).default, ar = (k) => AR.find((e) => e.k === k);
+    const dwf = R.normalize({ ...R.newCharacter('D'), race: 'Dwarf' }), hmn = R.normalize({ ...R.newCharacter('H'), race: 'Human' });
+    eq('Racial archetypes carry their race; others carry none', [ar('cleric|Forgemaster').race, ar('alchemist|Herbalist').race, ar('druid|Naga Aspirant').race, ar('rogue|Thug')?.race ?? null,
+      R.archFromEntry(ar('cleric|Forgemaster')).race], ['dwarf', 'vine leshy', 'nagaji', null, 'dwarf']);
+    eq('A racial archetype on another race is flagged, not blocked', [R.archOtherRace(hmn, ar('cleric|Forgemaster')), R.archOtherRace(dwf, ar('cleric|Forgemaster')), /▲ other race/.test(app)], [true, false, true]); }
   // Undo in the header (0.88.1): the pop-up only shows the message briefly; the arrow lasts until the next edit.
   eq('Undo moves to a header button that any later edit (or another character) clears', [/data-act="undo"/.test(app), /if \(actionLabel === 'Undo'\)/.test(app),
     /ui\.undo\.ver === editVer && ui\.undo\.who === master\(\)\.id/.test(app), /editVer\+\+;\s+if \(keep\) ui\.undo\.ver = editVer;\s+else if \(ui\.undo && ui\.undo\.ver >= 0/.test(app), (app.match(/touched\(true\)/g) || []).length], [true, true, true, true, 2]);

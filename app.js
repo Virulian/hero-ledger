@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.89.1';
+const APP_VERSION = '0.89.2';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Settings → Report a problem.
@@ -976,6 +976,7 @@ function skillEditRows(c, rows) {
           : `<label class="check"><input type="checkbox" data-path="skills.#${s.id}.cs" data-kind="bool" ${e.cs ? 'checked' : ''}> class skill</label>`}
         <label class="check" style="margin-left:auto">other <input type="number" class="tiny-num" data-path="skills.#${s.id}.misc" data-kind="num" value="${esc(e.misc)}"></label>
       </div>
+      <p class="hint warn-note sk-over" data-over="${s.id}" ${s.overMax ? '' : 'hidden'}>▲ Over max: no skill can have more ranks than your level (<span data-out="level" data-fmt="plain">${D.level}</span>).</p>
       ${def.multi ? `<button class="link" data-act="skill-add" data-key="${s.key}">+ Add another ${def.name}</button>` : ''}
     </div>`;
   }).join('');
@@ -1307,6 +1308,7 @@ function archBlock(cl) {
     ${arch.some((a) => a.repText?.length) ? `<p class="hint">Also changes: ${esc([...new Set(arch.flatMap((a) => a.repText || []))].join(', '))}. See each archetype’s full rules.</p>` : ''}
     ${Object.entries(clashes.reduce((m, x) => { const k = x.a.join(' and '); (m[k] = m[k] || []).push(x.n.replace(/\s*\((ex|su|sp)\)/i, '')); return m; }, {}))
       .map(([who, what]) => `<p class="clash">▲ <b>${esc(who)}</b> both change <b>${esc(what.join(', '))}</b>. They don’t normally stack; keep both only if your GM agrees.</p>`).join('')}
+    ${arch.filter((a) => R.archOtherRace(char(), a)).map((a) => `<p class="clash">▲ <b>${esc(a.n)}</b> is a racial archetype for ${esc(R.titleCase(a.race))} characters. Keep it only if your GM agrees.</p>`).join('')}
     ${arch.map((a) => [a, R.archMissing(cl, a)]).filter(([, m]) => m.length).map(([a, m]) => `<p class="clash">▲ <b>${esc(a.n)}</b> changes <b>${esc(m.map((n) => n.replace(/\s*\((ex|su|sp)\)/i, '')).join(', '))}</b>, which the unchained class doesn’t have. Keep it only if your GM agrees.</p>`).join('')}`;
 }
 const isPr = (k) => !!R.CLASSES[k]?.list?.pr;
@@ -1969,6 +1971,8 @@ function refreshOutputs() {
     if (v === undefined) return;
     el.textContent = el.dataset.fmt === 'signed' ? signed(v) : el.dataset.fmt === 'iters' ? iters(v) : v;
   });
+  // Rank editor rows (0.89.2): the over-max warning follows the + and − buttons without a redraw.
+  document.querySelectorAll('[data-over]').forEach((el) => { el.hidden = !D.skills.find((s) => s.id === el.dataset.over)?.overMax; });
   const meter = $('.ranks-meter');
   if (meter) meter.classList.toggle('over', D.ranks.used > D.ranks.available);
   renderTop();
@@ -4728,14 +4732,15 @@ const targetClass = (t) => char().classes.find((x) => x.id === t?.cls) || null;
 const archClass = (e) => (drawerState?.then === 'comp' ? char().classes.find((x) => x.preset === e.c) || char().classes.find((x) => R.archFits(e, x.preset, DB.archetypes)) || null : targetClass(drawerState?.target));
 const archClassName = (k) => R.CLASSES[k]?.name || cap(k);
 function archPickRow(e, i, open) {
-  const comp = drawerState.then === 'comp', cl = archClass(e), have = (cl?.arch || []).some((a) => a.k === e.k), clash = have ? [] : R.archClashWith(cl, e), miss = R.archMissing(cl, e);
+  const comp = drawerState.then === 'comp', cl = archClass(e), have = (cl?.arch || []).some((a) => a.k === e.k), clash = have ? [] : R.archClashWith(cl, e), miss = R.archMissing(cl, e), raceOff = R.archOtherRace(char(), e);
   const books = e.src.map((x) => { const [b, pg] = x.split(' '); return `${BOOK_NAMES[b] || b}${pg ? ' p. ' + pg : ''}`; }).join(' · ');
   const reps = (e.rep || []).map((r) => `${r.n.replace(/\s*\((ex|su|sp)\)/i, '')}${r.at ? ` (${r.at.map(ordinal).join(', ')})` : ''}${r.alt ? ' (changed)' : ''}`);
   return `<div class="pick-row ${open ? 'open' : ''}">
     <button class="pick-head" data-pick-open="${i}" aria-expanded="${open}"><span class="grow"><b>${esc(e.n)}</b>
-      <small>${esc((comp ? archClassName(e.c) + ' · ' : '') + (e.s || (reps.length ? 'Replaces ' + reps.join(', ') : '')))}</small></span>${have ? '<span class="tag">✓ yours</span>' : clash.length ? '<span class="tag warn">▲ clash</span>' : miss.length ? '<span class="tag warn">▲ unchained</span>' : ''}</button>
+      <small>${esc((comp ? archClassName(e.c) + ' · ' : '') + (e.s || (reps.length ? 'Replaces ' + reps.join(', ') : '')))}</small></span>${have ? '<span class="tag">✓ yours</span>' : clash.length ? '<span class="tag warn">▲ clash</span>' : raceOff ? '<span class="tag warn">▲ other race</span>' : miss.length ? '<span class="tag warn">▲ unchained</span>' : ''}</button>
     ${open ? `<div class="pick-body">
       <p>${reps.length || e.repText?.length ? `Replaces or changes <b>${esc([...reps, ...(e.repText || [])].join(', '))}</b>` : 'Replaces nothing'}</p>
+      ${raceOff ? `<p class="clash">▲ A racial archetype for ${esc(R.titleCase(e.race))} characters. Allowed here, but check with your GM.</p>` : ''}
       ${miss.length ? `<p class="clash">▲ Written for the original ${esc(archClassName(e.c))}: the unchained class has no ${esc(miss.map((n) => n.replace(/\s*\((ex|su|sp)\)/i, '')).join(', '))}. Allowed here, but check with your GM.</p>` : ''}
       ${clash.map((x) => `<p class="clash">▲ Clashes with your ${esc(x.a)} over ${esc(x.n.map((n) => n.replace(/\s*\((ex|su|sp)\)/i, '')).join(', '))}. Allowed here, but check with your GM.</p>`).join('')}
       ${(e.features || []).map((f) => `<div><b>${esc(f.n)}</b> <span class="muted">${ordinal(f.lv?.[0] || 1)}${f.s ? ' · ' + esc(f.s) : ''}</span></div>`).join('')}
@@ -5333,7 +5338,11 @@ function pickMatches() {
   // Entries only in books switched off for this character: left out, but counted, and shown on request.
   const off = new Set(found.filter((e) => offBook(e)));
   st.offCount = off.size;
-  const hits = st.showOff ? found : found.filter((e) => !off.has(e));
+  // Feats only other races can take (0.89.2): your race can't change to meet them, so they're left out the same way, unless
+  // the race was typed in rather than chosen from the list (then the name may not match). Shown on request for a GM's yes.
+  const c0 = char(), other = new Set(st.list === 'feats' && c0.raceInfo ? found.filter((e) => R.featOtherRace(c0, e)) : []);
+  st.raceCount = other.size;
+  const hits = found.filter((e) => (st.showOff || !off.has(e)) && (st.showRace || !other.has(e)));
   if (st.sort) return sortHits(hits, st);
   if (!words.length) return hits;
   // Names that match come first: the exact name, then names starting with the search, then names containing every word.
@@ -5356,7 +5365,9 @@ function pickList() {
     + (hits.length > shown.length ? `<div class="btn-row"><button class="btn small" data-pick-more>Show ${Math.min(PAGE, hits.length - shown.length)} more</button>
       <span class="hint">${hits.length - shown.length} left; typing narrows the list</span></div>` : '')
     + (st.offCount ? `<div class="btn-row gap-top"><button class="btn small" data-pick-off>${st.showOff ? `Hide the ${st.offCount} from switched-off books`
-      : `Show ${st.offCount} more from books switched off for ${esc(master().name || 'this character')}`}</button></div>` : '');
+      : `Show ${st.offCount} more from books switched off for ${esc(master().name || 'this character')}`}</button></div>` : '')
+    + (st.raceCount ? `<div class="btn-row gap-top"><button class="btn small" data-pick-race>${st.showRace ? `Hide the ${st.raceCount} for other races`
+      : `Show ${st.raceCount} more only other races can take`}</button></div>` : '');
 }
 // A homebrew entry's row: a Homebrew tag, Edit and Delete, and no link to the rules site.
 function homebrewRow(html, e) {
@@ -5458,6 +5469,7 @@ function pickClick(e) {
   if (he) { homebrewEdit(st.list, store.homebrew[st.list].find((x) => x.hb === he.dataset.hbEdit)); return true; }
   if (hd) { homebrewDelete(st.list, hd.dataset.hbDel, st); return true; }
   if (e.target.closest('[data-pick-off]')) { st.showOff = !st.showOff; st.open = null; st.limit = PAGE; $('#pick-list').innerHTML = pickList(); return true; }
+  if (e.target.closest('[data-pick-race]')) { st.showRace = !st.showRace; st.open = null; st.limit = PAGE; $('#pick-list').innerHTML = pickList(); return true; }
   if (e.target.closest('[data-pick-more]')) { st.limit = (st.limit || PAGE) + PAGE; $('#pick-list').innerHTML = pickList(); return true; }
   if (e.target.closest('[data-pick-dir]')) { st.desc = !st.desc; st.open = null; st.limit = PAGE; renderDrawer(); return true; }
   const o = e.target.closest('[data-pick-open]');

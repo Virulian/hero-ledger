@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.89.2', date: '2026-12-12', title: 'Race requirements checked properly', notes: [
+    'Feats that need a racial trait (Keen Senses, Adaptable Luck, Defensive Training, Gnome Magic and the rest) now check your race’s traits. If an alternate trait swapped the one you need away, the feat says ▲ what’s missing. Darkvision and low-light vision count however your race lists them.',
+    'Feats only other races can take, like Final Embrace (nagas and serpentfolk), are left out of the feat list for a race picked from the list. A button at the bottom shows them, marked ▲. Several feats that name more than one race (Ironguts, Arcane Talent, Pass For Human and others) now list them all.',
+    'Racial archetypes from the Advanced Race Guide and Ultimate Wilderness know their race: one for another race says ▲ other race in the list and on your class. It’s still allowed if your GM agrees.',
+    'The skill rank editor warns right under a skill when it has more ranks than your level.',
+  ] },
   { v: '0.89.1', date: '2026-12-12', title: 'Alignment from a list', notes: [
     'Alignment is now picked from a list of the nine alignments (Lawful good to Chaotic evil) instead of typed in.',
     'Alignments you typed before, like “Neutral Good”, are switched to the list for you. Anything it can’t read stays as you wrote it.',

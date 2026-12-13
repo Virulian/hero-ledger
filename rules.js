@@ -1497,9 +1497,27 @@ export function featUnmet(c, D, e) {
     if (have != null && have < need) out.push(`${name} ${need} rank${need === 1 ? '' : 's'} (you have ${have})`);
   }
   for (const n of q.feats || []) if (!hasFeat(c, n)) out.push(n);
-  if (q.race && raceName(c) && !raceCountsAs(c).some((r) => q.race.includes(r))) out.push(q.race.map(titleCase).join(' or '));
+  if (featOtherRace(c, e)) out.push(q.race.map(titleCase).join(' or '));
+  else for (const g of featTraitsMissing(c, e)) out.push(`${g.map(titleCase).join(' or ')} racial trait`);
   return out;
 }
+// Racial traits a feat needs that this race doesn't have (an alternate trait may have swapped one out). Each group is
+// alternatives; only checked for a race picked from the list, since a typed race has no traits to look at.
+const rtKey = (n) => traitKey(n).replace(/-/g, ' ').replace(/\u2019/g, "'");
+export function hasRacialTrait(c, need) {
+  const r = c.raceInfo, list = raceTraits(c);
+  if (need === 'slow and steady' && r?.steady) return true;
+  if (need === 'darkvision' || need === 'low light vision') {
+    const re = need === 'darkvision' ? /darkvision/i : /low.light vision/i;
+    if (list.some((t) => re.test(`${t.n} ${t.s || ''}`))) return true;
+  }
+  return list.some((t) => { const k = rtKey(t.n); return k === need || k.endsWith(' ' + need); });   // Orc Ferocity counts as Ferocity
+}
+export const featTraitsMissing = (c, e) => (c.raceInfo && e.q?.rtr || []).filter((g) => !g.some((n) => hasRacialTrait(c, n) || hasFeat(c, n)));
+// A racial archetype (from its race's chapter of the Advanced Race Guide) on a character of another race.
+export const archOtherRace = (c, a) => !!(a.race && raceName(c) && !raceCountsAs(c).includes(a.race));
+// A feat only other races can take (its prerequisites name races, and yours isn't one of them).
+export const featOtherRace = (c, e) => !!(e.q?.race && raceName(c) && !raceCountsAs(c).some((r) => e.q.race.includes(r)));
 // The races a character counts as for prerequisites: half-elves and half-orcs count as human too, drow as elves, and so on.
 const RACE_ALSO = { 'half-elf': ['elf', 'human'], 'half-orc': ['orc', 'human'], drow: ['elf'], duergar: ['dwarf'], svirfneblin: ['gnome'] };
 export const raceCountsAs = (c) => [raceName(c), ...(RACE_ALSO[raceName(c)] || [])];
@@ -1859,7 +1877,7 @@ export function syncClasses(c) {
 // A class keeps the archetypes picked for it in cl.arch, copied from the archetype list (data/archetypes.js) so the sheet
 // doesn't need the list: { k, n, src, u, s, rep [{ n, at, alt }], repText, features, and class changes (csAdd, csRem, wp,
 // prof, unprof weapons lost, spd, ranks) on the archetype or on its features }.
-const ARCH_KEEP = ['k', 'n', 'c', 'src', 'u', 's', 'rep', 'repText', 'csAdd', 'csRem', 'wp', 'prof', 'unprof', 'spd', 'ranks', 'features'];
+const ARCH_KEEP = ['k', 'n', 'c', 'src', 'u', 'race', 's', 'rep', 'repText', 'csAdd', 'csRem', 'wp', 'prof', 'unprof', 'spd', 'ranks', 'features'];
 export function archFromEntry(e) {
   const a = {};
   for (const k of ARCH_KEEP) if (e[k] !== undefined) a[k] = JSON.parse(JSON.stringify(e[k]));
