@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.89.6';
+const APP_VERSION = '0.89.7';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Settings → Report a problem.
@@ -928,7 +928,7 @@ function skillGroups(rows) {
 const groupHead = (a, tag = 'div') => (a ? `<${tag} class="sk-grp">${icon(a)}${R.ABILITY_NAMES[a]} <small>${signed(D.abilities[a].mod)}</small></${tag}>` : '');
 function skillList(c, rows) {
   const sws = skillSwitches(c);
-  const sits = (s) => (s.unusable ? '' : switchesFor(c, s, sws).map((b) => sitLine(c, b, 'skill:' + s.id)).join(''));
+  const sits = (s) => (s.unusable ? '' : sitGroups(switchesFor(c, s, sws)).map((g) => sitLine(c, g, 'skill:' + s.id)).join(''));
   if (store.settings.skillLayout === 'table') {
     const cell = (s, label) => s.parts.filter((p) => p.applied && label(p.label)).reduce((t, p) => t + p.value, 0);
     const tr = (s) => {
@@ -1094,8 +1094,20 @@ function switchRow(b) {
   return 'chip';
 }
 // "AC 28 · fighting giants": the number with the switch on, worked out like the sheet does.
-function sitLine(c, b, row) {
-  const withIt = (on) => R.compute({ ...c, buffs: c.buffs.map((x) => (x.id === b.id ? { ...x, active: on } : x)) });
+// Switches for the same situation (Mobility and a duelist's Enhanced Mobility, Improved and Greater Trip) share one line:
+// the number counts them all together, and tapping it flips them all.
+function sitGroups(list) {
+  const m = new Map();
+  for (const b of list) {
+    const k = (b.name || '').trim().toLowerCase() || b.id;
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(b);
+  }
+  return [...m.values()];
+}
+function sitLine(c, g, row) {
+  const bs = [].concat(g), b = bs[0], ids = bs.map((x) => x.id), on = bs.every((x) => x.active);
+  const withIt = (v) => R.compute({ ...c, buffs: c.buffs.map((x) => (ids.includes(x.id) ? { ...x, active: v } : x)) });
   const A = withIt(true), B = withIt(false);
   let v = '';
   const skId = row.startsWith('skill:') ? row.slice(6) : '';
@@ -1113,20 +1125,20 @@ function sitLine(c, b, row) {
     : { total: X.saves.fort.total + X.saves.ref.total + X.saves.will.total, parts: Object.values(X.saves).flatMap((x) => x.parts) });
   let why = skId && pick(A).total !== pick(B).total ? ` · ${signed(pick(A).total - pick(B).total)}` : '';
   if (pick(A).total === pick(B).total) {
-    const lost = pick(A).parts.find((p) => !p.applied && p.label === b.name);
+    const lost = pick(A).parts.find((p) => !p.applied && bs.some((y) => p.label === y.name));
     const won = lost && pick(A).parts.find((p) => p.applied && p.type === lost.type);
     v = 'No change';
     if (won) why = ` · doesn’t stack with ${won.label.replace(/^\w+ \((.+)\)$/, '$1')}`;
   }
-  const { label, tip } = switchInfo(c, b);
+  const infos = bs.map((x) => switchInfo(c, x)), label = [...new Set(infos.map((x) => x.label))].join(' + '), tip = infos.map((x) => x.tip).join('\n\n');
   // With dice on, a line for something you roll (a skill, a save, initiative) means “count it on my next roll”, not “on everywhere”.
-  if ((skId || row === 'saves' || row === 'init') && diceMode() !== 'off' && !b.active) {
-    const next = ui.nextRoll.has(b.id);
-    return `<button class="sit" data-act="next-roll" data-id="${b.id}" aria-pressed="${next}" title="${esc(tip)}" data-tip="${esc(tip)}">
+  if ((skId || row === 'saves' || row === 'init') && diceMode() !== 'off' && !on) {
+    const next = ids.every((id) => ui.nextRoll.has(id));
+    return `<button class="sit" data-act="next-roll" data-id="${ids.join(',')}" aria-pressed="${next}" title="${esc(tip)}" data-tip="${esc(tip)}">
     <b>${next ? '✓ ' : ''}${esc(v)}</b> ${esc(lowerFirst(b.name).replace(/^saves? (?=vs|against)/, ''))}<small>${esc(label)}${esc(why)}${next ? ' · on your next roll' : ''}</small></button>`;
   }
-  return `<button class="sit" data-act="fx-toggle" data-id="${b.id}" aria-pressed="${!!b.active}" title="${esc(tip)}" data-tip="${esc(tip)}">
-    <b>${b.active ? '✓ ' : ''}${esc(v)}</b> ${esc(lowerFirst(b.name).replace(/^saves? (?=vs|against)/, ''))}<small>${esc(label)}${b.active ? ' · on' : ''}${esc(why)}</small></button>`;
+  return `<button class="sit" data-act="fx-toggle" data-id="${ids.join(',')}" aria-pressed="${on}" title="${esc(tip)}" data-tip="${esc(tip)}">
+    <b>${on ? '✓ ' : ''}${esc(v)}</b> ${esc(lowerFirst(b.name).replace(/^saves? (?=vs|against)/, ''))}<small>${esc(label)}${on ? ' · on' : ''}${esc(why)}</small></button>`;
 }
 function viewCombat() {
   const c = char(), hp = D.hp, sw = switchList(c), sneakN = D.sneak || D.sneakInfo?.ranged || D.sneakInfo?.firearm || 0;
@@ -1134,7 +1146,7 @@ function viewCombat() {
   const asked = new Set(askSwitches(c).map((b) => b.id));
   for (const b of sw) if (!asked.has(b.id)) rows[switchRow(b)].push(b);
   const defRow = (cls, tiles, row) => `<div class="def-row ${rows[row].length ? 'has-sit' : ''}"><div class="grid ${cls}">${tiles}</div>
-    ${rows[row].length ? `<div class="sits">${rows[row].map((b) => sitLine(c, b, row)).join('')}</div>` : ''}</div>`;
+    ${rows[row].length ? `<div class="sits">${sitGroups(rows[row]).map((g) => sitLine(c, g, row)).join('')}</div>` : ''}</div>`;
   const low = hp.status !== 'ok' || hp.current <= hp.max / 4;
   const hpCard = `<section class="card cb-hp">
     <button class="cb-hp-n ${low ? 'warn' : ''}" data-act="hp"><b>${hp.current}</b><small> / ${hp.max} HP${hp.temp ? ` · +${hp.temp} temp` : ''}${hp.nonlethal ? ` · ${hp.nonlethal} nonlethal` : ''}</small>
@@ -3327,7 +3339,7 @@ view.addEventListener('click', (e) => {
     case 'skill-filter': ui.skillFilter = b.dataset.f; render(); return;
     case 'skill-group': store.settings.skillGroup = !store.settings.skillGroup; save(); render(); return;
     case 'dice-mode': store.settings.dice = b.dataset.v; save(); render(); return;
-    case 'next-roll': { const id = b.dataset.id; if (ui.nextRoll.has(id)) ui.nextRoll.delete(id); else ui.nextRoll.add(id); render(); return; }
+    case 'next-roll': { const ids = b.dataset.id.split(','), all = ids.every((id) => ui.nextRoll.has(id)); for (const id of ids) if (all) ui.nextRoll.delete(id); else ui.nextRoll.add(id); render(); return; }
     case 'rolls-open': openDrawer({ type: 'rolls' }); return;
     case 'roll-copy': copyRoll(b.dataset.id); return;
     case 'skill-layout': store.settings.skillLayout = b.dataset.v; save(); render(); return;
@@ -3545,7 +3557,13 @@ view.addEventListener('click', (e) => {
       toast(`${act === 'coin-gain' ? 'Gained' : 'Spent'} ${amt} ${coin}.`, 'Undo', () => { c.money = before; touched(); render(); });
       return;
     }
-    case 'fx-toggle': toggleBuff(c, c.buffs.find((y) => y.id === b.dataset.id)); return;
+    case 'fx-toggle': {
+      const bs = b.dataset.id.split(',').map((id) => c.buffs.find((y) => y.id === id)).filter(Boolean);
+      if (bs.length === 1) { toggleBuff(c, bs[0]); return; }
+      const on = !bs.every((y) => y.active);   // a shared line: all on, or all off
+      for (const y of bs) { y.active = on; y.rounds = ''; }
+      touched(); render(); return;
+    }
     case 'combat-start': combatAct('combat-start'); return;
     case 'act-do': doAction(b.dataset.key); return;
     case 'act-undo': { const e = R.undoTaken(c, b.dataset.id); if (e) { touched(); render(); toast(`${e.name}: undone. The action is yours again.`); } return; }

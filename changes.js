@@ -1,6 +1,9 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.89.7', date: '2026-12-13', title: 'One line per situation', notes: [
+    'On the Combat and Skills tabs, bonuses for the same situation now share one line instead of one each: Mobility and a duelist’s Enhanced Mobility read “AC 43 vs attacks of opportunity from moving · Enhanced Mobility + Mobility”, counted together. The same goes for Improved and Greater combat maneuver feats, Beast Hunter and Improved Beast Hunter, and the “vs emotion effects” feats. Tap the line to switch them all on or off.',
+  ] },
   { v: '0.89.6', date: '2026-12-13', title: 'A ninth sample: Baron Von Thunderchad', notes: [
     'Menu → Sample characters has a new level 20 hero: Baron Von Thunderchad, a grippli skald 9 / hunter 6 / duelist 5 who rides a capybara named Lady Chonksworth III. He shows off nearly everything the app can build: alternate racial traits, three classes with archetypes and a prestige class, rage powers, the race’s own favored class bonus, Adopted with its free race trait, a drawback, two spell lists, a companion with her level raised by Boon Companion, magic items and gear of your own.',
   ] },

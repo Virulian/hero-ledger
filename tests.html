@@ -541,7 +541,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     { id: 'rx', name: 'Reactionary', preset: 'custom', active: true, effects: [{ target: 'init', type: 'trait', value: 2 }] }] };
   eq('Tunnel Fighter and Reactionary are both trait bonuses, so only one counts (the line says “doesn’t stack”)', [R.compute(tf).init.total, /doesn’t stack with/.test(app)], [2, true]);
   // The Skills tab (0.45)
-  eq('Skills: rows spell out the sum, a table layout in Look, a By ability toggle, lines for skill switches', [/function skillMath\(s\)/.test(app), /settings\.skillLayout === 'table'/.test(app), /data-act="skill-group"/.test(app), /sitLine\(c, b, 'skill:' \+ s\.id\)/.test(app)], [true, true, true, true]);
+  eq('Skills: rows spell out the sum, a table layout in Look, a By ability toggle, lines for skill switches', [/function skillMath\(s\)/.test(app), /settings\.skillLayout === 'table'/.test(app), /data-act="skill-group"/.test(app), /sitLine\(c, g, 'skill:' \+ s\.id\)/.test(app)], [true, true, true, true]);
   eq('Switches that only change skills (Pride) leave the Combat tab for the Skills tab', /every\(\(x\) => x\.startsWith\('skill'\)\)\) return 'skill'/.test(app), true);
   const races = (await import('./data/races.js')).default, dw = races.find((r) => r.n === 'Dwarf');
   eq('Dwarves get Stonecunning and Greed as switches (+2 Perception to notice stonework, +2 Appraise on precious goods)',
@@ -1828,6 +1828,15 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Baron Von Thunderchad: crest, label, XP, choices, companion level, free race trait, drawback, prestige', [c.crest, c.label.startsWith('The Croaking Baron'), R.xpInfo(c.xp, c.xpTrack, D.level).earned,
       c.classes[0].fc.alt, c.classes[0].picks.map((x) => x.n), c.pets[0].pet.lvl, R.adoptedFree(c)?.n, R.drawbacks(c).map((t) => t.n), R.prestigeReqs(c, D, duel).every((q) => q.st === 'ok')],
       ['BvT', true, 20, 9, ['Raging Leaper', 'Roaring Drunk', 'Intimidating Glare'], 10, 'Brewmaster', ['Vain'], true]); }
+  // Switches for the same situation share one line on the Combat tab (0.89.7): Mobility's +4 dodge and the duelist's
+  // additional +4 from Enhanced Mobility add up, so the Baron's one line reads AC 43, not two lines of AC 39.
+  { const { c } = await S.buildSample(S.SAMPLES.find((r) => r.key === 'thunderchad'));
+    R.syncFeats(c);   // the app adds feat switches (Mobility's) when it loads a sheet
+    const mv = c.buffs.filter((b) => /^vs attacks of opportunity from moving$/i.test(b.name));
+    const ac = (ids) => R.compute({ ...c, buffs: c.buffs.map((x) => (ids.includes(x.id) ? { ...x, active: true } : x)) }).ac.total;
+    const a = await fetch('./app.js', { cache: 'reload' }).then((r) => r.text());
+    eq('Switches for the same situation share one line, counted together', [mv.length, ac([]), ac([mv[0].id]), ac(mv.map((b) => b.id)),
+      (a.match(/sitGroups\(/g) || []).length >= 3, /ids\.join\(','\)/.test(a), /a shared line: all on, or all off/.test(a)], [2, 35, 39, 43, true, true, true]); }
   eq('Clerics get domain slots in their spells per day (8th level: 5/4/4/3)', R.CLASSES.cleric.list.spd[7].slice(1, 5), [5, 4, 4, 3]);
 }
 
