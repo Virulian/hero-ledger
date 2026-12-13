@@ -46,6 +46,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   theme, text size, and a keep-the-screen-on switch that dims the app after a while.
 - Deletes happen at once with Undo instead of pop-ups (since 0.88.1 an undo arrow in the header, beside Build, until your next
   change; the message itself fades after a few seconds); swipe left or right to change tabs.
+- Menu cards fold (0.88.2): tap a heading to open or close it; Characters starts open, and each card remembers its state.
 - Several characters, saved on the device, with JSON backup export and import.
 - Worn slots on the Gear tab: a paper doll with the standard magic-item slots plus right and left hands.
   Two-handed weapons fill both hands. A full slot offers Swap or Wear both (flagged ▲, for GM exceptions).

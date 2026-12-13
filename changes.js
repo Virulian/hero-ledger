@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.88.2', date: '2026-12-12', title: 'A tidier menu', notes: [
+    'Every card on the menu screen folds: tap its heading to open or close it. Characters starts open and the rest closed, and each card stays the way you left it.',
+    'When a backup is due, the Backup card opens by itself so its reminder isn’t hidden.',
+    'Fixed: using the +1 ki chip in a flurry no longer clears the undo arrow. Undoing the flurry gives the ki point back too.',
+  ] },
   { v: '0.88.1', date: '2026-12-12', title: 'Undo in the header', notes: [
     'The pop-up after a change no longer has an Undo button, so it goes away after a few seconds instead of sitting over the screen.',
     'Undo is now a blue arrow at the top, beside the Build button. It undoes your last change and stays until you use it, make another change or switch characters.',

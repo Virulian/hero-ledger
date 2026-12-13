@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.88.1';
+const APP_VERSION = '0.88.2';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Menu → Report a problem.
@@ -92,9 +92,12 @@ function removeWithUndo(list, item, label, extraUndo) {
   toast(`Deleted ${label}.`, 'Undo', () => { list.splice(Math.min(i, list.length), 0, item); extraUndo?.(); touched(); render(); });
 }
 let editVer = 0;   // counts edits, so the header's undo goes away once anything else changes (0.88.1)
-function touched() {
+// keepUndo: a change that belongs to the action just taken (the ki chip in its flurry) keeps that action's undo arrow.
+function touched(keepUndo = false) {
+  const keep = keepUndo && ui.undo && ui.undo.ver === editVer && ui.undo.who === master().id;
   editVer++;
-  if (ui.undo && ui.undo.ver >= 0 && ui.undo.ver !== editVer) { ui.undo = null; renderTop(); }
+  if (keep) ui.undo.ver = editVer;
+  else if (ui.undo && ui.undo.ver >= 0 && ui.undo.ver !== editVer) { ui.undo = null; renderTop(); }
   R.syncClasses(char());
   char().updated = master().updated = Date.now();
   save();
@@ -1513,11 +1516,20 @@ function newsCard() {
     ${CHANGES.map((ch, i) => `<details class="change-d" ${i === 0 ? 'open' : ''}><summary>${esc(ch.v)} · ${esc(ch.title)}</summary><ul>${ch.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>`).join('')}
   </section>`;
 }
+// Menu cards fold (0.88.2): tap a card's heading to open or close it. Characters starts open, the rest closed; each card
+// remembers how you left it. A backup that's due keeps its card open.
+const MENU_OPEN = { characters: true };
+function fold(key, html) {
+  if (!html) return '';
+  const saved = store.settings.open['menu_' + key], open = (key === 'backup' && backupDue()) || (saved ?? MENU_OPEN[key] ?? false);
+  return html.replace(/^\s*<section class="card">\s*(<h2[\s\S]*?<\/h2>)/, (m, h) => `<details class="card fold" data-sec="menu_${key}" ${open ? 'open' : ''}><summary>${h}</summary>`)
+    .replace(/<\/section>\s*$/, '</details>');
+}
 function viewMenu() {
   const theme = store.settings.theme;
   const chars = [...store.characters].sort((a, b) => (b.updated || 0) - (a.updated || 0));
   return `
-  <section class="card">
+  ${fold('characters', `<section class="card">
     ${head('Characters', 'people')}
     ${chars.map((c) => {
       const d = c.id === store.activeId ? D : R.compute(c);
@@ -1530,38 +1542,38 @@ function viewMenu() {
       <button class="btn" data-act="char-dup">Duplicate</button>
       <button class="btn alt" data-act="char-del">Delete</button>
     </div>
-  </section>
+  </section>`)}
 
-  ${partyMenu()}
+  ${fold('party', partyMenu())}
 
-  <section class="card">
+  ${fold('samples', `<section class="card">
     ${head('Sample characters', 'people')}
     <p class="hint" style="margin-top:0">Ready-made characters for trying things out. Adding one makes a new copy; your own characters aren’t touched.</p>
     ${Samples.SAMPLES.map((x) => `<button class="list-btn" data-act="sample-add" data-key="${x.key}">
       <span class="grow"><div>${esc(x.name)}</div>${sampleLines(x)}</span><span class="plus" aria-hidden="true">+</span></button>`).join('')}
-  </section>
+  </section>`)}
 
-  <section class="card">
+  ${fold('compendium', `<section class="card">
     ${head('Compendium', 'int')}
     <p class="hint" style="margin-top:0">Browse the rules lists without a character in mind: search, filter and sort them, and add anything you like to ${esc(char().name || 'this character')}.</p>
     ${COMP_LISTS.map(([k, n, blurb]) => `<button class="list-btn" data-act="comp-open" data-list="${k}">
       <span class="grow"><div>${esc(n)}</div><small>${esc(blurb)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join('')}
-  </section>
+  </section>`)}
 
-  <section class="card">
+  ${fold('homebrew', `<section class="card">
     ${head('Homebrew', 'potion')}
     <p class="hint" style="margin-top:0">Your own feats, gear, weapons, spells, traits, companions and familiars. They join the lists with a Homebrew tag and filter, and the app counts their bonuses like any others. ${HB.countOf(store.homebrew) ? `You have ${esc(HB.summary(store.homebrew))}.` : 'None yet.'}</p>
     <div class="toolbar">${Object.entries(HB.HB_LISTS).map(([k, t]) => `<button class="chip" data-act="hb-new" data-list="${k}">+ ${esc(t)}</button>`).join('')}</div>
     <div class="btn-row gap-top">${HB.countOf(store.homebrew) ? '<button class="btn" data-act="hb-export">Send to a file</button>' : ''}
       <button class="btn" data-act="import">Import a file</button></div>
     <p class="hint">Send the file to your players: importing it adds the entries to their lists. Characters keep their own copy of what they took, so a shared character works without the file. Export all (under Backup) includes your homebrew.</p>
-  </section>
+  </section>`)}
 
-  ${booksCard()}
+  ${fold('books', booksCard())}
 
-  ${newsCard()}
+  ${fold('news', newsCard())}
 
-  <section class="card">
+  ${fold('report', `<section class="card">
     ${head('Report a problem', 'flag')}
     <p class="hint" style="margin-top:0">Something wrong, missing or confusing? Describe it and send it to whoever gave you the app. The app adds the details that help find it: its version, your phone and browser, the tab you were on, and any errors it hit recently.</p>
     <label class="field"><span>What happened, and what did you expect?</span><textarea id="bug-text" rows="4" placeholder="e.g. My AC went down by 2 when I put on my ring">${esc(ui.bugText || '')}</textarea></label>
@@ -1570,15 +1582,15 @@ function viewMenu() {
     <div class="btn-row gap-top">${navigator.share ? '<button class="btn primary" data-act="bug-send">Send…</button>' : ''}
       <button class="btn ${navigator.share ? '' : 'primary'}" data-act="bug-copy">Copy</button></div>
     ${Report.readErrors(localStorage).length ? `<p class="hint">${Report.readErrors(localStorage).length} recent app error${Report.readErrors(localStorage).length === 1 ? '' : 's'} will be included. <button class="link" data-act="bug-clear">Clear them</button></p>` : ''}
-  </section>
+  </section>`)}
 
-  <section class="card">
+  ${fold('share', `<section class="card">
     ${head('Share', 'share')}
     <p class="hint" style="margin-top:0">Send a character to another phone, or from a PC to your phone, as a link or a QR code. Nothing is uploaded: the whole character rides inside the link.</p>
     <div class="btn-row gap-top"><button class="btn primary" data-act="share">Share ${esc(char().name || 'this character')}</button></div>
-  </section>
+  </section>`)}
 
-  <section class="card">
+  ${fold('backup', `<section class="card">
     ${head('Backup', 'save')}
     ${backupDue() ? `<p class="hint warn-text" style="margin-top:0">▲ ${store.settings.lastBackup ? `Your last backup was ${daysAgo(store.settings.lastBackup)}, and your characters have changed since.` : 'You haven\u2019t made a backup yet.'} Export one now: clearing Chrome\u2019s data or losing the phone would erase your characters.</p>`
       : `<p class="hint" style="margin-top:0">${store.settings.lastBackup ? `Last backup ${daysAgo(store.settings.lastBackup)}.` : 'No backup yet.'} Characters live on this device only. Export a backup file now and then, and import it to move a character to another device.</p>`}
@@ -1590,9 +1602,9 @@ function viewMenu() {
       <button class="btn primary" data-act="import">Import a backup</button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
     </div>
-  </section>
+  </section>`)}
 
-  <section class="card">
+  ${fold('look', `<section class="card">
     ${head('Look', 'eyes')}
     <div class="toolbar" style="margin:0">
       ${[['auto', 'Match phone'], ['dark', 'Dark'], ['light', 'Light']].map(([k, t]) =>
@@ -1650,9 +1662,9 @@ function viewMenu() {
       ${Object.entries(TEXT_SIZES).map(([k, [t]]) =>
         `<button class="chip" data-act="text-size" data-size="${k}" aria-pressed="${store.settings.textSize === k}">${t}</button>`).join('')}
     </div>
-  </section>
+  </section>`)}
 
-  <section class="card">
+  ${fold('screen', `<section class="card">
     ${head('Screen', 'phone')}
     <button class="fx-toggle" data-act="wake" aria-pressed="${!!store.settings.wake}">
       <span class="grow"><b>Keep the screen on</b><small>While Hero Ledger is open, your phone won\u2019t lock.</small></span>
@@ -1664,14 +1676,14 @@ function viewMenu() {
     </div>
     <p class="hint">Phones don\u2019t let web pages change the real brightness, so the app darkens itself instead; a tap brings it back without pressing anything. After 30 minutes dimmed, your phone may lock as usual to save battery.</p>` : ''}
     ${'wakeLock' in navigator ? '' : '<p class="hint warn-text">This browser can\u2019t keep the screen on.</p>'}
-  </section>
+  </section>`)}
 
-  <section class="card">
+  ${fold('about', `<section class="card">
     ${head('About', 'info')}
     <p class="legal" style="margin-top:0">Hero Ledger ${APP_VERSION}. A character sheet for first-edition d20 fantasy play. Game mechanics follow the Open Game Content
     published under the Open Game License v1.0a; all wording and design here are original. See <a href="OGL.txt" target="_blank" rel="noopener">OGL.txt</a>.</p>
     <div class="btn-row"><button class="btn small" data-act="check-update">Check for updates</button><button class="btn small" data-act="welcome-show">Show the welcome screen</button></div>
-  </section>`;
+  </section>`)}`;
 }
 
 // ---------- Backup reminder, text size ----------
@@ -2245,7 +2257,7 @@ function flurryKi(st) {
     store.rolls[c.id] = rollLog().filter((x) => x.id !== r.logId && x.id !== r.dlogId);
     st.rows.splice(had, 1);
     if (t && st.kiSpent) t.used = Math.max(0, R.num(t.used) - 1);
-    st.kiSpent = false; touched(); return;
+    st.kiSpent = false; touched(true); return;
   }
   if (t && R.trackerLeft(t, c) <= 0) { toast(`No ${t.name} left.`); return; }
   if (t) t.used = R.num(t.used) + 1;
@@ -2255,7 +2267,7 @@ function flurryKi(st) {
   st.rows.splice(at < 0 ? st.rows.length : at, 0, r);
   if (diceMode() === 'auto' && !st.rows.some((x) => x.how === 'yours')) { r.die = rollDie(); afterDie(st, r, st.rows.indexOf(r)); }
   else r.how = st.rows.some((x) => x.how === 'yours') ? 'yours' : 'app';
-  touched();
+  touched(true);
 }
 // What a natural attack does on a hit besides damage (0.64): free combat maneuvers to roll, and reminders for the GM.
 const RIDER_MOVES = {
@@ -3258,7 +3270,7 @@ view.addEventListener('click', (e) => {
     case 'char-new': {
       const n = freshHero();
       store.characters.push(n); store.activeId = n.id; recalc();
-      store.settings.open = { identity: true, classes: true, abilities: true };
+      store.settings.open = { ...Object.fromEntries(Object.entries(store.settings.open || {}).filter(([k]) => k.startsWith('menu_'))), identity: true, classes: true, abilities: true };
       save(); goTab('build'); return;
     }
     case 'sample-add': addSample(b.dataset.key); return;

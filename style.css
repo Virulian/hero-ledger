@@ -185,6 +185,13 @@ details.sec > summary::-webkit-details-marker { display: none; }
 details.sec > summary::after { content: "\25BE"; color: var(--muted); transition: transform .15s; }
 details.sec[open] > summary::after { transform: rotate(180deg); }
 details.sec > .body { padding: 0 14px 14px; }
+/* Menu cards that fold (0.88.2): the heading is the summary, with the same ▾ as Build's sections. */
+details.card.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+details.card.fold > summary::-webkit-details-marker { display: none; }
+details.card.fold > summary > h2 { flex: 1; margin: 0; }
+details.card.fold[open] > summary { margin-bottom: 10px; }
+details.card.fold > summary::after { content: "\25BE"; color: var(--muted); transition: transform .15s; }
+details.card.fold[open] > summary::after { transform: rotate(180deg); }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .field > span { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .03em; }
 input[type="text"], input[type="number"], select, textarea {
