@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.89.0';
+const APP_VERSION = '0.89.1';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Settings → Report a problem.
@@ -1363,7 +1363,8 @@ function buildParts(c) {
     <div class="grid g2 gap-top">${selectIn('size', 'Size', { list: R.SIZES.map((s) => [s.key, s.name]) })}
       <div class="field" style="justify-content:end">${checkIn('quadruped', 'Four-legged')}</div></div>`;
   const beliefs = `
-    <div class="grid g2">${textIn('alignment', 'Alignment', 'e.g. NG')}${textIn('deity', 'Deity', 'Pick or type').replace('autocomplete="off"', 'autocomplete="off" list="deity-names"')}</div>
+    <div class="grid g2">${selectIn('alignment', 'Alignment', { list: [['', 'Choose…'], ...R.ALIGNMENTS.map(([k, n]) => [k, `${n} (${k})`]),
+      ...(c.alignment && !R.ALIGNMENTS.some(([k]) => k === c.alignment) ? [[c.alignment, c.alignment]] : [])] })}${textIn('deity', 'Deity', 'Pick or type').replace('autocomplete="off"', 'autocomplete="off" list="deity-names"')}</div>
     <datalist id="deity-names">${R.DEITIES.map((g) => `<option value="${esc(g.n)}">${esc(g.al)}</option>`).join('')}</datalist>
     ${deityCard(c)}`;
   const look = `
@@ -3262,7 +3263,7 @@ view.addEventListener('change', (e) => {
     return;
   }
   if (el.dataset.path?.startsWith('pet.')) { setPath(char(), el.dataset.path, readInput(el)); touched(); render(); return; }   // level, increases: redraw
-  // A deity or alignment typed in: redraw its card (domains, weapon, the one-step check).
+  // A deity typed in or an alignment picked: redraw its card (domains, weapon, the one-step check).
   if (el.dataset.path === 'deity' || el.dataset.path === 'alignment') { setPath(char(), el.dataset.path, readInput(el)); touched(); render(); return; }
   if (!el.dataset.path || !(el.tagName === 'SELECT' || el.type === 'checkbox')) return;
   const path = el.dataset.path;

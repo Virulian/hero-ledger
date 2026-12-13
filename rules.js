@@ -832,6 +832,15 @@ export const deityWeapon = (c) => { const g = deityOf(c); return !g ? '' : g.fw 
 export const DEITY_CLASSES = ['cleric', 'inquisitor', 'warpriest'];
 export const deityClasses = (c) => (c.classes || []).filter((x) => num(x.level) > 0 && DEITY_CLASSES.includes(x.preset));
 // [law–chaos, good–evil] as 1, 0, −1; null for anything else.
+// The nine alignments, stored by their short form (0.89.1: Build picks from a list instead of free text).
+export const ALIGNMENTS = [['LG', 'Lawful good'], ['NG', 'Neutral good'], ['CG', 'Chaotic good'], ['LN', 'Lawful neutral'], ['N', 'Neutral'],
+  ['CN', 'Chaotic neutral'], ['LE', 'Lawful evil'], ['NE', 'Neutral evil'], ['CE', 'Chaotic evil']];
+// Typed alignments ('Neutral Good', 'ng', 'True Neutral') become their short form; anything else is kept as typed.
+export function alignKey(a) {
+  const ax = alignAxes(a);
+  if (!ax) return String(a || '').trim();
+  return ax[0] === 0 && ax[1] === 0 ? 'N' : 'LNC'[1 - ax[0]] + 'GNE'[1 - ax[1]];
+}
 export function alignAxes(a) {
   const s = String(a || '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
   if (!s) return null;
@@ -3309,6 +3318,7 @@ export function normalize(c) {
   for (const k of ['hp', 'speed', 'defense', 'misc']) out[k] = { ...fresh[k], ...(c[k] || {}) };
   out.crest = typeof c.crest === 'string' ? c.crest.replace(/\s+/g, '').slice(0, 3) : '';
   out.label = typeof c.label === 'string' ? c.label.slice(0, 120) : '';
+  out.alignment = alignKey(c.alignment);
   if (typeof c.portrait !== 'string' || !c.portrait.startsWith('data:image/')) delete out.portrait;
   out.usesOff = Array.isArray(c.usesOff) ? c.usesOff.filter((x) => typeof x === 'string') : [];
   out.booksOff = Array.isArray(c.booksOff) ? [...new Set(c.booksOff.filter((b) => BOOKS.includes(b) && b !== 'Core'))] : [];

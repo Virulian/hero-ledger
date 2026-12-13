@@ -1,6 +1,10 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.89.1', date: '2026-12-12', title: 'Alignment from a list', notes: [
+    'Alignment is now picked from a list of the nine alignments (Lawful good to Chaotic evil) instead of typed in.',
+    'Alignments you typed before, like “Neutral Good”, are switched to the list for you. Anything it can’t read stays as you wrote it.',
+  ] },
   { v: '0.89.0', date: '2026-12-12', title: 'Making and editing a character', notes: [
     'New character now walks you through making your hero one step at a time: name, ability scores, race, alignment and deity, class, skills, feats and traits, weapons and gear, then the finishing touches. Each step says what it’s for, Back and Next move between them, and the bar at the top jumps to any step.',
     'Everything saves as you go. Finish later (or switching tabs) keeps your place: a strip on the Sheet and a link in the menu take you back, and the × on the strip ends the steps.',

@@ -840,6 +840,10 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       [false, true, true, true]);
     eq('New character and Make my hero start the steps', [/case 'char-new': \{[^}]*startWizard\(n\)/.test(app), /case 'welcome-new':[^\n]*startWizard\(char\(\)\)/.test(app), /create: viewCreate/.test(app)], [true, true, true]);
     eq('An unfinished new character can be picked up again', [/wizardStrip\(\)/.test(app), menu.includes('data-act="wiz-resume"'), /if \(store\.settings\.wizard && !wizChar\(\)\) delete store\.settings\.wizard/.test(app)], [true, true, true]); }
+  // Alignment from a list (0.89.1)
+  eq('Typed alignments turn into their short form; anything else stays as typed', ['Neutral Good', 'ng', 'True Neutral', 'n', 'Chaotic Evil', 'LG', '', 'Any'].map(R.alignKey),
+    ['NG', 'NG', 'N', 'N', 'CE', 'LG', '', 'Any']);
+  eq('Every listed alignment reads back to itself, and old sheets are converted', [R.ALIGNMENTS.every(([k]) => R.alignKey(k) === k), R.normalize({ ...R.newCharacter('A'), alignment: 'lawful neutral' }).alignment], [true, 'LN']);
   // Undo in the header (0.88.1): the pop-up only shows the message briefly; the arrow lasts until the next edit.
   eq('Undo moves to a header button that any later edit (or another character) clears', [/data-act="undo"/.test(app), /if \(actionLabel === 'Undo'\)/.test(app),
     /ui\.undo\.ver === editVer && ui\.undo\.who === master\(\)\.id/.test(app), /editVer\+\+;\s+if \(keep\) ui\.undo\.ver = editVer;\s+else if \(ui\.undo && ui\.undo\.ver >= 0/.test(app), (app.match(/touched\(true\)/g) || []).length], [true, true, true, true, 2]);
