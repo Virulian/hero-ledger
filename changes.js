@@ -1,6 +1,9 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.88.3', date: '2026-12-12', title: 'Easier to tap', notes: [
+    'Fixed: on a phone, tapping the ▾ arrow on a menu card didn’t open it; only the heading text worked. Now the whole header strip of the card opens and closes it, and the arrow is a little bigger.',
+  ] },
   { v: '0.88.2', date: '2026-12-12', title: 'A tidier menu', notes: [
     'Every card on the menu screen folds: tap its heading to open or close it. Characters starts open and the rest closed, and each card stays the way you left it.',
     'When a backup is due, the Backup card opens by itself so its reminder isn’t hidden.',
