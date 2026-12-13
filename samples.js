@@ -1,4 +1,4 @@
-// Sample characters that ship with the app: eight original builds (our own names and stories, Open Game Content rules only)
+// Sample characters that ship with the app: nine original builds (our own names and stories, Open Game Content rules only)
 // for trying the app out and for testing. Each is a short recipe; buildSample() turns it into a full character from the
 // rules lists, so a sample always matches the current lists and rules. tests.html checks each one's key numbers.
 import * as R from './rules.js';
@@ -12,6 +12,8 @@ const list = async (n) => (LISTS[n] ||= (await import(`./data/${n}.js`)).default
 // means that class); weapons/gear [name, { enh, mat, qty, wear, notes }]; spells per class, by level: [name, prepared];
 // blurb is the pitch line under the generated race-and-class line; pet { kind, n (from the companion lists, or an eidolon base form), name, inc (ability increases), tricks, skills, feats,
 // and for an eidolon evo [name, choice] (bought evolutions; the form's free ones come by themselves) and cs (its four class skills) }.
+// Also (0.89.6): per class fc 'hp' | 'skill' | 'alt' (the race's own favored class bonus) and picks [[kind, name]] (class choices,
+// put in that class's open boxes in order); crest letters, a list label, xp and xpTrack; pet lvl (a companion level set by hand).
 export const SAMPLES = [
   {
     key: 'brannoc', name: 'Brannoc Ironvein', blurb: 'Big axe, heavy armor, Power Attack',
@@ -141,6 +143,35 @@ export const SAMPLES = [
       skills: { perception: 5, stealth: 5, intimidate: 5, acrobatics: 5 }, feats: ['Power Attack', ['Weapon Focus', 'Claw'], 'Toughness'] },
   },
   {
+    key: 'thunderchad', name: 'Baron Von Thunderchad', blurb: 'Level 20 showpiece: three classes, a prestige class, archetypes, rage powers, a capybara',
+    race: 'Grippli', alt: ['Princely', 'Jumper'], alignment: 'CG', deity: 'Cayden Cailean', ab: { str: 10, dex: 16, con: 14, int: 10, wis: 10, cha: 19 },
+    crest: 'BvT', label: 'The Croaking Baron · 2 ft 3 in of pure thunder', xp: 3600000,
+    classes: [{ c: 'skald', lv: 9, arch: ['Bacchanal'], fc: 'alt', picks: [['rage power', 'Raging Leaper'], ['rage power', 'Roaring Drunk'], ['rage power', 'Intimidating Glare']] },
+      { c: 'hunter', lv: 6, arch: ['Courtly Hunter'] }, { c: 'duelist', lv: 5 }],
+    skills: { 'perform:oratory': 20, intimidate: 20, acrobatics: 10, diplomacy: 10, perception: 10, ride: 8, handle: 6, climb: 4, 'profession:brewer': 4 },
+    feats: ['Weapon Finesse', 'Dodge', 'Mobility', ['Weapon Focus', 'Rapier'], 'Dazzling Display', 'Shatter Defenses', 'Agile Tongue', 'Mounted Combat', 'Boon Companion', 'Extra Rage Power'],
+    traits: [['Adopted', 'Dwarf'], 'Brewmaster', 'Reactionary', ['Magical Knack', 'class:skald'], 'Vain'],
+    weapons: [['Rapier', { enh: 5, wear: true }], ['Shortbow', { enh: 2 }], ['Dagger', { qty: 3 }]],
+    gear: [['Chain shirt', { enh: 5, mat: 'mithral', wear: true }], ['Belt of Thunderous Charging', { wear: true }], ['Headband of Alluring Charisma +6', { wear: true }],
+      ['Cloak of Resistance +5', { wear: true }], ['Ring of Protection +5', { wear: true }], ['Ring of Freedom of Movement', { wear: true }],
+      ['Amulet of Natural Armor +5', { wear: true }], ['Boots of Striding and Springing', { wear: true }], ['Hat of Disguise', { wear: true }], ['Handy Haversack'],
+      ['Ornate baronial monocle', { kind: 'item' }], ['Keg of dwarven stout', { kind: 'item', qty: 2 }], ['Potion of Cure Serious Wounds', { qty: 3, kind: 'consumable' }],
+      ['Wand of Jump', { charges: 50 }]],
+    money: { pp: 40, gp: 212, sp: 7, cp: 3 },
+    notes: 'Sample character. Raised by dwarves after they found him napping in a brewing vat, the Baron believes he is seven feet tall, owns no mirrors, and leads every charge from the back of Lady Chonksworth III, who has never once hurried. His fortune stays in a dwarven vault; his confidence goes everywhere.',
+    spells: [{ cls: 'skald', lv: {
+      0: ['Dancing Lights', 'Daze', 'Ghost Sound', 'Message', 'Prestidigitation', 'Mage Hand'],
+      1: ['Hideous Laughter', 'Grease', 'Feather Fall', 'Cure Light Wounds', 'Vanish'],
+      2: ['Sound Burst', 'Shatter', 'Heroism', 'Glitterdust'],
+      3: ['Haste', 'Good Hope', 'Glibness'] } },
+    { cls: 'hunter', lv: {
+      0: ['Create Water', 'Detect Magic', 'Guidance', 'Stabilize', 'Know Direction', 'Purify Food and Drink'],
+      1: ['Jump', 'Longstrider', 'Entangle', 'Cure Light Wounds'],
+      2: ['Barkskin', "Bull's Strength", "Bear's Endurance"] } }],
+    pet: { kind: 'animal', n: 'Capybara', name: 'Lady Chonksworth III', lvl: 10, inc: ['str', 'con'], tricks: 'attack, come, defend, down, guard, heel, perform, stay, work',
+      skills: { perception: 5, swim: 4 }, feats: ['Toughness', 'Endurance', 'Diehard', 'Iron Will', ['Weapon Focus', 'Bite']] },
+  },
+  {
     key: 'senna', name: 'Senna Brightwater', blurb: 'Unchained monk: unarmed strikes, flurry of blows, ki',
     race: 'Human', pick: 'wis', alignment: 'LG', deity: 'Irori', ab: { str: 16, dex: 14, con: 12, int: 10, wis: 15, cha: 8 },
     classes: [{ c: 'monk (unchained)', lv: 6, fc: 'hp' }],
@@ -158,11 +189,12 @@ export const SAMPLES = [
 const find = (l, n) => l.find((e) => e.n.toLowerCase() === String(n).toLowerCase());
 // Build a sample: { c, missing } (missing lists names the rules lists don't have; the tests keep it empty).
 export async function buildSample(r) {
-  const [races, archetypes, feats, traits, items, weapons, spells] = await Promise.all(
-    ['races', 'archetypes', 'feats', 'traits', 'items', 'weapons', 'spells'].map(list));
+  const [races, archetypes, feats, traits, items, weapons, spells, choices] = await Promise.all(
+    ['races', 'archetypes', 'feats', 'traits', 'items', 'weapons', 'spells', 'choices'].map(list));
   const missing = [], need = (l, n, what) => find(l, n) || (missing.push(`${what}: ${n}`), null);
   const c = R.normalize({ ...R.newCharacter(r.name), alignment: r.alignment || '', deity: r.deity || '', notes: r.notes || '', classes: [] });
   for (const a of R.ABILITIES) c.abilities[a].base = r.ab[a] ?? 10;
+  Object.assign(c, { crest: r.crest || '', label: r.label || '', xp: r.xp || 0, xpTrack: r.xpTrack || 'medium' });
   // Race and its alternate traits.
   const race = need(races, r.race, 'race');
   if (race) {
@@ -176,12 +208,23 @@ export async function buildSample(r) {
     const cl = { ...R.newClass(k.c), level: k.lv };
     if (cl.preset === 'custom') missing.push(`class: ${k.c}`);
     for (const n of k.arch || []) { const a = archetypes.find((e) => e.n === n && e.c === k.c); if (a) cl.arch.push(R.archFromEntry(a)); else missing.push(`archetype: ${n}`); }
-    if (k.fc === 'hp') cl.fc.hp = k.lv;
+    if (['hp', 'skill', 'alt'].includes(k.fc)) cl.fc[k.fc] = k.lv;
     rolled += (first ? cl.hd : Math.floor(cl.hd / 2) + 1) + (k.lv - 1) * (Math.floor(cl.hd / 2) + 1);
     first = false;
     c.classes.push(cl);
   }
   c.hp.rolled = rolled;
+  R.syncClasses(c);
+  // Class choices (rage powers, domains …), each in the first open box of its class that takes it.
+  r.classes.forEach((k, i) => {
+    const cl = c.classes[i];
+    for (const [kind, n] of k.picks || []) {
+      const e = choices.find((x) => x.k === kind && x.n === n);
+      if (!e) { missing.push(`${kind}: ${n}`); continue; }
+      const slot = R.choiceSlotList(c).find((s) => s.cls === cl.id && !s.opt && s.kinds.includes(kind) && !cl.picks.some((p) => p.slot === s.key));
+      if (slot) cl.picks.push(R.pickFromEntry(e, slot.key)); else missing.push(`an open ${kind} box for ${n}`);
+    }
+  });
   R.syncClasses(c);
   // Skills.
   for (const [k, ranks] of Object.entries(r.skills || {})) {
@@ -252,6 +295,7 @@ export async function buildSample(r) {
       const p = R.addPet(c, r.pet.kind, e);
       if (r.pet.name) p.name = r.pet.name;
       p.pet.inc = [...(r.pet.inc || [])]; p.pet.tricks = r.pet.tricks || '';
+      if (r.pet.lvl) p.pet.lvl = r.pet.lvl;   // a level set by hand (Boon Companion and the like)
       if (r.pet.cs) p.pet.cs = [...r.pet.cs];
       for (const [n, choice = ''] of r.pet.evo || []) {
         if (need(R.EVOLUTIONS, n, 'evolution')) p.pet.evo.push(R.newEvolution(n, { choice }));

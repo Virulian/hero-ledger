@@ -1793,11 +1793,13 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     kaelen: 'lv10 hp89 ac19 init8 F9 R6 W9 bab7 cmb10 cmd24 | Longsword 12/4, Composite Longbow 9/0 | cl10 0:4/4 1:6/6 2:4/4 3:4/4 4:3/3 | ',
     rusk: 'lv6 hp51 ac20 init2 F9 R5 W12 bab4 cmb6 cmd18 | Scimitar 7/3, Sling 6/2 | cl6 0:4/4 1:5/5 2:4/4 3:3/3 | Orc Ferocity=1, Wand of Cure Light Wounds charges=20',
     tibbet: 'lv6 hp51 ac14 init8 F5 R5 W6 bab4 cmb3 cmd15 | Light Crossbow 7/0, Dagger 5/0 | cl6 0:6/0 1:4/6 2:3/4 | Summon Monster I=8, Bond Senses (rounds)=6, Wand of Mage Armor charges=25',
+    thunderchad: 'lv20 hp148 ac35 init8 F20 R20 W16 bab15 cmb14 cmd34 | Rapier 22/5, Shortbow 22/2, Dagger 16/0 | cl11 0:6/0 1:5/7 2:4/6 3:3/5cl6 0:6/0 1:4/5 2:3/3 | Raging Song (rounds)=35, Wand of Jump charges=50',
     senna: 'lv6 hp52 ac14 init8 F7 R8 W8 bab6 cmb9 cmd22 | Unarmed strike 10/3, Kama 9/3, Shuriken (5) 8/3 |  | Ki Pool=7',
   };
   const wantPet = { rusk: 'Ember lv6 hp45 ac19 F7 R8 W3 bab4 cmb7 cmd20 | Bite 8 1d6 +4 | 16/17/15/2/12/6 | Perception 8, Stealth 8',
+    thunderchad: 'Lady Chonksworth III lv9 hp67 ac21 F8 R10 W6 bab6 cmb10 cmd24 | Bite 11 1d6 +6 | 18/18/15/2/13/5 | Perception 9, Swim 11',
     tibbet: 'Bramblejack lv5 hp37 ac20 F5 R3 W4 bab5 cmb10 cmd22 | Claw ×4 11 1d6 +5 | 21/14/13/7/10/11 | Acrobatics 10, Intimidate 8, Perception 16, Stealth 10' };
-  eq('Eight sample characters', S.SAMPLES.map((r) => r.key), Object.keys(want));
+  eq('Nine sample characters', S.SAMPLES.map((r) => r.key), Object.keys(want));
   for (const r of S.SAMPLES) {
     const { c, missing } = await S.buildSample(r);
     const D = R.compute(c), sl = R.featSlots(c, D.level);
@@ -1820,6 +1822,12 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
         + PD.skills.filter((x) => x.ranks).map((x) => `${x.name} ${x.total}`).join(', '), wantPet[r.key]);
     }
   }
+  // The level 20 showpiece (0.89.6): every recipe field reaches the sheet (crest, label, XP, race favored class bonus, class choices,
+  // a companion level set by hand, Adopted's free race trait, a drawback, a prestige class whose requirements are met)
+  { const { c } = await S.buildSample(S.SAMPLES.find((r) => r.key === 'thunderchad')), D = R.compute(c), duel = c.classes.find((x) => x.preset === 'duelist');
+    eq('Baron Von Thunderchad: crest, label, XP, choices, companion level, free race trait, drawback, prestige', [c.crest, c.label.startsWith('The Croaking Baron'), R.xpInfo(c.xp, c.xpTrack, D.level).earned,
+      c.classes[0].fc.alt, c.classes[0].picks.map((x) => x.n), c.pets[0].pet.lvl, R.adoptedFree(c)?.n, R.drawbacks(c).map((t) => t.n), R.prestigeReqs(c, D, duel).every((q) => q.st === 'ok')],
+      ['BvT', true, 20, 9, ['Raging Leaper', 'Roaring Drunk', 'Intimidating Glare'], 10, 'Brewmaster', ['Vain'], true]); }
   eq('Clerics get domain slots in their spells per day (8th level: 5/4/4/3)', R.CLASSES.cleric.list.spd[7].slice(1, 5), [5, 4, 4, 3]);
 }
 

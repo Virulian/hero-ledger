@@ -222,9 +222,10 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   Left out on purpose: weapon modifications, siege engines, poisons (added in 0.69), trade goods, mounts and lodging, NPC classes.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   settings → What's new lists every version. New installs start with it seen.
-- Eight sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
+- Nine sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
   elf evoker 7, a human cleric 8 of Sarenrae, a gnome arcane duelist bard 5, a half-elf fighter 1 / wizard 5 /
-  eldritch knight 4, a half-orc druid 6 with a wolf, a gnome summoner 6 with a four-armed eidolon and a human
+  eldritch knight 4, a half-orc druid 6 with a wolf, a gnome summoner 6 with a four-armed eidolon, a level 20 grippli
+  skald 9 / hunter 6 / duelist 5 riding a capybara, and a human
   unchained monk 6. Each is built fresh from the rules lists, as a new copy.
 - Character traits and drawbacks (238, nearly all from Ultimate Campaign) on the Build tab. Steady bonuses are counted
   (trait bonuses don't stack with each other), "always a class skill" is ticked for you, situational ones become switches

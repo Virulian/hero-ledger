@@ -1,6 +1,9 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.89.6', date: '2026-12-13', title: 'A ninth sample: Baron Von Thunderchad', notes: [
+    'Menu → Sample characters has a new level 20 hero: Baron Von Thunderchad, a grippli skald 9 / hunter 6 / duelist 5 who rides a capybara named Lady Chonksworth III. He shows off nearly everything the app can build: alternate racial traits, three classes with archetypes and a prestige class, rage powers, the race’s own favored class bonus, Adopted with its free race trait, a drawback, two spell lists, a companion with her level raised by Boon Companion, magic items and gear of your own.',
+  ] },
   { v: '0.89.5', date: '2026-12-13', title: 'Check for updates answers on the button', notes: [
     'Settings → About → Check for updates now answers on the button itself. If there’s a new version it lights up as “Update available”: tap it to update (your characters stay as they are). If you’re up to date it greys out and says you’re on the newest version. With no connection it says so, and you can try again.',
   ] },
