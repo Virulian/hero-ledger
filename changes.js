@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.89.0', date: '2026-12-12', title: 'Making and editing a character', notes: [
+    'New character now walks you through making your hero one step at a time: name, ability scores, race, alignment and deity, class, skills, feats and traits, weapons and gear, then the finishing touches. Each step says what it’s for, Back and Next move between them, and the bar at the top jumps to any step.',
+    'Everything saves as you go. Finish later (or switching tabs) keeps your place: a strip on the Sheet and a link in the menu take you back, and the × on the strip ends the steps.',
+    'The Build page is laid out in the same nine numbered steps. Skill ranks can now be set there too, and armor can be added from the item list in Weapons and gear.',
+    'The pencil left the top bar: each character’s box on the menu now starts with an Edit pencil that opens that character’s Build page, even if it isn’t the open one. Done takes you back to the Sheet.',
+    'The settings gear is redrawn with even teeth.',
+  ] },
   { v: '0.88.5', date: '2026-12-12', title: 'Share from the character', notes: [
     'Share joins the icons under each character on the menu, between Duplicate and Export, and shares that character as a link or QR code. The separate Share card is gone.',
   ] },

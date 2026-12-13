@@ -4,7 +4,7 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.88)
+## What it does (v0.89)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
@@ -43,10 +43,10 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - XP with slow/medium/fast tracks, and an Add a level button that picks the class (yours first, then
   multiclass options) and records the HP you rolled.
 - The menu button in the header opens the menu: characters (each in its own box, the open one with a double border, with
-  Books, Duplicate, Share (0.88.5), Export and Delete icons; New, Export all and Import below, with a reminder when a backup is overdue),
+  Edit (0.89), Books, Duplicate, Share (0.88.5), Export and Delete icons; New character, Export all and Import below, with a reminder when a backup is overdue),
   the party, samples, compendium and homebrew. The gear beside it (0.88.4) opens the settings: Look (theme, text
   size), Screen (keep the screen on, dimming), What's new, Report a problem and About.
-- Deletes happen at once with Undo instead of pop-ups (since 0.88.1 an undo arrow in the header, beside Build, until your next
+- Deletes happen at once with Undo instead of pop-ups (since 0.88.1 an undo arrow in the header until your next
   change; the message itself fades after a few seconds); swipe left or right to change tabs.
 - Menu cards fold (0.88.2): tap a heading to open or close it; Characters starts open, and each card remembers its state.
   The whole header strip is the tap target (0.88.3).
@@ -64,7 +64,12 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   wand charge, cast from your spell list, start a song, charge) and, during a fight, grey out that action type until
   Next round, with Undo. Trading a standard action for a second move is handled. Add your own actions that show a skill,
   CMB or attack, switch on a buff or spend a counter; hide built-in ones you never use.
-- The Build tab moved to a button in the header; the bottom bar is for play.
+- The Build page opens from the Edit pencil on each character's box in the menu (0.89; it was a header button before) and is laid out
+  as 9 numbered steps in the order you make a character: Name, Ability scores, Race, Alignment and deity, Class (levels, class
+  choices, companions), Skills (ranks), Feats and traits, Weapons and gear (armor from the item list), Finishing touches (HP, AC,
+  other bonuses, look, notes). `BUILD_STEPS` + `buildParts(c)` in app.js feed both the page and New character, which walks the
+  same steps one screen at a time (tab `create`, `settings.wizard {id, step}`; Finish later keeps the place, resumed from the
+  Sheet strip or the menu). The bottom bar is for play.
 - Weapon list: every weapon from the Core Rulebook, the Advanced Player's, Advanced Class and Advanced Race Guides and
   the six Ultimate books (the ten books), searchable and filterable (simple / martial / exotic / firearms, melee / ranged, ones you're proficient with).
   Picking one fills in the attack line (damage for your size, crit, two-handed Str, range and specials in the notes),

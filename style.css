@@ -185,6 +185,29 @@ details.sec > summary::-webkit-details-marker { display: none; }
 details.sec > summary::after { content: "\25BE"; color: var(--muted); transition: transform .15s; }
 details.sec[open] > summary::after { transform: rotate(180deg); }
 details.sec > .body { padding: 0 14px 14px; }
+.sec-t { display: flex; align-items: center; gap: 10px; }
+.step-n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800;
+  background: color-mix(in srgb, var(--tint, var(--blue)) 22%, transparent); color: var(--text); }
+.build-sub { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+.body > .build-sub:first-child, .wiz-body > .build-sub:first-child { margin-top: 4px; }
+.build-head { display: flex; align-items: center; gap: 10px; margin: 0 2px 12px; }
+.build-head .grow { flex: 1; min-width: 0; }
+.build-head b { font-family: var(--serif, inherit); font-size: 18px; }
+.wiz { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+.wiz-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.wiz-bar { display: flex; gap: 4px; margin: 6px 0 12px; }
+.wiz-bar button { flex: 1; height: 22px; padding: 0; border: 0; background: none; display: flex; align-items: center; }
+.wiz-bar button::before { content: ""; flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+.wiz-bar button.done::before { background: color-mix(in srgb, var(--tint, var(--blue)) 55%, transparent); }
+.wiz-bar button.now::before { background: var(--tint, var(--blue)); height: 7px; }
+.wiz-h { font-family: var(--serif, inherit); font-size: 22px; margin: 0 0 4px; }
+.wiz-intro { margin: 0 0 12px; }
+.wiz-nav { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: space-between; gap: 10px; padding: 10px 2px;
+  background: linear-gradient(to bottom, transparent, var(--bg) 30%); }
+.wiz-nav .btn { min-width: 96px; }
+.wiz-strip { display: flex; align-items: stretch; gap: 6px; margin-bottom: 12px; }
+.wiz-strip .fx-strip { flex: 1; margin: 0; }
+.wiz-cont { display: block; margin: 6px 0 2px; text-align: left; }
 /* Menu cards that fold (0.88.2): the heading is the summary, with the same ▾ as Build's sections. */
 /* The summary covers the card's whole header strip, padding included (0.88.3), so a tap on the arrow or the card's edge
    opens it too, not just a tap on the heading text. */

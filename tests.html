@@ -807,7 +807,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       /PRESET_LIST\.filter\(\(\[k\]\) => k === cl\.preset \|\| !offBook\(R\.CLASSES\[k\]\?\.list\)\)/.test(app), /!offBook\(v\.list\)/.test(app)], [true, false, true, true]); }
   // Menu cards fold (0.88.2)
   eq('Every menu card folds: Characters open at first, the rest closed, each remembering how you left it', [(app.match(/\$\{fold\('/g) || []).length, /const MENU_OPEN = \{ characters: true \}/.test(app),
-    /data-sec="menu_\$\{key\}"/.test(app), /filter\(\(\[k\]\) => k\.startsWith\('menu_'\)\)/.test(app)], [10, true, true, true]);
+    /data-sec="menu_\$\{key\}"/.test(app), !/store\.settings\.open = \{/.test(app)], [10, true, true, true]);
   // Books per character row (0.88.4): no Books card; each row's button opens a drawer about that character, open or not.
   eq('Each character row has a Books button opening that character’s book choices', [/fold\('books'/.test(app), /data-act="books-open" data-id="\$\{c\.id\}"/.test(app),
     /case 'books-open': openDrawer\(\{ type: 'books', id: b\.dataset\.id \}\)/.test(app), /if \(m === master\(\)\) touched\(\); else \{ m\.updated = Date\.now\(\); save\(\); \}/.test(app),
@@ -829,6 +829,17 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Each character row shares that character; the Share card is gone', [menu.includes('data-act="share" data-id="${c.id}"'), /fold\('share'/.test(app),
       /case 'share': openShare\(b\.dataset\.id \? rowChar\(b\) : char\(\)\)/.test(app), /async function openShare\(c = char\(\)\)/.test(app), /<h3>Share \$\{esc\(st\.name\)\}<\/h3>/.test(app)],
       [true, false, true, true, true]); }
+  // Build in creation order, edit from the character box, New character steps (0.89)
+  { const steps = app.slice(app.indexOf('const BUILD_STEPS = ['), app.indexOf('];', app.indexOf('const BUILD_STEPS = ['))), keys = [...steps.matchAll(/\{ k: '(\w+)'/g)].map((m) => m[1]);
+    const parts = app.slice(app.indexOf('function buildParts(c)'), app.indexOf('const partsHtml'));
+    const menu = app.slice(app.indexOf('function viewMenu()'), app.indexOf('function viewSettings()'));
+    eq('Build steps follow the creation order', keys, ['name', 'abilities', 'race', 'beliefs', 'class', 'skills', 'feats', 'gear', 'finish']);
+    eq('Every step has its parts and an intro', keys.map((k) => new RegExp(`\\b${k}: \\[`).test(parts) && new RegExp(`k: '${k}', t: '[^']+', intro: '`).test(steps)), keys.map(() => true));
+    eq('The Build page and the steps draw the same parts', [/BUILD_STEPS\.map\(\(s, i\) => sec\(s\.k,/.test(app), /partsHtml\(P\[s\.k\]\)/.test(app.slice(app.indexOf('function viewCreate()')))], [true, true]);
+    eq('The pencil left the header for each character box', [/data-act="build"/.test(app), menu.includes('data-act="char-edit" data-id="${c.id}"'), /case 'char-edit': \{[^}]*store\.activeId = b\.dataset\.id;[^}]*goTab\('build'\)/.test(app), !!I.ICONS.edit],
+      [false, true, true, true]);
+    eq('New character and Make my hero start the steps', [/case 'char-new': \{[^}]*startWizard\(n\)/.test(app), /case 'welcome-new':[^\n]*startWizard\(char\(\)\)/.test(app), /create: viewCreate/.test(app)], [true, true, true]);
+    eq('An unfinished new character can be picked up again', [/wizardStrip\(\)/.test(app), menu.includes('data-act="wiz-resume"'), /if \(store\.settings\.wizard && !wizChar\(\)\) delete store\.settings\.wizard/.test(app)], [true, true, true]); }
   // Undo in the header (0.88.1): the pop-up only shows the message briefly; the arrow lasts until the next edit.
   eq('Undo moves to a header button that any later edit (or another character) clears', [/data-act="undo"/.test(app), /if \(actionLabel === 'Undo'\)/.test(app),
     /ui\.undo\.ver === editVer && ui\.undo\.who === master\(\)\.id/.test(app), /editVer\+\+;\s+if \(keep\) ui\.undo\.ver = editVer;\s+else if \(ui\.undo && ui\.undo\.ver >= 0/.test(app), (app.match(/touched\(true\)/g) || []).length], [true, true, true, true, 2]);

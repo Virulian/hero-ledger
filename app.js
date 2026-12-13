@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.88.5';
+const APP_VERSION = '0.89.0';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Settings → Report a problem.
@@ -173,8 +173,6 @@ function renderTop() {
     ${undoReady() ? `<button class="icon-btn undo-btn" data-act="undo" aria-label="Undo: ${esc(ui.undo.msg)}" title="Undo: ${esc(ui.undo.msg)}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>` : ''}
     ${order.length > 1 ? `<button class="icon-btn pet-btn" data-act="pet-flip" aria-label="Switch to ${esc(next.name || 'your character')}" ${c.pet ? 'aria-pressed="true"' : ''}>${PAW}</button>` : ''}
-    <button class="icon-btn" data-act="build" aria-label="Build: class, abilities, weapons, feats" ${store.settings.tab === 'build' ? 'aria-current="page"' : ''}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></button>
     <button class="icon-btn${markLeft ? '' : ' mark-btn'}" data-act="menu" aria-label="Menu: characters, party, samples, compendium, homebrew" ${store.settings.tab === 'menu' ? 'aria-current="page"' : ''}>
       ${markLeft ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' : markSvg(32)}${backupDue() ? '<span class="dot" title="Time for a backup"></span>' : ''}</button>
     <button class="icon-btn" data-act="settings" aria-label="Settings: look, screen, what’s new, report a problem, about" ${store.settings.tab === 'settings' ? 'aria-current="page"' : ''}>${icon('gear')}</button>`;
@@ -256,7 +254,7 @@ function viewSheet() {
         <button data-show="attacks.#${a.id}.dmg" style="text-align:right"><div class="hit">${mark('hit.' + a.id)}${iters(a.attacks)}</div>
           <div class="meta">${mark('dmg.' + a.id)}${esc(a.damageText)} dmg</div></button>
       </div>${ammoLine(a.id)}`).join('')
-    : emptyState('melee', 'No weapons yet', 'Add them on the <button class="link" data-tab-go="build" data-open="attacks">Build tab</button>.');
+    : emptyState('melee', 'No weapons yet', 'Add them on the <button class="link" data-tab-go="build" data-open="gear">Build page</button>.');
 
   const strip = D.effects.length
     ? `<button class="fx-strip" data-tab-go="combat"><span class="grow"><b>Active:</b> ${esc(D.effects.map((e) => e.name).join(', '))}</span><span class="go">Manage ›</span></button>`
@@ -333,19 +331,19 @@ function petCard(c) {
     <div class="gap-top">${(C.special || []).map(([, n, t]) => `<p class="small-note"><b>${esc(n)}.</b> ${esc(t)}</p>`).join('')}</div>
   </section>`;
 }
-function petsSection(c) {
+function petsSection(c, steps = false) {
   const rows = (c.pets || []).map((p) => `<div class="pet-row">
-    <button class="list-btn" data-act="pet-flip" data-id="${p.id}"><span class="grow"><div>${esc(p.name)}</div>
-      <small>${esc(R.PET_KINDS[p.pet.kind])} · ${esc(p.pet.base?.n || '')} · level ${R.petLevel(c, p)}${offBook(p.pet.base) ? ' · ▲ book off' : ''}</small></span><span class="go">Open ›</span></button>
+    <button class="list-btn" ${steps ? 'disabled' : `data-act="pet-flip" data-id="${p.id}"`}><span class="grow"><div>${esc(p.name)}</div>
+      <small>${esc(R.PET_KINDS[p.pet.kind])} · ${esc(p.pet.base?.n || '')} · level ${R.petLevel(c, p)}${offBook(p.pet.base) ? ' · ▲ book off' : ''}</small></span>${steps ? '' : '<span class="go">Open ›</span>'}</button>
     <button class="x" data-act="pet-remove" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">×</button></div>`).join('');
   return rows + `<div class="btn-row gap-top"><button class="btn small primary" data-act="pick-open" data-list="animals" data-then="pet">+ Animal companion or mount</button>
     <button class="btn small primary" data-act="pick-open" data-list="familiars" data-then="pet">+ Familiar</button>
     ${c.classes.some((cl) => cl.preset === 'summoner') ? '<button class="btn small primary" data-act="pick-open" data-list="eidolons" data-then="pet">+ Eidolon</button>' : ''}
     ${c.classes.some((cl) => cl.preset === 'summoner (unchained)') ? `<button class="btn small primary" data-act="pick-open" data-list="ucforms" data-then="pet">+ Eidolon${c.classes.some((cl) => cl.preset === 'summoner') ? ' (unchained)' : ''}</button>` : ''}</div>
-    <p class="hint">A companion gets its own sheet: tap the paw at the top to switch. Its level comes from your druid, hunter, ranger, cavalier, samurai or paladin levels (wizard, witch or sorcerer for a familiar, summoner for an eidolon); you can set it yourself on its Build tab.</p>`;
+    <p class="hint">${steps ? 'You can set up its sheet once you’ve finished. ' : ''}A companion gets its own sheet: tap the paw at the top to switch. Its level comes from your druid, hunter, ranger, cavalier, samurai or paladin levels (wizard, witch or sorcerer for a familiar, summoner for an eidolon); you can set it yourself on its Build page.</p>`;
 }
 const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const evoName = (x) => `${x.n}${x.choice && x.choice !== 'replace' ? ` (${R.ABILITY_NAMES[x.choice] || R.SKILLS.find((s) => s.key === x.choice)?.name || x.choice})` : x.choice === 'replace' ? ' (in place of claws)' : x.sub && !x.choice && /^(Ability Increase|Grab)$/.test(x.n) ? ' (choose on the Build tab)' : ''}`;
+const evoName = (x) => `${x.n}${x.choice && x.choice !== 'replace' ? ` (${R.ABILITY_NAMES[x.choice] || R.SKILLS.find((s) => s.key === x.choice)?.name || x.choice})` : x.choice === 'replace' ? ' (in place of claws)' : x.sub && !x.choice && /^(Ability Increase|Grab)$/.test(x.n) ? ' (choose on the Build page)' : ''}`;
 const EVO_SENSES = ['Low-Light Vision', 'Scent', 'Keen Scent', 'Blindsense', 'Blindsight', 'Tremorsense', 'See in Darkness', 'Lifesense'];
 function eidolonCard(c) {
   const P = c.pet, C = P.calc || {}, E = C.E || {}, m = master(), e = P.base || {};
@@ -653,7 +651,7 @@ function slotDrawer() {
       <p class="hint">Not usually worn here. You can, and the slot will be marked ▲.</p><div class="lib">${other.map(opt).join('')}</div></details>` : ''}
     <div class="btn-row gap-top">${hand ? '' : `<button class="btn primary" data-act="pick-open" data-list="items" data-then="wear" data-slot="${k}">Find one in the list</button>`}
       <button class="btn" data-slot-new="1">+ New item here</button><button class="btn ghost" data-act="close">Close</button></div>
-    <p class="hint">${hand ? 'Weapons come from your list on the Build tab. Two-handed ones fill both hands. ' : ''}If the slot is already full, you can swap or wear both.</p>`;
+    <p class="hint">${hand ? 'Weapons come from your list on the <button class="link" data-tab-go="build" data-open="gear">Build page</button>. Two-handed ones fill both hands. ' : ''}If the slot is already full, you can swap or wear both.</p>`;
 }
 const slotSnapshot = (c) => [...c.gear, ...c.attacks].map((t) => [t, t.slot, t.worn]);
 const slotRestore = (snap) => snap.forEach(([t, slot, worn]) => { t.slot = slot; if (worn !== undefined) t.worn = worn; });
@@ -738,7 +736,7 @@ function viewGear() {
       <button class="btn primary" data-act="pick-open" data-list="items" data-then="pack">+ Add from the list</button>
       <button class="btn" data-act="gear-custom">+ Make your own</button>
     </div>
-    <p class="hint">Weapons are set up on the Build tab; give them a weight there so they count toward your load, and link a bow to its arrows to count shots on the Sheet.</p>
+    <p class="hint">Weapons are set up on the <button class="link" data-tab-go="build" data-open="gear">Build page</button>; give them a weight there so they count toward your load, and link a bow to its arrows to count shots on the Sheet.</p>
   </section>`;
 }
 
@@ -953,6 +951,35 @@ function skillList(c, rows) {
       </button>${sits(s)}</div>`;
   return skillGroups(rows).map(([a, r]) => `${groupHead(a)}${r.map(row).join('')}`).join('');
 }
+// One editable row per skill: ranks stepper, class skill tick, other bonus (Skills tab → Edit ranks, and Build → Skills).
+function skillEditRows(c, rows) {
+  return rows.map((s) => {
+    const e = c.skills.find((x) => x.id === s.id);
+    const def = R.skillDef(s.key);
+    const fromClass = R.isClassSkill({ ...e, cs: false }, c.classes, c);
+    const siblings = c.skills.filter((x) => x.key === s.key).length;
+    return `<div class="sk-edit">
+      <div class="row1">
+        <div class="nm">${def.multi
+          ? `<label class="field"><span>${def.name} (what kind?)</span><input type="text" data-path="skills.#${s.id}.sub" data-kind="text" value="${esc(e.sub)}" placeholder="e.g. ${def.key === 'craft' ? 'alchemy' : def.key === 'perform' ? 'sing' : 'sailor'}"></label>`
+          : esc(s.name)} <small>${s.ability.toUpperCase()}</small></div>
+        <div class="tot">${out(`skills.#${s.id}.total`, 'signed')}</div>
+        ${def.multi && siblings > 1 ? `<button class="x" data-act="skill-remove" data-id="${s.id}" aria-label="Remove">×</button>` : ''}
+      </div>
+      <div class="row2">
+        <span class="stepper"><button data-act="rank" data-id="${s.id}" data-d="-1" aria-label="One rank fewer">−</button>
+          <output>${out(`skills.#${s.id}.ranks`)}</output>
+          <button data-act="rank" data-id="${s.id}" data-d="1" aria-label="One rank more">+</button></span>
+        <small>ranks</small>
+        ${fromClass
+          ? `<span class="tag cls">class skill</span>`
+          : `<label class="check"><input type="checkbox" data-path="skills.#${s.id}.cs" data-kind="bool" ${e.cs ? 'checked' : ''}> class skill</label>`}
+        <label class="check" style="margin-left:auto">other <input type="number" class="tiny-num" data-path="skills.#${s.id}.misc" data-kind="num" value="${esc(e.misc)}"></label>
+      </div>
+      ${def.multi ? `<button class="link" data-act="skill-add" data-key="${s.key}">+ Add another ${def.name}</button>` : ''}
+    </div>`;
+  }).join('');
+}
 function viewSkills() {
   const c = char();
   const over = D.ranks.used > D.ranks.available;
@@ -962,32 +989,7 @@ function viewSkills() {
   if (ui.skillFilter === 'usable') rows = rows.filter((s) => !s.unusable);
 
   const body = ui.skillEdit
-    ? rows.map((s) => {
-      const e = c.skills.find((x) => x.id === s.id);
-      const def = R.skillDef(s.key);
-      const fromClass = R.isClassSkill({ ...e, cs: false }, c.classes, c);
-      const siblings = c.skills.filter((x) => x.key === s.key).length;
-      return `<div class="sk-edit">
-        <div class="row1">
-          <div class="nm">${def.multi
-            ? `<label class="field"><span>${def.name} (what kind?)</span><input type="text" data-path="skills.#${s.id}.sub" data-kind="text" value="${esc(e.sub)}" placeholder="e.g. ${def.key === 'craft' ? 'alchemy' : def.key === 'perform' ? 'sing' : 'sailor'}"></label>`
-            : esc(s.name)} <small>${s.ability.toUpperCase()}</small></div>
-          <div class="tot">${out(`skills.#${s.id}.total`, 'signed')}</div>
-          ${def.multi && siblings > 1 ? `<button class="x" data-act="skill-remove" data-id="${s.id}" aria-label="Remove">×</button>` : ''}
-        </div>
-        <div class="row2">
-          <span class="stepper"><button data-act="rank" data-id="${s.id}" data-d="-1" aria-label="One rank fewer">−</button>
-            <output>${out(`skills.#${s.id}.ranks`)}</output>
-            <button data-act="rank" data-id="${s.id}" data-d="1" aria-label="One rank more">+</button></span>
-          <small>ranks</small>
-          ${fromClass
-            ? `<span class="tag cls">class skill</span>`
-            : `<label class="check"><input type="checkbox" data-path="skills.#${s.id}.cs" data-kind="bool" ${e.cs ? 'checked' : ''}> class skill</label>`}
-          <label class="check" style="margin-left:auto">other <input type="number" class="tiny-num" data-path="skills.#${s.id}.misc" data-kind="num" value="${esc(e.misc)}"></label>
-        </div>
-        ${def.multi ? `<button class="link" data-act="skill-add" data-key="${s.key}">+ Add another ${def.name}</button>` : ''}
-      </div>`;
-    }).join('')
+    ? skillEditRows(c, rows)
     : skillList(c, rows);
 
   return `
@@ -1000,7 +1002,7 @@ function viewSkills() {
     <span class="ranks-meter ${over ? 'over' : ''}">Ranks <b data-out="ranks.used" data-fmt="plain">${D.ranks.used}</b> of <b>${D.ranks.available}</b> · max ${D.level} a skill</span>`}
   </div>
   <section class="card skills">${body || '<p class="hint">Nothing matches this filter.</p>'}</section>
-  <p class="hint">Rank budget = (class ranks + Int modifier, at least 1) per level, plus extra ranks set on the Build tab.
+  <p class="hint">Rank budget = (class ranks + Int modifier, at least 1) per level, plus extra ranks set on the Build page (Finishing touches → Other bonuses).
   A class skill with at least 1 rank gets +3. A line under a skill is a bonus that only counts sometimes; tap it to ${diceMode() === 'off' ? 'count it everywhere' : 'add it to your next roll of that skill'}.
   ${diceMode() === 'off' ? '' : 'Tap a skill to roll it.'}
   Table or rows: Settings (gear) → Look → Skills.</p>`;
@@ -1228,9 +1230,9 @@ function condsDrawer() {
 }
 
 
-// ---------- Build tab ----------
-const sec = (id, title, body) =>
-  `<details class="sec" data-sec="${id}" ${store.settings.open[id] ? 'open' : ''}><summary>${title}</summary><div class="body">${body}</div></details>`;
+// ---------- Build page ----------
+const sec = (id, title, body, dflt = false) =>
+  `<details class="sec" data-sec="${id}" ${store.settings.open[id] ?? dflt ? 'open' : ''}><summary>${title}</summary><div class="body">${body}</div></details>`;
 
 // A custom class whose name matches one from the class list (e.g. a typed-in "Skald").
 const listClassFor = (cl) => {
@@ -1335,27 +1337,43 @@ const BAB_LIST = [['full', 'Full (+1 per level)'], ['3/4', 'Three-quarter'], ['1
 const SAVE_LIST = [['good', 'Good'], ['poor', 'Poor']];
 const AB_LIST = ABILITIES.map((a) => [a, ABILITY_NAMES[a]]);
 
-function viewBuild() {
-  const c = char();
-  const identity = `
+// The Build page and the New character steps share one order (0.89): the Core Rulebook's way of making a character,
+// with the name first and alignment and deity just before class (paladins, monks and clerics' domains depend on them).
+// Each step is a list of [subheading, html] parts; the Build page shows a step as one folding section.
+const BUILD_STEPS = [
+  { k: 'name', t: 'Name', intro: 'Start with a name. Nothing here is final: you can change any of it later from the menu.' },
+  { k: 'abilities', t: 'Ability scores', intro: 'Type the six scores you rolled or bought. Leave your race out for now: the next step adds its adjustments for you.' },
+  { k: 'race', t: 'Race', intro: 'Your race adjusts your ability scores and gives you a size, speed, languages and racial traits.' },
+  { k: 'beliefs', t: 'Alignment and deity', intro: 'Some classes need a certain alignment, and clerics, inquisitors and warpriests draw their domains and favored weapon from a deity.' },
+  { k: 'class', t: 'Class', intro: 'Pick your class and level. A new character usually starts at 1st level: Add a level is here whenever you go up. Class choices and companions appear once your class has them.' },
+  { k: 'skills', t: 'Skills', intro: 'Each level gives you skill ranks: your class’s ranks plus your Intelligence modifier. A class skill gets +3 once it has a rank.' },
+  { k: 'feats', t: 'Feats and traits', intro: 'Everyone gets a feat at 1st level and every odd level after; your race and class can add more. Most campaigns also allow two traits.' },
+  { k: 'gear', t: 'Weapons and gear', intro: 'Add the weapons you fight with, and your armor: wearing it sets your AC. The rest of your gear can wait for the Gear tab.' },
+  { k: 'finish', t: 'Finishing touches', intro: 'The app works out most numbers itself. Fill in your hit dice (at 1st level, the most your hit die can roll), anything that’s always on, and how your hero shows in your list.' },
+];
+const BUILD_OPEN = { name: true };   // a fresh install opens the first step; after that each step remembers
+function buildParts(c) {
+  const name = `
     <div class="grid">${textIn('name', 'Character name')}</div>
-    <div class="grid gap-top">${textIn('label', 'List label (optional)', `${classLine(c)} · HP`)}</div>
+    <div class="grid g2 gap-top">${textIn('player', 'Player')}<div></div></div>
+    <div class="grid g2 gap-top">${selectIn('xpTrack', 'XP speed', { list: [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast']] })}
+      ${numIn('xp', 'XP total', { min: 0 })}</div>
+    <p class="hint">XP speed is whichever track your GM uses: it sets how much XP each level takes.</p>`;
+  const race = `${raceBlock(c)}
+    <div class="grid g2 gap-top">${selectIn('size', 'Size', { list: R.SIZES.map((s) => [s.key, s.name]) })}
+      <div class="field" style="justify-content:end">${checkIn('quadruped', 'Four-legged')}</div></div>`;
+  const beliefs = `
+    <div class="grid g2">${textIn('alignment', 'Alignment', 'e.g. NG')}${textIn('deity', 'Deity', 'Pick or type').replace('autocomplete="off"', 'autocomplete="off" list="deity-names"')}</div>
+    <datalist id="deity-names">${R.DEITIES.map((g) => `<option value="${esc(g.n)}">${esc(g.al)}</option>`).join('')}</datalist>
+    ${deityCard(c)}`;
+  const look = `
+    <div class="grid">${textIn('label', 'List label (optional)', `${classLine(c)} · HP`)}</div>
     <p class="hint">Shown under the name in your Characters list, in place of race, classes and HP. Handy for “Monday night campaign”.</p>
     <div class="crest-edit gap-top"${tintStyle(c)}>${portraitOf(c, 'md')}
       <div class="grow">${textIn('crest', 'Crest letters', `${crestLetters({ ...c, crest: '' })} (from the name)`)}
         <div class="btn-row" style="margin-top:6px"><label class="btn small">${c.portrait ? 'Change picture' : 'Add a picture'}<input type="file" accept="image/*" id="portrait-in" hidden></label>
           ${c.portrait ? '<button class="btn small ghost" data-act="portrait-off">Use the crest</button>' : ''}</div></div></div>
-    <p class="hint">The crest shows on the Sheet and in your character list. Its letters come from the name unless you type your own (up to 3). A picture stays on this phone and in backups, but isn’t sent in share links.</p>
-    ${raceBlock(c)}
-    <div class="grid g2 gap-top">${textIn('alignment', 'Alignment', 'e.g. NG')}${textIn('deity', 'Deity', 'Pick or type').replace('autocomplete="off"', 'autocomplete="off" list="deity-names"')}</div>
-    <datalist id="deity-names">${R.DEITIES.map((g) => `<option value="${esc(g.n)}">${esc(g.al)}</option>`).join('')}</datalist>
-    ${deityCard(c)}
-    <div class="grid g2 gap-top">${textIn('player', 'Player')}<div></div></div>
-    <div class="grid g2 gap-top">${selectIn('size', 'Size', { list: R.SIZES.map((s) => [s.key, s.name]) })}
-      <div class="field" style="justify-content:end">${checkIn('quadruped', 'Four-legged')}</div></div>
-    <div class="grid g2 gap-top">${selectIn('xpTrack', 'XP speed', { list: [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast']] })}
-      ${numIn('xp', 'XP total', { min: 0 })}</div>`;
-
+    <p class="hint">The crest shows on the Sheet and in your character list. Its letters come from the name unless you type your own (up to 3). A picture stays on this phone and in backups, but isn’t sent in share links.</p>`;
   const classes = c.pet ? '' : c.classes.map((cl) => `
     <div class="sub-card">
       <div class="head">
@@ -1388,7 +1406,7 @@ function viewBuild() {
       <div class="res"><b>${out(`abilities.${a}.mod`, 'signed')}</b><small>score ${out(`abilities.${a}.score`)}</small></div>
     </div>`).join('') +
     (c.raceInfo ? `<p class="hint">Score = your permanent score <b>before your race</b> (level-up increases included); ${esc(c.raceInfo.n)} adjustments
-      ${esc(raceAbText(c) || '(none chosen yet)')} are added for you.` : `<p class="hint">Score = your permanent score (racial and level-up increases included).`) + ` Item bonus = an enhancement item such as a belt or headband. Spells, rage and conditions go on the Combat tab instead.</p>`;
+      ${esc(raceAbText(c) || '(none chosen yet)')} are added for you.` : `<p class="hint">Score = your permanent score with any level-up increases. Choosing your race from the race list adds its adjustments for you (it asks first if these already include them); with a typed-in race, include them here.`) + ` Item bonus = an enhancement item such as a belt or headband. Spells, rage and conditions go on the Combat tab instead.</p>`;
 
   const hp = `
     <div class="grid g2">${numIn('hp.rolled', 'Hit dice total', { min: 0 })}${numIn('hp.misc', 'Other HP')}</div>
@@ -1454,14 +1472,81 @@ function viewBuild() {
 
   const notes = `<label class="field"><span>Notes</span><textarea data-path="notes" data-kind="text" rows="5">${esc(c.notes)}</textarea></label>`;
 
-  if (c.pet) return sec('pet', R.PET_KINDS[c.pet.kind], petBuild(c)) + sec('abilities', 'Ability scores', petAbilities()) +
-    sec('defense', 'Armor class', defense) + sec('attacks', 'Attacks', attacks) + sec('feats', 'Feats', feats) +
-    sec('other', 'Other bonuses', other) + sec('notes', 'Notes', notes);
-  const choices = choicesSection(c);
-  return sec('identity', 'Identity', identity) + sec('classes', 'Classes & levels', classes) + (choices ? sec('choices', 'Class choices', choices) : '') + sec('pets', 'Companions & familiars', petsSection(c)) +
-    sec('abilities', 'Ability scores', abilities) + sec('hp', 'Hit points', hp) +
-    sec('defense', 'Armor class', defense) + sec('attacks', 'Weapons & attacks', attacks) + sec('feats', 'Feats', feats) +
-    sec('traits', 'Traits & drawbacks', traits) + sec('other', 'Other bonuses', other) + sec('notes', 'Notes', notes);
+  const choices = c.pet ? '' : choicesSection(c);
+  return {
+    name: [['', name]], abilities: [['', abilities]], race: [['', race]], beliefs: [['', beliefs]],
+    class: [['Classes and levels', classes], ...(choices ? [['Class choices', choices]] : []), ['Companions and familiars', petsSection(c, store.settings.tab === 'create')]],
+    skills: [['', skillsPart(c)]], feats: [['Feats', feats], ['Traits and drawbacks', traits]],
+    gear: [['Weapons', attacks], ['Armor and gear', gearPart(c)]],
+    finish: [['Hit points', hp], ['Armor class', defense], ['Other bonuses', other], ['Look', look], ['Notes', notes]],
+    // a companion's own Build tab
+    pet: [['', c.pet ? petBuild(c) : '']], petAbilities: [['', c.pet ? petAbilities() : '']], defense: [['', defense]], attacks: [['', attacks]], other: [['', other]], notes: [['', notes]],
+  };
+}
+const partsHtml = (parts) => parts.map(([t, h]) => (t ? `<h3 class="build-sub">${t}</h3>` : '') + h).join('');
+// The skill ranks on Build (0.89), the same rows as the Skills tab's Edit ranks.
+function skillsPart(c) {
+  if (c.pet) return '';
+  const rows = ui.skillFilter === 'class' ? D.skills.filter((s) => s.cs) : D.skills;
+  return `<div class="toolbar">${[['all', 'All'], ['class', 'Class skills']].map(([k, t]) =>
+      `<button class="chip" data-act="skill-filter" data-f="${k}" aria-pressed="${(ui.skillFilter === 'class' ? 'class' : 'all') === k}">${t}</button>`).join('')}
+    <span class="ranks-meter ${D.ranks.used > D.ranks.available ? 'over' : ''}">Ranks <b data-out="ranks.used" data-fmt="plain">${D.ranks.used}</b> of <b>${D.ranks.available}</b> · max ${D.level} a skill</span></div>
+    <div class="skills">${skillEditRows(c, rows)}</div>
+    <p class="hint">Rank budget = (class ranks + Int modifier, at least 1) per level, plus extra ranks under Finishing touches → Other bonuses. Your race’s extra ranks and favored class ranks are counted for you.</p>`;
+}
+// Armor and other gear on Build (0.89): what you wear and carry, with the item list to add from. The Gear tab has the rest.
+function gearPart(c) {
+  if (c.pet) return '';
+  const worn = c.gear.filter((g) => g.slot), packed = c.gear.filter((g) => !g.slot);
+  const names = (list) => list.map((g) => esc(g.name || 'Item')).join(', ');
+  return `${worn.length ? `<p class="small-note"><b>Wearing:</b> ${names(worn)}</p>` : ''}${packed.length ? `<p class="small-note"><b>Carrying:</b> ${names(packed)}</p>` : ''}
+    ${c.gear.length ? '' : '<p class="small-note muted">Nothing yet.</p>'}
+    <div class="btn-row gap-top"><button class="btn small primary" data-act="pick-open" data-list="items" data-then="pack">+ Add armor or gear from the list</button></div>
+    <p class="hint">Armor, shields and worn items go straight on (Add and wear it). Money, load, ammo and the paper doll are on the <button class="link" data-tab-go="gear">Gear tab</button>.</p>`;
+}
+function viewBuild() {
+  const c = char(), P = buildParts(c);
+  const top = `<div class="build-head"><div class="grow"><div class="small-note muted">Editing</div><b>${esc(c.name || 'Unnamed hero')}</b></div>
+    <button class="btn small" data-act="build-done">Done</button></div>`;
+  if (c.pet) return top + sec('pet', R.PET_KINDS[c.pet.kind], partsHtml(P.pet)) + sec('abilities', 'Ability scores', partsHtml(P.petAbilities)) +
+    sec('defense', 'Armor class', partsHtml(P.defense)) + sec('attacks', 'Attacks', partsHtml(P.attacks)) + sec('feats', 'Feats', P.feats[0][1]) +
+    sec('other', 'Other bonuses', partsHtml(P.other)) + sec('notes', 'Notes', partsHtml(P.notes));
+  return top + BUILD_STEPS.map((s, i) => sec(s.k, `<span class="sec-t"><span class="step-n">${i + 1}</span>${s.t}</span>`, partsHtml(P[s.k]), BUILD_OPEN[s.k])).join('');
+}
+
+// ---------- New character steps (0.89) ----------
+// New character walks through the Build steps one screen at a time. Everything saves as you go; the place is kept in
+// settings.wizard {id, step}, so Finish later (or leaving for another tab) can pick up where you were.
+const wizChar = () => { const w = store.settings.wizard; return w && store.characters.find((x) => x.id === w.id); };
+function startWizard(c) {
+  store.settings.wizard = { id: c.id, step: 0 };
+  store.activeId = c.id; store.settings.pet = ''; recalc();
+  goTab('create');
+}
+function wizardTo(i) {
+  const w = store.settings.wizard;
+  w.step = Math.max(0, Math.min(BUILD_STEPS.length - 1, i));
+  save(); render(); $('#view').scrollTo(0, 0);
+}
+function viewCreate() {
+  const c = char(), w = store.settings.wizard, i = w.step, s = BUILD_STEPS[i], P = buildParts(c), last = i === BUILD_STEPS.length - 1;
+  return `<section class="wiz">
+    <div class="wiz-top"><span class="small-note muted">New character · step ${i + 1} of ${BUILD_STEPS.length}</span>
+      <button class="link" data-act="wiz-later">Finish later</button></div>
+    <div class="wiz-bar">${BUILD_STEPS.map((x, j) => `<button data-act="wiz-go" data-i="${j}" class="${j < i ? 'done' : j === i ? 'now' : ''}" aria-label="Step ${j + 1}: ${x.t}"${j === i ? ' aria-current="step"' : ''}></button>`).join('')}</div>
+    <h1 class="wiz-h">${s.t}</h1>
+    <p class="hint wiz-intro">${s.intro}</p>
+    <div class="wiz-body">${partsHtml(P[s.k])}</div>
+  </section>
+  <div class="wiz-nav">${i ? '<button class="btn" data-act="wiz-back">Back</button>' : '<span></span>'}
+    ${last ? '<button class="btn primary" data-act="wiz-finish">Finish</button>' : `<button class="btn primary" data-act="wiz-next">Next: ${BUILD_STEPS[i + 1].t}</button>`}</div>`;
+}
+// On the Sheet while a new character is unfinished: the way back in.
+function wizardStrip() {
+  const w = store.settings.wizard, c = wizChar();
+  if (!c || c.id !== master().id) return '';
+  return `<div class="wiz-strip"><button class="fx-strip" data-act="wiz-resume"><span class="grow"><b>Finish making ${esc(c.name || 'your hero')}</b> · step ${w.step + 1} of ${BUILD_STEPS.length}: ${BUILD_STEPS[w.step].t}</span><span class="go">Continue ›</span></button>
+    <button class="x" data-act="wiz-stop" aria-label="Stop the new character steps">×</button></div>`;
 }
 
 // ---------- Menu tab ----------
@@ -1540,7 +1625,9 @@ function viewMenu() {
       return `<div class="char-box${open ? ' open' : ''}"><button class="list-btn char-btn" data-act="switch" data-id="${c.id}"${tintStyle(c)}>${portraitOf(c, 'sm')}
         <span class="grow"><div>${nm}</div><small>${esc(c.label?.trim() || `${classLine(c)} · HP ${d.hp.current}/${d.hp.max}`)}</small></span>
         ${open ? '<span class="tag cls">open</span>' : ''}</button>
+        ${wizChar()?.id === c.id ? `<button class="link wiz-cont" data-act="wiz-resume">Finish making ${nm}: step ${store.settings.wizard.step + 1} of ${BUILD_STEPS.length} ›</button>` : ''}
         <div class="char-tools">
+          <button class="tool-btn" data-act="char-edit" data-id="${c.id}" aria-label="Edit ${nm}: race, class, abilities, feats, gear" title="Edit">${icon('edit')}</button>
           <button class="tool-btn" data-act="books-open" data-id="${c.id}" aria-label="Books for ${nm}${c.booksOff?.length ? ` (${c.booksOff.length} off)` : ''}" title="Books">${icon('int')}${c.booksOff?.length ? `<span class="count">${c.booksOff.length}</span>` : ''}</button>
           <button class="tool-btn" data-act="char-dup" data-id="${c.id}" aria-label="Duplicate ${nm}" title="Duplicate">${icon('copy')}</button>
           <button class="tool-btn" data-act="share" data-id="${c.id}" aria-label="Share ${nm} as a link or QR code" title="Share">${icon('share')}</button>
@@ -1549,7 +1636,7 @@ function viewMenu() {
         </div></div>`;
     }).join('')}
     <div class="btn-row gap-top">
-      <button class="btn" data-act="char-new">New</button>
+      <button class="btn" data-act="char-new">New character</button>
       <button class="btn" data-act="export-all">Export all</button>
       <button class="btn primary" data-act="import">Import</button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
@@ -1770,7 +1857,7 @@ $('#view').addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ---------- Rendering ----------
-const VIEWS = { sheet: viewSheet, combat: viewCombat, gear: viewGear, daily: viewDaily, skills: viewSkills, build: viewBuild, menu: viewMenu, settings: viewSettings };
+const VIEWS = { sheet: viewSheet, combat: viewCombat, gear: viewGear, daily: viewDaily, skills: viewSkills, build: viewBuild, create: viewCreate, menu: viewMenu, settings: viewSettings };
 // ---------- Motion ----------
 // After each redraw, numbers on the sheet that changed count from the old value to the new one, with a short glow
 // (blue going up, orange going down), and the HP bar slides. Only for the same character; Menu → Look → Motion turns it
@@ -1854,11 +1941,17 @@ function render() {
   document.body.classList.toggle('welcoming', !store.settings.welcomed);
   if (!store.settings.welcomed) { $('#view').innerHTML = welcomeView(); return; }
   if (['actions', 'effects'].includes(store.settings.tab)) store.settings.tab = 'combat';   // the two tabs Combat replaced (0.42)
+  if (store.settings.wizard && !wizChar()) delete store.settings.wizard;   // its character was deleted
+  if (store.settings.tab === 'create') {   // the steps always work on their own character, never a companion
+    const w = wizChar();
+    if (!w) store.settings.tab = 'sheet';
+    else if (char() !== w) { store.activeId = w.id; store.settings.pet = ''; recalc(); applyTint(); }
+  }
   const tab = VIEWS[store.settings.tab] && !(pet && ['gear', 'daily'].includes(store.settings.tab)) ? store.settings.tab : 'sheet';
   document.querySelectorAll('#tabs [data-tab="gear"], #tabs [data-tab="daily"]').forEach((b) => { b.hidden = pet; });
   renderTop();
   $('#view').innerHTML = (['sheet', 'combat'].includes(tab) && !char().combat.on
-    ? `<button class="btn combat-start" data-act="combat-start">${icon('combat')}Start combat</button>` : '') + partyOffers() + VIEWS[tab]();
+    ? `<button class="btn combat-start" data-act="combat-start">${icon('combat')}Start combat</button>` : '') + (tab === 'sheet' ? wizardStrip() : '') + partyOffers() + VIEWS[tab]();
   renderCombat();
   document.querySelectorAll('#tabs button').forEach((b) => {
     if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
@@ -1866,7 +1959,6 @@ function render() {
   if (drawerState) renderDrawer();
   $('#top [data-act="menu"]')?.toggleAttribute('aria-current', tab === 'menu');
   $('#top [data-act="settings"]')?.toggleAttribute('aria-current', tab === 'settings');
-  $('#top [data-act="build"]')?.toggleAttribute('aria-current', tab === 'build');
   animateNumbers();
   partyPulse();
 }
@@ -2000,7 +2092,7 @@ function renderDrawer() {
   const parts = s.parts.map((p) => `<li class="${p.applied ? '' : 'skip'}">
       <span>${esc(p.label)}${p.type && !['base', 'untyped'].includes(p.type) && (!p.applied || !p.label.toLowerCase().startsWith(p.type)) ? ` <small>${p.type} bonus${p.applied ? '' : ': a bigger one of this type wins, so it doesn’t add'}</small>` : ''}</span>
       <span class="v">${p.type === 'base' && p.label.startsWith('Base') ? p.value : signed(p.value)}</span></li>`).join('');
-  const where = (key.startsWith('skills.') ? 'Change ranks on the Skills tab (Edit ranks); other numbers on the Build tab.' : 'Change the inputs on the Build tab.')
+  const where = (key.startsWith('skills.') ? 'Change ranks on the Skills tab (Edit ranks); other numbers on the <button class="link" data-tab-go="build">Build page</button>.' : 'Change the inputs on the <button class="link" data-tab-go="build">Build page</button>.')
     + ' Buffs and conditions are on the Combat tab.';
   dr.innerHTML = `<div class="grab"></div><h3>${esc(titleFor(key))}</h3>
     <div class="total">${isAbility ? `${s.score} <small class="muted">(${signed(s.mod)})</small>` : key.endsWith('.dmg') ? esc(getPath(D, key.replace(/\.dmg$/, '')).damageText) : key.endsWith('.hit') ? iters(getPath(D, key.replace(/\.hit$/, '')).attacks) : fmt(s.total)}</div>
@@ -3093,7 +3185,6 @@ $('#top').addEventListener('click', (e) => {
   else if (e.target.closest('[data-act="hp"]')) openDrawer({ type: 'hp' });
   else if (e.target.closest('[data-act="menu"]')) goTab(store.settings.tab === 'menu' ? 'sheet' : 'menu');
   else if (e.target.closest('[data-act="settings"]')) goTab(store.settings.tab === 'settings' ? 'sheet' : 'settings');
-  else if (e.target.closest('[data-act="build"]')) goTab(store.settings.tab === 'build' ? 'sheet' : 'build');
   else if (e.target.closest('[data-act="pet-flip"]')) flipPet();
 });
 
@@ -3215,7 +3306,7 @@ view.addEventListener('click', (e) => {
     return;
   }
   const go = e.target.closest('[data-tab-go]');
-  if (go) { goTab(go.dataset.tabGo, go.dataset.open); return; }
+  if (go) { if (drawerState) closeDrawer(); goTab(go.dataset.tabGo, go.dataset.open); return; }
   const b = e.target.closest('[data-act]');
   if (!b) return;
   const c = char();
@@ -3257,12 +3348,18 @@ view.addEventListener('click', (e) => {
       break;
     case 'attack-remove': { const w = c.attacks.find((x) => x.id === b.dataset.id); removeWithUndo(c.attacks, w, w.name || 'the weapon'); return; }
     case 'switch': store.activeId = b.dataset.id; store.settings.pet = ''; recalc(); save(); goTab('sheet'); return;
-    case 'char-new': {
-      const n = freshHero();
-      store.characters.push(n); store.activeId = n.id; recalc();
-      store.settings.open = { ...Object.fromEntries(Object.entries(store.settings.open || {}).filter(([k]) => k.startsWith('menu_'))), identity: true, classes: true, abilities: true };
-      save(); goTab('build'); return;
+    case 'char-new': { const n = freshHero(); store.characters.push(n); startWizard(n); return; }
+    case 'char-edit': {   // the box's character (0.89): open it on its Build page
+      store.activeId = b.dataset.id; store.settings.pet = ''; recalc(); goTab('build'); return;
     }
+    case 'build-done': goTab('sheet'); return;
+    case 'wiz-next': wizardTo(store.settings.wizard.step + 1); return;
+    case 'wiz-back': wizardTo(store.settings.wizard.step - 1); return;
+    case 'wiz-go': wizardTo(Number(b.dataset.i)); return;
+    case 'wiz-later': goTab('sheet'); toast('Saved. Continue from the Sheet or the menu whenever you like.'); return;
+    case 'wiz-resume': { const w = wizChar(); if (w) { store.activeId = w.id; store.settings.pet = ''; recalc(); goTab('create'); } return; }
+    case 'wiz-stop': delete store.settings.wizard; save(); render(); return;
+    case 'wiz-finish': { const n = char().name || 'Your hero'; delete store.settings.wizard; goTab('sheet'); toast(`${n} is ready. Edit them any time from the menu.`); return; }
     case 'sample-add': addSample(b.dataset.key); return;
     case 'comp-open': openPicker(b.dataset.list, 'comp'); return;
     case 'hb-new': homebrewEdit(b.dataset.list, null); return;
@@ -3303,7 +3400,7 @@ view.addEventListener('click', (e) => {
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
     case 'check-update': checkUpdate(); return;
     case 'motion': store.settings.motion = b.dataset.on === 'true'; save(); render(); return;
-    case 'welcome-new': store.settings.welcomed = true; save(); goTab('build', 'identity'); return;
+    case 'welcome-new': store.settings.welcomed = true; startWizard(char()); return;
     case 'welcome-restore': store.settings.welcomed = true; save(); goTab('menu'); return;
     case 'welcome-show': store.settings.welcomed = false; save(); render(); $('#view').scrollTop = 0; return;
     case 'welcome-sample': {
@@ -3969,7 +4066,7 @@ function drawDrawer() {
       return `<button class="slot-item" data-draw="${w.id}"><span class="grow"><b>${esc(name(w))}</b><small>${at ? `${signed(at.attacks[0])}, ${esc(at.damageText)}` : ''} · ${R.SLOT_NAMES[R.defaultSlot(w)]}</small></span></button>`; }).join('')
       || '<p class="hint">No other weapons in your gear.</p>'}
       <button class="slot-item" data-draw="list"><span class="grow"><b>Pick up a weapon</b><small>From the weapon list: a fallen foe’s, one from a rack…</small></span></button>
-      <button class="slot-item" data-draw="improv"><span class="grow"><b>Improvise a weapon</b><small>A chair leg, a bottle: −4 to hit, 1d4 (change it on the Build tab)</small></span></button>
+      <button class="slot-item" data-draw="improv"><span class="grow"><b>Improvise a weapon</b><small>A chair leg, a bottle: −4 to hit, 1d4 (change it on the Build page)</small></span></button>
     </div>
     <div class="btn-row gap-top"><button class="btn ghost" data-act="close">Cancel</button></div>`;
 }
@@ -5060,7 +5157,7 @@ function choicesSection(c) {
   const slots = R.choiceSlotList(c);
   const picks = (c.classes || []).flatMap((cl) => (cl.picks || []).map((p, i) => ({ p, cl, i })));
   if (!slots.length && !picks.length) return '';
-  if (!DB.choices && !choicesLoading) { choicesLoading = true; loadDb('choices').then(() => { choicesLoading = false; if (store.settings.tab === 'build') render(); }); }
+  if (!DB.choices && !choicesLoading) { choicesLoading = true; loadDb('choices').then(() => { choicesLoading = false; if (['build', 'create'].includes(store.settings.tab)) render(); }); }
   const byKey = new Map(picks.filter((x) => x.p.slot).map((x) => [x.p.slot, x]));
   const box = (s, x, small) => `<button class="slot-box${x ? '' : ' empty'}${x && ui.choiceOpen === pickId(x) ? ' open' : ''}" data-act="choice-tap" data-slot="${esc(s.key)}"${x ? ` data-id="${pickId(x)}" aria-expanded="${ui.choiceOpen === pickId(x)}"` : ''}>
     <small>${esc(small || s.label)}</small><b>${x ? esc(x.p.n) : '+ Choose'}</b>${x ? choiceFlag(c, x, s) : ''}</button>`;
@@ -5173,7 +5270,7 @@ function addChoice(entry) {
   toast(`${entry.n} ${slot.key ? `put in ${slot.label || R.choiceName(entry.k)}` : 'added, not in a box (none open)'}.`, 'Undo', () => restoreChar(before));
 }
 function featsSection(c) {
-  if (!featsReady) { loadDb('feats').then(() => { if (store.settings.tab === 'build') render(); }); return '<p class="calc">Loading your feat slots…</p>'; }
+  if (!featsReady) { loadDb('feats').then(() => { if (['build', 'create'].includes(store.settings.tab)) render(); }); return '<p class="calc">Loading your feat slots…</p>'; }
   const slots = featSlotsNow(c), keys = new Set(slots.map((s) => s.key));
   const inSlot = new Map(c.feats.filter((f) => keys.has(f.slot)).map((f) => [f.slot, f]));
   const loose = c.feats.filter((f) => !keys.has(f.slot) || inSlot.get(f.slot) !== f);
@@ -5410,7 +5507,7 @@ function formPickRow(e, i, open) {
       <p>${esc(SIZE_NAME(e.size))} · ${esc(e.speed)} · +${e.nat} natural armor · ${esc(savesLine(e))}</p>
       <p>Attacks: ${esc(atkText(e.atk))}</p><p>${esc(abLine(e.ab))}</p>
       <p>Free evolutions: ${esc(freeLine(e))}</p>
-      ${sub ? `<p>${esc(e.align)}.${sub.choose === 'element' ? ' Pick air, earth, fire or water on its Build tab.' : ''}</p><div class="small-note">${gains.map((g) => `<div>${esc(g)}</div>`).join('')}</div>` : ''}
+      ${sub ? `<p>${esc(e.align)}.${sub.choose === 'element' ? ' Pick air, earth, fire or water on its Build page.' : ''}</p><div class="small-note">${gains.map((g) => `<div>${esc(g)}</div>`).join('')}</div>` : ''}
       <p class="muted">${srcLine(e)}</p>
       <div class="btn-row">${drawerState.then === 'comp' ? '' : `<button class="btn small primary" data-pick-add="${i}">${swap ? 'Change to this' : 'Add as my eidolon'}</button>`}
         <a class="btn small" href="https://aonprd.com/${sub ? 'EidolonUCSubtypes.aspx' : 'EidolonBaseForms.aspx'}" target="_blank" rel="noopener">Full rules ↗</a></div>
@@ -5458,6 +5555,10 @@ function addFromList(entry, then) {
       toast(`Now ${entry.n}.`, 'Undo', () => restoreMaster(b4)); return;
     }
     const p = R.addPet(m, kind, entry);
+    if (store.settings.tab === 'create') {   // keep going with the steps; its own sheet waits until the end
+      closeDrawer(); touched(); render();
+      toast(`${p.name} added as your ${R.PET_KINDS[kind].toLowerCase()}. Its sheet is behind the paw at the top.`, 'Undo', () => restoreMaster(b4)); return;
+    }
     store.settings.pet = p.id; closeDrawer(); touched(); goTab('sheet');
     toast(`${p.name} added as your ${R.PET_KINDS[kind].toLowerCase()}. The paw at the top switches back.`, 'Undo', () => restoreMaster(b4));
     return;
