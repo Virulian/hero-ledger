@@ -1,6 +1,9 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.89.5', date: '2026-12-13', title: 'Check for updates answers on the button', notes: [
+    'Settings → About → Check for updates now answers on the button itself. If there’s a new version it lights up as “Update available”: tap it to update (your characters stay as they are). If you’re up to date it greys out and says you’re on the newest version. With no connection it says so, and you can try again.',
+  ] },
   { v: '0.89.4', date: '2026-12-13', title: 'Trait choices', notes: [
     'Adopted: the adoptive parents’ race is picked from the race list, and related races count too (adopted by half-elves, elf and human race traits fit). The race trait it lets you take now comes free, on top of your usual two traits.',
     'Unintentional Linguist asks which language you learned (Abyssal, Aquan, Celestial, Ignan, Infernal, Protean or Terran) and shows it on the trait.',

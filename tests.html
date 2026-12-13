@@ -1774,6 +1774,10 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('Every favored enemy has its Knowledge skill', ['Aberration', 'Dragon', 'Humanoid (Elf)', 'Monstrous Humanoid', 'Outsider (Evil)', 'Vermin', 'Ooze', 'Magical Beast'].map(R.enemyKnowledge),
     ['k_dungeoneering', 'k_arcana', 'k_local', 'k_nature', 'k_planes', 'k_nature', 'k_dungeoneering', 'k_arcana']);
   eq('Every choice trait in the list has a valid choice', TR.filter((e) => e.ch).length, 36);
+  // Check for updates (0.89.5): the About button answers itself: lit "Update available", greyed "newest version", or a retry
+  eq('Check for updates lights up, greys out, or offers a retry', await fetch('./app.js', { cache: 'reload' }).then((r) => r.text()).then((a) => [
+    /upd-ready" data-act="apply-update">Update available</.test(a), /<button class="btn small" disabled>You’re on the newest version/.test(a), /setUpd\('error'\)/.test(a),
+    /swReg\.waiting\.postMessage\('skipWaiting'\)/.test(a)]), [true, true, true, true]);
   eq('Hand-made traits keep their name and notes', R.charTrait({ n: 'Homebrew', notes: '+1 to something' }).notes, '+1 to something');
 }
 

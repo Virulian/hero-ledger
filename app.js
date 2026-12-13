@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.89.4';
+const APP_VERSION = '0.89.5';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Settings → Report a problem.
@@ -1768,7 +1768,9 @@ function viewSettings() {
     ${head('About', 'info')}
     <p class="legal" style="margin-top:0">Hero Ledger ${APP_VERSION}. A character sheet for first-edition d20 fantasy play. Game mechanics follow the Open Game Content
     published under the Open Game License v1.0a; all wording and design here are original. See <a href="OGL.txt" target="_blank" rel="noopener">OGL.txt</a>.</p>
-    <div class="btn-row"><button class="btn small" data-act="check-update">Check for updates</button><button class="btn small" data-act="welcome-show">Show the welcome screen</button></div>
+    <div class="btn-row">${updateButton()}<button class="btn small" data-act="welcome-show">Show the welcome screen</button></div>
+    ${ui.upd === 'ready' ? '<p class="hint">Tap it to update: the app reloads with the new version. Your characters stay as they are.</p>'
+      : ui.upd === 'error' ? '<p class="hint warn-note">▲ Couldn’t reach the site. Try again with a connection.</p>' : ''}
   </section>`)}`;
 }
 
@@ -3189,7 +3191,10 @@ $('#top').addEventListener('click', (e) => {
   if (e.target.closest('[data-act="undo"]')) runUndo();
   else if (e.target.closest('[data-act="hp"]')) openDrawer({ type: 'hp' });
   else if (e.target.closest('[data-act="menu"]')) goTab(store.settings.tab === 'menu' ? 'sheet' : 'menu');
-  else if (e.target.closest('[data-act="settings"]')) goTab(store.settings.tab === 'settings' ? 'sheet' : 'settings');
+  else if (e.target.closest('[data-act="settings"]')) {
+    if (ui.upd !== 'ready') ui.upd = '';   // Check for updates starts fresh each time the settings open
+    goTab(store.settings.tab === 'settings' ? 'sheet' : 'settings');
+  }
   else if (e.target.closest('[data-act="pet-flip"]')) flipPet();
 });
 
@@ -3404,6 +3409,7 @@ view.addEventListener('click', (e) => {
     case 'share': openShare(b.dataset.id ? rowChar(b) : char()); return;
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
     case 'check-update': checkUpdate(); return;
+    case 'apply-update': applyUpdate(); return;
     case 'motion': store.settings.motion = b.dataset.on === 'true'; save(); render(); return;
     case 'welcome-new': store.settings.welcomed = true; startWizard(char()); return;
     case 'welcome-restore': store.settings.welcomed = true; save(); goTab('menu'); return;
@@ -6017,7 +6023,7 @@ if ('serviceWorker' in navigator && !devHost) {
   });
   navigator.serviceWorker.register('./sw.js').then((reg) => {
     swReg = reg;
-    const offer = () => toast('A new version is ready.', 'Update now', () => reg.waiting?.postMessage('skipWaiting'));
+    const offer = () => { if (ui.upd === 'checking') return; ui.upd = 'ready'; toast('A new version is ready.', 'Update now', () => reg.waiting?.postMessage('skipWaiting')); };
     // An update downloaded last time: apply it straight away, before anything is touched.
     if (reg.waiting && navigator.serviceWorker.controller) reg.waiting.postMessage('skipWaiting');
     reg.addEventListener('updatefound', () => {
@@ -6027,10 +6033,35 @@ if ('serviceWorker' in navigator && !devHost) {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch((e) => console.warn('Service worker failed', e));
 }
+// About → Check for updates (0.89.5): the button itself answers. It lights up as "Update available" (tap to update) or greys out
+// as "You're on the newest version". ui.upd: '' (not checked), 'checking', 'ready', 'latest' or 'error'.
+function updateButton() {
+  if (ui.upd === 'ready') return '<button class="btn small primary upd-ready" data-act="apply-update">Update available</button>';
+  if (ui.upd === 'latest') return `<button class="btn small" disabled>You’re on the newest version (${APP_VERSION})</button>`;
+  if (ui.upd === 'checking') return '<button class="btn small" disabled>Checking…</button>';
+  return '<button class="btn small" data-act="check-update">Check for updates</button>';
+}
+const setUpd = (s) => { ui.upd = s; if (store.settings.tab === 'settings') render(); };
 async function checkUpdate() {
-  if (!swReg) { toast(devHost ? 'Updates are off on the test server.' : 'Offline mode isn’t set up in this browser.'); return; }
-  try { await swReg.update(); } catch { toast('Couldn’t reach the site. Try again with a connection.'); return; }
-  if (!swReg.installing && !swReg.waiting) toast(`You're on the latest version (${APP_VERSION}).`);
+  setUpd('checking');
+  // Without a service worker (the test server, or a browser without offline mode), compare with the version the site serves.
+  if (!swReg) {
+    try {
+      const v = /VERSION = '([^']+)'/.exec(await (await fetch('sw.js', { cache: 'no-store' })).text())?.[1];
+      setUpd(v && v !== APP_VERSION ? 'ready' : 'latest');
+    } catch { setUpd('error'); }
+    return;
+  }
+  try { await swReg.update(); } catch { setUpd('error'); return; }
+  // A new version found now downloads in the background; wait for it to finish before answering.
+  const w = swReg.installing;
+  if (w) await new Promise((done) => { const f = () => { if (w.state !== 'installing') { w.removeEventListener('statechange', f); done(); } }; w.addEventListener('statechange', f); f(); });
+  setUpd(swReg.waiting ? 'ready' : 'latest');
+}
+function applyUpdate() {
+  saveNow();
+  if (swReg?.waiting) swReg.waiting.postMessage('skipWaiting');   // the new version takes over and the page reloads (controllerchange)
+  else location.reload();
 }
 
 applyTheme();

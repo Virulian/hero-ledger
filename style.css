@@ -366,6 +366,11 @@ textarea { min-height: 90px; resize: vertical; }
 .pips i.on { background: var(--blue); }
 .stepper .cast, .gear-row .stepper .cast { width: auto; min-width: 58px; padding: 0 12px; font-size: 15px; font-weight: 700; background: var(--blue-soft); color: var(--blue); }
 .btn.cast-btn { background: var(--blue-soft); border-color: var(--blue-soft); color: var(--blue); font-weight: 700; }
+/* About → Check for updates (0.89.5): lit when there is an update, greyed when you're up to date */
+.btn.upd-ready { box-shadow: 0 0 0 2px var(--blue), 0 0 14px var(--blue); animation: upd-glow 1.6s ease-in-out infinite alternate; }
+@keyframes upd-glow { from { box-shadow: 0 0 0 2px var(--blue), 0 0 6px var(--blue); } to { box-shadow: 0 0 0 2px var(--blue), 0 0 18px var(--blue); } }
+@media (prefers-reduced-motion: reduce) { .btn.upd-ready { animation: none; } }
+.btn:disabled { opacity: .55; cursor: default; }
 .btn.cast-btn:disabled { background: var(--surface-2); border-color: var(--surface-2); color: var(--muted); }
 .stepper .cast:disabled { background: var(--surface-2); color: var(--muted); }
 .slot-level { border-top: 1px solid var(--line); padding: 10px 0 4px; }
