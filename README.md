@@ -26,8 +26,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - More damage chips (0.49): Knife Master d8s/d4s, Accomplished Sneak Attacker, ranged-only and firearm-only sneak attacks, archetype sneak attack progressions, Bold Strike and Extreme Prejudice d8s, Studied Strike, Precise Strike, Vital Strike, and holy/unholy/axiomatic/anarchic/bane/valiant weapons as chips (bane adds its +2 to hit).
 - Sneak attack and burst dice (0.48): sneak attack dice counted from every class that has them (stacking); a chip on each attack roll, or a line on the Combat tab that waits for your next attack; never multiplied on a crit. Burst weapons (flaming, icy, shocking, corrosive) add their d10s on a crit, thundering its d8s.
 - Attack rolls (0.47): taking an attack or full attack on the Combat tab (or tapping a weapon's to-hit on the Sheet) rolls each attack after the target question; a crit threat comes with its confirmation roll; you say hit, crit or miss (only the GM knows the AC) and damage rolls, multiplied on a crit (extra dice like flaming once). Your own dice: tap each d20, then type what your damage dice came to.
-- Dice (0.46): tap a skill, save, initiative, CMB or ability to roll it (Menu → Look → Dice: Roll for me, I roll my own, Off). Your own d20 can be typed in instead; sometimes-bonuses are chips on the roll, or queued for the next roll from their line; Take 10 / Take 20 for skills; a roll log (last 50 per character) on the Combat tab to copy for the GM.
-- Skills tab (0.45): each skill spells out its total ("3 ranks · +3 class · +5 Str · −5 armor") with tags for its ability, class skill, armor penalty and trained only; bonuses that only count sometimes (Pride, Stonecunning, a druid's home terrain) as lines under the skill; a By ability toggle; a paper-sheet table in Menu → Look → Skills.
+- Dice (0.46): tap a skill, save, initiative, CMB or ability to roll it (Settings → Look → Dice: Roll for me, I roll my own, Off). Your own d20 can be typed in instead; sometimes-bonuses are chips on the roll, or queued for the next roll from their line; Take 10 / Take 20 for skills; a roll log (last 50 per character) on the Combat tab to copy for the GM.
+- Skills tab (0.45): each skill spells out its total ("3 ranks · +3 class · +5 Str · −5 armor") with tags for its ability, class skill, armor penalty and trained only; bonuses that only count sometimes (Pride, Stonecunning, a druid's home terrain) as lines under the skill; a By ability toggle; a paper-sheet table in Settings → Look → Skills.
 - Combat tab (0.42, replacing the Actions and Effects tabs): hit points, defenses with the bonuses that only count sometimes beside each row (AC vs giants, CMD vs trip, saves vs poison), what's on you (Apply condition, Add effect) and your turn. Its effects part: switch buffs, combat options and conditions on and off. A starter list of common spells,
   rage, inspire courage, Power Attack and friends (their numbers follow your BAB), 18 conditions with
   their rule effects (lose Dex to AC, half speed, size change), and your own custom effects.
@@ -42,11 +42,14 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   spell lists for prepared or spontaneous casters with bonus spells, save DCs and concentration.
 - XP with slow/medium/fast tracks, and an Add a level button that picks the class (yours first, then
   multiclass options) and records the HP you rolled.
-- The ☰ button in the header opens the menu: characters, backups (with a reminder when one is overdue),
-  theme, text size, and a keep-the-screen-on switch that dims the app after a while.
+- The menu button in the header opens the menu: characters (each in its own box, the open one with a double border, with
+  Books, Duplicate, Export and Delete icons; New, Export all and Import below, with a reminder when a backup is overdue),
+  the party, samples, compendium, homebrew and sharing. The gear beside it (0.88.4) opens the settings: Look (theme, text
+  size), Screen (keep the screen on, dimming), What's new, Report a problem and About.
 - Deletes happen at once with Undo instead of pop-ups (since 0.88.1 an undo arrow in the header, beside Build, until your next
   change; the message itself fades after a few seconds); swipe left or right to change tabs.
 - Menu cards fold (0.88.2): tap a heading to open or close it; Characters starts open, and each card remembers its state.
+  The whole header strip is the tap target (0.88.3).
 - Several characters, saved on the device, with JSON backup export and import.
 - Worn slots on the Gear tab: a paper doll with the standard magic-item slots plus right and left hands.
   Two-handed weapons fill both hands. A full slot offers Swap or Wear both (flagged ▲, for GM exceptions).
@@ -104,7 +107,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   that scale with level (rage, inspire courage, judgments), daily pools become counters on the Daily tab (ki,
   grit, lay on hands, channel energy), and bonus feats raise the feat count. A counter or switch you already made
   is taken over instead of doubled. A custom class named after one in the list can switch to it in one tap.
-- Report a problem (menu): describe it, optionally include the character as a link, and send it through the phone's
+- Report a problem (settings): describe it, optionally include the character as a link, and send it through the phone's
   share sheet (or copy it). The app adds its version, the phone and browser, the tab you were on and the last few errors
   it hit, which it keeps on the phone only. Nothing is uploaded.
 - Animal companions, mounts and familiars (Build → Companions & familiars), from 79 companions and 80 familiars in our
@@ -132,12 +135,12 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   spell's classes and levels, a companion's attacks, scores and growth…) and bonus lines like the Combat tab's. They join
   the lists with a Homebrew tag and filter, are counted like book entries, can be edited or deleted (with Undo), go in
   Export all, and can be sent as a file that adds them to another phone's lists. Characters keep their own copy.
-- Book choices (menu → Books), per character, since one player may be in several campaigns: switch off any of the ten
+- Book choices (the book icon on each character's box in menu → Characters, 0.88.4), per character, since one player may be in several campaigns: switch off any of the ten
   books but the Core Rulebook, and its classes, races, archetypes, feats, spells, gear, weapons, special abilities,
   traits, companions and eidolon evolutions leave that character's lists and the Compendium. Reprints stay while any
   of their books is on, and homebrew always stays. Each list ends with "Show N more from books switched off", which
   brings them back marked ▲. Anything the character already has from a switched-off book stays, with a ▲ on its card
-  and a list on the Books card. Another character's choice can be copied over; it rides along in share links and backups.
+  and a list in its Books drawer. Another character's choice can be copied over; it rides along in share links and backups.
 - Icons (0.26): small line icons in the tab bar's style on the ability scores, HP, AC, saves, CMD, initiative, BAB,
   CMB, speed and attacks, on gear rows (by kind, name or slot), the Worn card's slots, weapon cards and daily counters.
   Each has its own shape; blue marks defence and orange offence, as a hint only. Our own drawings, in `icons.js`.
@@ -145,24 +148,24 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   Filled slots light up blue on the figure (orange when outside the usual rules); tapping the figure opens that slot.
 - Tap feedback (0.28): buttons press in while held, every tap leaves a short ripple (drawn outside the redrawn
   content, so it survives the redraw), and phones that allow it buzz briefly (8 ms; 16 ms for a card's main button).
-  Taken on click, so scrolling never buzzes. Menu → Look → Vibrate on taps; reduced-motion keeps a plain fade.
+  Taken on click, so scrolling never buzzes. Settings → Look → Vibrate on taps; reduced-motion keeps a plain fade.
 - Look (0.28.1): style tokens for corners (--r-md 12px controls, --r-sm 6px tags, --radius 14px cards) and text on blue
   (--on-blue); weights 600/700/800 only. One tinted style for Use and Cast; Actions rows have a blue edge (double for
   your own). Text symbols in buttons replaced by icons; ▲ is kept for "outside the usual rules" only.
 - Hero banner (0.29): the Sheet opens with the character's banner: crest or picture, name in a system serif, race,
   class and deity, HP bar, and AC / initiative / speed tiles. Crests (icons.js crestSvg) are a shield with initials
   (titles skipped; your own up to 3 letters in Build → Identity) and a class badge; the highest-level class picks one
-  of seven families, each with a decorative colour (Menu → Look → Class colours, off = all blue). Multiclass: the next class
+  of seven families, each with a decorative colour (Settings → Look → Class colours, off = all blue). Multiclass: the next class
   with 2+ levels in another family splits the shield per bend (a light line, each half's fill and edge in its colour). A picture is cropped
-  to 192 px JPEG, kept in the character and backups, and stripped from share links. Menu → Look → Sheet banner: Full
+  to 192 px JPEG, kept in the character and backups, and stripped from share links. Settings → Look → Sheet banner: Full
   or Compact. The Menu's character list shows each crest.
 - Ribbons and mark (0.30): every card heading goes through head(title, icon) in app.js: a bookmark ribbon hanging
   from the card's top edge in the class colour (--tint, set on the page by applyTint), a tinted icon tab, or plain
-  (Menu → Look → Card headings). The book-and-d20 mark (icons.js markSvg) is the Menu button, or sits at the left
+  (Settings → Look → Card headings). The book-and-d20 mark (icons.js markSvg) is the Menu button, or sits at the left
   (Look → App mark). index.html has a loading screen with the mark; app.js fades it after the first draw (at least
   0.55 s from page start), and a CSS fallback fades it after 4 s if the app never starts.
 - Display font (0.31): names, card titles, crests and the loading screen use var(--serif): Cinzel by default, or
-  Alegreya, IM Fell English, Marcellus, Cormorant Garamond, Uncial Antiqua or the phone's book serif (Menu → Look →
+  Alegreya, IM Fell English, Marcellus, Cormorant Garamond, Uncial Antiqua or the phone's book serif (Settings → Look →
   Display font; html[data-font], set early by a one-line script in index.html so the loading screen matches). The
   fonts are self-hosted Latin subsets in fonts/ (about 150 KB together, cached for offline), each under the SIL Open
   Font License with its OFL.txt beside it.
@@ -171,9 +174,9 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   their base entry.
 - Welcome (0.32): a first visit (no saved store) sets settings.welcomed false and shows welcomeView() in place of
   the app (top bar and tabs hidden): Make my hero, the samples with crests, or "I have a backup". A sample picked
-  there replaces the untouched blank hero (settings.blank remembers its id and stamp). Menu → About shows it again.
+  there replaces the untouched blank hero (settings.blank remembers its id and stamp). Settings → About shows it again.
 - Motion (0.32): after each render animateNumbers() counts changed numbers on the Sheet from old to new with a blue
-  (up) or orange (down) glow and slides the HP bar; same tab and character only. Menu → Look → Motion; always off
+  (up) or orange (down) glow and slides the HP bar; same tab and character only. Settings → Look → Motion; always off
   under prefers-reduced-motion.
 - Empty spots (0.32): emptyState(icon, title, text) draws a class-tinted icon in a dashed ring with a short title.
 - New heroes (0.32): freshHero() runs newCharacter through normalize, so a new hero has every field (it had no
@@ -183,7 +186,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   description by slotKind() (types such as Combat or Teamwork, or one named feat). placeFeats() runs in recalc once
   data/feats.js has loaded: feats keep feat.slot; unplaced ones go to a named slot, then a slot of their type, then an
   any-feat slot; named slots add their feat (feat.granted) and drop it when the slot goes; 'extra' means set aside.
-  Build shows the slots as grouped boxes or one row per slot (Menu → Look → Feat slots); an empty slot opens the feat
+  Build shows the slots as grouped boxes or one row per slot (Settings → Look → Feat slots); an empty slot opens the feat
   list filtered to its kind (removable), and a feat's card can change it or move it to another slot.
 - Advanced Race Guide (0.34): the tenth book is in every list: 184 feats, 90 spells, 114 items, 14 weapons (with the
   "special" race gear: claw blades for catfolk, kobold tail attachments with Tail Terror), 3 magic abilities and 2 specific magic weapons, each
@@ -213,7 +216,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   build_arms.py one fortification / spell resistance entry per grade, build_items.py the missing gear and book pages.
   Left out on purpose: weapon modifications, siege engines, poisons (added in 0.69), trade goods, mounts and lodging, NPC classes.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
-  menu → What's new lists every version. New installs start with it seen.
+  settings → What's new lists every version. New installs start with it seen.
 - Eight sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
   elf evoker 7, a human cleric 8 of Sarenrae, a gnome arcane duelist bard 5, a half-elf fighter 1 / wizard 5 /
   eldritch knight 4, a half-orc druid 6 with a wolf, a gnome summoner 6 with a four-armed eidolon and a human

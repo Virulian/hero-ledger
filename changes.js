@@ -1,6 +1,11 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.88.4', date: '2026-12-12', title: 'Characters card and a settings gear', notes: [
+    'Each character on the menu sits in its own box, and the open one has a double blue border. Under each are four icons for that character: Books (with how many are switched off), Duplicate, Export and Delete, so you no longer have to open a character first.',
+    'New, Export all and Import sit at the bottom of the Characters card, with the backup reminder. The Backup and Books cards are gone.',
+    'A gear at the far right of the header opens the settings: Look, Screen, What’s new, Report a problem and About. The menu keeps your characters, party, samples, compendium, homebrew and sharing.',
+  ] },
   { v: '0.88.3', date: '2026-12-12', title: 'Easier to tap', notes: [
     'Fixed: on a phone, tapping the ▾ arrow on a menu card didn’t open it; only the heading text worked. Now the whole header strip of the card opens and closes it, and the arrow is a little bigger.',
   ] },

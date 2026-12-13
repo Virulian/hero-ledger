@@ -9,10 +9,10 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.88.3';
+const APP_VERSION = '0.88.4';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
-// Keep the last few errors on this phone, for Menu → Report a problem.
+// Keep the last few errors on this phone, for Settings → Report a problem.
 addEventListener('error', (e) => Report.logError(localStorage, { m: e.message, at: Report.shortAt(e.filename, e.lineno), v: APP_VERSION }));
 addEventListener('unhandledrejection', (e) => {
   const r = e.reason, top = String(r?.stack || '').split('\n').find((x) => /\.js:\d+/.test(x)) || '';
@@ -80,10 +80,12 @@ recalc();
 const ui = { choiceOpen: null, fcOpen: null, classOpen: null, spellOpen: null, skillEdit: false, skillFilter: 'all', nextRoll: new Set(), fxEdit: null, library: false, gearEdit: null, trkEdit: null, trkLib: false, cstEdit: null };
 
 // Remove an item from a list now, with Undo on the toast instead of an "are you sure?" pop-up.
+// The character a Characters-card row's button is about (the open one when the button has no row).
+const rowChar = (b) => store.characters.find((x) => x.id === b.dataset.id) || master();
 function deleteCharacter(c) {
   store.characters = store.characters.filter((x) => x.id !== c.id);
   if (!store.characters.length) store.characters.push(freshHero());
-  store.activeId = store.characters[0].id; recalc(); saveNow(); render(); toast(`Deleted ${c.name || 'the character'}.`);
+  if (!store.characters.some((x) => x.id === store.activeId)) store.activeId = store.characters[0].id; recalc(); saveNow(); render(); toast(`Deleted ${c.name || 'the character'}.`);
 }
 function removeWithUndo(list, item, label, extraUndo) {
   const i = list.indexOf(item);
@@ -173,8 +175,9 @@ function renderTop() {
     ${order.length > 1 ? `<button class="icon-btn pet-btn" data-act="pet-flip" aria-label="Switch to ${esc(next.name || 'your character')}" ${c.pet ? 'aria-pressed="true"' : ''}>${PAW}</button>` : ''}
     <button class="icon-btn" data-act="build" aria-label="Build: class, abilities, weapons, feats" ${store.settings.tab === 'build' ? 'aria-current="page"' : ''}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></button>
-    <button class="icon-btn${markLeft ? '' : ' mark-btn'}" data-act="menu" aria-label="Menu: characters, backup, settings" ${store.settings.tab === 'menu' ? 'aria-current="page"' : ''}>
-      ${markLeft ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' : markSvg(32)}${backupDue() ? '<span class="dot" title="Time for a backup"></span>' : ''}</button>`;
+    <button class="icon-btn${markLeft ? '' : ' mark-btn'}" data-act="menu" aria-label="Menu: characters, party, samples, compendium, homebrew" ${store.settings.tab === 'menu' ? 'aria-current="page"' : ''}>
+      ${markLeft ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' : markSvg(32)}${backupDue() ? '<span class="dot" title="Time for a backup"></span>' : ''}</button>
+    <button class="icon-btn" data-act="settings" aria-label="Settings: look, screen, what’s new, report a problem, about" ${store.settings.tab === 'settings' ? 'aria-current="page"' : ''}>${icon('gear')}</button>`;
 }
 
 // ---------- Sheet tab ----------
@@ -189,7 +192,7 @@ const tile = (key, label, value, cls = '', sub = '') => {
 };
 
 // ---------- Card headings ----------
-// Every card's heading carries an icon. Menu → Look picks the style: a bookmark ribbon hanging from the card's top edge
+// Every card's heading carries an icon. Settings → Look picks the style: a bookmark ribbon hanging from the card's top edge
 // (the default), a tinted icon tab with a fading rule, or plain. Ribbons and tabs take the class colour (--tint).
 const ACTION_ICON = { standard: 'combat', move: 'speed', full: 'melee', swift: 'init', free: 'sparkle' };
 function head(title, ic) {
@@ -201,7 +204,7 @@ function head(title, ic) {
 
 // ---------- Hero banner ----------
 // The top of the Sheet: crest (or the player's picture), name, race and class, HP, and AC, initiative and speed.
-// Menu → Look picks full or compact, and whether crests take their class's colour.
+// Settings → Look picks full or compact, and whether crests take their class's colour.
 const tintStyle = (c) => {
   const L = crestLook(c);
   return L.tint && store.settings.classColours !== false ? ` style="--tint:${L.tint}${L.tint2 ? `;--tint2:${L.tint2}` : ''}"` : '';
@@ -1000,7 +1003,7 @@ function viewSkills() {
   <p class="hint">Rank budget = (class ranks + Int modifier, at least 1) per level, plus extra ranks set on the Build tab.
   A class skill with at least 1 rank gets +3. A line under a skill is a bonus that only counts sometimes; tap it to ${diceMode() === 'off' ? 'count it everywhere' : 'add it to your next roll of that skill'}.
   ${diceMode() === 'off' ? '' : 'Tap a skill to roll it.'}
-  Table or rows: Menu → Look → Skills.</p>`;
+  Table or rows: Settings (gear) → Look → Skills.</p>`;
 }
 
 // ---------- Effects tab ----------
@@ -1505,7 +1508,7 @@ function whatsNewCard() {
   return `<section class="card whats-new">
     <div class="card-head">${head('What’s new', 'sparkle')}<span class="muted small-note">version ${esc(APP_VERSION)}</span></div>
     ${fresh.slice(0, 3).map(changeBlock).join('')}
-    ${fresh.length > 3 ? `<p class="hint">And ${fresh.length - 3} earlier update${fresh.length - 3 === 1 ? '' : 's'}: menu → What’s new.</p>` : ''}
+    ${fresh.length > 3 ? `<p class="hint">And ${fresh.length - 3} earlier update${fresh.length - 3 === 1 ? '' : 's'}: settings → What’s new.</p>` : ''}
     <div class="btn-row gap-top"><button class="btn primary" data-act="news-seen">Got it</button></div>
   </section>`;
 }
@@ -1521,7 +1524,7 @@ function newsCard() {
 const MENU_OPEN = { characters: true };
 function fold(key, html) {
   if (!html) return '';
-  const saved = store.settings.open['menu_' + key], open = (key === 'backup' && backupDue()) || (saved ?? MENU_OPEN[key] ?? false);
+  const saved = store.settings.open['menu_' + key], open = (key === 'characters' && backupDue()) || (saved ?? MENU_OPEN[key] ?? false);
   return html.replace(/^\s*<section class="card">\s*(<h2[\s\S]*?<\/h2>)/, (m, h) => `<details class="card fold" data-sec="menu_${key}" ${open ? 'open' : ''}><summary>${h}</summary>`)
     .replace(/<\/section>\s*$/, '</details>');
 }
@@ -1532,16 +1535,26 @@ function viewMenu() {
   ${fold('characters', `<section class="card">
     ${head('Characters', 'people')}
     ${chars.map((c) => {
-      const d = c.id === store.activeId ? D : R.compute(c);
-      return `<button class="list-btn char-btn" data-act="switch" data-id="${c.id}"${tintStyle(c)}>${portraitOf(c, 'sm')}
-        <span class="grow"><div>${esc(c.name || 'Unnamed')}</div><small>${esc(c.label?.trim() || `${classLine(c)} · HP ${d.hp.current}/${d.hp.max}`)}</small></span>
-        ${c.id === store.activeId ? '<span class="tag cls">open</span>' : ''}</button>`;
+      const d = c.id === store.activeId ? D : R.compute(c), open = c.id === store.activeId, nm = esc(c.name || 'Unnamed');
+      // Each character is its own box (double border when it's the open one) with its tools on a strip underneath (0.88.4).
+      return `<div class="char-box${open ? ' open' : ''}"><button class="list-btn char-btn" data-act="switch" data-id="${c.id}"${tintStyle(c)}>${portraitOf(c, 'sm')}
+        <span class="grow"><div>${nm}</div><small>${esc(c.label?.trim() || `${classLine(c)} · HP ${d.hp.current}/${d.hp.max}`)}</small></span>
+        ${open ? '<span class="tag cls">open</span>' : ''}</button>
+        <div class="char-tools">
+          <button class="tool-btn" data-act="books-open" data-id="${c.id}" aria-label="Books for ${nm}${c.booksOff?.length ? ` (${c.booksOff.length} off)` : ''}" title="Books">${icon('int')}${c.booksOff?.length ? `<span class="count">${c.booksOff.length}</span>` : ''}</button>
+          <button class="tool-btn" data-act="char-dup" data-id="${c.id}" aria-label="Duplicate ${nm}" title="Duplicate">${icon('copy')}</button>
+          <button class="tool-btn" data-act="export-one" data-id="${c.id}" aria-label="Export ${nm} as a backup file" title="Export">${icon('save')}</button>
+          <button class="tool-btn del" data-act="char-del" data-id="${c.id}" aria-label="Delete ${nm}" title="Delete">${icon('trash')}</button>
+        </div></div>`;
     }).join('')}
     <div class="btn-row gap-top">
       <button class="btn" data-act="char-new">New</button>
-      <button class="btn" data-act="char-dup">Duplicate</button>
-      <button class="btn alt" data-act="char-del">Delete</button>
+      <button class="btn" data-act="export-all">Export all</button>
+      <button class="btn primary" data-act="import">Import</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
     </div>
+    ${backupDue() ? `<p class="hint warn-text" style="margin-bottom:0">▲ ${store.settings.lastBackup ? `Your last backup was ${daysAgo(store.settings.lastBackup)}, and your characters have changed since.` : 'You haven\u2019t made a backup yet.'} Export one now: clearing Chrome\u2019s data or losing the phone would erase your characters.</p>`
+      : `<p class="hint" style="margin-bottom:0">${store.settings.lastBackup ? `Last backup ${daysAgo(store.settings.lastBackup)}.` : 'No backup yet.'} Characters live on this device only. Export a backup file now and then, and import it to move a character to another device.</p>`}
   </section>`)}
 
   ${fold('party', partyMenu())}
@@ -1569,41 +1582,16 @@ function viewMenu() {
     <p class="hint">Send the file to your players: importing it adds the entries to their lists. Characters keep their own copy of what they took, so a shared character works without the file. Export all (under Backup) includes your homebrew.</p>
   </section>`)}
 
-  ${fold('books', booksCard())}
-
-  ${fold('news', newsCard())}
-
-  ${fold('report', `<section class="card">
-    ${head('Report a problem', 'flag')}
-    <p class="hint" style="margin-top:0">Something wrong, missing or confusing? Describe it and send it to whoever gave you the app. The app adds the details that help find it: its version, your phone and browser, the tab you were on, and any errors it hit recently.</p>
-    <label class="field"><span>What happened, and what did you expect?</span><textarea id="bug-text" rows="4" placeholder="e.g. My AC went down by 2 when I put on my ring">${esc(ui.bugText || '')}</textarea></label>
-    <label class="check gap-top"><input type="checkbox" id="bug-char" ${ui.bugChar ? 'checked' : ''}> Include ${esc(char().name || 'this character')}, so the problem can be seen</label>
-    <details class="gap-top"><summary class="hint">What gets sent</summary><pre class="report-preview">${esc(bugReport())}</pre></details>
-    <div class="btn-row gap-top">${navigator.share ? '<button class="btn primary" data-act="bug-send">Send…</button>' : ''}
-      <button class="btn ${navigator.share ? '' : 'primary'}" data-act="bug-copy">Copy</button></div>
-    ${Report.readErrors(localStorage).length ? `<p class="hint">${Report.readErrors(localStorage).length} recent app error${Report.readErrors(localStorage).length === 1 ? '' : 's'} will be included. <button class="link" data-act="bug-clear">Clear them</button></p>` : ''}
-  </section>`)}
-
   ${fold('share', `<section class="card">
     ${head('Share', 'share')}
     <p class="hint" style="margin-top:0">Send a character to another phone, or from a PC to your phone, as a link or a QR code. Nothing is uploaded: the whole character rides inside the link.</p>
     <div class="btn-row gap-top"><button class="btn primary" data-act="share">Share ${esc(char().name || 'this character')}</button></div>
-  </section>`)}
-
-  ${fold('backup', `<section class="card">
-    ${head('Backup', 'save')}
-    ${backupDue() ? `<p class="hint warn-text" style="margin-top:0">▲ ${store.settings.lastBackup ? `Your last backup was ${daysAgo(store.settings.lastBackup)}, and your characters have changed since.` : 'You haven\u2019t made a backup yet.'} Export one now: clearing Chrome\u2019s data or losing the phone would erase your characters.</p>`
-      : `<p class="hint" style="margin-top:0">${store.settings.lastBackup ? `Last backup ${daysAgo(store.settings.lastBackup)}.` : 'No backup yet.'} Characters live on this device only. Export a backup file now and then, and import it to move a character to another device.</p>`}
-    <div class="btn-row gap-top">
-      <button class="btn" data-act="export-one">Export this character</button>
-      <button class="btn" data-act="export-all">Export all</button>
-    </div>
-    <div class="btn-row gap-top">
-      <button class="btn primary" data-act="import">Import a backup</button>
-      <input type="file" id="import-file" accept=".json,application/json" hidden>
-    </div>
-  </section>`)}
-
+  </section>`)}`;
+}
+// The gear (0.88.4): app settings and app-level cards, so the menu keeps to characters and the rules.
+function viewSettings() {
+  const theme = store.settings.theme;
+  return `
   ${fold('look', `<section class="card">
     ${head('Look', 'eyes')}
     <div class="toolbar" style="margin:0">
@@ -1676,6 +1664,19 @@ function viewMenu() {
     </div>
     <p class="hint">Phones don\u2019t let web pages change the real brightness, so the app darkens itself instead; a tap brings it back without pressing anything. After 30 minutes dimmed, your phone may lock as usual to save battery.</p>` : ''}
     ${'wakeLock' in navigator ? '' : '<p class="hint warn-text">This browser can\u2019t keep the screen on.</p>'}
+  </section>`)}
+
+  ${fold('news', newsCard())}
+
+  ${fold('report', `<section class="card">
+    ${head('Report a problem', 'flag')}
+    <p class="hint" style="margin-top:0">Something wrong, missing or confusing? Describe it and send it to whoever gave you the app. The app adds the details that help find it: its version, your phone and browser, the tab you were on, and any errors it hit recently.</p>
+    <label class="field"><span>What happened, and what did you expect?</span><textarea id="bug-text" rows="4" placeholder="e.g. My AC went down by 2 when I put on my ring">${esc(ui.bugText || '')}</textarea></label>
+    <label class="check gap-top"><input type="checkbox" id="bug-char" ${ui.bugChar ? 'checked' : ''}> Include ${esc(char().name || 'this character')}, so the problem can be seen</label>
+    <details class="gap-top"><summary class="hint">What gets sent</summary><pre class="report-preview">${esc(bugReport())}</pre></details>
+    <div class="btn-row gap-top">${navigator.share ? '<button class="btn primary" data-act="bug-send">Send…</button>' : ''}
+      <button class="btn ${navigator.share ? '' : 'primary'}" data-act="bug-copy">Copy</button></div>
+    ${Report.readErrors(localStorage).length ? `<p class="hint">${Report.readErrors(localStorage).length} recent app error${Report.readErrors(localStorage).length === 1 ? '' : 's'} will be included. <button class="link" data-act="bug-clear">Clear them</button></p>` : ''}
   </section>`)}
 
   ${fold('about', `<section class="card">
@@ -1774,7 +1775,7 @@ $('#view').addEventListener('touchend', (e) => {
 }, { passive: true });
 
 // ---------- Rendering ----------
-const VIEWS = { sheet: viewSheet, combat: viewCombat, gear: viewGear, daily: viewDaily, skills: viewSkills, build: viewBuild, menu: viewMenu };
+const VIEWS = { sheet: viewSheet, combat: viewCombat, gear: viewGear, daily: viewDaily, skills: viewSkills, build: viewBuild, menu: viewMenu, settings: viewSettings };
 // ---------- Motion ----------
 // After each redraw, numbers on the sheet that changed count from the old value to the new one, with a short glow
 // (blue going up, orange going down), and the HP bar slides. Only for the same character; Menu → Look → Motion turns it
@@ -1869,6 +1870,7 @@ function render() {
   });
   if (drawerState) renderDrawer();
   $('#top [data-act="menu"]')?.toggleAttribute('aria-current', tab === 'menu');
+  $('#top [data-act="settings"]')?.toggleAttribute('aria-current', tab === 'settings');
   $('#top [data-act="build"]')?.toggleAttribute('aria-current', tab === 'build');
   animateNumbers();
   partyPulse();
@@ -1884,7 +1886,7 @@ function refreshOutputs() {
   renderTop();
 }
 function goTab(tab, openSec) {
-  if (store.settings.tab !== 'menu') ui.lastTab = store.settings.tab;   // a problem report says where the player was
+  if (!['menu', 'settings'].includes(store.settings.tab)) ui.lastTab = store.settings.tab;   // a problem report says where the player was
   store.settings.tab = tab;
   if (openSec) store.settings.open[openSec] = true;
   save(); render(); $('#view').scrollTo(0, 0);
@@ -1966,6 +1968,7 @@ function renderDrawer() {
   if (drawerState.type === 'dur') { dr.innerHTML = durDrawer(); return; }
   if (drawerState.type === 'hb') { dr.innerHTML = homebrewDrawer(); return; }
   if (drawerState.type === 'draw') { dr.innerHTML = drawDrawer(); return; }
+  if (drawerState.type === 'books') { dr.innerHTML = booksDrawer(); return; }
   if (drawerState.type === 'pick') { dr.innerHTML = pickDrawer(); return; }
   if (drawerState.type === 'cast') { dr.innerHTML = castDrawer(); return; }
   if (drawerState.type === 'poison') { dr.innerHTML = poisonDrawer(); return; }
@@ -2833,6 +2836,7 @@ $('#drawer').addEventListener('input', (e) => {
   if (e.target.id === 'lv-hp') drawerState.hp = e.target.value;
 });
 $('#drawer').addEventListener('change', (e) => {
+  if (drawerState?.type === 'books' && (e.target.dataset.book || (e.target.id === 'books-copy' && e.target.value))) { booksChange(e.target); return; }
   if (e.target.id === 'lv-fcb' && drawerState) drawerState.fcb = e.target.value;
   if (drawerState?.type === 'hb' && e.target.matches('[data-hb-re]')) { homebrewRead(); renderDrawer(); return; }
   if (drawerState?.type !== 'pick') return;
@@ -3093,6 +3097,7 @@ $('#top').addEventListener('click', (e) => {
   if (e.target.closest('[data-act="undo"]')) runUndo();
   else if (e.target.closest('[data-act="hp"]')) openDrawer({ type: 'hp' });
   else if (e.target.closest('[data-act="menu"]')) goTab(store.settings.tab === 'menu' ? 'sheet' : 'menu');
+  else if (e.target.closest('[data-act="settings"]')) goTab(store.settings.tab === 'settings' ? 'sheet' : 'settings');
   else if (e.target.closest('[data-act="build"]')) goTab(store.settings.tab === 'build' ? 'sheet' : 'build');
   else if (e.target.closest('[data-act="pet-flip"]')) flipPet();
 });
@@ -3163,16 +3168,6 @@ view.addEventListener('change', (e) => {
   if (el.dataset.adv) {   // which class a prestige class's spellcasting advances
     const cl = char().classes.find((x) => x.id === el.dataset.adv);
     if (cl) { cl.adv = Array.isArray(cl.adv) ? cl.adv : []; cl.adv[+el.dataset.i] = el.value; touched(); render(); }
-    return;
-  }
-  if (el.dataset.book) {
-    const m = master(), off = new Set(m.booksOff || []);
-    if (el.checked) off.delete(el.dataset.book); else off.add(el.dataset.book);
-    m.booksOff = R.BOOKS.filter((b) => off.has(b)); touched(); render(); return;
-  }
-  if (el.id === 'books-copy' && el.value) {
-    const m = master(), from = store.characters.find((x) => x.id === el.value);
-    if (from) { m.booksOff = [...(from.booksOff || [])]; touched(); render(); toast(`${m.name || 'This character'} now uses ${from.name || 'that character'}’s books.`); }
     return;
   }
   if (el.dataset.featSlot) {
@@ -3292,18 +3287,20 @@ view.addEventListener('click', (e) => {
     case 'bug-send': sendBugReport('send'); return;
     case 'bug-copy': sendBugReport('copy'); return;
     case 'bug-clear': Report.clearErrors(localStorage); render(); toast('Error log cleared.'); return;
-    case 'char-dup': {
-      const copy = R.normalize(JSON.parse(JSON.stringify(c)));
-      copy.id = R.uid(); copy.name = (c.name || 'Hero') + ' (copy)'; copy.updated = Date.now();
-      store.characters.push(copy); store.activeId = copy.id; recalc(); save(); render(); toast('Duplicated.'); return;
+    case 'books-open': openDrawer({ type: 'books', id: b.dataset.id }); return;
+    case 'char-dup': {   // the row's character (0.88.4); the copy joins the list, and the open character stays open
+      const t = rowChar(b), copy = R.normalize(JSON.parse(JSON.stringify(t)));
+      copy.id = R.uid(); copy.name = (t.name || 'Hero') + ' (copy)'; copy.updated = Date.now();
+      store.characters.push(copy); save(); render(); toast(`Made ${copy.name}.`); return;
     }
     case 'char-del': {
+      const c = rowChar(b);
       ask({ title: `Delete ${c.name || 'this character'}?`, body: 'This removes the character from this phone. It can\u2019t be undone unless you have a backup file.',
         buttons: [{ label: 'Delete', value: true, cls: 'alt' }, { label: 'Keep', value: false, cls: 'primary' }] })
         .then((yes) => { if (yes) deleteCharacter(c); });
       return;
     }
-    case 'export-one': exportJson([c], (c.name || 'character').replace(/[^\w-]+/g, '_')); return;
+    case 'export-one': { const t = rowChar(b); exportJson([t], (t.name || 'character').replace(/[^\w-]+/g, '_')); return; }
     case 'news-seen': store.settings.seenVersion = APP_VERSION; save(); render(); return;
     case 'export-all': exportJson(store.characters, 'all-characters', HB.countOf(store.homebrew) ? { homebrew: store.homebrew } : {}); return;
     case 'import': $('#import-file').click(); return;
@@ -4888,6 +4885,11 @@ let featIndex = null;
 const NAME_IX = {}, LOADING_IX = {};
 function listEntry(list, name) {
   if (!master()?.booksOff?.length || !name) return null;
+  return listEntryAny(list, name);
+}
+// The same without the check that the open character has a book off (the Books drawer is about any character).
+function listEntryAny(list, name) {
+  if (!name) return null;
   if (!DB_BASE[list]) {
     if (!LOADING_IX[list]) { LOADING_IX[list] = true; loadDb(list).then(() => render()).catch(() => {}); }
     return null;
@@ -4897,12 +4899,13 @@ function listEntry(list, name) {
 }
 const offBook = (e) => R.fromOffBook(master(), e);
 const booksOf = (e) => R.entryBooks(e).map((b) => BOOK_NAMES[b] || b).join(' / ');
-const offNote = (e) => (offBook(e) ? `<p class="hint warn-note">▲ From the ${esc(booksOf(e))}, switched off for ${esc(master().name || 'this character')} (menu → Books).</p>` : '');
+const offNote = (e) => (offBook(e) ? `<p class="hint warn-note">▲ From the ${esc(booksOf(e))}, switched off for ${esc(master().name || 'this character')} (menu → Characters → Books).</p>` : '');
 const offTag = (e) => (offBook(e) ? ' <span class="tag warn">▲ book off</span>' : '');
 // Everything the character has that only a switched-off book prints: [what, name, entry].
+// Any character's, not just the open one's: the Books drawer opens from any row of the Characters card.
 function ownedOffBook(c) {
   if (!c.booksOff?.length) return [];
-  const out = [], add = (kind, n, e) => { if (offBook(e)) out.push([kind, n, e]); };
+  const listEntry = listEntryAny, out = [], add = (kind, n, e) => { if (R.fromOffBook(c, e)) out.push([kind, n, e]); };
   if (c.raceInfo) add('Race', c.raceInfo.n, listEntry('races', c.raceInfo.n));
   for (const cl of c.classes) {
     add('Class', cl.name, R.CLASSES[cl.preset]?.list);
@@ -4919,11 +4922,13 @@ function ownedOffBook(c) {
   }
   return out;
 }
-function booksCard() {
-  const m = master(), off = m.booksOff || [], others = store.characters.filter((x) => x.id !== m.id);
+const booksChar = () => store.characters.find((x) => x.id === drawerState?.id);
+function booksDrawer() {
+  const m = booksChar();
+  if (!m) return '<p class="hint">That character is gone.</p>';
+  const off = m.booksOff || [], others = store.characters.filter((x) => x.id !== m.id);
   const have = ownedOffBook(m), loading = off.length && ['feats', 'traits', 'weapons', 'items', 'spells', 'races'].some((l) => !DB_BASE[l]);
-  return `<section class="card">
-    ${head(`Books for ${esc(m.name || 'this character')}`, 'int')}
+  return `<div class="grab"></div><h3>Books for ${esc(m.name || 'this character')}</h3>
     <p class="hint" style="margin-top:0">Switch off books your game doesn’t use. Their feats, spells, gear, classes, races and the rest leave ${esc(m.name || 'this character')}’s lists (each list still offers them in a line at the bottom). Anything ${esc(m.name || 'it')} already has stays, marked ▲. Each character keeps its own choice, so two campaigns can differ.</p>
     <div class="book-list">${R.BOOKS.map((b) => `<label class="check"><input type="checkbox" data-book="${b}" ${b === 'Core' || !off.includes(b) ? 'checked' : ''} ${b === 'Core' ? 'disabled' : ''}> ${esc(BOOK_NAMES[b] || b)}${b === 'Core' ? ' <span class="muted">(always)</span>' : ''}</label>`).join('')}</div>
     ${others.length ? `<label class="field gap-top"><span>Copy the choice from</span><select id="books-copy"><option value="">Another character…</option>
@@ -4931,7 +4936,24 @@ function booksCard() {
     ${have.length ? `<p class="warn-text gap-top">▲ ${esc(m.name || 'This character')} has ${have.length} thing${have.length === 1 ? '' : 's'} from switched-off books:</p>
       <ul class="small-note">${have.map(([k, n, e]) => `<li>${esc(k)}: <b>${esc(n)}</b> <span class="muted">(${esc(booksOf(e))})</span></li>`).join('')}</ul>`
       : off.length ? `<p class="hint gap-top">${loading ? 'Checking what it already has…' : `Nothing ${esc(m.name || 'it')} has comes only from those books.`}</p>` : ''}
-  </section>`;
+    <div class="btn-row gap-top"><button class="btn primary" data-act="close">Done</button></div>`;
+}
+// A book switched on or off, or another character's choice copied, for the character the drawer is about.
+function booksChange(el) {
+  const m = booksChar();
+  if (!m) return;
+  if (el.dataset.book) {
+    const off = new Set(m.booksOff || []);
+    if (el.checked) off.delete(el.dataset.book); else off.add(el.dataset.book);
+    m.booksOff = R.BOOKS.filter((b) => off.has(b));
+  } else {
+    const from = store.characters.find((x) => x.id === el.value);
+    if (!from) return;
+    m.booksOff = [...(from.booksOff || [])];
+    toast(`${m.name || 'This character'} now uses ${from.name || 'that character'}’s books.`);
+  }
+  if (m === master()) touched(); else { m.updated = Date.now(); save(); }
+  render();
 }
 function featEntry(name) {
   if (!DB.feats) return null;
@@ -5320,7 +5342,7 @@ function pickDrawer() {
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
     <div id="pick-rules">${rulesChips()}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
-    <p class="hint">${st.list === 'ucforms' || st.list === 'ucevolutions' ? 'From Pathfinder Unchained (Open Game Content)' : 'From the Core Rulebook, the Advanced Player’s, Advanced Class and Advanced Race Guides and the Ultimate books (Open Game Content)'}${HB.HB_LISTS[st.list] ? ', plus your homebrew' : ''}.${master().booksOff?.length ? ` Books switched off for ${esc(master().name || 'this character')} are left out (menu → Books).` : ''}</p>
+    <p class="hint">${st.list === 'ucforms' || st.list === 'ucevolutions' ? 'From Pathfinder Unchained (Open Game Content)' : 'From the Core Rulebook, the Advanced Player’s, Advanced Class and Advanced Race Guides and the Ultimate books (Open Game Content)'}${HB.HB_LISTS[st.list] ? ', plus your homebrew' : ''}.${master().booksOff?.length ? ` Books switched off for ${esc(master().name || 'this character')} are left out (menu → Characters → Books).` : ''}</p>
     <div class="btn-row gap-top">${HB.HB_LISTS[st.list] ? `<button class="btn small" data-hb-new>+ Make your own ${esc(HB.HB_LISTS[st.list].toLowerCase())}</button>` : ''}
       <button class="btn ghost" data-act="close">Close</button></div>`;
 }

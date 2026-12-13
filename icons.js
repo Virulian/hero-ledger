@@ -82,6 +82,10 @@ export const ICONS = {
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
   people: circle(9, 8, 3.2) + circle(17, 9, 2.5) + 'M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14.2c3 .1 5.5 2.4 5.5 5.8',
   counter: 'M5 5v14M9 5v14M13 5v14M17 5v14M3 15.5l16-6',
+  // Characters card tools and the header gear (0.88.4)
+  copy: 'M9.5 9h9a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 8 19.5v-9A1.5 1.5 0 0 1 9.5 9ZM16 9V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8',
+  trash: 'M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5',
+  gear: circle(12, 12, 3) + 'M10.3 3h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L3 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8Z',
 };
 // Blue for defence, orange for offence; the rest take the text colour.
 const TONE = { hp: 'def', shield: 'def', touch: 'def', flat: 'def', fort: 'def', ref: 'def', will: 'def', anchor: 'def',

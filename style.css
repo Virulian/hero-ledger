@@ -669,6 +669,15 @@ html[data-font="book"] { --serif: var(--book); }
 .hero-banner.compact .bar { margin: 10px 0 0; height: 8px; }
 .hero-banner.compact .hp-status { display: inline-block; margin: 8px 0 0; }
 .char-btn { gap: 12px; }
+/* Characters card (0.88.4): each character in its own box, the open one with a double blue border, its tools on a strip below. */
+.char-box { border: 1.5px solid color-mix(in srgb, var(--muted) 60%, transparent); border-radius: 12px; padding: 4px 10px 8px; margin-top: 8px; }
+.char-box.open { border: 4px double var(--blue); padding: 1.5px 7.5px 5.5px; }
+.char-box .list-btn { border-top: 0; padding: 8px 0; }
+.char-tools { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
+.tool-btn { position: relative; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); display: grid; place-items: center; }
+.tool-btn .ico { width: 20px; height: 20px; }
+.tool-btn.del { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 45%, transparent); }
+.tool-btn .count { position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; font-size: 11px; font-weight: 700; line-height: 18px; background: var(--blue); color: var(--on-blue, #fff); }
 .crest-edit { display: flex; gap: 14px; align-items: flex-start; }
 .crest-edit .grow { flex: 1; min-width: 0; }
 

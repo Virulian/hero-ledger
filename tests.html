@@ -807,7 +807,24 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       /PRESET_LIST\.filter\(\(\[k\]\) => k === cl\.preset \|\| !offBook\(R\.CLASSES\[k\]\?\.list\)\)/.test(app), /!offBook\(v\.list\)/.test(app)], [true, false, true, true]); }
   // Menu cards fold (0.88.2)
   eq('Every menu card folds: Characters open at first, the rest closed, each remembering how you left it', [(app.match(/\$\{fold\('/g) || []).length, /const MENU_OPEN = \{ characters: true \}/.test(app),
-    /data-sec="menu_\$\{key\}"/.test(app), /filter\(\(\[k\]\) => k\.startsWith\('menu_'\)\)/.test(app)], [13, true, true, true]);
+    /data-sec="menu_\$\{key\}"/.test(app), /filter\(\(\[k\]\) => k\.startsWith\('menu_'\)\)/.test(app)], [11, true, true, true]);
+  // Books per character row (0.88.4): no Books card; each row's button opens a drawer about that character, open or not.
+  eq('Each character row has a Books button opening that character’s book choices', [/fold\('books'/.test(app), /data-act="books-open" data-id="\$\{c\.id\}"/.test(app),
+    /case 'books-open': openDrawer\(\{ type: 'books', id: b\.dataset\.id \}\)/.test(app), /if \(m === master\(\)\) touched\(\); else \{ m\.updated = Date\.now\(\); save\(\); \}/.test(app),
+    /R\.fromOffBook\(c, e\)/.test(app)], [false, true, true, true, true]);
+  // Characters card and settings (0.88.4): each character a box with its own tools; the Backup card folded into Characters;
+  // Look, Screen, What's new, Report a problem and About behind the header's gear.
+  { const menu = app.slice(app.indexOf('function viewMenu()'), app.indexOf('function viewSettings()')), sett = app.slice(app.indexOf('function viewSettings()'), app.indexOf('// ---------- Backup reminder'));
+    eq('Each character row has duplicate, export and delete for that character, and the open one stays open', [
+      ['char-dup', 'export-one', 'char-del'].every((a) => menu.includes(`data-act="${a}" data-id="\${c.id}"`)), /fold\('backup'/.test(app),
+      /const rowChar = \(b\) => store\.characters\.find\(\(x\) => x\.id === b\.dataset\.id\) \|\| master\(\)/.test(app),
+      /if \(!store\.characters\.some\(\(x\) => x\.id === store\.activeId\)\) store\.activeId = store\.characters\[0\]\.id/.test(app),
+      /open = \(key === 'characters' && backupDue\(\)\)/.test(app), /data-act="export-all"[\s\S]*data-act="import"/.test(menu)],
+      [true, false, true, true, true, true]);
+    eq('The gear holds Look, Screen, What’s new, Report a problem and About; the menu keeps the rest', [
+      ['look', 'screen', 'news', 'report', 'about'].map((k) => sett.includes(`fold('${k}'`)), ['characters', 'party', 'samples', 'compendium', 'homebrew', 'share'].map((k) => menu.includes(`fold('${k}'`)),
+      /settings: viewSettings/.test(app), /data-act="settings"/.test(app), !!I.ICONS.gear && !!I.ICONS.copy && !!I.ICONS.trash],
+      [[true, true, true, true, true], [true, true, true, true, true, true], true, true, true]); }
   // Undo in the header (0.88.1): the pop-up only shows the message briefly; the arrow lasts until the next edit.
   eq('Undo moves to a header button that any later edit (or another character) clears', [/data-act="undo"/.test(app), /if \(actionLabel === 'Undo'\)/.test(app),
     /ui\.undo\.ver === editVer && ui\.undo\.who === master\(\)\.id/.test(app), /editVer\+\+;\s+if \(keep\) ui\.undo\.ver = editVer;\s+else if \(ui\.undo && ui\.undo\.ver >= 0/.test(app), (app.match(/touched\(true\)/g) || []).length], [true, true, true, true, 2]);
