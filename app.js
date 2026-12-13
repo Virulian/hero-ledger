@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.88.4';
+const APP_VERSION = '0.88.5';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Settings → Report a problem.
@@ -1543,6 +1543,7 @@ function viewMenu() {
         <div class="char-tools">
           <button class="tool-btn" data-act="books-open" data-id="${c.id}" aria-label="Books for ${nm}${c.booksOff?.length ? ` (${c.booksOff.length} off)` : ''}" title="Books">${icon('int')}${c.booksOff?.length ? `<span class="count">${c.booksOff.length}</span>` : ''}</button>
           <button class="tool-btn" data-act="char-dup" data-id="${c.id}" aria-label="Duplicate ${nm}" title="Duplicate">${icon('copy')}</button>
+          <button class="tool-btn" data-act="share" data-id="${c.id}" aria-label="Share ${nm} as a link or QR code" title="Share">${icon('share')}</button>
           <button class="tool-btn" data-act="export-one" data-id="${c.id}" aria-label="Export ${nm} as a backup file" title="Export">${icon('save')}</button>
           <button class="tool-btn del" data-act="char-del" data-id="${c.id}" aria-label="Delete ${nm}" title="Delete">${icon('trash')}</button>
         </div></div>`;
@@ -1580,12 +1581,6 @@ function viewMenu() {
     <div class="btn-row gap-top">${HB.countOf(store.homebrew) ? '<button class="btn" data-act="hb-export">Send to a file</button>' : ''}
       <button class="btn" data-act="import">Import a file</button></div>
     <p class="hint">Send the file to your players: importing it adds the entries to their lists. Characters keep their own copy of what they took, so a shared character works without the file. Export all (under Backup) includes your homebrew.</p>
-  </section>`)}
-
-  ${fold('share', `<section class="card">
-    ${head('Share', 'share')}
-    <p class="hint" style="margin-top:0">Send a character to another phone, or from a PC to your phone, as a link or a QR code. Nothing is uploaded: the whole character rides inside the link.</p>
-    <div class="btn-row gap-top"><button class="btn primary" data-act="share">Share ${esc(char().name || 'this character')}</button></div>
   </section>`)}`;
 }
 // The gear (0.88.4): app settings and app-level cards, so the menu keeps to characters and the rules.
@@ -3304,7 +3299,7 @@ view.addEventListener('click', (e) => {
     case 'news-seen': store.settings.seenVersion = APP_VERSION; save(); render(); return;
     case 'export-all': exportJson(store.characters, 'all-characters', HB.countOf(store.homebrew) ? { homebrew: store.homebrew } : {}); return;
     case 'import': $('#import-file').click(); return;
-    case 'share': openShare(); return;
+    case 'share': openShare(b.dataset.id ? rowChar(b) : char()); return;
     case 'theme': store.settings.theme = b.dataset.theme; applyTheme(); save(); render(); return;
     case 'check-update': checkUpdate(); return;
     case 'motion': store.settings.motion = b.dataset.on === 'true'; save(); render(); return;
@@ -5544,16 +5539,16 @@ function addFromList(entry, then) {
 }
 
 // ---------- Sharing by link and QR code ----------
-async function openShare() {
-  const c = char();
-  openDrawer({ type: 'share' });
+// Share a character (the open one, or a Characters-card row's since 0.88.5) as a link and QR code.
+async function openShare(c = char()) {
+  openDrawer({ type: 'share', name: c.name || 'this character' });
   try {
     const link = await Share.shareLink(c, location.origin + location.pathname);
     if (drawerState?.type === 'share') { drawerState.link = link; drawerState.name = c.name || 'this character'; renderDrawer(); }
   } catch (e) { closeDrawer(); toast('Couldn’t make a link: ' + e.message); }
 }
 function shareDrawer() {
-  const st = drawerState, head = `<div class="grab"></div><h3>Share ${esc(char().name || 'this character')}</h3>`;
+  const st = drawerState, head = `<div class="grab"></div><h3>Share ${esc(st.name)}</h3>`;
   if (!st.link) return head + '<p class="hint">Packing…</p>';
   const L = st.link, dense = L.modules > 77;
   const code = L.svg

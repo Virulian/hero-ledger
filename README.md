@@ -43,8 +43,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - XP with slow/medium/fast tracks, and an Add a level button that picks the class (yours first, then
   multiclass options) and records the HP you rolled.
 - The menu button in the header opens the menu: characters (each in its own box, the open one with a double border, with
-  Books, Duplicate, Export and Delete icons; New, Export all and Import below, with a reminder when a backup is overdue),
-  the party, samples, compendium, homebrew and sharing. The gear beside it (0.88.4) opens the settings: Look (theme, text
+  Books, Duplicate, Share (0.88.5), Export and Delete icons; New, Export all and Import below, with a reminder when a backup is overdue),
+  the party, samples, compendium and homebrew. The gear beside it (0.88.4) opens the settings: Look (theme, text
   size), Screen (keep the screen on, dimming), What's new, Report a problem and About.
 - Deletes happen at once with Undo instead of pop-ups (since 0.88.1 an undo arrow in the header, beside Build, until your next
   change; the message itself fades after a few seconds); swipe left or right to change tabs.
@@ -242,7 +242,7 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
 - Spells per day fill in from the class table at your class level; type a number to use your own instead.
 - Favored class bonus on each class card: count +1 HP, +1 skill rank or your race's option, and the app adds them
   (race options that raise a bonus or a daily pool are counted too). Adding a level asks which one you take.
-- Share a character as a link or QR code (menu → Share). The whole character is packed into the part of
+- Share a character as a link or QR code (the share icon on the character's box in menu → Characters). The whole character is packed into the part of
   the link after `#`, which browsers never send to the server; opening the link offers to add it.
 
 ## Files

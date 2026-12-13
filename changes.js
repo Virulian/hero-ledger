@@ -1,6 +1,9 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.88.5', date: '2026-12-12', title: 'Share from the character', notes: [
+    'Share joins the icons under each character on the menu, between Duplicate and Export, and shares that character as a link or QR code. The separate Share card is gone.',
+  ] },
   { v: '0.88.4', date: '2026-12-12', title: 'Characters card and a settings gear', notes: [
     'Each character on the menu sits in its own box, and the open one has a double blue border. Under each are four icons for that character: Books (with how many are switched off), Duplicate, Export and Delete, so you no longer have to open a character first.',
     'New, Export all and Import sit at the bottom of the Characters card, with the backup reminder. The Backup and Books cards are gone.',
