@@ -866,6 +866,11 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
       [miss(elf, 'Eagle Eyes'), miss(elfNo, 'Eagle Eyes'), R.featUnmet(elfNo, R.compute(elfNo), fe('Eagle Eyes')).includes('Keen Senses racial trait'), miss(hum, 'Moonlight Stalker'),
         miss(ten, 'Moonlight Stalker'), miss(ho, 'Ferocious Tenacity'), miss(du, 'Giant Steps'), miss(R.normalize({ ...R.newCharacter('T'), race: 'Elf' }), 'Eagle Eyes')],
       [0, 1, true, 1, 0, 0, 0, 0]); }
+  // Race traits (0.89.3): a half-elf, half-orc, drow, duergar or svirfneblin counts as its parent races for them too
+  { const T = (await import('./data/traits.js')).default, RD = (await import('./data/races.js')).default;
+    const fl = (race, n) => { const h = R.normalize(R.newCharacter('X')); R.setRace(h, R.raceFromEntry(RD.find((r) => r.n === race))); h.traits = [R.charTrait({ ...T.find((t) => t.n === n), id: 't1' })]; return (R.traitFlags(h).t1 || []).length; };
+    eq('Race traits accept the races a character counts as', [fl('Half-Elf', 'Forlorn'), fl('Half-Elf', 'Scholar of Ruins'), fl('Half-Orc', 'World Traveler'), fl('Drow', 'Warrior of Old'),
+      fl('Duergar', 'Tunnel Fighter'), fl('Svirfneblin', 'Rapscallion'), fl('Elf', 'Forlorn'), fl('Human', 'Forlorn'), fl('Half-Elf', 'Brute')], [0, 0, 0, 0, 0, 0, 0, 1, 1]); }
   // Racial archetypes (0.89.2): each Advanced Race Guide archetype knows its race, and a character of another race is warned
   { const AR = (await import('./data/archetypes.js')).default, ar = (k) => AR.find((e) => e.k === k);
     const dwf = R.normalize({ ...R.newCharacter('D'), race: 'Dwarf' }), hmn = R.normalize({ ...R.newCharacter('H'), race: 'Human' });

@@ -1,6 +1,9 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.89.3', date: '2026-12-12', title: 'Race traits for mixed heritage', notes: [
+    'Race traits now accept the races you count as, the same way feats do: half-elves can take elf and human race traits, half-orcs orc and human ones, drow elf ones, duergar dwarf ones and svirfneblin gnome ones, without a ▲ warning.',
+  ] },
   { v: '0.89.2', date: '2026-12-12', title: 'Race requirements checked properly', notes: [
     'Feats that need a racial trait (Keen Senses, Adaptable Luck, Defensive Training, Gnome Magic and the rest) now check your race’s traits. If an alternate trait swapped the one you need away, the feat says ▲ what’s missing. Darkvision and low-light vision count however your race lists them.',
     'Feats only other races can take, like Final Embrace (nagas and serpentfolk), are left out of the feat list for a race picked from the list. A button at the bottom shows them, marked ▲. Several feats that name more than one race (Ironguts, Arcane Talent, Pass For Human and others) now list them all.',

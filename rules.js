@@ -2201,7 +2201,8 @@ const raceName = (c) => String(c.raceInfo?.n || c.race || '').trim().toLowerCase
 export function traitFlags(c) {
   const out = {}, flag = (t, m) => (out[t.id] = out[t.id] || []).push(m);
   const list = charTraits(c), slots = traitSlots(c), adoption = list.find((t) => traitKey(t.n) === 'adopted');
-  const races = [raceName(c), String(adoption?.pick || '').trim().toLowerCase()].filter(Boolean);
+  // Half-elves count as elves and humans for race traits too (and half-orcs, drow, duergar, svirfneblin likewise), as for feats.
+  const races = [...(raceName(c) ? raceCountsAs(c) : []), String(adoption?.pick || '').trim().toLowerCase()].filter(Boolean);
   list.forEach((t, i) => {
     if (i >= slots) flag(t, `More traits than you get (${slots}: 2${slots > 2 ? ` + ${slots - 2} for drawbacks` : ''})`);
     if (t.c && list.slice(0, i).some((x) => x.c === t.c)) flag(t, `Another ${TRAIT_CATS[t.c]} trait: traits usually come from different categories`);
