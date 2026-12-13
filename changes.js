@@ -1,6 +1,12 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.89.4', date: '2026-12-13', title: 'Trait choices', notes: [
+    'Adopted: the adoptive parents’ race is picked from the race list, and related races count too (adopted by half-elves, elf and human race traits fit). The race trait it lets you take now comes free, on top of your usual two traits.',
+    'Unintentional Linguist asks which language you learned (Abyssal, Aquan, Celestial, Ignan, Infernal, Protean or Terran) and shows it on the trait.',
+    'Knowing the Enemy now counts: +1 on the Knowledge skill for your first favored enemy (Religion for undead, Local for humanoids and so on), and that skill is a class skill.',
+    'The warning for too many traits reads “(2)” instead of “(2: 2)”.',
+  ] },
   { v: '0.89.3', date: '2026-12-12', title: 'Race traits for mixed heritage', notes: [
     'Race traits now accept the races you count as, the same way feats do: half-elves can take elf and human race traits, half-orcs orc and human ones, drow elf ones, duergar dwarf ones and svirfneblin gnome ones, without a ▲ warning.',
   ] },

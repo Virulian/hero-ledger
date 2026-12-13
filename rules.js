@@ -1520,7 +1520,8 @@ export const archOtherRace = (c, a) => !!(a.race && raceName(c) && !raceCountsAs
 export const featOtherRace = (c, e) => !!(e.q?.race && raceName(c) && !raceCountsAs(c).some((r) => e.q.race.includes(r)));
 // The races a character counts as for prerequisites: half-elves and half-orcs count as human too, drow as elves, and so on.
 const RACE_ALSO = { 'half-elf': ['elf', 'human'], 'half-orc': ['orc', 'human'], drow: ['elf'], duergar: ['dwarf'], svirfneblin: ['gnome'] };
-export const raceCountsAs = (c) => [raceName(c), ...(RACE_ALSO[raceName(c)] || [])];
+const countsAsName = (n) => [n, ...(RACE_ALSO[n] || [])];
+export const raceCountsAs = (c) => countsAsName(raceName(c));
 // Ranks in a skill named the way feat lists write it ("Knowledge (arcana)", "Perform (any)"); null if it isn't a skill.
 function skillRanks(c, name) {
   const m = /^(.*?)(?:\s*\((.*)\))?$/.exec(name.trim());
@@ -2037,7 +2038,7 @@ export function prestigeReqs(c, D, cl) {
     }
     if (it === 'prof martial') return weaponProfs(c).groups.includes('martial') ? ['ok'] : ['no', 'all martial weapons'];
     if ((m = /^feature (.+)$/.exec(it))) return feats.some((k) => k.includes(m[1])) ? ['ok'] : ['no', `${m[1]} (class feature)`];
-    if ((m = /^lang (.+)$/.exec(it))) return new RegExp(m[1], 'i').test(`${c.raceInfo?.lang || ''} ${c.raceInfo?.langMore || ''} ${c.languages || ''}`) ? ['ok'] : ['?'];
+    if ((m = /^lang (.+)$/.exec(it))) return new RegExp(m[1], 'i').test(`${c.raceInfo?.lang || ''} ${c.raceInfo?.langMore || ''} ${c.languages || ''} ${traitLanguages(c).join(' ')}`) ? ['ok'] : ['?'];
     return ['?'];
   };
   return (e.req || []).map((r) => {
@@ -2195,16 +2196,30 @@ const traitSkillAbility = (c, e) => (c.traits || []).find((t) => t.ch?.ab && tra
 export const traitCasterBonus = (c, cls) => Math.max(0, ...(c.traits || []).filter((t) => t.ch?.k === 'class' && t.pick && t.pick === cls?.id).map((t) => t.ch.cl));
 export const charTraits = (c) => (c.traits || []).filter((t) => t.c !== 'drawback');
 export const drawbacks = (c) => (c.traits || []).filter((t) => t.c === 'drawback');
+// Knowing the Enemy (0.89.4): +1 trait on the Knowledge skill for your first favored enemy, and it's a class skill.
+// The skill for each creature type is the Core Rulebook's Knowledge table.
+const ENEMY_KNOW = [[/^(aberration|ooze)/i, 'k_dungeoneering'], [/^(construct|dragon|magical beast)/i, 'k_arcana'], [/^humanoid/i, 'k_local'],
+  [/^(animal|fey|monstrous humanoid|plant|vermin)/i, 'k_nature'], [/^outsider/i, 'k_planes'], [/^undead/i, 'k_religion']];
+export const firstFavoredEnemy = (c) => (c.classes || []).flatMap((cl) => (cl.picks || []).filter((p) => p.k === 'favored enemy' && String(p.n || '').trim()))[0]?.n || '';
+export const enemyKnowledge = (n) => ENEMY_KNOW.find(([re]) => re.test(String(n || '').trim()))?.[1] || '';
+export const knowingEnemySkill = (c) => ((c.traits || []).some((t) => traitKey(t.n) === 'knowing the enemy') ? enemyKnowledge(firstFavoredEnemy(c)) : '');
+// Languages a trait gave you (Unintentional Linguist's pick).
+export const traitLanguages = (c) => (c.traits || []).filter((t) => traitKey(t.n) === 'unintentional linguist' && t.pick).map((t) => t.pick);
 export const traitSlots = (c) => 2 + drawbacks(c).length;
+// Adopted (0.89.4): the race trait it lets you take comes free, on top of your usual traits: the first race trait in the list.
+export const adoptedFree = (c) => (charTraits(c).some((t) => traitKey(t.n) === 'adopted') ? charTraits(c).find((t) => t.c === 'race') || null : null);
 const raceName = (c) => String(c.raceInfo?.n || c.race || '').trim().toLowerCase();
 // What doesn't fit the usual rules, per trait id: [text]. Allowed anyway; the app shows ▲.
 export function traitFlags(c) {
   const out = {}, flag = (t, m) => (out[t.id] = out[t.id] || []).push(m);
-  const list = charTraits(c), slots = traitSlots(c), adoption = list.find((t) => traitKey(t.n) === 'adopted');
-  // Half-elves count as elves and humans for race traits too (and half-orcs, drow, duergar, svirfneblin likewise), as for feats.
-  const races = [...(raceName(c) ? raceCountsAs(c) : []), String(adoption?.pick || '').trim().toLowerCase()].filter(Boolean);
+  const list = charTraits(c), slots = traitSlots(c), adoption = list.find((t) => traitKey(t.n) === 'adopted'), free = adoptedFree(c);
+  // Half-elves count as elves and humans for race traits too (and half-orcs, drow, duergar, svirfneblin likewise), as for feats;
+  // so does the adoptive race.
+  const adoptive = String(adoption?.pick || '').trim().toLowerCase();
+  const races = [...(raceName(c) ? raceCountsAs(c) : []), ...(adoptive ? countsAsName(adoptive) : [])];
+  let n = 0;
   list.forEach((t, i) => {
-    if (i >= slots) flag(t, `More traits than you get (${slots}: 2${slots > 2 ? ` + ${slots - 2} for drawbacks` : ''})`);
+    if (t !== free && n++ >= slots) flag(t, `More traits than you get (${slots}${slots > 2 ? `: 2 + ${slots - 2} for drawbacks` : ''})`);
     if (t.c && list.slice(0, i).some((x) => x.c === t.c)) flag(t, `Another ${TRAIT_CATS[t.c]} trait: traits usually come from different categories`);
     const r = t.req.toLowerCase();
     if (t.c === 'race' && r && r !== 'any' && raceName(c) && !(adoption && !adoption.pick) && !r.split(/\s+or\s+|,\s*/).some((x) => races.includes(x))) flag(t, `For ${t.req} characters`);
@@ -2215,8 +2230,10 @@ export function traitFlags(c) {
 function traitMods(c) {
   return (c.traits || []).flatMap((t) => {
     const label = `${t.c === 'drawback' ? 'Drawback' : 'Trait'} (${t.n})`, sk = traitPickedSkill(c, t);
+    const ke = traitKey(t.n) === 'knowing the enemy' && knowingEnemySkill(c);
     return [...t.fx, ...(traitPickedOpt(t)?.fx || [])].map(([target, value, type]) => ({ target, type, value, label }))
-      .concat(sk && t.ch.v ? [{ target: 'skill#' + sk.id, type: t.ch.y, value: t.ch.v, label }] : []);
+      .concat(sk && t.ch.v ? [{ target: 'skill#' + sk.id, type: t.ch.y, value: t.ch.v, label }] : [])
+      .concat(ke ? [{ target: 'skill.' + ke, type: 'trait', value: 1, label }] : []);
   });
 }
 // Keep the traits' switches (Effects tab) and daily counters (Daily tab) in step with the traits taken.
@@ -3035,6 +3052,7 @@ export function collectMods(c) {
 export function isClassSkill(entry, classes, c) {
   if (entry.cs) return true;
   if ((c?.traits || []).some((t) => t.cs.includes(entry.key) || (t.ch?.cs && traitPickedSkill(c, t)?.id === entry.id))) return true;
+  if (c?.traits && knowingEnemySkill(c) === entry.key) return true;
   return classes.some((cl) => {
     return classSkillsOf(cl).includes(entry.key);
   });

@@ -1751,7 +1751,29 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   adt.pick = 'Elf';
   eq('…but one of another race still is', R.traitFlags(ad)[et.id].length, 1);
   eq('Choices survive saving', R.normalize(JSON.parse(JSON.stringify(k))).traits.map((t) => t.pick), ['bluff', 'k_history', '+1 Fortitude', 'climb']);
-  eq('Every choice trait in the list has a valid choice', TR.filter((e) => e.ch).length, 35);
+  // Adopted (0.89.4): the race trait it lets you take is free, and the adoptive race counts its related races too
+  const ad2 = R.normalize({ ...R.newCharacter('A2'), race: 'Human' });
+  const a2 = R.addTrait(ad2, T('Adopted')), rt2 = R.addTrait(ad2, T('Warrior of Old')), x2 = R.addTrait(ad2, T('Anatomist'));
+  a2.pick = 'Half-Elf';
+  eq('Adopted: its race trait is free, so a third trait fits; the adoptive race counts its related races',
+    [R.adoptedFree(ad2)?.id === rt2.id, R.traitFlags(ad2)[x2.id], R.traitFlags(ad2)[rt2.id]], [true, undefined, undefined]);
+  const y2 = R.addTrait(ad2, T('Focused Mind'));
+  eq('…a fourth still goes past the usual two', R.traitFlags(ad2)[y2.id]?.length, 1);
+  eq('The adoptive race is picked from the race list, keeping a typed one as an extra choice', await fetch('./app.js', { cache: 'reload' }).then((r) => r.text()).then((a) => [/raceNameList\(\)/.test(a), /\(as typed\)/.test(a)]), [true, true]);
+  // Unintentional Linguist (0.89.4): pick the language
+  const ul = R.normalize({ ...R.newCharacter('U'), race: 'Human' }), ult = R.addTrait(ul, T('Unintentional Linguist'));
+  eq('Unintentional Linguist offers its seven languages and records the pick', [ult.ch.k, ult.ch.opts.length, (ult.pick = 'Infernal', R.traitLanguages(ul))], ['opt', 7, ['Infernal']]);
+  // Knowing the Enemy (0.89.4): from the first favored enemy
+  const ke = R.normalize({ ...R.newCharacter('KE'), race: 'Human', classes: [{ ...R.newClass('ranger'), level: 5 }] });
+  R.syncClasses(ke); ke.classes[0].picks = [{ slot: '', k: 'favored enemy', n: 'Undead' }, { slot: '', k: 'favored enemy', n: 'Humanoid (Orc)' }];
+  const kr0 = R.compute(ke).skills.find((x) => x.key === 'k_religion');
+  R.addTrait(ke, T('Knowing the Enemy'));
+  const kr1 = R.compute(ke).skills.find((x) => x.key === 'k_religion'), kl = R.compute(ke).skills.find((x) => x.key === 'k_local');
+  eq('Knowing the Enemy: +1 trait and a class skill on the first favored enemy’s Knowledge only',
+    [R.knowingEnemySkill(ke), kr1.total - kr0.total, kr1.cs, kl.total - R.compute({ ...ke, traits: [] }).skills.find((x) => x.key === 'k_local').total], ['k_religion', 1, true, 0]);
+  eq('Every favored enemy has its Knowledge skill', ['Aberration', 'Dragon', 'Humanoid (Elf)', 'Monstrous Humanoid', 'Outsider (Evil)', 'Vermin', 'Ooze', 'Magical Beast'].map(R.enemyKnowledge),
+    ['k_dungeoneering', 'k_arcana', 'k_local', 'k_nature', 'k_planes', 'k_nature', 'k_dungeoneering', 'k_arcana']);
+  eq('Every choice trait in the list has a valid choice', TR.filter((e) => e.ch).length, 36);
   eq('Hand-made traits keep their name and notes', R.charTrait({ n: 'Homebrew', notes: '+1 to something' }).notes, '+1 to something');
 }
 

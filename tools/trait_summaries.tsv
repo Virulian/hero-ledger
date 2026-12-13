@@ -211,7 +211,7 @@ Tunnel Fighter	While underground, +2 on initiative and +1 damage on critical hit
 Twinned Presence	+1 on Intimidate, a class skill; use eidolon's larger size modifier for Intimidate when nearby	skill.intimidate +1 trait ; cs skill.intimidate
 Unblemished Barrel	+1 on Craft (alchemy) and Craft (weapons); clear a firearm's broken state in 30 minutes	
 Undead Slayer (Pharasma)	+1 on weapon damage against undead	sw(Vs undead) damage +1 trait
-Unintentional Linguist	+1 on Linguistics, plus one extra starting language from a short list	skill.linguistics +1 trait
+Unintentional Linguist	+1 on Linguistics, plus one extra starting language from a short list	skill.linguistics +1 trait ; choose (Abyssal) / (Aquan) / (Celestial) / (Ignan) / (Infernal) / (Protean) / (Terran)
 Unnatural Revenge	+2 on Intimidate against animals, fey and plants; Intimidate is a class skill	sw(Vs animal, fey, plant) skill.intimidate +2 trait ; cs skill.intimidate
 Unpredictable	+1 on Bluff, which is a class skill	skill.bluff +1 trait ; cs skill.bluff
 Unscathed	Each energy resistance you possess goes up by 2	

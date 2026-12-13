@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.89.3';
+const APP_VERSION = '0.89.4';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Settings → Report a problem.
@@ -4190,19 +4190,26 @@ function traitChoiceText(t, c) {
     const sk = c && R.traitPickedSkill(c, t), d = sk && D.skills.find((x) => x.id === sk.id);
     return sk ? `${d?.name || skillLabel(sk.key)}: ${gives}` : `pick ${ch.opts.length > 1 ? 'one of ' + ch.opts.map(skillLabel).join(', ') : 'a ' + skillLabel(ch.opts[0]) + ' skill'} (${gives})`;
   }
-  if (ch.k === 'opt') return t.pick && c ? '' : `pick one: ${ch.opts.map((o) => o.n).join(' / ')}`;
+  if (ch.k === 'opt') return t.pick && c ? (isLinguist(t) ? `you speak ${t.pick}` : '') : `pick one: ${ch.opts.map((o) => o.n).join(' / ')}`;
   if (ch.k === 'class') return t.pick && c ? `+${ch.cl} caster level for ${c.classes.find((x) => x.id === t.pick)?.name || 'that class'} (up to your Hit Dice)` : `+${ch.cl} caster level for a class you pick (up to your Hit Dice)`;
   return '';
 }
+const isLinguist = (t) => R.traitKey(t.n) === 'unintentional linguist';
 function traitChoiceField(c, t) {
   const ch = t.ch, path = `traits.#${t.id}.pick`;
   if (!ch) return '';
   if (ch.k === 'text') return `<div class="grid gap-top">${textIn(path, esc(ch.n), 'type it here')}</div>`;
-  if (ch.k === 'race') return `<div class="grid gap-top">${textIn(path, 'Adoptive parents’ race', 'e.g. Elf')}</div>
-    <p class="hint">Take a race trait of that race from the list (Race filter); it won’t be flagged.</p>`;
+  if (ch.k === 'race') {
+    // Picked from the race list (0.89.4); a race typed in before stays as an extra choice. Falls back to typing while the list loads.
+    const names = raceNameList(), pick = String(t.pick || '');
+    const field = names ? selectIn(path, 'Adoptive parents’ race', { list: [['', pick ? 'None' : 'Pick one'], ...names.map((n) => [n, n]),
+      ...(pick && !names.includes(pick) ? [[pick, `${pick} (as typed)`]] : [])] }) : textIn(path, 'Adoptive parents’ race', 'e.g. Elf');
+    return `<div class="grid gap-top">${field}</div>
+    <p class="hint">Take a race trait of that race from the list (Race filter). It comes free, on top of your usual traits, and won’t be flagged.</p>`;
+  }
   const list = ch.k === 'skill' ? R.traitSkillOpts(c, t).map((x) => [R.skillChoice(x), D.skills.find((d) => d.id === x.id)?.name || skillLabel(x.key)])
     : ch.k === 'opt' ? ch.opts.map((o) => [o.n, o.n]) : c.classes.map((x) => [x.id, x.name || 'Class']);
-  const label = { skill: 'Which skill?', opt: 'Which one?', class: 'Which class?' }[ch.k];
+  const label = isLinguist(t) ? 'Which language?' : { skill: 'Which skill?', opt: 'Which one?', class: 'Which class?' }[ch.k];
   const missing = ch.k === 'skill' ? ch.opts.filter((k) => !c.skills.some((x) => x.key === k)) : [];
   return `<div class="grid gap-top">${selectIn(path, label, { list: [['', t.pick ? 'None' : 'Pick one'], ...list] })}</div>
     ${missing.length ? `<p class="hint">No ${missing.map(skillLabel).join(' or ')} skill on your sheet yet: add one on the Skills tab to pick it.</p>` : ''}
@@ -4221,6 +4228,10 @@ function traitCountsText(t, c = null) {
   const sw = [...(t.sw || []), ...(opt?.sw || [])];
   if (sw.length) bits.push(`${sw.length === 1 ? 'a switch' : 'switches'} on the Combat tab (${sw.map((w) => w.n).join(', ')})`);
   if (t.ch) bits.push(traitChoiceText(t, c));
+  if (R.traitKey(t.n) === 'knowing the enemy') {
+    const fe = c && R.firstFavoredEnemy(c), k = fe && R.enemyKnowledge(fe);
+    bits.push(k ? `+1 trait on ${R.skillDef(k)?.name || k}, a class skill (first favored enemy: ${fe})` : '+1 trait on the Knowledge skill for your first favored enemy, once you pick one');
+  }
   if (t.uses) bits.push(`a daily counter (${t.uses}/day)`);
   if (t.prof?.length) bits.push(`proficient with ${t.prof.join(', ')}`);
   return bits.filter(Boolean).join(' · ');
@@ -4265,7 +4276,7 @@ function traitPickRow(e, i, open) {
     </div>` : ''}</div>`;
 }
 function traitsSection(c) {
-  const list = R.charTraits(c), dbs = R.drawbacks(c), slots = R.traitSlots(c), flags = R.traitFlags(c);
+  const list = R.charTraits(c), dbs = R.drawbacks(c), slots = R.traitSlots(c), flags = R.traitFlags(c), free = R.adoptedFree(c);
   const card = (t) => {
     const p = (k) => `traits.#${t.id}.${k}`, counts = traitCountsText(t, c), mine = !t.c;
     return `<div class="sub-card feat-card${t.c === 'drawback' ? ' drawback' : ''}">
@@ -4274,6 +4285,7 @@ function traitsSection(c) {
       ${t.s ? `<p class="feat-sum">${esc(t.s)}</p>` : ''}
       ${mine ? '' : offNote(listEntry('traits', t.n))}
       ${counts ? `<p class="auto-note">✓ ${esc(counts)}</p>` : ''}
+      ${t === free ? '<p class="auto-note">✓ Free with Adopted: not one of your usual traits</p>' : ''}
       ${traitChoiceField(c, t)}
       ${(flags[t.id] || []).map((f) => `<p class="hint warn-note">▲ ${esc(f)}</p>`).join('')}
       ${t.req ? `<p class="hint">Requirement: ${esc(t.req)}${t.c === 'region' ? ' (not checked)' : ''}</p>` : ''}
@@ -4281,7 +4293,7 @@ function traitsSection(c) {
       ${mine ? '' : `<p class="feat-links">${t.u ? `<a class="link" href="https://aonprd.com/${encodeURI(t.u)}" target="_blank" rel="noopener">Full rules ↗</a>` : ''}${t.notes || ui.traitNote === t.id ? '' : `${t.u ? ' · ' : ''}<button class="link" data-act="trait-note" data-id="${t.id}">Add a note</button>`}</p>`}
     </div>`;
   };
-  return `<p class="calc">${list.length} trait${list.length === 1 ? '' : 's'} · you get ${slots}${dbs.length ? ` (2, +${dbs.length} for drawback${dbs.length === 1 ? '' : 's'})` : ''}</p>
+  return `<p class="calc">${list.length} trait${list.length === 1 ? '' : 's'} · you get ${slots}${dbs.length ? ` (2, +${dbs.length} for drawback${dbs.length === 1 ? '' : 's'})` : ''}${free ? ', plus a race trait with Adopted' : ''}</p>
     ${list.map(card).join('')}
     ${dbs.length ? `<h3 class="lib-h">Drawbacks</h3>${dbs.map(card).join('')}` : ''}
     <div class="btn-row"><button class="btn small primary" data-act="pick-open" data-list="traits" data-then="build">+ Add from the trait list</button>
@@ -4674,6 +4686,11 @@ async function refreshRaces() {
   if (changed) { save(); recalc(); render(); }
 }
 let racesLoading = false;
+const raceNameList = () => {
+  if (DB.races) return DB.races.map((e) => e.n).sort();
+  if (!racesLoading) { racesLoading = true; loadDb('races').then(() => { racesLoading = false; render(); }); }
+  return null;
+};
 function raceAlts(r) {
   if (DB.races) return DB.races.find((e) => e.n === r.n)?.alt || [];
   if (!racesLoading) { racesLoading = true; loadDb('races').then(() => { racesLoading = false; render(); }); }
