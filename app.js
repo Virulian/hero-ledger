@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.87.0';
+const APP_VERSION = '0.88.0';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Menu → Report a problem.
@@ -154,8 +154,7 @@ const out = (path, fmt = 'plain') => {
 // ---------- Header ----------
 const PAW = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="4.2" ry="3.6"/><circle cx="6" cy="10.5" r="1.7"/><circle cx="9.5" cy="6.5" r="1.7"/><circle cx="14.5" cy="6.5" r="1.7"/><circle cx="18" cy="10.5" r="1.7"/></svg>';
 function renderTop() {
-  const c = char(), m = master(), hp = D.hp;
-  const low = hp.status !== 'ok' || hp.current <= hp.max / 4;
+  const c = char(), m = master();
   const order = [m, ...(m.pets || [])], next = order[(order.indexOf(c) + 1) % order.length];
   const line = c.pet ? `${c.pet.base?.n || ''} · ${R.PET_KINDS[c.pet.kind].toLowerCase()} of ${m.name || 'your character'}`
     : `${classLine(c)}${c.classes.filter((x) => R.num(x.level) > 0).length > 1 ? ` · level ${D.level}` : ''}`;
@@ -167,9 +166,7 @@ function renderTop() {
     <button class="icon-btn" data-act="build" aria-label="Build: class, abilities, weapons, feats" ${store.settings.tab === 'build' ? 'aria-current="page"' : ''}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></button>
     <button class="icon-btn${markLeft ? '' : ' mark-btn'}" data-act="menu" aria-label="Menu: characters, backup, settings" ${store.settings.tab === 'menu' ? 'aria-current="page"' : ''}>
-      ${markLeft ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' : markSvg(32)}${backupDue() ? '<span class="dot" title="Time for a backup"></span>' : ''}</button>
-    <button class="hp-chip ${low ? 'low' : ''}" data-act="hp" aria-label="Hit points, tap to change">
-      <small>${icon('hp')}HP</small>${hp.current}${hp.temp ? `<span class="muted">+${hp.temp}</span>` : ''} / ${hp.max}</button>`;
+      ${markLeft ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' : markSvg(32)}${backupDue() ? '<span class="dot" title="Time for a backup"></span>' : ''}</button>`;
 }
 
 // ---------- Sheet tab ----------
@@ -632,7 +629,7 @@ function slotDrawer() {
       <span class="slot-btns">${hand ? `<button class="chip" data-slot-hands="${kind}:${thing.id}" aria-pressed="${thing.slot === 'both'}">${thing.slot === 'both' ? '✓ Both hands' : 'Both hands'}</button>` : ''}
       ${kind === 'gear' ? `<button class="chip" data-slot-edit="${thing.id}">Edit</button>` : ''}
       <button class="chip" data-slot-off="${kind}:${thing.id}">Take off</button></span></div>`).join('');
-  const opts = [...(hand ? c.attacks.filter((w) => !w.slot).map((w) => ['weapon', w]) : []),
+  const opts = [...(hand ? c.attacks.filter((w) => !w.slot && w.fromClass !== R.MONK_UNARMED).map((w) => ['weapon', w]) : []),
     ...c.gear.filter((g) => !g.slot && g.carried !== false).map((g) => ['gear', g])];
   const good = opts.filter(([, t]) => R.fitsSlot(t, k)), other = opts.filter(([, t]) => !R.fitsSlot(t, k));
   const opt = ([kind, t]) => `<button class="lib-item" data-slot-put="${kind}:${t.id}">
@@ -1166,8 +1163,8 @@ function viewCombat() {
     ${allyRows.length > 4 ? `<div class="btn-row gap-top"><button class="btn small" data-act="ally-all" aria-expanded="${!!ui.allyAll}">${ui.allyAll ? 'Show fewer' : `Show all ${allyRows.length}`}</button></div>` : ''}
   </section>` : '';
   const all = allActions(c).filter((a) => !c.hiddenActions.includes(a.key));
-  // Quick picks under Your turn: each attack, the full attacks (two weapons and natural only too, 0.68), then a combat maneuver.
-  const atkRank = (a) => (a.key.startsWith('attack:') ? 0 : a.key === 'fullAttack' ? 1 : a.key === 'fullTwo' ? 2 : a.key === 'fullNatural' ? 3 : a.key === 'maneuver' ? 4 : -1);
+  // Quick picks under Your turn: each attack, the full attacks (two weapons and natural only too, 0.68; a monk's flurry, 0.88), then a combat maneuver.
+  const atkRank = (a) => (a.key.startsWith('attack:') ? 0 : a.key === 'fullAttack' ? 1 : a.key === 'fullTwo' ? 2 : a.key === 'fullNatural' ? 3 : a.key.startsWith('flurry:') ? 0.5 : a.key === 'maneuver' ? 4 : -1);
   const atks = all.filter((a) => atkRank(a) >= 0).sort((x, y) => atkRank(x) - atkRank(y));
   const pip = (label, open, done) => `<span class="pip ${open ? '' : 'used'}">${open ? '' : '✓ '}${label}${done ? '' : ''}</span>`;
   const stepTaken = (c.combat.took || []).some((x) => x.key === 'step');
@@ -1197,7 +1194,8 @@ function targetDrawer() {
   const two = !!a?.do.two;   // two weapons (0.66): the main hand at its two-weapon penalty
   const hit = (on) => { const at = (two ? R.compute(R.asTwoWeapon({ ...c, buffs: c.buffs.map((b) => (on.some((x) => x.id === b.id) ? { ...b, active: true } : b)) })) : attackWith(c, on)).attacks.find((x) => x.id === id);
     // A confirm bonus doesn't move the attack total, so say what the confirm roll gets.
-    return at ? `${full ? iters(at.attacks) : signed(at.attacks[0])}${at.confirm ? ` (${signed(at.attacks[0] + at.confirm)} to confirm)` : ''}` : ''; };
+    const fl = a?.do.flurry && R.flurryOf(c, attackWith(c, on), id);
+    return at ? `${fl ? iters(fl.attacks) : full ? iters(at.attacks) : signed(at.attacks[0])}${at.confirm ? ` (${signed(at.attacks[0] + at.confirm)} to confirm)` : ''}` : ''; };
   const ask = (b) => { const { label, tip } = switchInfo(c, b); return `<b>${esc(label)}</b> (${esc(lowerFirst(b.name))}): does it apply to this target?<small>${esc(tip.split('\n').at(-1))}</small>`; };
   if (qs.length === 1) return `<div class="grab"></div><h3>${esc(name)}</h3>
     <p class="target-q">${ask(qs[0])}</p>
@@ -1408,18 +1406,19 @@ function viewBuild() {
     ${!c.weaponProf.auto ? '<button class="link" data-act="prof-reset">Go back to your class’s list</button>' : ''}</div>`;
   const attacks = (c.pet ? '' : profRow) + c.attacks.map((w) => {
     const a = D.attacks.find((x) => x.id === w.id);
-    const p = (f) => `attacks.#${w.id}.${f}`;
+    const p = (f) => `attacks.#${w.id}.${f}`, monk = w.fromClass === R.MONK_UNARMED;
     return `<div class="sub-card">
       <div class="head"><span class="head-ico">${icon(w.kind === 'ranged' ? 'ranged' : 'melee')}</span>${textIn(p('name'), 'Weapon', 'e.g. Longsword')}
-        <button class="x" data-act="attack-remove" data-id="${w.id}" aria-label="Remove weapon">×</button></div>
-      ${w.natural ? '' : offNote(listEntry('weapons', w.base || w.name))}${w.art ? `<div class="gap-top">${artBlock(w)}</div>` : ''}
+        ${monk ? '' : `<button class="x" data-act="attack-remove" data-id="${w.id}" aria-label="Remove weapon">×</button>`}</div>
+      ${monk ? `<p class="hint">From your monk levels: always ready, no hand needed. The damage dice follow your monk level and size, every hit adds your full Strength, and you choose lethal or nonlethal with no penalty.</p>
+        <div class="gap-top">${checkIn(p('nonlethal'), 'Nonlethal')}</div>` : w.natural ? '' : offNote(listEntry('weapons', w.base || w.name))}${w.art ? `<div class="gap-top">${artBlock(w)}</div>` : ''}
       <div class="grid g3 gap-top">
         ${selectIn(p('kind'), 'Type', { list: [['melee', 'Melee'], ['ranged', 'Ranged']] })}
         ${selectIn(p('ability'), 'Hit with', { list: AB_LIST.map(([k]) => [k, k.toUpperCase()]) })}
         ${numIn(p('enh'), 'Enhancement', { min: 0, placeholder: '0' })}
       </div>
       <div class="grid g3 gap-top">
-        ${textIn(p('dice'), 'Damage dice', '1d8')}
+        ${monk ? `<div class="field"><span>Damage dice</span><b style="padding:8px 0">${esc(a?.dice || w.dice)}</b></div>` : textIn(p('dice'), 'Damage dice', '1d8')}
         ${selectIn(p('dmgAbility'), 'Damage adds', { list: [['str', 'STR'], ['dex', 'DEX'], ['none', 'Nothing']] })}
         ${selectIn(p('dmgMult'), '×', { list: [[1, '×1'], [1.5, '×1½ (two hands)'], [0.5, '×½ (off hand)']], kind: 'num' })}
       </div>
@@ -2223,8 +2222,35 @@ function openAttackRoll(atk, full, yes = [], opts = {}) {
     put(T.off, T.off.double ? T.off.name : `${T.off.name || 'Weapon'} (off hand)`);
     for (const { w, n } of R.mixedNatural(char())) put(w, w.name.replace(/\s*×\s*\d+\s*$/, ''), n);
   }
+  // Flurry of blows (0.88): the monk's flurry attacks with one weapon; 1 ki buys one more at the highest bonus.
+  if (full && opts.flurry) {
+    const F = R.flurryOf(char(), attackWith(char(), yesBuffs(char(), yes)), atk);
+    if (F) { st.flurry = true; st.rows = F.attacks.map((b) => ({ bonus: b + st.hitAdd, ...blank })); }
+  }
   if (diceMode() === 'auto') st.rows.forEach((r, i) => { r.die = rollDie(); afterDie(st, r, i); });
   openDrawer(st); render();
+}
+// The ki extra attack in a flurry: switching it on spends 1 ki and adds a row at the highest bonus; off gives the ki back.
+function flurryKi(st) {
+  const c = char(), t = R.kiTracker(c), F = R.flurryOf(c, attackWith(c, yesBuffs(c, st.yes)), st.atk);
+  if (!F || F.ki == null) return;
+  const had = st.rows.findIndex((r) => r.ki);
+  if (had >= 0) {
+    const r = st.rows[had];
+    store.rolls[c.id] = rollLog().filter((x) => x.id !== r.logId && x.id !== r.dlogId);
+    st.rows.splice(had, 1);
+    if (t && st.kiSpent) t.used = Math.max(0, R.num(t.used) - 1);
+    st.kiSpent = false; touched(); return;
+  }
+  if (t && R.trackerLeft(t, c) <= 0) { toast(`No ${t.name} left.`); return; }
+  if (t) t.used = R.num(t.used) + 1;
+  st.kiSpent = !!t;
+  const r = { ki: true, label: 'Ki', bonus: F.ki + (st.hitAdd || 0), die: null, conf: null, res: null, dmg: null, how: 'app', logId: null, dlogId: null };
+  const at = st.rows.findIndex((x) => x.bonus < r.bonus);
+  st.rows.splice(at < 0 ? st.rows.length : at, 0, r);
+  if (diceMode() === 'auto' && !st.rows.some((x) => x.how === 'yours')) { r.die = rollDie(); afterDie(st, r, st.rows.indexOf(r)); }
+  else r.how = st.rows.some((x) => x.how === 'yours') ? 'yours' : 'app';
+  touched();
 }
 // What a natural attack does on a hit besides damage (0.64): free combat maneuvers to roll, and reminders for the GM.
 const RIDER_MOVES = {
@@ -2289,12 +2315,15 @@ function attackRollDrawer() {
   const { mult } = critOf(at.crit), blank = nextBlank(st), spin = st.spin && motionOn(); st.spin = 0;
   const yes = yesBuffs(c, st.yes).map((b) => switchInfo(c, b).label);
   const chips = atkChips(at, st.full, mult).filter((x) => !x.needs || st.chips[x.needs]).map((x) => `<button class="chip" data-achip="${x.key}" aria-pressed="${!!st.chips[x.key]}">${st.chips[x.key] ? '✓ ' : ''}${esc(x.label)}<small> ${esc(x.small)}</small></button>`).join('');
-  const chipRow = chips ? `<div class="roll-chips">${chips}</div>` : '';
+  const F = st.flurry ? R.flurryOf(c, attackWith(c, yesBuffs(c, st.yes)), st.atk) : null, kt = R.kiTracker(c), kiOn = st.rows.some((r) => r.ki);
+  const kiChip = F?.ki != null ? `<button class="chip" data-aki aria-pressed="${kiOn}">${kiOn ? '✓ ' : ''}+1 ki attack<small> ${kiOn ? 'spent 1 ki' : `one more at ${signed(F.ki + (st.hitAdd || 0))}`}${kt ? ` · ${R.trackerLeft(kt, c)} ki left` : ''}</small></button>` : '';
+  const chipRow = chips || kiChip ? `<div class="roll-chips">${kiChip}${chips}</div>` : '';
   const leftOut = (st.mixed || st.natural || st.two) && R.naturalStrikes(c).reduce((t, x) => t + x.n, 0) < R.naturalFull(c).reduce((t, w) => t + R.naturalCount(w), 0);
   const T2 = st.two && R.twoWeapons(c);
   const natNote = [T2 ? `Two-weapon fighting: ${String(T2.pen[0]).replace('-', '−')} main hand, ${String(T2.pen[1]).replace('-', '−')} off hand${[T2.feat ? 'Two-Weapon Fighting' : '', T2.light ? 'a light off-hand weapon' : ''].filter(Boolean).length ? ` (with ${[T2.feat ? 'Two-Weapon Fighting' : '', T2.light ? (T2.off.double ? 'the other end, which counts as light' : 'a light off-hand weapon') : ''].filter(Boolean).join(' and ')})` : ''}. The off hand adds ${T2.doubleSlice ? 'all your Strength (Double Slice)' : 'half your Strength'} to damage.` : '',
     (st.mixed || st.two) && st.rows.some((r) => r.sec2) ? `With a weapon, natural attacks are secondary: ${R.hasFeat(c, 'Multiattack') ? '−2 (Multiattack)' : '−5'} to hit and half your Strength on damage.` : '',
-    leftOut ? 'A claw or slam can’t strike with a hand that holds a weapon or shield, so those are left out.' : ''].filter(Boolean).join(' ');
+    leftOut ? 'A claw or slam can’t strike with a hand that holds a weapon or shield, so those are left out.' : '',
+    F ? (F.unchained ? `Flurry of blows: one extra attack at your highest bonus${F.level >= 11 ? ' (two from 11th level)' : ''}, no penalty.` : `Flurry of blows: −2 on every attack, your monk levels count as full base attack, and extra attacks as two-weapon fighting${F.level >= 15 ? ' (three from 15th)' : F.level >= 8 ? ' (two from 8th)' : ''}.`) + ' Each attack can be an unarmed strike or a monk weapon.' : ''].filter(Boolean).join(' ');
   const ownDice = (r) => { const ra = atkOf(st, r); return dmgParts(ra, r.res === 'crit', critOf(ra.crit).mult, st.chips, st.full).map((p) => p.what).filter((w) => /d\d/.test(w)).join(' + '); };
   const lab = (r, i) => (r.label ? `${esc(r.label)} ` : st.full ? `${i + 1}. ` : '');
   const row = (r, i) => {
@@ -2317,7 +2346,7 @@ function attackRollDrawer() {
       ${res}${dmg}${r.res === 'hit' || r.res === 'crit' ? riderHtml(c, st, r) : ''}${r.die === 1 && atkOf(st, r)?.poisoned && !R.poisonUse(c) ? '<p class="rider-note">Natural 1 with a poisoned weapon: make a DC 15 Reflex save or poison yourself.</p>' : ''}</div>`;
   };
   const padFor = blank && (diceMode() === 'manual' || st.rows.some((r) => r.how === 'yours')) ? blank : null;
-  return `<div class="grab"></div><h3>${esc(st.natural || st.mixed || st.two ? `Full attack: ${[...new Set(st.rows.map((r) => r.label.replace(/ \d+$/, '')))].join(', ')}` : st.full ? `Full attack: ${at.name}` : `${st.chips.vital && D.vital ? R.VITAL_NAMES[D.vital] : 'Attack'}: ${at.name}`)} <small class="muted">${at.poisoned && !st.full ? `poisoned (${esc(at.poisoned.n)}) · ` : ''}${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}${st.mixed || st.two ? '' : `<span class="nowrap">crit ${esc(at.crit)}</span>`}</small></h3>
+  return `<div class="grab"></div><h3>${esc(st.natural || st.mixed || st.two ? `Full attack: ${[...new Set(st.rows.map((r) => r.label.replace(/ \d+$/, '')))].join(', ')}` : st.flurry ? `Flurry of blows: ${at.name}` : st.full ? `Full attack: ${at.name}` : `${st.chips.vital && D.vital ? R.VITAL_NAMES[D.vital] : 'Attack'}: ${at.name}`)} <small class="muted">${at.poisoned && !st.full ? `poisoned (${esc(at.poisoned.n)}) · ` : ''}${yes.length ? `with ${esc(yes.join(', '))} · ` : ''}${st.mixed || st.two ? '' : `<span class="nowrap">crit ${esc(at.crit)}</span>`}</small></h3>
     ${chipRow}
     ${natNote ? `<p class="hint" style="margin:0 0 6px">${natNote}</p>` : ''}
     <div class="atk-rolls">${st.rows.map(row).join('')}</div>
@@ -2924,6 +2953,7 @@ $('#drawer').addEventListener('click', (e) => {
     const j = log.findIndex((x) => x.id === e2.id); if (j >= 0) log[j] = e2; else log.unshift(e2);
     save(); renderDrawer(); render(); return;
   }
+  if (e.target.closest('[data-aki]') && drawerState?.type === 'atk') { flurryKi(drawerState); save(); renderDrawer(); render(); return; }
   const ac = e.target.closest('[data-achip]');
   if (ac && drawerState?.type === 'atk') { const st = drawerState, k = ac.dataset.achip; st.chips[k] = !st.chips[k]; rechip(st); save(); renderDrawer(); render(); return; }
   const ao = e.target.closest('[data-ares], [data-apad], [data-aact], [data-rdmg], [data-rdmg-roll]');
@@ -3878,7 +3908,7 @@ async function doAction(key, asked = null) {
     const at = attackWith(c, yes).attacks.find((x) => x.id === d.id) || D.attacks.find((x) => x.id === d.id);
     const plus = yes.length ? ` (with ${yes.map((b) => switchInfo(c, b).label).join(', ')})` : '';
     const vd = d.vital ? ` + ${diceText(parseDice(at.dice).dice.map(([k, f]) => [k * D.vital, f]))} vital strike` : '';
-    msg = d.two ? `${a.name}${plus}: ${a.sub}` : d.full ? `Full attack with ${at.name}${plus}: ${iters(at.attacks)}, ${at.damageText}` : d.vital ? `${R.VITAL_NAMES[D.vital]} with ${at.name}${plus}: ${signed(at.attacks[0])} to hit, ${at.damageText}${vd} damage (the extra dice aren’t multiplied on a crit)` : `${at.name}${plus}: ${signed(at.attacks[0])} to hit, ${at.damageText} damage (crit ${at.crit})`;
+    msg = d.two || d.flurry ? `${a.name}${plus}: ${a.sub}` : d.full ? `Full attack with ${at.name}${plus}: ${iters(at.attacks)}, ${at.damageText}` : d.vital ? `${R.VITAL_NAMES[D.vital]} with ${at.name}${plus}: ${signed(at.attacks[0])} to hit, ${at.damageText}${vd} damage (the extra dice aren’t multiplied on a crit)` : `${at.name}${plus}: ${signed(at.attacks[0])} to hit, ${at.damageText} damage (crit ${at.crit})`;
   } else if (d.kind === 'buff') {
     let b = d.id ? c.buffs.find((x) => x.id === d.id) : c.buffs.find((x) => x.preset === d.preset);
     if (!b) { b = R.buffFromPreset(d.preset); b.active = false; c.buffs.push(b); }
@@ -3911,7 +3941,7 @@ async function doAction(key, asked = null) {
   }
   const traded = R.spendAction(c, a.type, { key: a.key, name: a.name, undo: R.actionChanges(st, c) });
   touched(); render();
-  if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || [], { vital: !!d.vital, natural: !!d.natural, mixed: !!d.mixed, two: !!d.two });
+  if (d.kind === 'attack' && diceMode() !== 'off') openAttackRoll(d.id, !!d.full, asked || [], { vital: !!d.vital, natural: !!d.natural, mixed: !!d.mixed, two: !!d.two, flurry: !!d.flurry });
   if (key === 'maneuver' && diceMode() !== 'off') openRoll('cmb');
   if (d.kind === 'power') openPowerRoll(d.n, d.id);
   if (d.abil === 'smite' || d.kind === 'smite') msg = `${msg}. ${startSmite(true)}`;
@@ -3920,7 +3950,7 @@ async function doAction(key, asked = null) {
   toast(`${msg}${traded ? ` (${traded})` : ''}.`, 'Undo', () => restoreChar(before));
 }
 function drawDrawer() {
-  const c = char(), held = R.heldWeapons(c), stored = c.attacks.filter((w) => !R.HAND_SLOTS.includes(w.slot));
+  const c = char(), held = R.heldWeapons(c), stored = c.attacks.filter((w) => !R.HAND_SLOTS.includes(w.slot) && w.fromClass !== R.MONK_UNARMED);
   const name = (w) => D.attacks.find((x) => x.id === w.id)?.name || w.name || 'Weapon';
   return `<div class="grab"></div><h3>Draw or swap a weapon</h3>
     <p class="hint">${held.length ? `In hand: <b>${held.map((w) => esc(name(w))).join(', ')}</b>. What you draw replaces what’s in that hand.` : 'Your hands are empty.'}

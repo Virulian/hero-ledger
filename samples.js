@@ -1,4 +1,4 @@
-// Sample characters that ship with the app: seven original builds (our own names and stories, Open Game Content rules only)
+// Sample characters that ship with the app: eight original builds (our own names and stories, Open Game Content rules only)
 // for trying the app out and for testing. Each is a short recipe; buildSample() turns it into a full character from the
 // rules lists, so a sample always matches the current lists and rules. tests.html checks each one's key numbers.
 import * as R from './rules.js';
@@ -139,6 +139,19 @@ export const SAMPLES = [
     pet: { kind: 'eidolon', n: 'Biped', name: 'Bramblejack', inc: ['str'], cs: ['acrobatics', 'climb', 'intimidate', 'survival'],
       evo: [['Limbs', 'arms'], ['Claws'], ['Ability Increase', 'str'], ['Improved Natural Armor'], ['Improved Damage', 'claw'], ['Skilled', 'perception'], ['Resistance', 'fire']],
       skills: { perception: 5, stealth: 5, intimidate: 5, acrobatics: 5 }, feats: ['Power Attack', ['Weapon Focus', 'Claw'], 'Toughness'] },
+  },
+  {
+    key: 'senna', name: 'Senna Brightwater', blurb: 'Unchained monk: unarmed strikes, flurry of blows, ki',
+    race: 'Human', pick: 'wis', alignment: 'LG', deity: 'Irori', ab: { str: 16, dex: 14, con: 12, int: 10, wis: 15, cha: 8 },
+    classes: [{ c: 'monk (unchained)', lv: 6, fc: 'hp' }],
+    skills: { acrobatics: 6, perception: 6, stealth: 6, sense: 6, climb: 3, k_religion: 3 },
+    feats: ['Improved Unarmed Strike', 'Stunning Fist', 'Dodge', ['Weapon Focus', 'Unarmed Strike'], 'Improved Initiative', 'Mobility', 'Combat Reflexes', 'Deflect Arrows', 'Power Attack'],
+    traits: ['Reactionary', 'Indomitable Faith'],
+    weapons: [['Kama'], ['Shuriken (5)', { qty: 2 }]],
+    gear: [['Bracers of Armor +1', { wear: true }], ['Headband of Inspired Wisdom +2', { wear: true }], ['Cloak of Resistance +1', { wear: true }],
+      ['Backpack (common)'], ['Potion of Cure Light Wounds', { qty: 2, kind: 'consumable' }]],
+    money: { gp: 540 },
+    notes: 'Sample character. Senna left the river monastery to walk the roads it only spoke of, and has yet to meet a door she couldn’t kick open.',
   },
 ];
 

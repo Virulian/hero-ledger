@@ -805,6 +805,49 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('The new archetypes all have summaries', AR.filter((e) => R.isUnchained(e.c)).flatMap((e) => [e, ...e.features]).filter((x) => !x.s).map((x) => x.n), []);
     eq('With Pathfinder Unchained switched off, its classes leave the class menu and level-up list', [R.fromOffBook({ booksOff: ['PU'] }, R.CLASSES['monk (unchained)'].list), R.fromOffBook({ booksOff: ['PU'] }, R.CLASSES.monk.list),
       /PRESET_LIST\.filter\(\(\[k\]\) => k === cl\.preset \|\| !offBook\(R\.CLASSES\[k\]\?\.list\)\)/.test(app), /!offBook\(v\.list\)/.test(app)], [true, false, true, true]); }
+  // Monks: unarmed strike, flurry of blows, ki (0.88)
+  { const AR = (await import('./data/archetypes.js')).default, WL = (await import('./data/weapons.js')).default;
+    const monk = (preset, level, more = {}) => { const h = R.normalize({ ...R.newCharacter('M'), classes: [{ ...R.newClass(preset), level, ...(more.arch ? { arch: more.arch } : {}) }], ...more.c });
+      h.abilities.str.base = 16; R.syncClasses(h); return h; };
+    const fist = (h) => h.attacks.filter((w) => w.fromClass === R.MONK_UNARMED);
+    const fl = (h) => { const D = R.compute(h); return R.flurryOf(h, D, fist(h)[0]?.id); };
+    eq('Monk unarmed damage by level and size', [R.monkDice(1), R.monkDice(6), R.monkDice(12), R.monkDice(20), R.monkDice(6, 'S'), R.monkDice(12, 'S'), R.monkDice(16, 'L'), R.monkDice(20, 'L')],
+      ['1d6', '1d8', '2d6', '2d10', '1d6', '1d10', '3d8', '4d8']);
+    const o6 = monk('monk', 6), u6 = monk('monk (unchained)', 6);
+    eq('Both monks get one unarmed strike row: no hand, the monk dice, full Strength', [o6, u6].map((h) => { const w = fist(h); const a = R.compute(h).attacks.find((x) => x.id === w[0]?.id); return [w.length, w[0]?.slot, a?.dice, a?.dmg.total]; }),
+      [[1, '', '1d8', 3], [1, '', '1d8', 3]]);
+    eq('It counts as light and as a monk weapon, and stays put when the sheet is saved and synced again', [R.isLightWeapon(fist(o6)[0]), R.isMonkWeapon(fist(o6)[0]), fist(R.normalize(JSON.parse(JSON.stringify(o6)))).length], [true, true, 1]);
+    eq('Original monk 6: unarmed +7 (3/4 BAB); flurry +7/+7/+2 (−2, monk level as BAB); 1 ki adds +7', [R.compute(o6).attacks[0].attacks, fl(o6).attacks, fl(o6).ki], [[7], [7, 7, 2], 7]);
+    eq('Original monk 8 and 15: more extra attacks, as the two-weapon feats', [fl(monk('monk', 8)).attacks, fl(monk('monk', 15)).attacks], [[9, 9, 4, 4], [16, 16, 11, 11, 6, 6]]);
+    eq('Unchained monk 6: unarmed +9/+4; flurry +9/+9/+4 (no penalty); 1 ki adds +9', [R.compute(u6).attacks[0].attacks, fl(u6).attacks, fl(u6).ki], [[9, 4], [9, 9, 4], 9]);
+    eq('Unchained monk 11: two extra attacks', fl(monk('monk (unchained)', 11)).attacks, [14, 14, 14, 9, 4]);
+    eq('Ki extra attack only once the ki pool is there: 4th (original), 3rd (unchained)', [fl(monk('monk', 3)).ki, fl(monk('monk', 4)).ki, fl(monk('monk (unchained)', 2)).ki, fl(monk('monk (unchained)', 3)).ki], [null, 5, null, 6]);
+    eq('Maneuver training: the original monk’s CMB uses monk level (6 + Str 3); the unchained monk has full BAB anyway', [R.compute(o6).cmb.total, R.compute(o6).cmd.total, R.compute(u6).cmb.total], [9, 17, 9]);
+    const ks = (h) => R.compute(h).attacks.find((a) => a.monk).notes;
+    eq('Ki strike: magic, then cold iron and silver, lawful, adamantine', [ks(monk('monk', 3)), ks(monk('monk', 4)), ks(monk('monk', 10)), ks(monk('monk (unchained)', 3)), ks(monk('monk (unchained)', 16))],
+      ['B · lethal', 'B · lethal · ki strike: counts as magic against DR while you have ki', 'B · lethal · ki strike: counts as magic, cold iron, silver and lawful against DR while you have ki',
+        'B · lethal · ki strike: counts as magic against DR while you have ki', 'B · lethal · ki strike: counts as magic, cold iron, silver, lawful and adamantine against DR while you have ki']);
+    const sm = monk('monk', 6, { c: { size: 'S' } }), big = monk('monk (unchained)', 6);
+    big.buffs.push({ id: 'g', preset: 'custom', name: 'Grow', active: true, effects: [{ target: 'sizeStep', value: 1 }] });
+    eq('Size: a Small monk 6 hits for 1d6; grown to Large, 2d6', [R.compute(sm).attacks[0].dice, R.compute(big).attacks[0].dice], ['1d6', '2d6']);
+    fist(u6)[0].nonlethal = true;
+    eq('Nonlethal: the player picks it on the row', R.compute(u6).attacks[0].damageText, '1d8 +3 nonlethal');
+    fist(u6)[0].nonlethal = false;
+    const own = R.normalize({ ...R.newCharacter('M'), attacks: [{ ...R.attackFromEntry(WL.find((e) => e.n === 'Unarmed Strike')), enh: 1 }] });
+    own.classes = [{ ...R.newClass('monk'), level: 2 }]; R.syncClasses(own);
+    eq('A plain Unarmed Strike already on the sheet is taken over (its +1 kept), not doubled', [own.attacks.length, fist(own)[0]?.enh, fist(own)[0]?.dice], [1, 1, '1d6']);
+    own.classes = []; R.syncClasses(own);
+    eq('No monk levels, no monk row', fist(own).length, 0);
+    const acts = (h) => R.builtinActions(h, R.compute(h));
+    eq('Actions: attack with the unarmed strike, and Flurry of blows as a full-round action', acts(u6).filter((a) => /^(attack|flurry):/.test(a.key)).map((a) => `${a.type} ${a.name}: ${a.sub}`),
+      ['standard Attack: Unarmed strike: +9, 1d8 +3', 'full Flurry of blows: +9/+9/+4, 1d8 +3 · 1 ki: one more at +9']);
+    const ka = R.attackFromEntry(WL.find((e) => e.n === 'Kama')), ls = R.attackFromEntry(WL.find((e) => e.n === 'Longsword'));
+    ka.slot = 'right'; ls.slot = 'left'; u6.attacks.push(ka, ls);
+    eq('A monk weapon in hand gets its own flurry row; a longsword doesn’t', acts(u6).filter((a) => a.key.startsWith('flurry:')).map((a) => a.name), ['Flurry of blows: Unarmed strike', 'Flurry of blows: Kama']);
+    const arch = (n) => [R.archFromEntry(AR.find((e) => e.k === 'monk|' + n))];
+    eq('Sensei trades flurry away; Menhir Guardian the unarmed strike too; Zen Archer’s bow flurry stays text', [!!R.monkInfo(monk('monk', 6, { arch: arch('Sensei') })).flurry, fist(monk('monk', 6, { arch: arch('Menhir Guardian') })).length,
+      acts(monk('monk', 6, { arch: arch('Zen Archer') })).some((a) => a.key.startsWith('flurry:')), R.compute(monk('monk', 6, { arch: arch('Zen Archer') })).cmb.total], [false, 0, false, 7]);
+    eq('The attack drawer rolls the flurry and its ki chip spends 1 ki', [/opts\.flurry/.test(app), /flurry: !!d\.flurry/.test(app), /function flurryKi\(st\)/.test(app), /data-aki/.test(app), /t\.used = R\.num\(t\.used\) \+ 1;\s+st\.kiSpent/.test(app)], [true, true, true, true, true]); }
   // Party at the table (0.84.1)
   { const P = await import('./party.js');
     const one = (preset, level) => { const h = R.normalize({ ...R.newCharacter('A'), classes: [{ ...R.newClass(preset), level }] }); R.syncClasses(h); return h; };
@@ -1649,10 +1692,11 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     kaelen: 'lv10 hp89 ac19 init8 F9 R6 W9 bab7 cmb10 cmd24 | Longsword 12/4, Composite Longbow 9/0 | cl10 0:4/4 1:6/6 2:4/4 3:4/4 4:3/3 | ',
     rusk: 'lv6 hp51 ac20 init2 F9 R5 W12 bab4 cmb6 cmd18 | Scimitar 7/3, Sling 6/2 | cl6 0:4/4 1:5/5 2:4/4 3:3/3 | Orc Ferocity=1, Wand of Cure Light Wounds charges=20',
     tibbet: 'lv6 hp51 ac14 init8 F5 R5 W6 bab4 cmb3 cmd15 | Light Crossbow 7/0, Dagger 5/0 | cl6 0:6/0 1:4/6 2:3/4 | Summon Monster I=8, Bond Senses (rounds)=6, Wand of Mage Armor charges=25',
+    senna: 'lv6 hp52 ac14 init8 F7 R8 W8 bab6 cmb9 cmd22 | Unarmed strike 10/3, Kama 9/3, Shuriken (5) 8/3 |  | Ki Pool=7',
   };
   const wantPet = { rusk: 'Ember lv6 hp45 ac19 F7 R8 W3 bab4 cmb7 cmd20 | Bite 8 1d6 +4 | 16/17/15/2/12/6 | Perception 8, Stealth 8',
     tibbet: 'Bramblejack lv5 hp37 ac20 F5 R3 W4 bab5 cmb10 cmd22 | Claw ×4 11 1d6 +5 | 21/14/13/7/10/11 | Acrobatics 10, Intimidate 8, Perception 16, Stealth 10' };
-  eq('Seven sample characters', S.SAMPLES.map((r) => r.key), Object.keys(want));
+  eq('Eight sample characters', S.SAMPLES.map((r) => r.key), Object.keys(want));
   for (const r of S.SAMPLES) {
     const { c, missing } = await S.buildSample(r);
     const D = R.compute(c), sl = R.featSlots(c, D.level);

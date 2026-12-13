@@ -960,10 +960,70 @@ export function asTwoWeapon(c) {
   return { ...c, attacks: T.off.double ? [...list, offW(T.off)] : list };
 }
 export const asSecondary = (c) => ({ ...c, attacks: (c.attacks || []).map((w) => (w.natural ? { ...w, sec: true, dmgMult: 0.5 } : w)) });
+// ---------- Monks (0.88): unarmed strike, flurry of blows, ki ----------
+// Monk levels from the original monk and the Unchained one, and which of their features are still there (an archetype that
+// trades flurry or the unarmed strike away has already removed it from classFeatures).
+export function monkInfo(c) {
+  const ms = (c.classes || []).filter((cl) => baseClass(cl.preset) === 'monk' && num(cl.level) > 0);
+  if (!ms.length) return null;
+  const level = ms.reduce((t, cl) => t + num(cl.level), 0), uc = ms.filter((cl) => isUnchained(cl.preset)).reduce((t, cl) => t + num(cl.level), 0);
+  const has = (re) => ms.some((cl) => classFeatures(cl).some((f) => !f.arch && re.test(f.n)));
+  const unchained = uc * 2 > level;
+  return { level, unchained, bab: ms.reduce((t, cl) => t + babFor(cl.bab, num(cl.level)), 0),
+    // A zen archer's flurry is with a bow only: left to its text, like the other archetypes that change how flurry works.
+    unarmed: has(/^unarmed strike/i), flurry: has(/^flurry of blows/i) && !ms.some((cl) => (cl.arch || []).some((a) => a.n === 'Zen Archer')), maneuver: has(/^maneuver training/i),
+    ki: has(/^ki pool/i) && level >= (unchained ? 3 : 4) };
+}
+// The monk's unarmed damage by monk level (1st, 4th, 8th, 12th, 16th, 20th) and size.
+const MONK_DICE = {
+  F: ['1', '1d2', '1d3', '1d4', '1d6', '1d8'], D: ['1d2', '1d3', '1d4', '1d6', '1d8', '1d10'], T: ['1d3', '1d4', '1d6', '1d8', '1d10', '2d6'],
+  S: ['1d4', '1d6', '1d8', '1d10', '2d6', '2d8'], M: ['1d6', '1d8', '1d10', '2d6', '2d8', '2d10'], L: ['1d8', '2d6', '2d8', '3d6', '3d8', '4d8'],
+  H: ['2d6', '2d8', '3d6', '3d8', '4d8', '6d8'], G: ['2d8', '3d6', '3d8', '4d8', '6d8', '8d8'], C: ['3d6', '3d8', '4d8', '6d8', '8d8', '12d8'],
+};
+export const monkDice = (level, size = 'M') => (MONK_DICE[size] || MONK_DICE.M)[level >= 20 ? 5 : level >= 16 ? 4 : level >= 12 ? 3 : level >= 8 ? 2 : level >= 4 ? 1 : 0];
+// What a monk's unarmed strikes count as against damage reduction (ki strike), while there's ki left.
+export function kiStrike(M) {
+  if (!M?.ki) return [];
+  return ['magic', ...(M.level >= 7 ? ['cold iron', 'silver'] : []), ...(M.level >= 10 ? ['lawful'] : []), ...(M.level >= 16 ? ['adamantine'] : [])];
+}
+const listAnd = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
+export const MONK_UNARMED = 'monk|unarmed';
+export const isMonkWeapon = (w) => !!w && (w.fromClass === MONK_UNARMED || /\bmonk\b/i.test(WEAPON_LIST.find((e) => weaponKey(e.n) === weaponKey(w.base || w.name || ''))?.g || ''));
+// The unarmed strike row a monk gets: always ready, no hand needed. A plain Unarmed Strike the player added is taken over.
+function syncMonk(c) {
+  const M = monkInfo(c), had = (c.attacks || []).find((w) => w.fromClass === MONK_UNARMED);
+  if (!M?.unarmed) { if (had) c.attacks = c.attacks.filter((w) => w !== had); return; }
+  const dice = monkDice(M.level, sizeOf(c.size).key);
+  if (had) { had.dice = dice; return; }
+  const mine = (c.attacks || []).find((w) => !w.fromClass && !w.natural && weaponKey(w.base || w.name || '') === weaponKey('Unarmed Strike'));
+  if (mine) { Object.assign(mine, { fromClass: MONK_UNARMED, dice, slot: '', dmgMult: 1, proficient: true, notes: 'B' }); return; }
+  (c.attacks ||= []).unshift(newAttack({ name: 'Unarmed strike', base: 'Unarmed Strike', dice, crit: '20/×2', notes: 'B', fromClass: MONK_UNARMED }));
+}
+// A monk's flurry of blows with one weapon (the unarmed strike, or a monk weapon in hand), from a worked-out sheet.
+// Original monk: −2 on every attack, monk levels count as full base attack, and an extra attack at the highest bonus (one more
+// at −5 from 8th and at −10 from 15th, as the two-weapon feats). Unchained: one extra attack at the highest bonus, two at 11th.
+// ki: the bonus of the extra attack 1 ki point buys.
+export function flurryOf(c, D, id) {
+  const M = monkInfo(c), a = (D.attacks || []).find((x) => x.id === id);
+  if (!M?.flurry || !a || a.kind === 'ranged') return null;
+  let list, pen = 0;
+  if (M.unchained) list = [...a.attacks, a.attacks[0], ...(M.level >= 11 ? [a.attacks[0]] : [])];
+  else {
+    const fbab = D.bab.total - M.bab + M.level, top = a.hit.total - D.bab.total + fbab - 2;
+    pen = -2;
+    const n = fbab >= 16 ? 4 : fbab >= 11 ? 3 : fbab >= 6 ? 2 : 1;
+    list = [...Array.from({ length: n }, (_, i) => top - 5 * i), top, ...(M.level >= 8 ? [top - 5] : []), ...(M.level >= 15 ? [top - 10] : [])];
+  }
+  list.sort((x, y) => y - x);
+  return { attacks: list, ki: M.ki ? list[0] : null, pen, unchained: M.unchained, level: M.level };
+}
+// The rows a flurry can use: the unarmed strike, then any monk weapon in hand.
+export const flurryWeapons = (c) => (monkInfo(c)?.flurry ? [...(c.attacks || []).filter((w) => w.fromClass === MONK_UNARMED), ...heldWeapons(c).filter((w) => !w.natural && w.kind !== 'ranged' && isMonkWeapon(w))] : []);
+export const kiTracker = (c) => (c.trackers || []).find((t) => /^ki pool/i.test(t.name || ''));
 export function builtinActions(c, D) {
   const A = [];
   const add = (key, type, name, sub, act = { kind: 'none' }) => A.push({ key, type, name, sub, do: act, builtin: true });
-  const natural = (c.attacks || []).filter((w) => w.natural);   // bites and claws are always ready
+  const natural = (c.attacks || []).filter((w) => w.natural || w.fromClass === MONK_UNARMED);   // bites, claws and a monk's fists are always ready
   const held = [...natural, ...heldWeapons(c)];
   const atk = (w) => (D.attacks || []).find((a) => a.id === w.id);
   for (const w of held) {
@@ -1020,6 +1080,13 @@ export function builtinActions(c, D) {
       ...mixed.map(({ w, n }) => { const s = S3.find((x) => x.id === w.id); return s ? `${w.name.replace(/\s*×\s*\d+\s*$/, '')}${n > 1 ? ` ×${n}` : ''} ${signedStr(s.attacks[0])}` : ''; })].filter(Boolean).join(', '),
       { kind: 'attack', id: T.main.id, full: true, two: true });
   }
+  // Flurry of blows (0.88): with the unarmed strike, or a monk weapon in hand.
+  const fw = flurryWeapons(c);
+  for (const w of fw) {
+    const a = atk(w), F = a && flurryOf(c, D, w.id); if (!F) continue;
+    add('flurry:' + w.id, 'full', fw.length > 1 ? `Flurry of blows: ${a.name}` : 'Flurry of blows',
+      `${F.attacks.map(signedStr).join('/')}, ${a.damageText}${F.ki != null ? ` · 1 ki: one more at ${signedStr(F.ki)}` : ''}`, { kind: 'attack', id: w.id, full: true, flurry: true });
+  }
   // Natural attacks alone, at their own bonus: a claw still needs a hand that holds nothing.
   const strikes = naturalStrikes(c), natSub = strikes.map(({ w, n }) => { const a = atk(w); return a ? `${w.name.replace(/\s*×\s*\d+\s*$/, '')}${n > 1 ? ` ×${n}` : ''} ${signedStr(a.attacks[0])}` : ''; }).filter(Boolean).join(', ');
   if (strikes.reduce((t, x) => t + x.n, 0) > 1) {
@@ -1048,7 +1115,7 @@ const ACTION_RANK = {
   own: 0,
   attack: 1, vital: 1, totalDefense: 2, aid: 3, wand: 4, start: 5, cast: 6, maneuver: 7, poison: 8,          // standard
   move: 1, stand: 2, draw: 3, item: 4, poison: 5,                                                 // move
-  run: 1, fullAttack: 2, fullTwo: 2, fullNatural: 2, withdraw: 3, charge: 4,                                        // full-round
+  run: 1, fullAttack: 2, fullTwo: 2, fullNatural: 2, flurry: 2, withdraw: 3, charge: 4,                                        // full-round
   speak: 1, drop: 2, prone: 3, step: 4, end: 5,                                         // free
 };
 export const actionRank = (key) => ACTION_RANK[key.split(':')[0]] ?? 50;
@@ -1776,6 +1843,7 @@ export function syncClasses(c) {
     c.buffs.push({ id: uid(), preset: 'custom', name: w.n, active: false, rounds: '', trackerId: roundsFor(cl, f), cl: '', durRounds: '', effects,
       notes, fromClass: key });
   }
+  syncMonk(c);
 }
 
 // ---------- Archetypes ----------
@@ -3025,7 +3093,9 @@ export function compute(c) {
   // Combat maneuvers
   const cmbAbility = c.cmbUsesDex || size.special <= -2 || hasFeat(c, 'Agile Maneuvers') ? 'dex' : 'str';
   const dct = hasFeat(c, 'Defensive Combat Training') ? Math.max(0, level - D.bab.total) : 0;
-  D.cmb = combine([base('BAB', D.bab.total), fixed(cmbAbility === 'dex' ? 'Dex' : 'Str', M(cmbAbility)),
+  // Maneuver training (the original monk): monk levels count in place of the monk's base attack for CMB.
+  const monkI = over ? null : monkInfo(c), mt = monkI?.maneuver ? monkI.level - monkI.bab : 0;
+  D.cmb = combine([base('BAB', D.bab.total), fixed('Maneuver training (monk level)', mt), fixed(cmbAbility === 'dex' ? 'Dex' : 'Str', M(cmbAbility)),
     fixed('Size', size.special), ...pick('cmb')]);
   const cmdAc = acMods.filter((m) => m.value < 0 || CMD_FROM_AC.has(m.type));
   D.cmd = combine([base('Base', 10), base('BAB', D.bab.total), fixed('Str', M('str')),
@@ -3106,17 +3176,19 @@ export function compute(c) {
       ...pick('damage', 'damage.' + kind).map((m) => (m.scale && mult !== 1
         ? { ...m, value: Math.floor(m.value * mult), label: `${m.label} ×${mult}` } : m)),
     ]);
-    const dice = (w.dice || '').trim();
+    const monk = w.fromClass === MONK_UNARMED && monkI;
+    const dice = monk ? monkDice(monkI.level, size.key) : (w.dice || '').trim();
     const extra = props.filter((p) => p.dmg && !COND_PROPS[String(p.n || '').toLowerCase()]).map((p) => ' + ' + p.dmg).join('')
       + condProps(props).map((p) => ` (+${p.dice}${p.flat ? ' +' + p.flat : ''} ${p.vs})`).join('');
     return {
       id: w.id, name: w.name || 'Weapon', kind, base: w.base || '', twoHand: w.slot === 'both', hit, dmg, attacks: w.natural ? [hit.total] : w.offHand ? [0, 5, 10].slice(0, w.offHand).map((k) => hit.total - k) : iter(hit.total), dice,
       extra: [...props.filter((p) => p.dmg && !COND_PROPS[String(p.n || '').toLowerCase()]).map((p) => String(p.dmg)), ...(w.riders?.dice || [])], props: props.map((p) => ({ n: p.n || '', dmg: p.dmg || '' })),
-      damageText: (dice ? dice + (dmg.total ? ' ' + signed(dmg.total) : '') : signed(dmg.total)) + extra + (w.riders?.dice || []).map((x) => ` + ${x}`).join(''),
+      damageText: (dice ? dice + (dmg.total ? ' ' + signed(dmg.total) : '') : signed(dmg.total)) + extra + (w.riders?.dice || []).map((x) => ` + ${x}`).join('') + (monk && w.nonlethal ? ' nonlethal' : ''),
       // On-hit riders (0.64); a poison's save DC is 10 + half its Hit Dice + its Con modifier. poisoned: a poison put on the weapon (0.69).
       riders: w.riders || null, poisonText: w.poison || '', poisoned: w.coated || null, poisonDc: w.riders?.poison ? 10 + Math.floor(num(D.level) / 2) + M('con') : null,
-      crit: props.some((p) => p.keen) ? keenCrit(w.crit || '20/×2') : w.crit || '20/×2', notes: w.notes || '',
-      confirm: D.confirm.total,
+      crit: props.some((p) => p.keen) ? keenCrit(w.crit || '20/×2') : w.crit || '20/×2',
+      notes: monk ? [w.notes, w.nonlethal ? 'nonlethal' : 'lethal', kiStrike(monkI).length ? `ki strike: counts as ${listAnd(kiStrike(monkI))} against DR while you have ki` : ''].filter(Boolean).join(' · ') : w.notes || '',
+      confirm: D.confirm.total, ...(monk ? { monk: true, nonlethal: !!w.nonlethal } : {}),
     };
   });
 

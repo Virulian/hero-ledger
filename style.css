@@ -60,12 +60,6 @@ small, .muted { color: var(--muted); }
 .top .who { flex: 1; min-width: 0; }
 .top .name { font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top .line { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hp-chip {
-  border: 1.5px solid var(--blue); background: var(--blue-soft); border-radius: 999px;
-  padding: 6px 12px; font-weight: 700; min-width: 84px; text-align: center; line-height: 1.1;
-}
-.hp-chip small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em; color: var(--muted); }
-.hp-chip.low { border-color: var(--orange); background: var(--orange-soft); }
 
 /* ---------- Layout ---------- */
 main {
@@ -562,7 +556,6 @@ button.slot-item[aria-pressed="true"] { background: var(--blue-soft); box-shadow
 .stat .lbl { display: inline-flex; align-items: center; gap: 5px; }
 .stat .lbl .ico { width: 15px; height: 15px; }
 .stat .lbl .ico:not(.def):not(.off) { color: var(--text); }
-.hp-chip small .ico { width: 11px; height: 11px; margin-right: 2px; vertical-align: -1px; color: var(--blue); }
 .hp-num .hp-ico { width: 24px; height: 24px; margin-right: 6px; vertical-align: -2px; }
 .atk .n .ico, .gear-main .grow div .ico { margin-right: 2px; }
 .gear-main .grow div .ico { color: var(--muted); }

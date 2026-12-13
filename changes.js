@@ -1,6 +1,15 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.88.0', date: '2026-12-12', title: 'Monks: unarmed strike and flurry of blows', notes: [
+    'Monks, original and unchained, get an Unarmed strike attack by themselves. It needs no hand and is always ready, its damage dice follow your monk level and size (1d6 for a Medium monk at 1st, up to 2d10 at 20th), and every hit adds your full Strength. Tick Nonlethal on its card on the Build tab if you want to knock foes out.',
+    'Flurry of blows is its own full-round action on the Combat tab. The original monk takes −2 on every attack, counts monk levels as full base attack and gets extra attacks like two-weapon fighting. The unchained monk gets one extra attack at its highest bonus (two at 11th) with no penalty. Holding a kama, sai or other monk weapon adds a flurry with that weapon too.',
+    'In the flurry’s roll, the “+1 ki attack” chip adds one more attack at your highest bonus and takes 1 point from your ki pool. Tap it again to give the point back.',
+    'The unarmed strike lists what ki strike lets it bypass (magic, then cold iron and silver, lawful and adamantine), and the original monk’s CMB uses monk level for maneuver training.',
+    'A new sample character: Senna Brightwater, a human unchained monk 6.',
+    'Archetypes that change how flurry works (a zen archer’s bow flurry, for one) keep their rules text for now.',
+    'The HP counter at the top right is gone: your hit points are on the Sheet and Combat tabs.',
+  ] },
   { v: '0.87.0', date: '2026-12-12', title: 'More from Pathfinder Unchained', notes: [
     'New feat: Signature Skill. Pick a skill and its card shows the skill unlocks your ranks have reached (5, 10, 15 and 20), the same unlocks the unchained rogue gets from rogue’s edge. An orange ▲ shows if you have fewer than 5 ranks in it.',
     'Four archetypes written for the unchained classes: Black Asp and Sage Counselor for the unchained monk, Fey Caller and Leshy Caller for the unchained summoner. The unchained summoner now sees its own version of Leshy Caller instead of the original summoner’s.',

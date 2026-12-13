@@ -4,12 +4,16 @@ A phone-first character sheet for first-edition d20 fantasy play, built on the o
 It's a progressive web app: open the site once in Chrome on Android, choose **Add to Home screen**
 (or **Install app**), and it runs offline from then on.
 
-## What it does (v0.87)
+## What it does (v0.88)
 - Live math: ability modifiers, HP (with Con × level), AC / touch / flat-footed, saves, initiative,
   BAB, CMB / CMD, attack bonuses with iterative attacks, damage, skill totals, carrying capacity.
 - Bonus stacking: same-type bonuses don't add up (dodge, untyped and circumstance do); penalties always add.
 - Tap any number to see how it adds up.
 - HP tracker with temp HP and nonlethal damage.
+- Monks (0.88): `rules.js syncMonk` keeps an Unarmed strike row (`fromClass: 'monk|unarmed'`, no hand slot) for original and
+  unchained monks, with monk dice by level and size worked out in compute; `flurryOf` gives the flurry attacks (original:
+  −2, monk levels as BAB, two-weapon extra attacks; unchained: one or two extra at the top bonus) for the unarmed strike or a
+  held monk weapon; a ki chip in the attack drawer adds an attack and spends 1 ki. Ki strike notes and maneuver training too.
 - Class ability rolls (0.53): R.classRolls works out Channel Energy (cleric, warpriest, paladin and antipaladin channels), Lay on Hands with mercies, Touch of Corruption, Fervor, alchemist bombs (splash, DC, discoveries that change a bomb) and Smite Evil/Good. Combat actions and Daily Use roll them in the spell drawer; Heal me (and your companions); a smite adds a chip to attack rolls.
 - Class choice power rolls (0.54): tools/power_rolls.tsv (format in tools/power_rolls.md) puts roll data `r` on domain, bloodline, school and other powers and on revelations, hexes and exploits; the Combat tab lists the ones your class level has reached and rolls them in the spell drawer with the class level as caster level.
 - Data foundation (0.55): `tools/books.json` is the one book list every fetch/build script reads (via `tools/books.py`; the OGL Section 15 book lines come from it). `python -I -X utf8 tools/build_all.py [--fetch] [--only …]` rebuilds every `data/*.js` table from the downloaded pages, which live outside the repo in `../hero-ledger-sources/aon` (never committed). Builders hand each entry's full rules text to `tools/textstore.py` (→ `../hero-ledger-sources/text/<table>.jsonl`; feat and equipment pages from `tools/fetch_details.py`). `tools/audit.py` writes `../hero-ledger-sources/ledger.sqlite` (every table plus child tables and the text, for SQL checks; the app never reads it) and `audit.md` (broken links, per-book coverage against the rules site, dice without roll data, text coverage).
@@ -208,9 +212,10 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   Left out on purpose: weapon modifications, siege engines, poisons (added in 0.69), trade goods, mounts and lodging, NPC classes.
 - What's new: after an update the Sheet shows what changed since the version last seen, once ("Got it" hides it);
   menu → What's new lists every version. New installs start with it seen.
-- Seven sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
+- Eight sample characters (menu → Sample characters), our own builds for trying the app: a dwarf two-handed fighter 6, an
   elf evoker 7, a human cleric 8 of Sarenrae, a gnome arcane duelist bard 5, a half-elf fighter 1 / wizard 5 /
-  eldritch knight 4, a half-orc druid 6 with a wolf and a gnome summoner 6 with a four-armed eidolon. Each is built fresh from the rules lists, as a new copy.
+  eldritch knight 4, a half-orc druid 6 with a wolf, a gnome summoner 6 with a four-armed eidolon and a human
+  unchained monk 6. Each is built fresh from the rules lists, as a new copy.
 - Character traits and drawbacks (238, nearly all from Ultimate Campaign) on the Build tab. Steady bonuses are counted
   (trait bonuses don't stack with each other), "always a class skill" is ticked for you, situational ones become switches
   on the Combat tab and once-a-day ones get a daily counter. ▲ flags more traits than you get (two, plus one per
