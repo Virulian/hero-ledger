@@ -44,7 +44,8 @@ It's a progressive web app: open the site once in Chrome on Android, choose **Ad
   multiclass options) and records the HP you rolled.
 - The ☰ button in the header opens the menu: characters, backups (with a reminder when one is overdue),
   theme, text size, and a keep-the-screen-on switch that dims the app after a while.
-- Deletes happen at once with Undo instead of pop-ups; swipe left or right to change tabs.
+- Deletes happen at once with Undo instead of pop-ups (since 0.88.1 an undo arrow in the header, beside Build, until your next
+  change; the message itself fades after a few seconds); swipe left or right to change tabs.
 - Several characters, saved on the device, with JSON backup export and import.
 - Worn slots on the Gear tab: a paper doll with the standard magic-item slots plus right and left hands.
   Two-handed weapons fill both hands. A full slot offers Swap or Wear both (flagged ▲, for GM exceptions).

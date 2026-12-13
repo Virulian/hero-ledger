@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.88.0';
+const APP_VERSION = '0.88.1';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Menu → Report a problem.
@@ -91,7 +91,10 @@ function removeWithUndo(list, item, label, extraUndo) {
   list.splice(i, 1); touched(); render();
   toast(`Deleted ${label}.`, 'Undo', () => { list.splice(Math.min(i, list.length), 0, item); extraUndo?.(); touched(); render(); });
 }
+let editVer = 0;   // counts edits, so the header's undo goes away once anything else changes (0.88.1)
 function touched() {
+  editVer++;
+  if (ui.undo && ui.undo.ver >= 0 && ui.undo.ver !== editVer) { ui.undo = null; renderTop(); }
   R.syncClasses(char());
   char().updated = master().updated = Date.now();
   save();
@@ -162,6 +165,8 @@ function renderTop() {
   $('#top').innerHTML = `${markLeft ? markSvg(30, 'top-mark') : ''}
     <div class="who"><div class="name">${esc(c.name || 'Unnamed hero')}</div>
       <div class="line">${esc(line)}${D.size.key !== 'M' ? ` · ${D.size.name}` : ''}</div></div>
+    ${undoReady() ? `<button class="icon-btn undo-btn" data-act="undo" aria-label="Undo: ${esc(ui.undo.msg)}" title="Undo: ${esc(ui.undo.msg)}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>` : ''}
     ${order.length > 1 ? `<button class="icon-btn pet-btn" data-act="pet-flip" aria-label="Switch to ${esc(next.name || 'your character')}" ${c.pet ? 'aria-pressed="true"' : ''}>${PAW}</button>` : ''}
     <button class="icon-btn" data-act="build" aria-label="Build: class, abilities, weapons, feats" ${store.settings.tab === 'build' ? 'aria-current="page"' : ''}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></button>
@@ -3073,7 +3078,8 @@ $('#tabs').addEventListener('click', (e) => {
   if (b) goTab(b.dataset.tab);
 });
 $('#top').addEventListener('click', (e) => {
-  if (e.target.closest('[data-act="hp"]')) openDrawer({ type: 'hp' });
+  if (e.target.closest('[data-act="undo"]')) runUndo();
+  else if (e.target.closest('[data-act="hp"]')) openDrawer({ type: 'hp' });
   else if (e.target.closest('[data-act="menu"]')) goTab(store.settings.tab === 'menu' ? 'sheet' : 'menu');
   else if (e.target.closest('[data-act="build"]')) goTab(store.settings.tab === 'build' ? 'sheet' : 'build');
   else if (e.target.closest('[data-act="pet-flip"]')) flipPet();
@@ -5573,13 +5579,30 @@ function applyTheme() {
   document.querySelector('meta[name="theme-color"]').content = dark ? '#12141a' : '#f3f1ec';
 }
 let toastTimer;
+// Undo lives in the header (0.88.1): the message shows briefly, and an undo arrow sits by the Build button until you undo,
+// make any other change, or switch characters. It only waits for this tap's own changes to finish before it counts edits.
 function toast(msg, actionLabel, action) {
+  if (actionLabel === 'Undo') {
+    const u = { msg, action, who: master().id, ver: -1 };
+    ui.undo = u;
+    setTimeout(() => { if (ui.undo === u) { u.ver = editVer; renderTop(); } }, 0);
+    actionLabel = '';
+  }
   const t = $('#toast');
   t.innerHTML = `<span>${esc(msg)}</span>${actionLabel ? `<button>${esc(actionLabel)}</button>` : ''}`;
   t.hidden = false;
   if (actionLabel) t.querySelector('button').onclick = () => { t.hidden = true; action(); };
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.hidden = true; }, actionLabel ? 15000 : 3500);
+}
+const undoReady = () => !!ui.undo && ui.undo.ver === editVer && ui.undo.who === master().id;
+function runUndo() {
+  if (!undoReady()) { ui.undo = null; renderTop(); return; }
+  const u = ui.undo; ui.undo = null;
+  u.action();
+  $('#toast').hidden = true;
+  toast(`Undone: ${lowerFirst(u.msg.replace(/\.$/, ''))}.`);
+  render();
 }
 
 // ---------- Party at the table (0.85) ----------

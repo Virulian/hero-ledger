@@ -1,6 +1,10 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.88.1', date: '2026-12-12', title: 'Undo in the header', notes: [
+    'The pop-up after a change no longer has an Undo button, so it goes away after a few seconds instead of sitting over the screen.',
+    'Undo is now a blue arrow at the top, beside the Build button. It undoes your last change and stays until you use it, make another change or switch characters.',
+  ] },
   { v: '0.88.0', date: '2026-12-12', title: 'Monks: unarmed strike and flurry of blows', notes: [
     'Monks, original and unchained, get an Unarmed strike attack by themselves. It needs no hand and is always ready, its damage dice follow your monk level and size (1d6 for a Medium monk at 1st, up to 2d10 at 20th), and every hit adds your full Strength. Tick Nonlethal on its card on the Build tab if you want to knock foes out.',
     'Flurry of blows is its own full-round action on the Combat tab. The original monk takes −2 on every attack, counts monk levels as full base attack and gets extra attacks like two-weapon fighting. The unchained monk gets one extra attack at its highest bonus (two at 11th) with no penalty. Holding a kama, sai or other monk weapon adds a flurry with that weapon too.',

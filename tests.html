@@ -805,6 +805,9 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('The new archetypes all have summaries', AR.filter((e) => R.isUnchained(e.c)).flatMap((e) => [e, ...e.features]).filter((x) => !x.s).map((x) => x.n), []);
     eq('With Pathfinder Unchained switched off, its classes leave the class menu and level-up list', [R.fromOffBook({ booksOff: ['PU'] }, R.CLASSES['monk (unchained)'].list), R.fromOffBook({ booksOff: ['PU'] }, R.CLASSES.monk.list),
       /PRESET_LIST\.filter\(\(\[k\]\) => k === cl\.preset \|\| !offBook\(R\.CLASSES\[k\]\?\.list\)\)/.test(app), /!offBook\(v\.list\)/.test(app)], [true, false, true, true]); }
+  // Undo in the header (0.88.1): the pop-up only shows the message briefly; the arrow lasts until the next edit.
+  eq('Undo moves to a header button that any later edit (or another character) clears', [/data-act="undo"/.test(app), /if \(actionLabel === 'Undo'\)/.test(app),
+    /ui\.undo\.ver === editVer && ui\.undo\.who === master\(\)\.id/.test(app), /editVer\+\+;\s+if \(ui\.undo && ui\.undo\.ver >= 0/.test(app)], [true, true, true, true]);
   // Monks: unarmed strike, flurry of blows, ki (0.88)
   { const AR = (await import('./data/archetypes.js')).default, WL = (await import('./data/weapons.js')).default;
     const monk = (preset, level, more = {}) => { const h = R.normalize({ ...R.newCharacter('M'), classes: [{ ...R.newClass(preset), level, ...(more.arch ? { arch: more.arch } : {}) }], ...more.c });

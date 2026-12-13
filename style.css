@@ -536,6 +536,7 @@ button.slot-item[aria-pressed="true"] { background: var(--blue-soft); box-shadow
 /* Companions: the paw button at the top, and rows on the master's Build tab */
 .tabs button[hidden] { display: none; }
 .pet-btn[aria-pressed="true"] { color: var(--blue); border-color: var(--blue); }
+.undo-btn { color: var(--blue); border-color: var(--blue); background: var(--blue-soft); }
 .pet-row { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); }
 .pet-row:first-child { border-top: 0; }
 .pet-row .list-btn { flex: 1; border-top: 0; }
