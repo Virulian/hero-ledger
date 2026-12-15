@@ -793,8 +793,8 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Signature Skill: the unlocks reached with the picked skill’s ranks; any Knowledge opens the Knowledge unlocks', [R.signatureSkill(m, { name: 'Signature Skill', choice: 'perception' }), R.signatureSkill(m, { name: 'Signature Skill', choice: 'k_local' }), R.signatureSkill(m, { name: 'Signature Skill' })],
       [{ unlock: 'Perception', ranks: 7, tiers: [5] }, { unlock: 'Knowledge', ranks: 12, tiers: [5, 10] }, null]);
     eq('It asks for a skill like Skill Focus and shows the unlocks on its card', [R.featRule('Signature Skill').choice, /signatureNote\(c, f\)/.test(app)], ['skill', true]);
-    eq('Four archetypes for the unchained classes from our books', AR.filter((e) => R.isUnchained(e.c)).map((e) => e.k).sort(),
-      ['monk (unchained)|Black Asp', 'monk (unchained)|Sage Counselor', 'summoner (unchained)|Fey Caller', 'summoner (unchained)|Leshy Caller']);
+    eq('Five archetypes for the unchained classes from our books', AR.filter((e) => R.isUnchained(e.c)).map((e) => e.k).sort(),
+      ['monk (unchained)|Black Asp', 'monk (unchained)|Disciple of Wholeness', 'monk (unchained)|Sage Counselor', 'summoner (unchained)|Fey Caller', 'summoner (unchained)|Leshy Caller']);
     const a = (k) => AR.find((e) => e.k === k);
     eq('An unchained class takes its own archetypes and the original class’s; the original class only its own', [R.archFits(a('monk (unchained)|Black Asp'), 'monk (unchained)', AR), R.archFits(a('monk|Zen Archer'), 'monk (unchained)', AR), R.archFits(a('monk (unchained)|Black Asp'), 'monk', AR)],
       [true, true, false]);
@@ -805,6 +805,35 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('The new archetypes all have summaries', AR.filter((e) => R.isUnchained(e.c)).flatMap((e) => [e, ...e.features]).filter((x) => !x.s).map((x) => x.n), []);
     eq('With Pathfinder Unchained switched off, its classes leave the class menu and level-up list', [R.fromOffBook({ booksOff: ['PU'] }, R.CLASSES['monk (unchained)'].list), R.fromOffBook({ booksOff: ['PU'] }, R.CLASSES.monk.list),
       /PRESET_LIST\.filter\(\(\[k\]\) => k === cl\.preset \|\| !offBook\(R\.CLASSES\[k\]\?\.list\)\)/.test(app), /!offBook\(v\.list\)/.test(app)], [true, false, true, true]); }
+  // Healer's Handbook (0.90): the whole book, and druidic herbalism as a nature bond
+  { const load = async (n) => (await import(`./data/${n}.js`)).default, hh = (L) => L.filter((e) => (e.src || []).some((s) => s.split(' ')[0] === 'HH'));
+    const CHh = await load('choices'), ARh = await load('archetypes'), U = (await import('./data/text/uses.js')).default;
+    const got = {}; for (const n of ['feats', 'spells', 'traits', 'items']) got[n] = hh(await load(n));
+    eq('Healer’s Handbook: 12 feats, 7 spells, 21 traits, 15 items, 16 archetypes, 41 class choices, all summarised',
+      [got.feats.length, got.spells.length, got.traits.length, got.items.length, hh(ARh).length, hh(CHh).length, [...Object.values(got).flat(), ...hh(CHh), ...hh(ARh).flatMap((e) => [e, ...e.features])].filter((e) => !e.s).map((e) => e.n)],
+      [12, 7, 21, 15, 16, 41, []]);
+    eq('It is a book you can switch off, but a choice printed in another of your books too stays', [R.BOOKS.includes('HH'), R.fromOffBook({ booksOff: ['HH'] }, got.feats[0]), R.fromOffBook({ booksOff: ['HH'] }, CHh.find((e) => e.k === 'revelation' && e.n === 'Enhanced Cures'))], [true, true, false]);
+    const herb = CHh.find((e) => e.k === 'nature bond');
+    const druid = (lv, arch) => { const c = R.newCharacter('D'); c.classes = [{ ...R.newClass('druid'), level: lv, arch: arch ? [R.archFromEntry(ARh.find((e) => e.k === 'druid|' + arch))] : [] }]; c.abilities.wis.base = 16; return R.normalize(c); };
+    const d = druid(1), slot = R.choiceSlotList(d).find((s) => s.kinds.includes('nature bond'));
+    eq('A druid’s nature bond box offers herbalism beside the domains', [slot.groupLabel.split(' · ')[1], R.choiceFits(d, slot, herb), R.choiceUnmet(d, slot, herb)], ['Nature bond', true, []]);
+    d.classes[0].picks = [R.pickFromEntry(herb, slot.key)]; R.syncRuleUses(d, U);
+    const t = d.trackers.find((x) => x.name === 'Herbal Concoctions');
+    eq('Free herbal concoctions: Wisdom modifier a day', [!!t, R.trackerMax(t, d)], [true, 3]);
+    const why = (a) => { const x = druid(4, a), s = R.choiceSlotList(x).find((y) => y.kinds.includes('nature bond')); return s ? R.choiceUnmet(x, s, herb).length : 'no box'; };
+    eq('Archetypes that change nature bond flag herbalism, ones that replace it have no box, a Restorer may take it', [why('Nature Priest'), why('Bear Shaman'), why('Dinosaur Druid'), why('Feral Shifter'), why('Restorer')], [1, 1, 1, 'no box', 0]);
+    const v = R.newCharacter('V'); v.abilities.con.base = 14; v.feats = ['Combat Vigor', 'Take a Breather', 'Vim and Vigor'].map((name) => ({ id: R.uid(), name, choice: '', notes: '' })); R.syncRuleUses(v, U);
+    const pool = v.trackers.find((x) => x.name === 'Combat Vigor');
+    eq('Combat Vigor: a pool of Con bonus points, +1 from each feat that builds on it', [R.trackerMax(pool, v), !!R.featFx('Vim and Vigor')?.sw], [4, true]);
+    const w = R.newCharacter('W'); w.classes = [{ ...R.newClass('shaman'), level: 4 }]; const boon = CHh.find((e) => e.n === 'Boon Reservoir'), ws = R.choiceSlotList(w).find((s) => s.kinds.includes('shaman hex'));
+    const before = R.choiceUnmet(w, ws, boon); w.classes[0].arch = [R.archFromEntry(ARh.find((e) => e.k === 'shaman|Benefactor'))];
+    eq('Benefactor hexes are flagged for other shamans', [before, R.choiceUnmet(w, ws, boon)], [['the Benefactor archetype'], []]);
+    const pz = { ...R.newClass('oracle'), level: 7, arch: [R.archFromEntry(ARh.find((e) => e.k === 'oracle|Pei Zin Practitioner'))] };
+    const cler = (a) => { const x = R.newCharacter('C'); x.classes = [{ ...R.newClass('cleric'), level: 1, arch: a ? [R.archFromEntry(ARh.find((e) => e.k === 'cleric|' + a))] : [] }]; return R.choiceSlotList(x).filter((s) => s.kinds.includes('domain')).length; };
+    eq('Sacred attendants and stoic caregivers pick one domain, other clerics two', [cler(), cler('Sacred Attendant'), cler('Stoic Caregiver'), cler('Angelfire Apostle')], [2, 1, 1, 2]);
+    const sol = (lv) => { const x = R.newCharacter('S'); x.classes = [{ ...R.newClass('bard'), level: lv, arch: [R.archFromEntry(ARh.find((e) => e.k === 'bard|Solacer'))] }]; R.syncRuleUses(x, U); const t2 = x.trackers.find((y) => y.name === 'Learned Physician'); return t2 ? R.trackerMax(t2, x) : 'none'; };
+    eq('A counter that starts at a later level waits for it', [sol(4), sol(5), sol(11)], ['none', 1, 2]);
+    eq('A Pei Zin practitioner keeps the mystery', R.classFeatures(pz).some((f) => /^Mystery/.test(f.n)), true); }
   // Menu cards fold (0.88.2)
   eq('Every menu card folds: Characters open at first, the rest closed, each remembering how you left it', [(app.match(/\$\{fold\('/g) || []).length, /const MENU_OPEN = \{ characters: true \}/.test(app),
     /data-sec="menu_\$\{key\}"/.test(app), !/store\.settings\.open = \{/.test(app)], [10, true, true, true]);
@@ -986,7 +1015,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     eq('Magical Lineage on Fireball: Empower costs a level less', [R.spellSlot(wiz, fb).slot, R.spellSlot(wiz, fb).lineage, R.spellSlot(wiz, ms).slot], [4, true, 5]);
     eq('Kept when the character is saved and loaded', R.normalize(JSON.parse(JSON.stringify(wiz))).casters[0].spells.find((s) => s.name === 'Magic Missile').mm, ['Heighten Spell', 'Silent Spell']);
     const mmFeats = FE.filter((e) => (e.t || []).includes('Metamagic')).map((e) => e.n);
-    eq('Every metamagic feat in the list has a slot cost', [mmFeats.length, mmFeats.filter((n) => !R.isMetamagic(n))], [38, []]);
+    eq('Every metamagic feat in the list has a slot cost', [mmFeats.length, mmFeats.filter((n) => !R.isMetamagic(n))], [40, []]);
     eq('Spell names with metamagic', ['Empower Spell', 'Maximize Spell', 'Silent Spell', 'Quicken Spell', 'Enlarge Spell'].map(R.mmWord), ['Empowered', 'Maximized', 'Silent', 'Quickened', 'Enlarged']); }
   // Bonuses on rolls to confirm crits (0.80)
   { const TR = (await import('./data/traits.js')).default;
@@ -1094,7 +1123,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     const mk = (...feats) => { const h = R.normalize(R.newCharacter('T')); h.classes = [{ ...R.newClass('fighter'), level: 5 }]; R.syncClasses(h);
       for (const n of feats) R.addFeat(h, { name: n }); R.syncFeats(h); return h; };
     const sk = (h, k) => R.compute(h).skills.find((s) => s.key === k).total;
-    eq('177 feats have bonus codes, none of them a feat the app already counts by hand', [Object.keys(FX).length, Object.keys(FX).filter((k) => R.featRule(k)).length], [177, 0]);
+    eq('178 feats have bonus codes, none of them a feat the app already counts by hand', [Object.keys(FX).length, Object.keys(FX).filter((k) => R.featRule(k)).length], [178, 0]);
     const base = mk();
     eq('Always-on bonuses count: Sea Legs +2 Acrobatics, Climb and Swim; Warrior Priest +1 initiative',
       [sk(mk('Sea Legs'), 'acrobatics') - sk(base, 'acrobatics'), sk(mk('Sea Legs'), 'swim') - sk(base, 'swim'), R.compute(mk('Warrior Priest')).init.total - R.compute(base).init.total], [2, 2, 1]);
@@ -1691,7 +1720,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
 // Character traits and drawbacks
 {
   const TR = (await import('./data/traits.js')).default, T = (n) => TR.find((e) => e.n === n);
-  eq('Trait list: 240 from our books, every one summarised', [TR.length, TR.filter((e) => !e.s).length], [240, 0]);
+  eq('Trait list: 261 from our books, every one summarised', [TR.length, TR.filter((e) => !e.s).length], [261, 0]);
   const c = R.normalize({ ...R.newCharacter('T'), race: 'Elf', deity: 'Desna' });
   const skill = (D, k) => D.skills.find((x) => x.key === k);
   let D0 = R.compute(c);
@@ -1773,7 +1802,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
     [R.knowingEnemySkill(ke), kr1.total - kr0.total, kr1.cs, kl.total - R.compute({ ...ke, traits: [] }).skills.find((x) => x.key === 'k_local').total], ['k_religion', 1, true, 0]);
   eq('Every favored enemy has its Knowledge skill', ['Aberration', 'Dragon', 'Humanoid (Elf)', 'Monstrous Humanoid', 'Outsider (Evil)', 'Vermin', 'Ooze', 'Magical Beast'].map(R.enemyKnowledge),
     ['k_dungeoneering', 'k_arcana', 'k_local', 'k_nature', 'k_planes', 'k_nature', 'k_dungeoneering', 'k_arcana']);
-  eq('Every choice trait in the list has a valid choice', TR.filter((e) => e.ch).length, 36);
+  eq('Every choice trait in the list has a valid choice', TR.filter((e) => e.ch).length, 37);
   // Check for updates (0.89.5): the About button answers itself: lit "Update available", greyed "newest version", or a retry
   eq('Check for updates lights up, greys out, or offers a retry', await fetch('./app.js', { cache: 'reload' }).then((r) => r.text()).then((a) => [
     /upd-ready" data-act="apply-update">Update available</.test(a), /<button class="btn small" disabled>You’re on the newest version/.test(a), /setUpd\('error'\)/.test(a),
@@ -2031,7 +2060,7 @@ eq('normalize adds casting fields', [n.casters, n.trackers, n.xp, n.xpTrack], [[
   eq('A pick whose box went with a level stays, out of a box', cl0(bb).picks.map((x) => [x.n, !!x.slot]), [['Lesser Beast Totem', true], ['Moment of Clarity', false]]);
   eq('Picks survive a reload', R.normalize(JSON.parse(JSON.stringify(bb))).classes[0].picks.length, 2);
   const CH = (await import('./data/choices.js')).default, CL = (await import('./data/classes.js')).default;
-  const kinds = new Set(CH.map((e) => e.k)), books = ['Core', 'APG', 'ACG', 'UC', 'UM', 'UE', 'UCa', 'UI', 'UW', 'ARG', 'PU'];
+  const kinds = new Set(CH.map((e) => e.k)), books = ['Core', 'APG', 'ACG', 'UC', 'UM', 'UE', 'UCa', 'UI', 'UW', 'ARG', 'PU', 'HH'];
   const handed = [...new Set(CL.flatMap((e) => e.features.flatMap((f) => (f.ch || []).flatMap((g) => g.k))))];
   eq('Every choice has a summary and a book of ours; every kind a class hands out is in the list',
     [CH.filter((e) => !e.s || !e.src.length || !e.src.every((x) => books.includes(x.split(' ')[0]))).map((e) => e.n), handed.filter((k) => !kinds.has(k)), handed.filter((k) => !R.CHOICE_NAMES[k])], [[], [], []]);

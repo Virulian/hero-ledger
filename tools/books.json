@@ -1,5 +1,5 @@
 {
- "_": "Books Hero Ledger covers, in display order. short = code in src fields, aon = the name on aonprd.com pages, ogl = its OGL Section 15 line. Every fetch/build script reads this file (tools/books.py); adding a book is one entry here, then tools/build_all.py --fetch.",
+ "_": "Books Hero Ledger covers, in display order. short = code in src fields, aon = the name on aonprd.com pages, ogl = its OGL Section 15 line. Every fetch/build script reads this file (tools/books.py); adding a book is one entry here, then tools/build_all.py --fetch. also_ogl = Section 15 lines of books we took only a single entry from (Accomplished Sneak Attacker).",
  "books": [
   {
    "short": "Core",
@@ -55,6 +55,14 @@
    "short": "PU",
    "aon": "Pathfinder Unchained",
    "ogl": "Pathfinder Roleplaying Game Pathfinder Unchained © 2015, Paizo Inc.; Authors: Dennis Baker, Jesse Benner, Ross Beyers, Logan Bonner, Jason Bulmahn, Robert Emerson, Tim Hitchcock, Jason Nelson, Tom Phillips, Stephen Radney-MacFarland, Thomas M. Reid, Robert Schwalb, Mark Seifter, and Russ Taylor."
+  },
+  {
+   "short": "HH",
+   "aon": "Healer's Handbook",
+   "ogl": "Pathfinder Player Companion: Healer’s Handbook © 2016, Paizo Inc.; Authors: Alexander Augunas, David N. Ross, and Stephen Rowe."
   }
+ ],
+ "also_ogl": [
+  "Pathfinder Player Companion: Dirty Tactics Toolbox © 2015, Paizo Inc.; Authors: Alexander Augunas, Mikko Kallio, Anthony Li, Luis Loza, and Andrew Marlowe."
  ]
 }

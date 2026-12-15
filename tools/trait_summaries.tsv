@@ -238,3 +238,24 @@ Zealous Striker	+1 damage vs divine casters of another deity while your destruct
 Zealous	−5 on attack, +2 damage on your first attack against a creature of a different religion	sw(First attack vs another faith) attack -5 untyped & damage +2 trait
 Favored Son/Daughter	+1 Knowledge (local), a class skill; pick a respected townsperson as an ally	skill.k_local +1 trait ; cs skill.k_local
 Outlander	Pick why you came: +2 initiative, or +1 Knowledge (arcana or religion) and 3 stronger spells	choose (Exile) init +2 trait / (Lore Seeker) skill.k_arcana +1 trait + cs skill.k_arcana / (Missionary) skill.k_religion +1 trait + cs skill.k_religion
+Animal-Spirit Vitality	Once a day a healing spell restores 1 more hp per die while an animal is within 50 ft	uses 1
+Bloody Vengeance	+2 to confirm critical hits against creatures with an evil aura	sw(Confirming vs an evil aura) confirm +2 trait
+Curse Queller	+2 on caster level checks to treat afflictions, and +1 on saves vs curses	sw(Vs curses) save +1 trait
+Debt to a Witch	+2 on saves vs cold spells and the dangers of cold weather	sw(Vs cold spells and weather) save +2 trait
+Educated Druggist	Alchemical remedies you give have their alchemical bonus raised by 1 and heal 1 hp
+Envoy of Healing	Reroll natural 1s on healing dice from channel energy, fervor and lay on hands
+Godless Resolve	Heal is a class skill; +2 on Heal to stabilize the dying and stop bleeding	cs skill.heal ; sw(Stabilizing or stopping bleeding) skill.heal +2 trait
+Guerrilla Mender	Heal is a class skill; allies you treat for poison or disease get +1 more on the save	cs skill.heal
+Heir of Chu Ye	Treating deadly wounds without a healer's kit costs you 2 less, and works up to 48 hours after the injury
+Iobarian Survivor	+4 on Fortitude saves vs catching a disease from someone you are treating	sw(Vs a patient's disease) save.fort +4 trait
+Jadwiga Medicine	Once a day when you cast a healing spell or hex, an immediate Intimidate check at +2 to demoralize	uses 1 ; sw(Jadwiga Medicine) skill.intimidate +2 trait
+Mana Wastes Medic	Treating deadly wounds and your healing extracts restore 1 more hp
+Mwangi Herbal Tradition	Heal is a class skill; +4 on Heal for long-term care	cs skill.heal ; sw(Long-term care) skill.heal +4 trait
+Near-Death Experience	+1 on Con checks to stabilize, and you die 2 hp later than normal
+Patron's Boon	Heal checks to stop your bleeding have their DC lowered by 4
+Prestigious Healer	Once a day when you cast a healing spell, an immediate Diplomacy check at +2 to improve attitudes	uses 1 ; sw(Prestigious Healer) skill.diplomacy +2 trait
+Scarred by War	+1 on Diplomacy outside combat; your healing of others restores 1 more hp	sw(Outside combat) skill.diplomacy +1 trait
+Servitor of Spirits	Each day accept a medium spirit's taboo for +1 on one roll that spirit favors	uses 1
+Skilled Surgeon	Surgery damage you deal is kept to the minimum; your long-term care restores 1 more a day
+Soul-Searcher's Strength	+1 on the saving throw you pick	choose (Fortitude) save.fort +1 trait / (Reflex) save.ref +1 trait / (Will) save.will +1 trait
+Sustaining Performance	Once a day stabilize a dying creature within 30 ft. with a DC 15 Perform check; Perform can stand in for Heal in long-term care	uses 1

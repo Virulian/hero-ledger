@@ -1650,3 +1650,10 @@ Wandering Weather	Control weather that moves with you
 Water Walk, Communal	Water walk shared among touched creatures
 Whip of Ants	Swarm whip deals army ant swarm damage (3d6)
 Whip of Centipedes	Swarm whip deals centipede swarm damage (2d6)
+Balance of Suffering	9d6 + CL damage to a living creature, and a second one heals that much (undead are harmed)
+Befuddled Combatant	Curse: target's attacks deal minimum damage and its ability and spell DCs drop by 4
+Curative Distillation	Heals 1d8 + CL (max +10) and applies the healing herb, remedy or potion used to cast it
+Healing Flames	Burst of 1d8 per 2 levels (max 5d8) that burns evil and heals good
+Healing Token	Holy symbols let their bearers call for your healing, which you send as an immediate action
+Inspiring Recovery	Heals 1d8 per 2 levels, revives the dead within 1 round; allies who see it get +2
+Purify Body	Heals 3d8 + CL (max +20), all physical ability damage, pain, and several conditions

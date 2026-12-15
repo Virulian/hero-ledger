@@ -9,7 +9,7 @@ import { icon, statIcon, gearIcon, slotIcon, trackerIcon, crestSvg, crestLook, c
 import CHANGES from './changes.js';
 import USES from './data/text/uses.js';
 
-const APP_VERSION = '0.89.7';
+const APP_VERSION = '0.90.0';
 // On the test server, ?slot=2 keeps a second, separate set of characters, so two tabs can play two phones in a party.
 const KEY = 'heroLedger.v1' + ((['localhost', '127.0.0.1'].includes(location.hostname) && (location.search.match(/[?&]slot=(\w+)/) || [])[1]) ? '.' + location.search.match(/[?&]slot=(\w+)/)[1] : '');
 // Keep the last few errors on this phone, for Settings → Report a problem.
@@ -4200,7 +4200,7 @@ function castFromDrawer(ds) {
 // ---------- Rules lists (weapons and feats now; gear and magic items later) ----------
 const DB = {};
 const BOOK_NAMES = { Core: 'Core Rulebook', APG: 'Advanced Player’s Guide', ACG: 'Advanced Class Guide', UC: 'Ultimate Combat', UM: 'Ultimate Magic',
-  UE: 'Ultimate Equipment', UCa: 'Ultimate Campaign', UI: 'Ultimate Intrigue', UW: 'Ultimate Wilderness', ARG: 'Advanced Race Guide', PU: 'Pathfinder Unchained', DTT: 'Dirty Tactics Toolbox' };
+  UE: 'Ultimate Equipment', UCa: 'Ultimate Campaign', UI: 'Ultimate Intrigue', UW: 'Ultimate Wilderness', ARG: 'Advanced Race Guide', PU: 'Pathfinder Unchained', HH: 'Healer’s Handbook', DTT: 'Dirty Tactics Toolbox' };
 const featType = (t) => (e) => e.t.includes(t);
 const traitCat = (k) => (e) => e.c === k;
 const traitCounted = (e) => !!(e.fx?.length || e.sw?.length || e.uses || e.cs?.length || e.prof?.length || (e.ch && e.ch.k !== 'text'));
@@ -5276,7 +5276,7 @@ const KIND_CLASS = { 'discovery': 'Alchemist', 'grand discovery': 'Alchemist', '
   'animal focus': 'Hunter', 'investigator talent': 'Investigator', 'magus arcana': 'Magus', 'ninja trick': 'Ninja', 'master trick': 'Ninja',
   'mystery': 'Oracle', 'curse': 'Oracle', 'revelation': 'Oracle', 'mercy': 'Paladin', 'oath': 'Paladin', 'favored enemy': 'Ranger', 'favored terrain': 'Ranger',
   'ranger trap': 'Ranger', 'rogue talent': 'Rogue', 'advanced rogue talent': 'Rogue', 'spirit': 'Shaman', 'shaman hex': 'Shaman', 'shifter aspect': 'Shifter',
-  'slayer talent': 'Slayer', 'advanced slayer talent': 'Slayer', 'social talent': 'Vigilante', 'vigilante talent': 'Vigilante', 'blessing': 'Warpriest',
+  'slayer talent': 'Slayer', 'advanced slayer talent': 'Slayer', 'social talent': 'Vigilante', 'vigilante talent': 'Vigilante', 'blessing': 'Warpriest', 'nature bond': 'Druid',
   'hex': 'Witch', 'major hex': 'Witch', 'grand hex': 'Witch', 'patron': 'Witch', 'school': 'Wizard', 'arcane discovery': 'Wizard', 'masterpiece': 'Bard',
   'versatile performance': 'Bard, Skald', 'vow': 'Monk', 'dare': 'Gunslinger, Swashbuckler',
   'unchained rage power': 'Barbarian (Unchained)', 'ki power': 'Monk (Unchained)', 'style strike': 'Monk (Unchained)', 'unchained rogue talent': 'Rogue (Unchained)',
@@ -5455,7 +5455,7 @@ function pickDrawer() {
   const L = { feats: ['Feats', 'Search names, what they do, prerequisites'], items: ['Gear and magic items', 'Search names, what they do, slots'],
     weapons: ['Weapons', 'Search names, specials, groups'], traits: ['Traits & drawbacks', 'Search names, what they do, races, deities'], races: ['Races', 'Search names and racial traits'],
     archetypes: [`Archetypes for ${esc(targetClass(st.target)?.name || 'your class')}`, 'Search names, what they do, what they replace'],
-    choices: [st.cslot ? `${esc(R.choiceName(st.cslot.kinds[0], true))}${st.cslot.label ? ` for ${esc(st.cslot.label)}` : ''}` : 'Class choices', 'Search names, what they do, prerequisites'],
+    choices: [st.cslot ? `${esc(st.cslot.title || R.choiceName(st.cslot.kinds[0], true))}${st.cslot.label ? ` for ${esc(st.cslot.label)}` : ''}` : 'Class choices', 'Search names, what they do, prerequisites'],
     deities: ['Deities', 'Search names, domains, weapons, areas'], animals: ['Animal companions & mounts', 'Search names, speeds, abilities'], familiars: ['Familiars', 'Search names and what you gain'],
     eidolons: ['Eidolon base forms', 'Search forms'], evolutions: [char().pet?.kind === 'eidolon' ? `Evolutions for ${esc(char().name || 'your eidolon')}` : 'Evolutions', 'Search names and what they do'],
     ucforms: ['Eidolon subtypes and forms (Unchained)', 'Search subtypes, alignments, forms'], ucevolutions: [char().pet?.kind === 'eidolon' ? `Unchained evolutions for ${esc(char().name || 'your eidolon')}` : 'Eidolon evolutions (Unchained)', 'Search names and what they do'],
@@ -5487,7 +5487,7 @@ function pickDrawer() {
     <div class="toolbar gap-top">${PICK_FILTERS[st.list].map(([k, t]) => `<button class="chip" data-pick-filter="${k}" aria-pressed="${st.filters.includes(k)}">${t}</button>`).join('')}</div>
     <div id="pick-rules">${rulesChips()}</div>
     <div id="pick-list" class="pick-list gap-top">${pickList()}</div>
-    <p class="hint">${st.list === 'ucforms' || st.list === 'ucevolutions' ? 'From Pathfinder Unchained (Open Game Content)' : 'From the Core Rulebook, the Advanced Player’s, Advanced Class and Advanced Race Guides and the Ultimate books (Open Game Content)'}${HB.HB_LISTS[st.list] ? ', plus your homebrew' : ''}.${master().booksOff?.length ? ` Books switched off for ${esc(master().name || 'this character')} are left out (menu → Characters → Books).` : ''}</p>
+    <p class="hint">${st.list === 'ucforms' || st.list === 'ucevolutions' ? 'From Pathfinder Unchained (Open Game Content)' : 'From the Core Rulebook, the Advanced Player’s, Advanced Class and Advanced Race Guides, the Ultimate books and the Healer’s Handbook (Open Game Content)'}${HB.HB_LISTS[st.list] ? ', plus your homebrew' : ''}.${master().booksOff?.length ? ` Books switched off for ${esc(master().name || 'this character')} are left out (menu → Characters → Books).` : ''}</p>
     <div class="btn-row gap-top">${HB.HB_LISTS[st.list] ? `<button class="btn small" data-hb-new>+ Make your own ${esc(HB.HB_LISTS[st.list].toLowerCase())}</button>` : ''}
       <button class="btn ghost" data-act="close">Close</button></div>`;
 }

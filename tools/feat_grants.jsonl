@@ -395,3 +395,5 @@
 {"key": "Monk (Unchained)|Stunning Fist (Ex)", "grants": [{"lv": [1], "named": "Stunning Fist", "noPrereq": true}], "modifies": [], "note": ""}
 {"key": "Monk (Unchained)|Unarmed Strike (Ex)", "grants": [{"lv": [1], "named": "Improved Unarmed Strike"}], "modifies": [], "note": ""}
 {"key": "Rogue (Unchained)|Finesse Training (Ex)", "grants": [{"lv": [1], "named": "Weapon Finesse"}], "modifies": [], "note": ""}
+{"key": "cleric|Angelfire Apostle|Extra Channel", "grants": [{"lv": [1], "named": "Extra Channel"}], "modifies": [], "note": ""}
+{"key": "wizard|Arcane Physician|Brew Potion", "grants": [{"lv": [1], "named": "Brew Potion", "noPrereq": true}], "modifies": [], "note": ""}

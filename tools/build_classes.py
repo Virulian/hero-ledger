@@ -253,7 +253,8 @@ for path, name, pr in pages:
     feats = {}
     for nm, body in zip(parts[1::2], parts[2::2]):
         nm = fix(text(nm)).strip(' :'); v = fix(text(body)).lstrip(': ')
-        if not v or nm.lower() in ('source', 'here', 'note from nethys', 'swashbuckler deeds', 'example'): continue
+        if not v or nm.lower() in ('source', 'here', 'note from nethys', 'swashbuckler deeds', 'example',
+                                   'druidic herbalism'): continue   # a nature bond option: an entry of data/choices.js
         if nm not in feats: feats[nm] = v
         else: feats[nm] += ' ' + v
     prof = feats.pop('Weapon and Armor Proficiency', '') or feats.pop('Weapon and Armor Proficiencies', '')

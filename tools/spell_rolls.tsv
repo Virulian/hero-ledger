@@ -283,3 +283,8 @@ Word of Chaos	{"k":"dmg","d":"3d6","lvl":1,"lvlMax":25,"t":"untyped","note":"onl
 World Wave	{"k":"dmg","d":"6d6","t":"bludgeoning","note":"swell 1d6; double vs constructs and undead"}
 Wrathful Mantle	{"k":"dmg","d":"2d8","t":"force","note":"when dismissed, creatures within 5 ft"}
 Wreath of Blades	{"k":"dmg","d":"1d4","per":2,"max":10,"t":"untyped","note":"starting turn in area; bypasses DR/silver"}
+Balance of Suffering	{"k":"dmg","d":"9d6","lvl":1,"t":"untyped","note":"second target heals that much; undead take it instead"}
+Curative Distillation	{"k":"heal","d":"1d8","lvl":1,"lvlMax":10,"t":"positive energy","note":"plus what the herb, remedy or potion does"}
+Healing Flames	{"k":"dmg","d":"1d8","per":2,"max":5,"t":"fire and divine","note":"good creatures heal this much, neutral allies half"}
+Inspiring Recovery	{"k":"heal","d":"1d8","per":2,"max":10,"t":"positive energy","undead":true,"atk":"mt"}
+Purify Body	{"k":"heal","d":"3d8","lvl":1,"lvlMax":20,"t":"positive energy","note":"half of any excess becomes temporary hp"}

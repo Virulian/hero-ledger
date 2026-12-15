@@ -1301,3 +1301,15 @@ Water Skinned	Snuff small flames by touching them
 Wings of Air	Better saves vs. air and electricity, supernatural fly speed
 Accomplished Sneak Attacker	+1d6 sneak attack, up to half your level in dice
 Signature Skill	Pick a skill you have 5 ranks in: you gain its skill unlocks at 5, 10, 15 and 20 ranks, as rogue’s edge does (stacks with it)	
+Combat Vigor	Vigor pool of Con bonus points: standard action, spend 1 per 3 HD to heal 1d6 each (max 7d6), then fatigued 1 minute
+Conditional Spell	Add a conditional favor style restriction to a spell; slot 1 level higher
+Contingent Spell	Store a cure or condition-removing spell in a target until your trigger happens, up to 10 min/level; slot 2 levels higher
+Curative Mastery	Make an item built with a conjuration spell cast cure light wounds, 1/day plus more as your base Fortitude rises
+Fortuitous Vigor	+1 vigor point; on a natural 20 or a critical threat, spend vigor to heal as a swift action
+Insidious Healing	Anyone who accepts your healing without a save takes −4 on saves vs your other targeted spells for 24 hours
+Lifebound	Healing past your maximum becomes temporary hp, up to half your level, for 1 round per level
+Painful Cures	Your healing can hurt: nonlethal damage equal to the healing, and −2 on saves and skills after a failed save
+Restorative Vigor	+1 vigor point; a vigor point can heal 1d3 Str, Dex or Con damage in place of 1d6 hp
+Take a Breather	+1 vigor point; heal with vigor as a swift action instead of taking an attack of opportunity
+Unconquerable Resolve	Each use of resolve also gives 1 temporary hp per Hit Die; can be taken more than once
+Vim and Vigor	+1 vigor point; vigor fatigue lasts only 3 rounds, and +2 on saves vs fatigue and exhaustion	sw(Vs fatigue or exhaustion) save +2 untyped

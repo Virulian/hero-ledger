@@ -6,7 +6,7 @@
 #   cs +skill -skill      class skills added or removed       wp simple martial     weapon groups (replaces the class's)
 #   prof a, b             weapons added                       spd -1                one fewer spell per day of each level
 #   unprof a, b           class weapons lost
-#   ranks N               skill ranks per level               from N                the level it arrives at, when the page says no level
+#   ranks N               skill ranks per level               from N                the level it arrives at, when the page says no level or a later one
 import sys, os, re, html, json, difflib
 sys.path.insert(0, os.path.dirname(__file__))
 src_dir, classes_js, outp, sump = sys.argv[1:5]
@@ -15,7 +15,8 @@ def fix(s): return re.sub(r'(?<=\w)[�?](?=[a-z]\b|s\b|t\b|ll\b|re\b|ve\b|d\b)'
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import books, textstore  # tools/books.json: the one book list; textstore: the rules-text store
 BOOKS = books.LONG
 KNOW = ['arcana', 'dungeoneering', 'engineering', 'geography', 'history', 'local', 'nature', 'nobility', 'planes', 'religion']
-ALT_FIX = {'rogue|Knife Master': ['Sneak Attack']}   # Sneak Stab supplements sneak attack
+ALT_FIX = {'rogue|Knife Master': ['Sneak Attack'],   # Sneak Stab supplements sneak attack
+           'oracle|Pei Zin Practitioner': ['Mystery']}   # only the mystery's class skills go, not the mystery
 SKILLS = 'acrobatics appraise bluff climb craft diplomacy disable disguise escape fly handle heal intimidate linguistics perception perform profession ride sense sleight spellcraft stealth survival swim umd'.split() + ['k_' + k for k in KNOW]
 TARGETS = set('str dex con int wis cha ac attack attack.melee attack.ranged damage damage.melee damage.ranged save save.fort save.ref save.will init cmb cmd hp speed skill concentration channel confirm'.split()) | {'skill.' + k for k in SKILLS}
 TYPES = set('racial dodge natural untyped luck morale competence insight sacred profane deflection enhancement armor shield alchemical circumstance cover size resistance naturalEnh'.split())
@@ -222,7 +223,7 @@ for fixed, where in sorted(lists.items()):
             if fk in sums:
                 fe['s'] = sums[fk][0]; fe.update(effects(sums[fk][1], fk))
                 if 'from' in fe:
-                    if not fe['lv']: fe['lv'] = [fe['from']]
+                    fe['lv'] = [fe['from']]
                     del fe['from']
             if not fe['lv']:   # no level named: the class feature it shares a name with, else what it replaces, else 1st
                 same = match_feature(nm, cls)

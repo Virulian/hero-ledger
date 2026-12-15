@@ -519,15 +519,49 @@ for path, nm in detail_files('ShamanSpiritDisplay'):
         add('shaman hex', p['n'], src, p['text'], ty=p['ty'], parent=[n], pre=pre, lv=pre_level(pre) if pre else None)
 
 # Warpriest blessings: a minor and a major power.
+# A later book's replacement blessing (an h2 below: Cooperation for Community) swaps one of the two powers: it becomes an
+# entry of its own, "Community (Cooperation)", with the blessing it replaces as its parent.
 for path, nm in detail_files('WarpriestBlessingDisplay'):
-    sec = first_section(read(path))
-    sec = re.split(r'<h2 class="title">', sec)[0]
+    sec, *swaps = re.split(r'<h2 class="title">', first_section(read(path)))
     n = re.sub(r'\s+Blessing$', '', h1_name(sec))
     pw = []
     for k, v in fields(sec).items():
         m = re.match(r'(.*?)\s*\((minor|major)\)', k)
         if m: pw.append({'n': clean_name(m.group(1))[0], 'lv': level_in(v, 1 if m.group(2) == 'minor' else 10)})
     add('blessing', n, source_of(sec)[0], text(after_fields(sec)), u='WarpriestBlessingDisplay.aspx?ItemName=' + nm, powers=pw)
+    for sw in swaps:
+        m = re.search(r'<i>([^<]*?)\s*\((Minor|Major)\)</i>\s*:(.*)', sw, re.S)
+        if not m or 'Replacement Blessing' not in sw: continue
+        at = 0 if m.group(2) == 'Minor' else 1
+        txt = text(re.split(r'</span>|<div', m.group(3))[0])
+        new = [dict(x) for x in pw]
+        new[at] = {'n': clean_name(m.group(1))[0], 'lv': pw[at]['lv'], 'text': txt}
+        add('blessing', f'{n} ({clean_name(sw.split("</h2>")[0])[0]})', source_of(sw)[0],
+            f'As the {n} blessing, except that {new[at]["n"]} replaces {pw[at]["n"]}.\n{new[at]["n"]}: {txt}',
+            u='WarpriestBlessingDisplay.aspx?ItemName=' + nm, powers=new, parent=[n])
+
+# Hexes an archetype adds to the shaman's list (Benefactor): its page has them inside one feature.
+def archetype_hexes(page, feature, only):
+    p = os.path.join(d, '..', 'arch', page)
+    t = re.sub(r'(?is).*?<b>' + re.escape(feature) + r'</b>', '', main(read(p)), count=1)
+    body = re.split(r'(?i)<b>|<h[123]|</span>', t)[0]
+    for m in re.finditer(r'(?s)<i>([^<]+?)(?:\s*\((Ex|Su|Sp)\))?</i>\s*(?:\((Ex|Su|Sp)\))?\s*:\s*(.*?)(?=<br|$)', body):
+        add('shaman hex', clean_name(m.group(1))[0], source_of(main(read(p)))[0], text(m.group(4)), ty=m.group(2) or m.group(3), only=only,
+            pre=find_pre(text(m.group(4))))
+archetype_hexes('a_Shaman_Benefactor.html', 'Benefactor Hexes', 'Benefactor')
+
+# Druidic herbalism: the third nature bond, beside an animal companion and a domain. Its page is plain paragraphs, so the
+# three steps (1st, 4th, 7th level) get names of ours.
+_h = main(read(P('DruidHerbalism.html')))
+_hp = [text(x) for x in re.split(r'(?:<br\s*/?>\s*)+', _h.split('</h1>', 1)[1]) if text(x)][1:]
+_at = lambda n: ' '.join(x for x in _hp if re.search(rf'\b[Aa]t {n}th level', x))
+_four, _seven = _at(4), _at(7)
+_mix = next(x for x in _hp if re.search(r'\b4th level', x) and re.search(r'\b7th level', x))   # one paragraph covers both
+_a, _b = _mix[:_mix.index('At 7th level')].strip(), _mix[_mix.index('At 7th level'):].strip()
+add('nature bond', 'Druidic Herbalism', ['HH'] if re.search(r'Healer.s Handbook', _h) else [], '\n'.join(_hp), druid=True, u='DruidHerbalism.aspx',
+    powers=[{'n': 'Herbal Concoctions', 'lv': 1, 'text': '\n'.join(x for x in _hp if not re.search(r'\b(?:4|7)th level', x))},
+            {'n': 'Disguised and Cheaper Concoctions', 'lv': 4, 'text': _four.replace(_mix, _a)},
+            {'n': 'Quick and Higher-Level Concoctions', 'lv': 7, 'text': _seven.replace(_mix, _b)}])
 
 # Arcane schools, elemental schools and focused schools (the main school's powers with the replacements applied).
 OPP = {'Air': 'Earth', 'Earth': 'Air', 'Fire': 'Water', 'Water': 'Fire', 'Metal': 'Fire', 'Wood': 'Metal', 'Universalist': 'None'}
@@ -696,7 +730,7 @@ if os.path.exists(sump):
     for line in open(sump, encoding='utf-8'):
         p = line.rstrip('\n').split('\t')
         if len(p) >= 3: sums[(p[0].strip(), p[1].strip())] = p[2].strip()
-FIELDS = ['k', 'n', 'ty', 'arch', 'g', 'parent', 'src', 'lv', 'pre', 'req', 'druid', 'skill', 'skills', 'feats', 'spells', 'hexes', 'powers',
+FIELDS = ['k', 'n', 'ty', 'arch', 'only', 'g', 'parent', 'src', 'lv', 'pre', 'req', 'druid', 'skill', 'skills', 'feats', 'spells', 'hexes', 'powers',
           'final', 'opp', 'edict', 's', 'u']
 out, missing = [], 0
 for key in sorted(ENT, key=lambda x: (x[0], x[1].lower(), x[1])):

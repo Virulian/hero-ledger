@@ -1132,3 +1132,20 @@
 {"t":"choices","key":"mystery|Stone","a":{"use":null}}
 {"t":"choices","key":"mystery|Time","a":{"use":null}}
 {"t":"choices","key":"mystery|Wind","a":{"use":null}}
+{"t":"feats","key":"Combat Vigor","a":{"use":{"base":0,"ability":"con","t":"Con bonus vigor points a day"}}}
+{"t":"feats","key":"Curative Mastery","a":{"sv":null,"use":{"base":1,"t":"once a day, +1 for each +2 base Fortitude from +4 to +12"}}}
+{"t":"choices","key":"mystery|Succor","a":{"use":null,"act":null,"sv":null}}
+{"t":"choices","key":"revelation|Shell of Succor","a":{"act":"standard","use":{"base":1,"at":[11,19],"t":"once a day, +1 at 11th and 19th"}}}
+{"t":"choices","key":"revelation|Curse of Dampening","a":{"use":{"base":1,"at":[11,15],"t":"once a day, +1 at 11th and 15th"}}}
+{"t":"choices","key":"revelation|Pitiful Foe","a":{"use":{"base":1,"at":[7,15],"t":"once a day, +1 at 7th and 15th"}}}
+{"t":"choices","key":"shaman hex|Boon Reservoir","a":{"act":null,"use":{"base":1,"t":"once a day"}}}
+{"t":"archetype_features","key":"shaman|Benefactor|Benefactor Hexes","a":{"use":null,"act":null}}
+{"t":"archetype_features","key":"bard|Faith Singer|Devout Spell Knowledge (Su)","a":{"use":{"base":1,"at":[6,10,14,18],"t":"each domain spell once a day"}}}
+{"t":"archetype_features","key":"bard|Solacer|Creative Treatment (Su)","a":{"use":{"base":1,"at":[6,10,14,18],"t":"once a day, +1 at 6th and every 4 levels after"}}}
+{"t":"archetype_features","key":"bard|Solacer|Learned Physician (Ex)","a":{"use":{"base":0,"at":[5,11,17],"t":"take 20 on Heal once a day from 5th, +1 at 11th and 17th"}}}
+{"t":"archetype_features","key":"alchemist|Wasteland Blightbreaker|Healing Infusion (Sp, Su)","a":{"use":null,"act":null}}
+{"t":"archetype_features","key":"cleric|Sacred Attendant|Inspiring Camaraderie (Sp)","a":{"use":{"base":1,"at":[12,16,20],"t":"once a day, +1 at 12th and every 4 levels after"}}}
+{"t":"archetype_features","key":"druid|Restorer|Enemy of Blight (Ex)","a":{"use":null}}
+{"t":"archetype_features","key":"ranger|Wilderness Medic|Rallying Bond (Sp)","a":{"use":null,"act":null}}
+{"t":"archetype_features","key":"summoner (unchained)|Fey Caller|Base Evolutions","a":{"use":null}}
+{"t":"class_features","key":"Summoner (Unchained)|Maker’s Call (Su)","a":{"use":{"base":-0.5,"perLevel":0.25,"t":"once at 6th, +1 every 4 levels after"}}}

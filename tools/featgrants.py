@@ -7,7 +7,7 @@
 # The app reads them as feature.fg (grants) and feature.fm (modifies); feature.feat is dropped wherever a line exists.
 # Class choices (rage powers, talents, hexes, bloodlines, domains …) come from tools/choice_grants.json:
 # {"Class|Feature" or "classkey|Archetype|Feature": [{"k": [kinds from data/choices.js], "lv": [class levels], "opt": 1 for
-# optional picks with no slots (masterpieces, vows), "note": "..."}]}. The app reads them as feature.ch.
+# optional picks with no slots (masterpieces, vows), "label": heading of its box when the first kind's name won't do, "note": "..."}]}. The app reads them as feature.ch.
 import json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 def load_choices():

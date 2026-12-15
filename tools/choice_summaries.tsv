@@ -1787,3 +1787,40 @@ Knockback Kick	style strike	Kick; on a hit, free CMB check to push the foe 10 ft
 Leg Sweep	style strike	Kick; on a hit, make a free trip attempt that doesn't provoke
 Shattering Punch	style strike	Fist; on a hit, the attack ignores damage reduction and hardness
 Spin Kick	style strike	Kick; the attack targets flat-footed AC (not vs uncanny dodge)
+Neutralizing Bomb	discovery	Bomb deals no damage; those in the splash get new saves vs poison, conditions and ongoing damage
+Purging Mutagen	discovery	Non-alchemist drinker is nauseated 1 round but gets an extra save vs each poison and disease
+Remady Extract	discovery	Blend an alchemical remedy into an extract so both work; extract is 1 level higher; alchemist 4th+
+Death Interrupted	grand hex	Keep a dead creature's soul in your familiar up to 1 hour/level, then revive it with 5d8 + CL hp
+Ameliorating	hex	Touch holds off dazzled, fatigued, shaken or sickened 1 min/level, or gives +4 on saves vs two for 24 hours
+Major Ameliorating	major hex	As ameliorating, for blindness, deafness, curses, diseases or poisons
+Regenerative Sinew	major hex	Touch gives fast healing 5 for half your level in rounds, or heals 4 ability damage; regrows limbs at 15th
+Endless Waltz of the Eldest	masterpiece	One ally within 30 ft. heals 3 hp a round, and its healing spells restore 3 more
+Symphony of Sylandurla's Ascent	masterpiece	Allies within 30 ft. are immune to one condition or effect you name, with new saves if already affected
+Amputated	mercy	Lay on hands also regrows limbs, bones and organs; needs the injured mercy
+Confused	mercy	Lay on hands also ends confusion
+Deceived	mercy	Lay on hands also gives a new save vs illusions that fooled the target in the last minute
+Enfeebled	mercy	Lay on hands also ends magic that lowers one ability score
+Ensorcelled	mercy	Lay on hands also tries to dispel magic on the target, at your paladin level
+Haunted	mercy	Lay on hands also wards vs possession and mind control, with a new save vs charms and compulsions
+Injured	mercy	Lay on hands also gives fast healing 3 for half your paladin level in rounds
+Petrified	mercy	Lay on hands also turns a petrified creature back to flesh
+Restorative	mercy	Lay on hands also heals 1d4 damage to one ability score; needs the enfeebled mercy
+Riled	mercy	Lay on hands also calms emotions, suppressing morale bonuses such as rage
+Targeted	mercy	Lay on hands also wards the target as sanctuary does
+Succor	mystery	Support mystery: weaken foes, shield allies with temporary hp, better aid another and shared teamwork feats
+Recovery	patron	Patron of healing and freedom, from liberating command to mass heal
+Curse of Dampening	revelation	One foe within 30 ft. deals minimum damage for half your level in rounds (Will negates); 1/day, oracle 7th+
+Enhanced Inflictions	revelation	Inflict spells' damage bonus caps at your oracle level instead of the spell's limit
+Perfect Aid	revelation	Bodyguard as a bonus feat; your aid another bonus is 1 higher, rising to +5 more at 19th
+Pitiful Foe	revelation	One foe within 30 ft. (Will negates) threatens no one, can't crit, and natural 20s aren't automatic
+Shell of Succor	revelation	Touch gives 1d6 temporary hp per 2 levels + Cha for 1 min/level; 1/day, oracle 3rd+
+Teamwork Mastery	revelation	Bonus teamwork feat; touch an ally to lend it one you have, 3 + Cha times a day
+Community (Cooperation)	blessing	Community blessing, but the 1st-level power lends or borrows a teamwork feat by touch
+Healing (Restoration)	blessing	Healing blessing, but the 1st-level power relieves fatigued, shaken or sickened for 1 minute
+Healing (Resurrection)	blessing	Healing blessing, but at 10th you briefly raise a fallen ally, staggered, to fight on
+Liberation (Freedom)	blessing	Liberation blessing, but at 10th your own freedom lasts 1 minute
+Nobility (Martyr)	blessing	Nobility blessing, but at 10th you take half an ally's wounds within 50 ft. for 1 minute
+Boon Reservoir	shaman hex	Daily ritual gives allies a pool of points for +2 on saves; Benefactor archetype
+Expanded Boon	shaman hex	Boon points can boost attacks, ability checks or skill checks instead; needs boon reservoir
+Suppress Curse	shaman hex	Touch suppresses one curse for 1 hour, long enough to remove a cursed item; Benefactor archetype
+Druidic Herbalism	nature bond	Brew druid spells into herbal concoctions that work as potions, Wis modifier free a day; better at 4th and 7th

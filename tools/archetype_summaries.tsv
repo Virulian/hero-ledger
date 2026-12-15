@@ -3145,3 +3145,83 @@ summoner (unchained)|Leshy Caller|Ability Scores	Leshy eidolon base ability scor
 summoner (unchained)|Leshy Caller|Free Evolutions	Leshy eidolon's free evolutions are arm and leg limbs and a sting	
 summoner (unchained)|Leshy Caller|Free	Conifer leshy eidolon's free evolutions are claws and arm and leg limbs	
 summoner (unchained)|Leshy Caller|Summon Nature’s Ally (Sp)	Spell-like summon nature's ally, usable 3 + Cha modifier times per day	uses 3 + cha
+alchemist|Sacrament Alchemist|	Devout alchemist whose special cognatogen lends a domain’s powers in place of a mutagen	
+alchemist|Sacrament Alchemist|Faithful	Must worship a deity and stay within one alignment step of it	
+alchemist|Sacrament Alchemist|Sacramental Cognatogen (Su)	In place of a mutagen, gain the powers of one of your deity’s domains for 10 min/level, at −2 Dex; no mutagen discoveries	sw(Sacramental cognatogen) dex -2 untyped
+alchemist|Sacrament Alchemist|Divinely Inspired Alchemy (Su)	Once a day while preparing extracts, gain a discovery you qualify for (at level − 2) for 24 hours	uses 1
+alchemist|Sacrament Alchemist|Discoveries	Suggested discoveries: combine extracts, dilution, infusion, ranged baptism	
+alchemist|Wasteland Blightbreaker|	Mana Wastes healer who shares healing extracts and breaks curses instead of mastering poison	
+alchemist|Wasteland Blightbreaker|Healing Infusion (Sp, Su)	Healing extracts work as infusions and can be swapped out; with infusion, absorb one by touch injection once a day	
+alchemist|Wasteland Blightbreaker|Swift Healing Infusions (Sp)	Absorb a healing infusion at will as a standard action, then deliver it as a swift one	
+alchemist|Wasteland Blightbreaker|Banish Blights (Su)	A 3rd-level or higher healing infusion can also break enchantments and curses, or dispel primal magic, with a caster level check	
+alchemist|Wasteland Blightbreaker|Discoveries	Suggested discoveries: dispelling bomb, elixir of life, healing bomb, healing touch, infusion, spontaneous healing	
+bard|Faith Singer|	Bard of a deity who casts domain spells while performing	
+bard|Faith Singer|Faithful	Must worship a deity and stay within one alignment step of it	
+bard|Faith Singer|Devout Spell Knowledge (Su)	Pick a deity’s domain; while performing, cast its 1st-level spell once a day, with the next level’s spell added at 6th and every 4 levels	
+bard|Solacer|	Healer bard whose performances steady minds and mend souls	
+bard|Solacer|Class Skills	Heal is a class skill in place of Appraise	cs +heal -appraise
+bard|Solacer|Learned Physician (Ex)	Half level on Heal, and untrained Knowledge checks; from 5th take 10 on Knowledge and take 20 on Heal once a day, more at 11th and 17th	skill.heal +max(1,floor(L/2)) untyped ; from 1
+bard|Solacer|Inspire Tenacity (Su)	Performance: dying allies within 30 ft. stabilize, and allies get +2 on saves vs mind-affecting effects, poison and disease	sw(Inspire Tenacity: mind-affecting, poison, disease) save +2 morale
+bard|Solacer|Creative Treatment (Su)	Reroll a failed Heal check once a day, one more at 6th and every 4 levels; Charisma for calming sanity and madness	
+bard|Solacer|Invigorating Artistry (Su)	An hour’s performance gives +3 on saves vs curses, possession and mind control for 24 hours, with a new save if already affected	sw(Invigorating Artistry: curses, possession, control) save 3+floor(L/16)+floor(L/19) untyped
+cleric|Angelfire Apostle|	Cleric of blinding, cleansing light who channels more and casts less	
+cleric|Angelfire Apostle|Armor Proficiency	No medium armor proficiency	
+cleric|Angelfire Apostle|Diminished Spellcasting	One fewer spell a day of each level	spd -1
+cleric|Angelfire Apostle|Extra Channel	Extra Channel as a bonus feat	
+cleric|Angelfire Apostle|Channel Angelfire (Su)	Must channel positive energy; it also dazzles creatures that aren’t good for 1 round, no save	
+cleric|Angelfire Apostle|Versatile Healing Channel (Sp)	Spend two channels to cast a restorative spell: lesser restoration at 5th, up to resurrection at 19th	
+cleric|Angelfire Apostle|Cleansing Flames (Su)	After a healing spell, spend a channel as a swift action for flames of 1d4 per spell level (Reflex half); Cha modifier times a day	uses 0 + cha
+cleric|Sacred Attendant|	Unarmored cleric of beauty and love who bolsters Charisma	
+cleric|Sacred Attendant|Channel Beauty (Su)	Give up healing dice when channeling; each one heals 1 Cha damage to every target	
+cleric|Sacred Attendant|Domains	Picks only one domain	
+cleric|Sacred Attendant|Nimble (Ex)	In place of light and medium armor: +1 dodge to AC when unarmored and unencumbered, +1 more at 2nd and every 4 levels (max +6)	sw(Unarmored and unencumbered) ac min(6,1+floor((L+2)/4)) dodge ; from 1
+cleric|Sacred Attendant|Nurture Grace (Su)	Touch grants half your level on Cha checks and skills for 1 round; two uses and 10 minutes make it last a day	uses 3 + wis
+cleric|Sacred Attendant|Inspiring Camaraderie (Sp)	When you cast a cure spell on one ally, a swift action adds your level to its attack rolls for half your level in rounds	
+cleric|Stoic Caregiver|	Protector of mothers and children whose healing is hard to refuse	
+cleric|Stoic Caregiver|Positive Channeler (Su)	Must channel positive energy and can’t worship an evil deity	
+cleric|Stoic Caregiver|Domains	Picks only one domain	
+cleric|Stoic Caregiver|Midwife Training (Su)	+2 on Heal for expectant mothers and children; those you heal take half bleed and 5 less negative energy damage for a while	sw(Treating mothers and children) skill.heal +2 untyped
+cleric|Stoic Caregiver|Fated Cures (Su)	Saves against your healing spells are rolled twice, keeping the worse	
+cleric|Stoic Caregiver|Three-Aspect Channel (Su)	Channel to heal the living and harm undead at once, each at half effect	
+druid|Nature Priest|	Druid who serves both a deity and the wild	
+druid|Nature Priest|Faithful	Must worship a deity and stay within one alignment step of it	
+druid|Nature Priest|Class Skills	Knowledge (religion) is a class skill in place of Knowledge (geography)	cs +k_religion -k_geography
+druid|Nature Priest|Weapon Proficiencies	Also proficient with the deity’s favored weapon	
+druid|Nature Priest|Studious Piety (Ex)	+1 on Knowledge (religion), +2 about your own deity or faith	skill.k_religion +1 untyped ; sw(About your deity or faith) skill.k_religion +1 untyped
+druid|Nature Priest|Chosen Druid (Ex)	If you take a domain for nature bond, it must be one of your deity’s domains or subdomains	
+druid|Nature Priest|Shepherd of the Faithful (Su)	You and allies within 60 ft. get +2 insight on saves vs natural hazards and on checks to notice or avoid them	sw(Vs natural hazards) save +2 insight
+druid|Nature Priest|Divine Servants (Su)	Adds the planar ally spells to your list, and the allies charge half as much	
+druid|Restorer|	Healer druid who turns prepared spells into cures; often an herbalist	
+druid|Restorer|Healing Touch (Ex)	+2 on Heal checks, +3 for first aid	skill.heal +2 untyped ; sw(First aid) skill.heal +1 untyped
+druid|Restorer|Natural Medic	Trade any prepared spell for a cure spell of its level or lower, in place of summoning	
+druid|Restorer|Enemy of Blight (Ex)	Walk unhindered through magically overgrown areas for twice your Wis bonus in rounds a day	
+druid|Restorer|Guide across Lifetimes (Sp)	Cast reincarnate once a day with no costly component, as a full-round action	uses 1
+monk|Disciple of Wholeness|	Monk who spends ki to heal and protect others by touch	
+monk|Disciple of Wholeness|Healing Ki (Su)	Swift touch and 1 ki heals 1d4 + half level, or 2 ki for 1d8 + level with wholeness of body; no extra flurry attack from ki	
+monk|Disciple of Wholeness|Hone Body (Su)	Immune to supernatural disease while unhurt; 1 ki makes a touched creature immune to disease for a day	
+monk|Disciple of Wholeness|Greater Hone Body (Su)	As hone body, for poison	
+monk|Disciple of Wholeness|Hone Soul (Su)	Standard touch and 1 ki dispels a spell on a living creature, as greater dispel magic at your monk level	
+monk (unchained)|Disciple of Wholeness|	Monk who spends ki to heal and protect others by touch	
+monk (unchained)|Disciple of Wholeness|Healing Ki (Su)	Swift touch and 1 ki heals 1d4 + half level, or 2 ki for 1d8 + level with the wholeness of body ki power; no extra flurry attack from ki	
+monk (unchained)|Disciple of Wholeness|Hone Body (Su)	Immune to supernatural disease while unhurt; 1 ki makes a touched creature immune to disease for a day	
+monk (unchained)|Disciple of Wholeness|Greater Hone Body (Su)	As hone body, for poison (no diamond body ki power)	
+monk (unchained)|Disciple of Wholeness|Hone Soul (Su)	Standard touch and 1 ki dispels a spell on a living creature, as greater dispel magic at your monk level (no diamond soul ki power)	
+oracle|Pei Zin Practitioner|	Tian herbalist oracle who heals by touch, mixing alchemy and divine magic	
+oracle|Pei Zin Practitioner|Master Herbalist (Su)	In place of the mystery’s class skills: Profession (herbalist) uses Cha and gains half your level, and can identify potions	
+oracle|Pei Zin Practitioner|Healer’s Way (Su)	Touch heals 1d6 per 2 levels, 1 + Cha modifier times a day; swift on yourself; counts as lay on hands for healing	uses 1 + cha
+oracle|Pei Zin Practitioner|Master Healing Technique (Su)	When healer’s way heals, a Profession (herbalist) check (DC 20 to 35) also removes a condition; a bad miss sickens	
+oracle|Pei Zin Practitioner|Recommended Mysteries	Suggested mysteries: life, nature, succor	
+paladin|Invigorator|	Paladin who shields allies with damage reduction instead of smiting	
+paladin|Invigorator|Bestow Hope (Su)	Swift action: you and Cha modifier allies get DR 1/− for the fight, +1 at 4th and every 3 levels (max 7)	uses 3 + cha
+paladin|Invigorator|Holy Fount (Su)	Two uses of bestow hope give allies within 10 ft. fast healing 10 for half your level in rounds	
+paladin|Invigorator|Champion of Life (Sp)	Breath of life three times a day, with no negative level for those revived	uses 3
+ranger|Wilderness Medic|	Ranger healer who works with herbs and encourages his companions	
+ranger|Wilderness Medic|Herbalist Training (Ex)	Half level on Heal and Profession (herbalist), usable untrained; foraging finds twice the herbs	skill.heal +max(1,floor(L/2)) untyped
+ranger|Wilderness Medic|Herbal Medicine (Ex)	Stabilize with a healer’s kit use in the wild; a touch eases exhausted, frightened or nauseated a step, and more from 9th	uses 3 + wis
+ranger|Wilderness Medic|Rallying Bond (Sp)	Hunter’s bond must be with companions; from 9th it can add remove fear (Wis modifier a day), from 14th blessing of fervor	
+shaman|Benefactor|	Shaman who gives boons and refuses curses	
+shaman|Benefactor|Benefactor Ethos	Can’t cast curse spells, or use such spells from items without Use Magic Device	
+shaman|Benefactor|Benefactor Hexes	Can pick boon reservoir, expanded boon and suppress curse; never a curse hex	
+wizard|Arcane Physician|	Wizard of medicine who gives up an arcane school to borrow alchemists’ healing	
+wizard|Arcane Physician|Medicinal Alchemy	Use alchemists’ healing extracts for activating and crafting magic items; from 8th, spend a slot to change a potion or remedy	
+wizard|Arcane Physician|Brew Potion	Brew Potion as a bonus feat in place of Scribe Scroll	

@@ -8,7 +8,7 @@ out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 UA = {'User-Agent': 'Mozilla/5.0'}
 LISTS = ['AlchemistDiscoveries', 'ArcanistExploits', 'BarbarianRagePowers', 'BardMasterpieces', 'BloodlineMutations', 'BloodragerBloodlines',
-         'CavalierBanners', 'CavalierOrders', 'ClericDomains', 'ClericVariantChanneling', 'DruidDomains', 'FighterWeapons', 'GunslingerDares',
+         'CavalierBanners', 'CavalierOrders', 'ClericDomains', 'ClericVariantChanneling', 'DruidDomains', 'DruidHerbalism', 'FighterWeapons', 'GunslingerDares',
          'HunterAnimalFocus', 'Inquisitions', 'InvestigatorTalents', 'MagusArcana', 'MonkVows', 'NinjaTricks', 'OracleCurses', 'OracleMysteries',
          'PaladinMercies', 'PaladinOaths', 'RangerTraps', 'RogueTalents', 'ShamanHexes', 'ShamanSpirits', 'ShifterAspects', 'SkaldSagas',
          'SlayerTalents', 'SorcererBloodlines', 'UniquePatrons', 'VigilanteTalents', 'WarpriestBlessings', 'Wildblooded', 'WitchHexes',

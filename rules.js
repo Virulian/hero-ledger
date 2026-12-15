@@ -32,7 +32,7 @@ export const sizeOf = (key) => SIZES.find((s) => s.key === key) || SIZES[4];
 
 // The books the lists come from (Pathfinder Unchained from 0.85). A character can switch any off but the Core Rulebook
 // (c.booksOff), and the lists then leave out what only those books print. Homebrew, and reprints with one of their books still on, stay.
-export const BOOKS = ['Core', 'APG', 'ACG', 'UC', 'UM', 'UE', 'UCa', 'UI', 'UW', 'ARG', 'PU'];
+export const BOOKS = ['Core', 'APG', 'ACG', 'UC', 'UM', 'UE', 'UCa', 'UI', 'UW', 'ARG', 'PU', 'HH'];
 export const entryBooks = (e) => [...new Set((Array.isArray(e?.src) ? e.src : e?.src ? [e.src] : []).map((x) => String(x).split(' ')[0]).filter(Boolean))];
 export function fromOffBook(c, e) {
   const off = c?.booksOff || [];
@@ -579,7 +579,7 @@ export const tableKnown = (cls, L, c) => classTable(cls, 'known', L, c);
 // ---------- Metamagic (0.81) ----------
 // How many levels higher a slot each metamagic feat uses. Heighten Spell is its own: you pick the level, and that is
 // the spell's real level (its DC goes up). Fleeting and Merciful cost nothing; Reach Spell is +1 per range step (one counted).
-export const METAMAGIC = { Aquatic: 1, Bouncing: 1, Burning: 2, Concussive: 2, Dazing: 3, Disruptive: 1, Echoing: 3, Ectoplasmic: 1,
+export const METAMAGIC = { Aquatic: 1, Bouncing: 1, Burning: 2, Concussive: 2, Conditional: 1, Contingent: 2, Dazing: 3, Disruptive: 1, Echoing: 3, Ectoplasmic: 1,
   Elemental: 1, Empower: 2, Enlarge: 1, Extend: 1, Flaring: 1, Fleeting: 0, Focused: 1, Heighten: 0, Intensified: 1, Lingering: 1,
   Maximize: 3, Merciful: 0, Persistent: 2, Piercing: 1, Quicken: 4, Reach: 1, Rime: 1, Selective: 1, Sickening: 2, Silent: 1, Still: 1,
   Studied: 2, Stylized: 1, Tenacious: 1, Thanatopic: 2, Threnodic: 2, Thundering: 2, Toppling: 1, Verdant: 2, Widen: 3 };
@@ -1387,6 +1387,9 @@ export const FEAT_RULES = {
   'extra arcane pool': { tracker: ['arcanePool', 2], says: '+2 arcane pool' },
   'extra bane': { tracker: ['bane', 3], says: '+3 bane uses a day' },
 };
+// Feats that add to a daily counter and may also have a bonus code (featFx): the vigor feats each add a vigor point.
+const FEAT_TRACKERS = { 'fortuitous vigor': ['vigor', 1], 'restorative vigor': ['vigor', 1], 'take a breather': ['vigor', 1], 'vim and vigor': ['vigor', 1] };
+const featTracker = (name) => featRule(name)?.tracker || FEAT_TRACKERS[featKey(name)];
 export const featRule = (name) => FEAT_RULES[featKey(name)] || null;
 // What the sheet counts for a feat from its bonus code (data/feat_fx.js, 0.75): fx always on, sw switches, ch a pick.
 // The hand-written FEAT_RULES above come first.
@@ -1413,13 +1416,13 @@ const lowerStart = (s) => (/^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(
 
 // Which daily counter a tracker is, from its preset or its name (raging song counts as performance).
 const TRACKER_NAMES = [['performance', /performance|raging song/i], ['rage', /\brage\b/i], ['ki', /\bki\b/i], ['channel', /channel/i],
-  ['layOnHands', /lay on hands/i], ['bombs', /\bbombs?\b/i], ['grit', /\bgrit\b/i], ['panache', /panache/i], ['arcanePool', /arcane pool/i], ['bane', /\bbane\b/i]];
+  ['layOnHands', /lay on hands/i], ['bombs', /\bbombs?\b/i], ['grit', /\bgrit\b/i], ['panache', /panache/i], ['arcanePool', /arcane pool/i], ['bane', /\bbane\b/i], ['vigor', /combat vigor|vigor pool/i]];
 export const trackerKind = (t) => t.key || TRACKER_NAMES.find(([, re]) => re.test(t.name || ''))?.[0] || '';
 // Extra uses from feats for one counter: [{ name, value }].
 export function trackerFeatBonus(c, t) {
   const kind = trackerKind(t);
   if (!kind) return [];
-  return (c.feats || []).map((f) => [f, featRule(f.name)]).filter(([, r]) => r?.tracker?.[0] === kind).map(([f, r]) => ({ name: f.name, value: r.tracker[1] }));
+  return (c.feats || []).map((f) => [f, featTracker(f.name)]).filter(([, t2]) => t2?.[0] === kind).map(([f, t2]) => ({ name: f.name, value: t2[1] }));
 }
 
 // Always-on feat bonuses, as modifiers labeled with the feat's name.
@@ -2282,7 +2285,9 @@ export function ruleThingsFor(c, U) {
   }
   return out;
 }
-export const ruleUsesFor = (c, U) => ruleThingsFor(c, U).filter((w) => w.u);
+// A count that only starts at a later level (none at 1st, one at 5th) waits for it.
+export const ruleUsesFor = (c, U) => ruleThingsFor(c, U).filter((w) => w.u && !(w.u.base === 0 && !w.u.ability && !w.u.perLevel && w.u.at?.length
+  && num((c.classes || []).find((x) => x.id === w.classId)?.level) < w.u.at[0]));
 // The save DC of something from the rules text: a number, or 10 + half the level (its class's, or the character's) + an ability.
 export function ruleDc(c, w) {
   if (typeof w.d === 'number') return w.d;
@@ -2813,7 +2818,7 @@ export const CHOICE_NAMES = {
   'major hex': ['Major hex', 'Major hexes'], 'grand hex': ['Grand hex', 'Grand hexes'], 'patron': ['Patron', 'Patron'], 'school': ['School', 'Arcane school'],
   'arcane discovery': ['Arcane discovery', 'Arcane discoveries'], 'masterpiece': ['Masterpiece', 'Masterpieces'], 'vow': ['Vow', 'Vows'],
   'versatile performance': ['Performance', 'Versatile performances'],
-  'dare': ['Dare', 'Dares'],
+  'dare': ['Dare', 'Dares'], 'nature bond': ['Nature bond', 'Nature bonds'],
   // Pathfinder Unchained (0.85)
   'unchained rage power': ['Rage power', 'Rage powers (unchained)'], 'ki power': ['Ki power', 'Ki powers'], 'style strike': ['Style strike', 'Style strikes'],
   'unchained rogue talent': ['Talent', 'Rogue talents (unchained)'], 'unchained advanced rogue talent': ['Advanced talent', 'Advanced talents (unchained)'],
@@ -2828,13 +2833,15 @@ export function choiceSlotList(c) {
   const out = [];
   for (const cl of c.classes || []) {
     const L = num(cl.level), name = cl.name || titleCase(cl.preset || 'Class');
-    for (const f of classFeatures(cl).filter((x) => x.ch)) {
+    // An archetype's own version of a feature hands out the boxes instead of the class's (one domain, not two).
+    const fs = classFeatures(cl).filter((x) => x.ch), own = new Set(fs.filter((x) => x.arch).map((x) => featureKey(x.n)));
+    for (const f of fs.filter((x) => x.arch || !own.has(featureKey(x.n)))) {
       const g = `ch:${cl.id}:${featureId(f)}`, perLv = {};
       for (const gr of f.ch) {
         if (gr.opt) { if (f.from <= L || !f.from) out.push({ opt: true, cls: cl.id, group: g, groupLabel: `${name} · ${choiceName(gr.k[0], true)} (optional)`, key: g + ':opt', kinds: gr.k, lv: L, note: gr.note || '' }); continue; }
         for (const lv of gr.lv.filter((x) => x <= L)) {
           const i = perLv[lv] = (perLv[lv] ?? -1) + 1;
-          out.push({ cls: cl.id, group: g, groupLabel: `${name} · ${choiceName(gr.k[0], true)}`, label: `${name} ${lv}`, key: `${g}:${lv}${i ? ':' + i : ''}`,
+          out.push({ cls: cl.id, group: g, groupLabel: `${name} · ${gr.label || choiceName(gr.k[0], true)}`, title: gr.label || '', label: `${name} ${lv}`, key: `${g}:${lv}${i ? ':' + i : ''}`,
             kinds: gr.k.filter((k) => (KIND_FROM[k] || 0) <= lv), lv, note: gr.note || '' });
         }
       }
@@ -2866,9 +2873,15 @@ export function choiceUnmet(c, slot, e) {
     if (e.k === 'subdomain' ? mine.some((m) => e.parent.includes(m)) : mine.length && !e.parent.some((p) => mine.includes(p)))
       out.push(e.k === 'subdomain' ? `not with the ${e.parent.join(' or ')} domain itself` : `${e.parent.join(' or ')} ${choiceName(par[0]).toLowerCase()}`);
   }
-  // A cleric's or inquisitor's domains and a warpriest's blessings come from their deity.
+  // Hexes only one archetype adds to the list (a benefactor's boon reservoir).
+  if (e.only && cl && !(cl.arch || []).some((a) => a.n === e.only)) out.push(`the ${e.only} archetype`);
+  // Druidic herbalism is closed to archetypes that change or replace nature bond, or say which bond to take.
+  if (e.k === 'nature bond') for (const a of cl?.arch || [])
+    if ([...(a.rep || []), ...(a.features || [])].some((x) => featureKey(x.n) === 'nature bond')) out.push(`not with ${a.n}, which changes nature bond`);
+  // A cleric's or inquisitor's domains and a warpriest's blessings come from their deity; a replacement blessing
+  // (Healing (Restoration)) goes with the one it replaces.
   const g = deityOf(c), dk = { domain: 'dom', blessing: 'dom', subdomain: 'sub' }[e.k];
-  if (g && dk && cl && DEITY_CLASSES.includes(cl.preset) && !g[dk].includes(e.n)) out.push(`not one of ${g.n}’s ${e.k === 'subdomain' ? 'subdomains' : 'domains'}`);
+  if (g && dk && cl && DEITY_CLASSES.includes(cl.preset) && !g[dk].includes(e.k === 'blessing' && e.parent?.length ? e.parent[0] : e.n)) out.push(`not one of ${g.n}’s ${e.k === 'subdomain' ? 'subdomains' : 'domains'}`);
   return out;
 }
 // The fields of a list entry a pick keeps.

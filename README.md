@@ -320,6 +320,11 @@ archetypes written for the unchained monk and summoner in our books (Black Asp, 
 Its optional systems (stamina, alignment affirmations, esoteric components, skill unlocks for everyone, variant
 multiclassing and the rest) and the feats that belong to them stay out for now. Left out for now: the occult classes; added book by book.
 
+Healer's Handbook (0.90): the twelfth book and the first Player Companion, added whole because a player asked for druidic
+herbalism (short code HH). Druidic herbalism is a choice of its own kind ("nature bond") in the druid's Nature bond box.
+Replacement warpriest blessings are entries like "Healing (Restoration)" whose parent is the blessing they replace; hexes
+only one archetype can take carry `only`. The two kineticist talents are out with the class.
+
 On hold: an opt-in dice roller for players who want one.
 
 ## Licensing

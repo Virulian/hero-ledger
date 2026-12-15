@@ -40,7 +40,7 @@ for f in sorted(os.listdir(src_dir)):
         desc = re.search(r'<h3 class="framing">Description</h3>(.*)', body, re.S)
         desc = fix(text(desc.group(1))) if desc else ''
         src = []
-        for book, pg in re.findall(r'(PRPG Core Rulebook|Advanced Player\'s Guide|Advanced Class Guide|Advanced Race Guide|Ultimate \w+) pg\. (\d+)', html.unescape(fields.get('Source', ''))):
+        for book, pg in re.findall('(' + '|'.join(map(re.escape, LONG)) + r') pg\. (\d+)', html.unescape(fields.get('Source', ''))):
             if book in LONG: src.append(f'{LONG[book]} {pg}')
         if not src: continue
         lv = {}

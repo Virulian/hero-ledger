@@ -1,6 +1,13 @@
 // What changed in each version, newest first, in plain words for the people using the app.
 // The app shows the new entries once after an update (menu → What's new keeps them all).
 export default [
+  { v: '0.90.0', date: '2026-12-14', title: 'Healer’s Handbook and druidic herbalism', notes: [
+    'Druidic Herbalism is in. On a druid’s Build page, under Class choices, the old Domain box is now called Nature bond: tap it and pick a domain or Druidic Herbalism. Herbalism adds a daily counter for your free herbal concoctions (Wisdom modifier a day) and shows what opens at 4th and 7th level. Archetypes that change nature bond, like Nature Priest or the animal shamans, mark it ▲.',
+    'The rest of the Healer’s Handbook came with it: 16 archetypes (Restorer, Nature Priest, Wilderness Medic, Solacer, Angelfire Apostle, Invigorator and more), 12 feats, 7 spells, 21 traits and 15 magic items, plus new mercies, discoveries, hexes, oracle revelations with the Succor mystery, the Recovery patron, two bardic masterpieces and five replacement warpriest blessings. Its two kineticist talents are left out, since that class isn’t in the app.',
+    'Combat Vigor gets a daily pool of vigor points, and the feats that build on it each add one.',
+    'Don’t use this book at your table? Switch it off with the Books button on your character’s row in the menu.',
+    'Unchained summoners: daily counters now appear for Maker’s Call, Merge Forms and the other class powers that were missing them.',
+  ] },
   { v: '0.89.7', date: '2026-12-13', title: 'One line per situation', notes: [
     'On the Combat and Skills tabs, bonuses for the same situation now share one line instead of one each: Mobility and a duelist’s Enhanced Mobility read “AC 43 vs attacks of opportunity from moving · Enhanced Mobility + Mobility”, counted together. The same goes for Improved and Greater combat maneuver feats, Beast Hunter and Improved Beast Hunter, and the “vs emotion effects” feats. Tap the line to switch them all on or off.',
   ] },
